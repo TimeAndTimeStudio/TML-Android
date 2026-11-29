@@ -197,9 +197,8 @@ impl Game<'_> {
         self.mobile.controls.update_visibility(shown, 1.0);
         self.mobile.ui.menu_direct_pointer = true;
         self.mobile.ui.goy_in_game_mouse = false;
-        self.mobile.ui.goy_mode =
-            self.mobile.controls.settings.control_style
-                == horizon_client::android_controls::ControlStyle::GoyControl;
+        self.mobile.ui.goy_mode = self.mobile.controls.settings.control_style
+            == horizon_client::android_controls::ControlStyle::GoyControl;
         self.mobile.ui.hub_visible = self.mobile.controls.settings.show_control_hub;
         self.mobile
             .ui
@@ -1481,6 +1480,19 @@ impl Game<'_> {
                 }
                 InGameMenuAction::SetTouchSensitivity(sens) => {
                     self.mobile.controls.settings.sensitivity = sens.clamp(0.10, 3.00);
+                    let _ = self.mobile.controls.settings.save();
+                }
+                InGameMenuAction::SetResolutionScale(pct) => {
+                    let pct = pct.clamp(25, 100);
+                    if self.settings.horizon.resolution_scale != pct {
+                        self.settings.horizon.resolution_scale = pct;
+                        self.mobile.controls.settings.resolution_scale_percent = pct;
+                        // The world's own target is rebuilt at the new size next frame.
+                        if let Some(r) = self.renderer.as_mut() {
+                            r.set_world_post(pct as f32 / 100.0, false, false, 1.0);
+                        }
+                        self.settings.save(&Self::options_path());
+                    }
                     let _ = self.mobile.controls.settings.save();
                 }
                 InGameMenuAction::StepTouchSensitivity(dir) => {
