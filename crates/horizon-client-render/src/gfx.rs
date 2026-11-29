@@ -1286,6 +1286,9 @@ pub struct Renderer {
     /// and the draw calls the backend issued for them.
     pub section_draws: usize,
     pub section_draw_calls: usize,
+    /// Whether the last frame drew its sections flat (`flat_draws`: flat exists and is on,
+    /// while a frame may still keep a call a section below `flat::min_sections`).
+    flat_frame_drawn: bool,
     /// When the next line of section and draw counts goes to the log: they say what occlusion
     /// culling is worth on a device (`HORIZON_GPU_CULL=0` for the other side of the A/B).
     stats_at: Instant,
@@ -4492,6 +4495,7 @@ impl Renderer {
             drawn_sections: 0,
             section_draws: 0,
             section_draw_calls: 0,
+            flat_frame_drawn: false,
             stats_at: Instant::now() + std::time::Duration::from_secs(10),
             uploaded_bytes: 0,
             started: Instant::now(),
@@ -4796,6 +4800,11 @@ impl Renderer {
     /// Whether sections are drawn as one index list per frame (`flat`).
     pub fn flat_draws(&self) -> bool {
         self.flat_on
+    }
+    /// Whether the last frame's sections were drawn flat (`flat_draws` alone leaves out the
+    /// frames below the count `set_flat_draws_always` reaches).
+    pub fn drew_flat(&self) -> bool {
+        self.flat_frame_drawn
     }
     /// Switches between flat and per-section draws, for A/B checks.
     pub fn set_flat_draws(&mut self, on: bool) -> Result<()> {
@@ -7655,6 +7664,7 @@ impl Renderer {
             }
             _ => false,
         };
+        self.flat_frame_drawn = flat_frame;
         if flat_frame {
             self.section_draw_calls = self.flat.as_ref().map_or(0, |f| f.shadow_calls[0]);
         } else if self.multi_draw && !self.draws.is_empty() {

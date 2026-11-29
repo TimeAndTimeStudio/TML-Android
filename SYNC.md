@@ -352,6 +352,25 @@ common ancestor to merge from. Stable upstream changes that matter to phones are
   session ended. The pass line now also names the draw calls, whether the frame was flat, and the
   size the world was drawn at, so the next run's numbers can be read against the draws that made
   them.
+- The 1.0.93 run (same Mali-G57 MC2, 1600x720, view distance 8, scale 50%) is the first with
+  the named line, and it shows the label was wrong: `(241 sections in view, 493 draw calls, flat
+  draws, drawn at 800x360)` — flat is only *available* (`flat_draws()`), the frame was still a
+  call a section (493 calls for 241 sections). The trial that ran 45 s later settled it the other
+  way: **12.4 ms a frame with a call a section against 9.0 ms flat over 60 frames, kept** (a 27 %
+  frame time, where 1.0.92 had measured flat equal at 11.7 against 11.7); indirect multi-draws
+  with occlusion culling went 15.7 ms before to 19.7 ms in the trial with 77 % of the solid
+  indices hidden — dropped again. Its still-view pass split was `World 4.94, Post 0.89, Hand
+  1.06, Screen effects 0.93, HUD 0.43, Animated sprites 0.05 = 8.30; frame 13.3 ms, cpu 7.9 ms,
+  gpu 13.2 ms (241 sections, 493 draw calls)`, measured **before** flat was on. That leaves
+  4.9 ms of the GPU frame in no pass timer at all, which is now the largest unnamed term.
+- 1.0.94 therefore does two things to the same line, and nothing to what is drawn. It reports
+  whether the **frame** drew flat (`Renderer::drew_flat`, the flat branch the renderer actually
+  took) instead of whether flat is available, so `draw calls` and `flat draws` can no longer
+  disagree; and it takes the window a **second** time, after both draw trials have answered,
+  logging `a settled frame's GPU time by pass (median ms of 60 frames, after the draw trials)`.
+  The first window is measured on the draws a run starts with, the second on the draws it keeps,
+  so `World` can be read against the flat path the phone now actually uses and the 4.9 ms gap
+  can be attacked from numbers rather than guesses.
 
 ## Ported after the shader-pack removal (2026-11-24)
 
