@@ -2555,6 +2555,9 @@ struct Game<'a> {
     /// Whether the pass timers are on for the trial's window (a frame of its own reads them).
     pass_trial_on: bool,
     pass_trial_done: bool,
+    /// The pass windows it has logged: the first before the draw trials, the second after them
+    /// with the draws the run kept (`trial_pass_costs`).
+    pass_trial_round: u8,
     started: Instant,
     /// `SpectatorGui`: the menu a spectator opens with the hotbar keys.
     spectator_gui: horizon_client::spectator_menu::SpectatorGui,
@@ -19087,6 +19090,7 @@ impl<'a> Game<'a> {
             pass_trial_frames: 0,
             pass_trial_on: false,
             pass_trial_done: false,
+            pass_trial_round: 0,
             health_hud: hud_layout::HealthHud::default(),
             started: now,
             spectator_gui: Default::default(),
@@ -23488,24 +23492,39 @@ impl Game<'_> {
         self.draws_trial_at = Some(now + Duration::from_secs(86_400));
     }
 
-    /// Android: a settled frame's GPU time split over Horizon's own passes, logged once a run.
-    /// Flat draws and occlusion culling have each been measured on the phone and dropped
+    /// Android: a settled frame's GPU time split over Horizon's own passes, logged at most
+    /// twice a run. Flat draws and occlusion culling are each measured on the phone
     /// (`FPS_PLAN.md`), so the next render change is whichever pass owns the frame's time; the
     /// F3 overlay shows that on a desk, and this line puts it in a phone's diagnostics. Nothing
     /// that is drawn changes: the pass timers are on for the window and off after it.
     ///
-    /// It goes first (`trial_flat_draws` waits for it): a phone's session is short, and the two
-    /// draw trials below it each need a minute of still frames, so a run that ends early still
-    /// says where the frame's time went.
+    /// The first window goes before both draw trials (`trial_flat_draws` waits for it): a
+    /// phone's session is short, and each draw trial needs a minute of still frames, so a run
+    /// that ends early still says where the frame's time went. The second, once both have
+    /// answered, splits the frame the run draws from then on.
     fn trial_pass_costs(&mut self) {
         // Frames the window is timed over (a second at 60 fps).
         const PASS_TRIAL_WINDOW: u32 = 60;
         // Frames a phone takes to find a still view, then gives up and lets the other trials run.
         const PASS_TRIAL_GIVE_UP: Duration = Duration::from_secs(90);
-        if !cfg!(target_os = "android") || self.pass_trial_done {
+        if !cfg!(target_os = "android") {
             return;
         }
         let now = Instant::now();
+        // A second window once both draw trials have answered: the first one is measured
+        // before either changes the frame, so it says what the next render change should
+        // aim at only in the draws the run ended up with (flat draws a phone that keeps
+        // them, a call a section otherwise).
+        if self.pass_trial_done {
+            if self.pass_trial_round > 0 || !self.flat_trial_done || !self.draws_trial_done {
+                return;
+            }
+            self.pass_trial_round = 1;
+            self.pass_trial_done = false;
+            self.pass_trial_at = None;
+            self.pass_trial_settle = None;
+            self.pass_trial_frames = 0;
+        }
         let Some(renderer) = self.renderer.as_mut() else {
             // A world left mid-window: the next one starts untimed.
             self.pass_trial_on = false;
@@ -23564,7 +23583,7 @@ impl Game<'_> {
         // What the frame drew, so the numbers can be read against the draws they came from: a
         // pass's time means something else flat than a call a section, and at another size.
         let draws = renderer.section_draw_calls;
-        let flat = renderer.flat_draws();
+        let flat = renderer.drew_flat();
         let drawn = renderer
             .world_drawn_size()
             .map_or("the window's size".to_string(), |[w, h]| {
@@ -23572,9 +23591,15 @@ impl Game<'_> {
             });
         log::info!(
             "Horizon renderer: a settled frame's GPU time by pass (median ms of \
-             {PASS_TRIAL_WINDOW} frames): {} = {total:.2}; frame {frame_ms:.1} ms, cpu \
+             {PASS_TRIAL_WINDOW} frames{}): {} = {total:.2}; frame {frame_ms:.1} ms, cpu \
              {cpu_ms:.1} ms, gpu {gpu_ms:.1} ms ({sections} sections in view, {draws} draw calls, \
              {}, {drawn})",
+            // The second window is the frame the run draws from then on.
+            if self.pass_trial_round > 0 {
+                ", after the draw trials"
+            } else {
+                ""
+            },
             if parts.is_empty() {
                 "no pass timer on this device".to_string()
             } else {
