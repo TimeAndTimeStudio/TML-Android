@@ -1,6 +1,6 @@
 # Plan: frame rate while flying and while a world loads
 
-Status: in progress. P0 landed; P1 item 4 (upload share of a frame) and the `requeue` rate limit landed. The phone's overlay then answered section 7: 13–25 ms of GPU time against 5–6 ms of CPU. P2's flat-draws trial landed to make the phone measure the render side itself, and it has now answered: on a Mali-G57 MC2 neither flat section draws (17.3 ms against 16.4 ms) nor indirect multi-draws with occlusion culling (20.7 ms against 16.5 ms, 39% of indices hidden) pay for themselves. The frame is pass-bound, so P2 item 10 makes the next run log what each of Horizon's own passes costs; that run came back with `World` at 19.07 of a 24.66 ms GPU frame (Flatten 1.73, Hand 1.24, Screen effects 1.10, Post 0.88, HUD 0.49, Animated sprites 0.15; CPU 18.2 ms), so the terrain pass's own filling is the target and rendered pixels are the lever the phone can pull. The Recommended tab's resolution card now sets it (it used to name the wrong settings page and change nothing). The next run (1.0.91) put a still view of 356 sections at 14.3 ms a frame against 24.66 ms of passes and a 33.6 ms frame in 1.0.90: rendered pixels are the term that moved, so scaling them further is now a setting the player has, and the pass breakdown on the next run will say what is left.
+Status: in progress. P0 landed; P1 item 4 (upload share of a frame) and the `requeue` rate limit landed. The phone's overlay then answered section 7: 13–25 ms of GPU time against 5–6 ms of CPU. P2's flat-draws trial landed to make the phone measure the render side itself, and it has now answered: on a Mali-G57 MC2 neither flat section draws (17.3 ms against 16.4 ms) nor indirect multi-draws with occlusion culling (20.7 ms against 16.5 ms, 39% of indices hidden) pay for themselves. The frame is pass-bound, so P2 item 10 makes the next run log what each of Horizon's own passes costs; that run came back with `World` at 19.07 of a 24.66 ms GPU frame (Flatten 1.73, Hand 1.24, Screen effects 1.10, Post 0.88, HUD 0.49, Animated sprites 0.15; CPU 18.2 ms), so the terrain pass's own filling is the target and rendered pixels are the lever the phone can pull. The Recommended tab's resolution card now sets it (it used to name the wrong settings page and change nothing). The next run (1.0.91) put a still view of 356 sections at 14.3 ms a frame against 24.66 ms of passes and a 33.6 ms frame in 1.0.90: rendered pixels are the term that moved, so scaling them further is now a setting the player has, and the pass breakdown on the next run will say what is left. That run (1.0.92, scale 50%, 800x360 of a 1600x720 window) says `World 8.41 of 11.60 ms`, frame 13.3 ms (cpu 5.7, gpu 12.1, 240 sections); a quarter of the pixels took two thirds of the `World` time, so the pass left is now mostly per-section cost, not filling, and the next change should draw fewer sections or fewer vertices rather than fewer pixels.
 
 ## 1. The problem
 
@@ -153,7 +153,9 @@ Also landed with P1: `requeue` ranks the generation queue at most every 250 ms
     frames and used to eat the whole session), skips a frame with no sections drawn (the title
     screen) and gives up after 90 s of a moving view so the other trials still run. The same
     run logs the size a rebuilt world target is drawn at, so a resolution-scale change can be
-    read straight from the log.
+    read straight from the log. Since 1.0.93 the same line names the frame's draw calls, whether
+    it drew flat, and the size the world was drawn at, so a `World` time can be read against the
+    draws that made it.
 
 ### P3 — explicitly not in this plan
 

@@ -5964,6 +5964,11 @@ impl Renderer {
             .map(pack_timing::PassTiming::medians)
             .unwrap_or_default()
     }
+    /// The size the world is drawn at (`None`: straight to the window), so the phone's pass
+    /// report says which resolution the numbers were taken at.
+    pub fn world_drawn_size(&self) -> Option<[u32; 2]> {
+        self.world_post.size()
+    }
     /// Diagnostic distributions from the existing pass timers, without another profiler.
     pub fn diagnostic_pass_times(&self) -> serde_json::Value {
         serde_json::json!({
