@@ -131,6 +131,12 @@ Also landed with P1: `requeue` ranks the generation queue at most every 250 ms
    ten seconds after the world warms up, keeps it only when the frame time held
    within 2 %, and logs the answer; the culling trial waits for that answer.
    `section-draws flat` / `HORIZON_FLAT_DRAWS=1` force it for a manual A/B.
+   Its first phone run (Mali-G57 MC2) reported nothing: `triable` turns false as soon as
+   flat is on, so the trial marked itself done on the next frame, and its baseline was
+   taken while the world was still loading. Fixed to time two 60-frame windows of its own
+   samples on a view that holds still, and to give up on the per-section draws after 60 s
+   without a comparison. That run also re-measured indirect multi-draws on Mali:
+   15.2 ms against 18.5 ms with 79% of solid indices hidden — dropped again.
 
 ### P3 — explicitly not in this plan
 
