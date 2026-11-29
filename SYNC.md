@@ -316,8 +316,20 @@ common ancestor to merge from. Stable upstream changes that matter to phones are
   render change has to come from the passes themselves. `trial_pass_costs` logs that once a run:
   after both draw trials answered, on a view that held still for 2 s, it times Horizon's own
   passes for 60 frames and writes their medians plus the frame, CPU and GPU times in one log
-  line. The pass timers are on for that window only (`Renderer::set_pass_timing`), and nothing
+  line.   The pass timers are on for that window only (`Renderer::set_pass_timing`), and nothing
   that is drawn changes.
+- The next run (1.0.90) answered it: `World 19.07, Flatten 1.73, Hand 1.24, Screen effects 1.10,
+  Post 0.88, HUD 0.49, Animated sprites 0.15 = 24.66` ms, the frame 33.6 ms (CPU 18.2), so most of
+  the GPU time is the terrain pass's own filling rather than the passes around it. Flat draws were
+  tried again on that run and this time held (17.7 against 18.0 ms) after being dropped at 17.3
+  against 16.4 in 1.0.89, while indirect multi-draws were dropped once more (18.0 against 17.0 ms).
+  Pixels are then the lever with headroom left, and the phone could not reach it: the Recommended
+  tab's "3D Resolution Scale" card was a read-only pill that sent players to "Video Settings >
+  Quality", where that slider is not — it lives on the Image page. The card is now the slider
+  (`res_scale_at`, `InGameMenuAction::SetResolutionScale`): 25–100% in the video setting's 5%
+  steps, and a drag sets `horizon.resolution_scale`, mirrors it into the mobile settings and hands
+  it to `Renderer::set_world_post` in the same frame, so the world's target is rebuilt at the new
+  size at once. A vertical swipe over the card still scrolls the pane and changes nothing.
 
 ## Ported after the shader-pack removal (2026-11-24)
 

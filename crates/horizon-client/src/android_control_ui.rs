@@ -49,6 +49,8 @@ pub struct TouchUi {
     pub button_scale_dragging: bool,
     /// The zoom distance factor slider is being dragged.
     pub zoom_factor_dragging: bool,
+    /// The 3D resolution scale slider of the Recommended tab is being dragged.
+    pub resolution_scale_dragging: bool,
     /// Step state for the Floating Menu "Send Custom Input" picker modal.
     pub custom_input_picker: crate::android_controls::PickerStep,
     /// Horizontal scroll offset for the Floating Menu custom keyboard picker.
@@ -105,6 +107,7 @@ impl Default for TouchUi {
             gyro_sensitivity_dragging: false,
             button_scale_dragging: false,
             zoom_factor_dragging: false,
+            resolution_scale_dragging: false,
             custom_input_picker: crate::android_controls::PickerStep::None,
             custom_kb_scroll_x: 0.0,
             custom_kb_drag: None,
@@ -171,6 +174,8 @@ pub enum InGameMenuAction {
     ToggleAutoJump,
     SetTouchSensitivity(f32),
     StepTouchSensitivity(i32),
+    /// The 3D resolution scale, in percent (25..=100).
+    SetResolutionScale(u32),
     SetVirtualMouseSpeed(f32),
     StepVirtualMouseSpeed(i32),
     SetVirtualMousePointerSize(f32),
@@ -688,6 +693,7 @@ impl TouchUi {
         self.sensitivity_dragging = false;
         self.pointer_size_dragging = false;
         self.mouse_speed_dragging = false;
+        self.resolution_scale_dragging = false;
         self.custom_kb_drag = None;
         self.hub_scroll_drag = None;
     }
@@ -1623,6 +1629,12 @@ fn hub_metrics(w: f32, h: f32) -> (f32, f32, f32, f32, f32, f32, f32, f32, f32) 
     (dw, dh, dx, dy, side_w, cx, cw, body_top, body_h)
 }
 
+/// The Recommended tab's 3D resolution slider: the same steps as Video Settings' (25..=100%
+/// by 5), from the slider track's share `t`.
+fn res_scale_at(t: f32) -> u32 {
+    (25.0 + (t.clamp(0.0, 1.0) * 15.0).round() * 5.0) as u32
+}
+
 impl TouchUi {
     fn step_animations(&self) -> (f32, f32) {
         let open_target = if self.floating_menu { 1.0 } else { 0.0 };
@@ -1751,6 +1763,7 @@ impl TouchUi {
                             self.gyro_sensitivity_dragging = false;
                             self.button_scale_dragging = false;
                             self.zoom_factor_dragging = false;
+                            self.resolution_scale_dragging = false;
                             self.hub_scroll_drag = None;
                         }
                     }
@@ -1789,6 +1802,7 @@ impl TouchUi {
                     self.gyro_sensitivity_dragging = false;
                     self.button_scale_dragging = false;
                     self.zoom_factor_dragging = false;
+                    self.resolution_scale_dragging = false;
                     self.hub_scroll_drag = Some((id, start[1], self.hub_scroll, true));
                 }
                 TouchPhase::Moved if delta[0].abs() > 6.0 => {
@@ -1802,6 +1816,7 @@ impl TouchUi {
                     self.gyro_sensitivity_dragging = false;
                     self.button_scale_dragging = false;
                     self.zoom_factor_dragging = false;
+                    self.resolution_scale_dragging = false;
                     return Some(if phase == TouchPhase::Ended {
                         tap.clone()
                     } else {
@@ -1809,6 +1824,23 @@ impl TouchUi {
                     });
                 }
                 _ => return Some(InGameMenuAction::Close),
+            }
+        }
+
+        // Handle the ongoing 3D resolution scale drag on Tab 0 (Recommended)
+        if self.resolution_scale_dragging {
+            match phase {
+                TouchPhase::Moved => {
+                    let sl_x = cx + 14.0;
+                    let sl_w = (cw - 28.0).max(40.0);
+                    let t = ((p[0] - sl_x) / sl_w).clamp(0.0, 1.0);
+                    return Some(InGameMenuAction::SetResolutionScale(res_scale_at(t)));
+                }
+                TouchPhase::Ended | TouchPhase::Cancelled => {
+                    self.resolution_scale_dragging = false;
+                    return None;
+                }
+                _ => {}
             }
         }
 
@@ -2204,6 +2236,7 @@ impl TouchUi {
                 self.gyro_sensitivity_dragging = false;
                 self.button_scale_dragging = false;
                 self.zoom_factor_dragging = false;
+                self.resolution_scale_dragging = false;
                 self.custom_input_picker = crate::android_controls::PickerStep::None;
                 self.custom_kb_drag = None;
                 self.hub_scroll_drag = None;
@@ -2228,6 +2261,17 @@ impl TouchUi {
             // Check if touch started on sliders or quick chips in Tab 0 (Recommended)
             if self.hub_tab == 0 && inside(content_pane) {
                 let body_y = body_top - self.hub_scroll;
+                // The 3D resolution card: dragging it sets the scale the game draws the
+                // world at, the same value as Video Settings > Image.
+                if inside([cx, body_y + 18.0, cw, 78.0]) {
+                    self.resolution_scale_dragging = true;
+                    let sl_x = cx + 14.0;
+                    let sl_w = (cw - 28.0).max(40.0);
+                    let t = ((p[0] - sl_x) / sl_w).clamp(0.0, 1.0);
+                    self.slider_gesture =
+                        Some((id, p, InGameMenuAction::SetResolutionScale(res_scale_at(t))));
+                    return Some(InGameMenuAction::Close);
+                }
                 let sens_card_y = body_y + 118.0;
                 if inside([cx, sens_card_y, cw, 50.0]) {
                     self.sensitivity_dragging = true;
@@ -2695,11 +2739,7 @@ impl TouchUi {
 
         // Top Header Bar with TML Icon
         let header_ic_s = 24.0;
-        ui.tml_app_icon(
-            dx + 16.0,
-            dy + 12.0,
-            header_ic_s,
-        );
+        ui.tml_app_icon(dx + 16.0, dy + 12.0, header_ic_s);
         ui.text(
             Face::SemiBold,
             13.5,
@@ -2852,13 +2892,37 @@ impl TouchUi {
                     accent_hi,
                     &res_txt,
                 );
+                // The card is the slider itself: dragging it changes the scale now, and the
+                // same value shows in Video Settings > Image.
+                let res_frac = ((res_pct.saturating_sub(25)) as f32 / 75.0).clamp(0.0, 1.0);
+                let res_sl_x = cx + 14.0;
+                let res_sl_w = (cw - 28.0).max(40.0);
+                let res_sl_y = res_y + 36.0;
+                ui.rounded(res_sl_x, res_sl_y, res_sl_w, 6.0, 3.0, sidebar_bg);
+                ui.rounded(
+                    res_sl_x,
+                    res_sl_y,
+                    (res_sl_w * res_frac).max(6.0),
+                    6.0,
+                    3.0,
+                    accent,
+                );
+                let res_thumb_x = res_sl_x + res_sl_w * res_frac;
+                ui.rounded(
+                    res_thumb_x - 7.0,
+                    res_sl_y - 4.0,
+                    14.0,
+                    14.0,
+                    7.0,
+                    accent_hi,
+                );
                 ui.text(
                     Face::Regular,
                     9.2,
                     cx + 14.0,
-                    res_y + 34.0,
+                    res_y + 56.0,
                     muted_c,
-                    "Adjust in Video Settings > Quality",
+                    "Drag to change · Video Settings > Image",
                 );
 
                 ui.text(
@@ -2984,7 +3048,13 @@ impl TouchUi {
                 ui.rounded(cx, act_y, cw, 44.0, 11.0, card_bg);
                 ui.border(cx, act_y, cw, 44.0, 11.0, border_c);
                 ui.rounded(cx + 10.0, act_y + 9.0, 26.0, 26.0, 8.0, card_sel);
-                ui.icon(Icon::MicrosoftGrid, cx + 15.0, act_y + 14.0, 16.0, accent_hi);
+                ui.icon(
+                    Icon::MicrosoftGrid,
+                    cx + 15.0,
+                    act_y + 14.0,
+                    16.0,
+                    accent_hi,
+                );
                 ui.text(
                     Face::SemiBold,
                     10.4,
@@ -7311,8 +7381,8 @@ pub fn touch_hud_editor(
                                     if let Some(idx) = ed.selected_custom {
                                         let hints = [
                                             "PRI", "SEC", "JUMP", "SNEAK", "SPRINT", "INV", "SWAP",
-                                            "DROP", "ZOOM", "CHAT", "DEBUG", "3RD", "MOUSE", "MACRO",
-                                            "CLICK",
+                                            "DROP", "ZOOM", "CHAT", "DEBUG", "3RD", "MOUSE",
+                                            "MACRO", "CLICK",
                                         ];
                                         if let Some(btn) = tc.settings.custom_buttons.get_mut(idx) {
                                             let pos = hints
@@ -8037,6 +8107,77 @@ mod tests {
             start,
             &mut settings,
         );
+    }
+
+    #[test]
+    fn recommended_tab_resolution_card_sets_the_scale_by_dragging() {
+        let atlas = HudAtlas::boot();
+        let mut batch = HudBatch::new([1280, 720]);
+        let (w, h, density, scale) = {
+            let ui = crate::android_control_theme::Ui::mobile(&atlas, &mut batch, (0., 0.));
+            (ui.w, ui.h, ui.density, ui.batch.scale)
+        };
+        let (_, _, _, _, _, cx, cw, top, _) = hub_metrics(w, h);
+        let point = |x: f32, y: f32| [x * density / scale, y * density / scale];
+        let sl_x = cx + 14.0;
+        let sl_w = (cw - 28.0).max(40.0);
+        // The card sits 18 below the body top; its track is 36 into the card.
+        let track_y = top + 18.0 + 36.0;
+        let mut settings = crate::android_controls::Settings::default();
+        let mut ui = TouchUi {
+            floating_menu: true,
+            hub_tab: 0,
+            ..Default::default()
+        };
+        let mut touch =
+            |ui: &mut TouchUi, settings: &mut crate::android_controls::Settings, phase, x: f32| {
+                ui.floating_menu_touch(&mut batch, &atlas, 1, phase, point(x, track_y), settings)
+            };
+        assert_eq!(
+            touch(
+                &mut ui,
+                &mut settings,
+                TouchPhase::Started,
+                sl_x + sl_w * 0.8
+            ),
+            Some(InGameMenuAction::Close)
+        );
+        assert!(ui.resolution_scale_dragging);
+        assert!(matches!(
+            touch(&mut ui, &mut settings, TouchPhase::Moved, sl_x),
+            Some(InGameMenuAction::SetResolutionScale(25))
+        ));
+        assert!(matches!(
+            touch(&mut ui, &mut settings, TouchPhase::Moved, sl_x + sl_w),
+            Some(InGameMenuAction::SetResolutionScale(100))
+        ));
+        assert_eq!(
+            touch(&mut ui, &mut settings, TouchPhase::Ended, sl_x + sl_w),
+            None
+        );
+        assert!(!ui.resolution_scale_dragging);
+        // A vertical swipe over the card scrolls the pane and sets no scale.
+        assert_eq!(
+            touch(
+                &mut ui,
+                &mut settings,
+                TouchPhase::Started,
+                sl_x + sl_w * 0.5
+            ),
+            Some(InGameMenuAction::Close)
+        );
+        assert_eq!(
+            ui.floating_menu_touch(
+                &mut batch,
+                &atlas,
+                1,
+                TouchPhase::Moved,
+                point(sl_x + sl_w * 0.5, track_y + 40.0),
+                &mut settings
+            ),
+            Some(InGameMenuAction::Close)
+        );
+        assert!(!ui.resolution_scale_dragging);
     }
 
     use super::*;
