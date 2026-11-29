@@ -309,6 +309,15 @@ common ancestor to merge from. Stable upstream changes that matter to phones are
   the per-section draws. The indirect-draws trial now waits for that answer rather than for the
   `triable` bar, which had let it run mid-trial (it measured 15.2 ms against 18.5 ms with 79%
   of solid indices hidden, and was dropped: the same result as the Adreno 710).
+- That run (1.0.89, Mali-G57 MC2) answered both trials on the same still view of 275 sections
+  and 589 draw calls: flat draws 17.3 ms against 16.4 ms with a call a section — dropped; indirect
+  multi-draws with occlusion culling 20.7 ms against 16.5 ms with 39% of the solid indices hidden
+  — dropped again. Neither draw-call change is what the frame's 16.4 ms is made of, so the next
+  render change has to come from the passes themselves. `trial_pass_costs` logs that once a run:
+  after both draw trials answered, on a view that held still for 2 s, it times Horizon's own
+  passes for 60 frames and writes their medians plus the frame, CPU and GPU times in one log
+  line. The pass timers are on for that window only (`Renderer::set_pass_timing`), and nothing
+  that is drawn changes.
 
 ## Ported after the shader-pack removal (2026-11-24)
 

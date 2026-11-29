@@ -2545,6 +2545,16 @@ struct Game<'a> {
     flat_trial_done: bool,
     flat_trial_sum: f32,
     flat_trial_frames: u32,
+    /// Whether the indirect multi-draw trial has answered (or had nothing to try).
+    draws_trial_done: bool,
+    /// The one per-pass GPU breakdown a run logs on Android (`trial_pass_costs`): when it may
+    /// start, the section count and time the view last held still, and its frames.
+    pass_trial_at: Option<Instant>,
+    pass_trial_settle: Option<(usize, Instant)>,
+    pass_trial_frames: u32,
+    /// Whether the pass timers are on for the trial's window (a frame of its own reads them).
+    pass_trial_on: bool,
+    pass_trial_done: bool,
     started: Instant,
     /// `SpectatorGui`: the menu a spectator opens with the hotbar keys.
     spectator_gui: horizon_client::spectator_menu::SpectatorGui,
@@ -16185,7 +16195,10 @@ impl Game<'_> {
         let result = match self.renderer.as_mut() {
             Some(renderer) => {
                 renderer.set_pass_timing(
-                    self.debug || self.gpu_passes || crate::performance::gpu_profile(),
+                    self.debug
+                        || self.gpu_passes
+                        || self.pass_trial_on
+                        || crate::performance::gpu_profile(),
                 );
                 horizon_client::spans::time("renderer", || renderer.render(&frame))
             }
@@ -18614,6 +18627,7 @@ impl Game<'_> {
                     }
                     self.trial_flat_draws();
                     self.trial_gpu_culling();
+                    self.trial_pass_costs();
                     if let Some(sample) = diagnostic_sample {
                         let context = self.diagnostic_context();
                         crate::performance::submit(sample, context);
@@ -19067,6 +19081,12 @@ impl<'a> Game<'a> {
             flat_trial_done: false,
             flat_trial_sum: 0.0,
             flat_trial_frames: 0,
+            draws_trial_done: false,
+            pass_trial_at: None,
+            pass_trial_settle: None,
+            pass_trial_frames: 0,
+            pass_trial_on: false,
+            pass_trial_done: false,
             health_hud: hud_layout::HealthHud::default(),
             started: now,
             spectator_gui: Default::default(),
@@ -23397,11 +23417,13 @@ impl Game<'_> {
             return;
         };
         if !renderer.cull_available() {
+            self.draws_trial_done = true;
             return;
         }
         if self.draws_trial_started.is_none() {
             // Already indirect (another run's choice): nothing to trial.
             if renderer.multi_draw {
+                self.draws_trial_done = true;
                 return;
             }
             let at = *self
@@ -23457,8 +23479,77 @@ impl Game<'_> {
             hidden * 100.0,
         );
         // Once a run: the trial's answer stands until the next start.
+        self.draws_trial_done = true;
         self.draws_trial_started = Some(now + Duration::from_secs(86_400));
         self.draws_trial_at = Some(now + Duration::from_secs(86_400));
+    }
+
+    /// Android: a settled frame's GPU time split over Horizon's own passes, logged once a run.
+    /// Flat draws and occlusion culling have each been measured on the phone and dropped
+    /// (`FPS_PLAN.md`), so the next render change is whichever pass owns the frame's time; the
+    /// F3 overlay shows that on a desk, and this line puts it in a phone's diagnostics. Nothing
+    /// that is drawn changes: the pass timers are on for the window and off after it.
+    fn trial_pass_costs(&mut self) {
+        // Frames the window is timed over (a second at 60 fps).
+        const PASS_TRIAL_WINDOW: u32 = 60;
+        if !cfg!(target_os = "android") || self.pass_trial_done {
+            return;
+        }
+        let now = Instant::now();
+        let Some(renderer) = self.renderer.as_mut() else {
+            // A world left mid-window: the next one starts untimed.
+            self.pass_trial_on = false;
+            return;
+        };
+        // Both draw trials answer first: each changes what a frame draws.
+        if !self.flat_trial_done || !self.draws_trial_done {
+            return;
+        }
+        let at = *self
+            .pass_trial_at
+            .get_or_insert(now + Duration::from_secs(5));
+        if now < at {
+            return;
+        }
+        // A window of another view would mix passes that never ran together.
+        let (sections, steady) = (renderer.drawn_sections, self.pass_trial_settle);
+        let steady = match steady {
+            Some((seen, since)) if seen.abs_diff(sections) * 10 <= seen.max(sections) => {
+                now.duration_since(since) >= Duration::from_secs(2)
+            }
+            _ => {
+                self.pass_trial_settle = Some((sections, now));
+                false
+            }
+        };
+        if !steady {
+            self.pass_trial_frames = 0;
+            return;
+        }
+        self.pass_trial_on = true;
+        self.pass_trial_frames += 1;
+        if self.pass_trial_frames < PASS_TRIAL_WINDOW {
+            return;
+        }
+        self.pass_trial_on = false;
+        self.pass_trial_done = true;
+        let passes = renderer.own_pass_times();
+        let total: f32 = passes.iter().map(|(_, ms)| *ms).sum();
+        let parts: Vec<String> = passes
+            .iter()
+            .map(|(name, ms)| format!("{name} {ms:.2}"))
+            .collect();
+        let (frame_ms, cpu_ms, gpu_ms) = self.frame_graph.last().unwrap_or_default();
+        log::info!(
+            "Horizon renderer: a settled frame's GPU time by pass (median ms of \
+             {PASS_TRIAL_WINDOW} frames): {} = {total:.2}; frame {frame_ms:.1} ms, cpu \
+             {cpu_ms:.1} ms, gpu {gpu_ms:.1} ms ({sections} sections in view)",
+            if parts.is_empty() {
+                "no pass timer on this device".to_string()
+            } else {
+                parts.join(", ")
+            },
+        );
     }
 
     fn platform_frame_hint(&self, _rendered: bool, _cpu: Duration) {
