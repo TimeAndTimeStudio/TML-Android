@@ -1,6 +1,6 @@
 # Plan: frame rate while flying and while a world loads
 
-Status: in progress. P0 landed; P1 item 4 (upload share of a frame) and the `requeue` rate limit landed. The phone's overlay then answered section 7: 13–25 ms of GPU time against 5–6 ms of CPU. P2's flat-draws trial landed to make the phone measure the render side itself; what it logs decides the next render change.
+Status: in progress. P0 landed; P1 item 4 (upload share of a frame) and the `requeue` rate limit landed. The phone's overlay then answered section 7: 13–25 ms of GPU time against 5–6 ms of CPU. P2's flat-draws trial landed to make the phone measure the render side itself, and it has now answered: on a Mali-G57 MC2 neither flat section draws (17.3 ms against 16.4 ms) nor indirect multi-draws with occlusion culling (20.7 ms against 16.5 ms, 39% of indices hidden) pay for themselves. The frame is pass-bound, so P2 item 10 makes the next run log what each of Horizon's own passes costs.
 
 ## 1. The problem
 
@@ -137,6 +137,18 @@ Also landed with P1: `requeue` ranks the generation queue at most every 250 ms
    samples on a view that holds still, and to give up on the per-section draws after 60 s
    without a comparison. That run also re-measured indirect multi-draws on Mali:
    15.2 ms against 18.5 ms with 79% of solid indices hidden — dropped again.
+   Its second phone run (1.0.89) reported both: flat 17.3 ms against 16.4 ms with a call a
+   section over 60 frames of a still view (275 sections, 589 draw calls) — **dropped**; indirect
+   multi-draws with occlusion culling 20.7 ms against 16.5 ms with 39% of the solid indices
+   hidden — **dropped**. Draw-call overhead is therefore not what the frame spends its 16.4 ms
+   on, and the same run shows the phone sitting exactly at the 60 Hz edge, which is why flying
+   drops below it.
+10. What a pass costs (landed with 1.0.90): `trial_pass_costs` (`game.rs`) waits for both draw
+    trials to answer, lets the view hold still for 2 s, then times Horizon's own passes for 60
+    frames (`own_pass_times`, the F3 overlay's "Horizon GPU" lines) and logs one line:
+    `a settled frame's GPU time by pass (median ms of 60 frames): World 12.3, ... = 16.4;
+    frame 17.1 ms, cpu 6.2 ms, gpu 16.4 ms (275 sections in view)`. The largest term names the
+    next change; nothing that is drawn changes, and the timers are off outside that window.
 
 ### P3 — explicitly not in this plan
 
