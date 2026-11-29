@@ -339,6 +339,19 @@ common ancestor to merge from. Stable upstream changes that matter to phones are
   screen), and it gives up after 90 s of a moving view so the other trials still run. A rebuilt
   world target also logs its size and scale (`the world draws at 800x360 (50% of the window's
   1600x720)`), so a run's log shows the resolution scale that was actually in force.
+- The 1.0.92 run (same Mali-G57 MC2, 1600x720, view distance 8, scale 50%) answered both: the log
+  carries `the world draws at 800x360 (50% of the window's 1600x720)` — the slider really changes
+  the size the world is drawn at — and `World 8.41, Post 0.67, Hand 1.08, Screen effects 0.91,
+  HUD 0.41, Animated sprites 0.12 = 11.60; frame 13.3 ms, cpu 5.7 ms, gpu 12.1 ms (240 sections in
+  view)` on a still view. Against 1.0.90's `World 19.07` of `24.66` ms and a 33.6 ms frame, the
+  terrain pass more than halved and the frame now sits under 16.6 ms while standing still. A
+  quarter of the pixels saved two thirds of the `World` time, so what is left is mostly the
+  per-section cost (240 sections, 492 draw calls) rather than filling: `World` is 8.4 ms of a
+  288k-pixel target. Flat section draws measured equal (11.7 against 11.7 ms over 60 frames) and
+  were kept; the indirect multi-draw / occlusion trial starts after that and had not run when the
+  session ended. The pass line now also names the draw calls, whether the frame was flat, and the
+  size the world was drawn at, so the next run's numbers can be read against the draws that made
+  them.
 
 ## Ported after the shader-pack removal (2026-11-24)
 

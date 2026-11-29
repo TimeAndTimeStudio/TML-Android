@@ -23561,14 +23561,29 @@ impl Game<'_> {
             .map(|(name, ms)| format!("{name} {ms:.2}"))
             .collect();
         let (frame_ms, cpu_ms, gpu_ms) = self.frame_graph.last().unwrap_or_default();
+        // What the frame drew, so the numbers can be read against the draws they came from: a
+        // pass's time means something else flat than a call a section, and at another size.
+        let draws = renderer.section_draw_calls;
+        let flat = renderer.flat_draws();
+        let drawn = renderer
+            .world_drawn_size()
+            .map_or("the window's size".to_string(), |[w, h]| {
+                format!("drawn at {w}x{h}")
+            });
         log::info!(
             "Horizon renderer: a settled frame's GPU time by pass (median ms of \
              {PASS_TRIAL_WINDOW} frames): {} = {total:.2}; frame {frame_ms:.1} ms, cpu \
-             {cpu_ms:.1} ms, gpu {gpu_ms:.1} ms ({sections} sections in view)",
+             {cpu_ms:.1} ms, gpu {gpu_ms:.1} ms ({sections} sections in view, {draws} draw calls, \
+             {}, {drawn})",
             if parts.is_empty() {
                 "no pass timer on this device".to_string()
             } else {
                 parts.join(", ")
+            },
+            if flat {
+                "flat draws"
+            } else {
+                "a call a section"
             },
         );
     }
