@@ -2529,11 +2529,15 @@ struct Game<'a> {
     /// The HUD's vertex buffer, kept from the last frame (`HudBatch::new_with`): the HUD is
     /// rebuilt every frame, and a fresh vector would grow back to the same size each time.
     hud_reuse: horizon_client::hud::HudReuse,
-    /// The trial of indirect multi-draws with occlusion culling on Android: when to start it,
-    /// the frame time before it, and when it began (`trial_gpu_culling`).
+    /// The trial of indirect multi-draws with occlusion culling on Android: when to start it (or
+    /// give up), the section count and time the view last held still, the frame time before it,
+    /// when it began, and the frames of the window being timed (`trial_gpu_culling`).
     draws_trial_at: Option<Instant>,
+    draws_trial_settle: Option<(usize, Instant)>,
     draws_trial_baseline: f32,
     draws_trial_started: Option<Instant>,
+    draws_trial_sum: f32,
+    draws_trial_frames: u32,
     /// The trial of flat section draws on Android, where frames without a shader pack
     /// otherwise keep a call a section: when it may start, the section count and time the view
     /// last held still, the frame time before flat was switched on, whether it is on, whether
@@ -19075,8 +19079,11 @@ impl<'a> Game<'a> {
             glowing_vertices: Default::default(),
             hud_reuse: Default::default(),
             draws_trial_at: None,
+            draws_trial_settle: None,
             draws_trial_baseline: 0.0,
             draws_trial_started: None,
+            draws_trial_sum: 0.0,
+            draws_trial_frames: 0,
             flat_trial_at: None,
             flat_trial_settle: None,
             flat_trial_baseline: 0.0,
@@ -23407,12 +23414,17 @@ impl Game<'_> {
     }
     /// Android: indirect multi-draws are off on the platform's default (they measured slower on
     /// an Adreno 710), and with them occlusion culling never runs. Once the world has warmed
-    /// up, the pair is tried and kept unless the frame time clearly gets worse or it hides
-    /// almost nothing (the spirit of upstream's GPU Culling Auto): the log says which way it
-    /// went. This is the only place the choice is made, so a phone always ends up with the
-    /// fastest of the two on its own GPU.
+    /// up, the pair is tried and the frame time before is compared with the frame time after,
+    /// both timed the same way over the same still view (`DRAWS_TRIAL_WINDOW` frames each); it
+    /// is kept unless it clearly costs more or hides almost nothing (the spirit of upstream's
+    /// GPU Culling Auto). The log says which way it went, and this is the only place the choice
+    /// is made, so a phone always ends up with the fastest of the two on its own GPU.
     fn trial_gpu_culling(&mut self) {
-        if !cfg!(target_os = "android") {
+        // Frames a window is timed over (a second at 60 fps), and how long a view that keeps
+        // moving is waited for before the pair is left off.
+        const DRAWS_TRIAL_WINDOW: u32 = 60;
+        const DRAWS_TRIAL_GIVE_UP: Duration = Duration::from_secs(60);
+        if !cfg!(target_os = "android") || self.draws_trial_done {
             return;
         }
         // Flat is measured alone first (`trial_flat_draws`), or both trials would judge a
@@ -23428,56 +23440,100 @@ impl Game<'_> {
             self.draws_trial_done = true;
             return;
         }
-        if self.draws_trial_started.is_none() {
-            // Already indirect (another run's choice): nothing to trial.
-            if renderer.multi_draw {
-                self.draws_trial_done = true;
-                return;
-            }
-            let at = *self
-                .draws_trial_at
-                .get_or_insert(now + Duration::from_secs(25));
-            if now < at {
-                return;
-            }
+        // Already indirect (another run's choice, or an A/B check): nothing to trial. Only
+        // before this trial begins, since turning it on is what sets `multi_draw` here.
+        if self.draws_trial_started.is_none() && renderer.multi_draw {
+            self.draws_trial_done = true;
+            return;
         }
-        let Some(summary) = self.frame_graph.summary() else {
+        // The world has to warm up first; from then on the trial needs a still view to compare.
+        let earliest = *self
+            .draws_trial_at
+            .get_or_insert(now + Duration::from_secs(25));
+        if now < earliest {
+            return;
+        }
+        if now.duration_since(earliest) > DRAWS_TRIAL_GIVE_UP {
+            if self.draws_trial_started.take().is_some() {
+                renderer.set_indirect_draws(false);
+            }
+            log::info!(
+                "Horizon renderer: gave up on indirect multi-draws (the view kept changing); \
+                 sections are drawn directly"
+            );
+            self.draws_trial_done = true;
+            return;
+        }
+        // A window of another view does not compare with the one before it: the section count is
+        // what moved while this trial ran last, and it left a baseline measured on fewer
+        // sections keeping a pair that drew more passes for the same frame.
+        let (sections, steady) = (renderer.drawn_sections, self.draws_trial_settle);
+        let steady = match steady {
+            Some((seen, since)) if seen.abs_diff(sections) * 10 <= seen.max(sections) => {
+                now.duration_since(since) >= Duration::from_secs(2)
+            }
+            _ => {
+                self.draws_trial_settle = Some((sections, now));
+                false
+            }
+        };
+        if !steady {
+            self.draws_trial_sum = 0.0;
+            self.draws_trial_frames = 0;
+            if self.draws_trial_started.take().is_some() {
+                renderer.set_indirect_draws(false);
+                log::info!(
+                    "Horizon renderer: the view moved during the indirect multi-draw trial \
+                     ({sections} sections in view); measuring again"
+                );
+            }
+            return;
+        }
+        // A title screen's frame is not a world's.
+        if sections == 0 {
+            return;
+        }
+        // One frame of the window being timed (`trial_flat_draws`'s measure, so the two windows
+        // and the flat trial's can be read against each other): the GPU's own time where the
+        // timer has an answer, the frame's otherwise (the phone is GPU-bound either way).
+        let Some((frame_ms, _, gpu_ms)) = self.frame_graph.last() else {
             return;
         };
-        let ms = if summary.gpu_ms > 0.0 {
-            summary.gpu_ms
-        } else {
-            summary.frame_ms
-        };
-        let Some(started) = self.draws_trial_started else {
-            if ms <= 0.0 {
-                return;
-            }
-            self.draws_trial_baseline = ms;
+        let ms = if gpu_ms > 0.0 { gpu_ms } else { frame_ms };
+        if ms <= 0.0 {
+            return;
+        }
+        self.draws_trial_sum += ms;
+        self.draws_trial_frames += 1;
+        if self.draws_trial_frames < DRAWS_TRIAL_WINDOW {
+            return;
+        }
+        let mean = self.draws_trial_sum / self.draws_trial_frames as f32;
+        self.draws_trial_sum = 0.0;
+        self.draws_trial_frames = 0;
+        let Some(started) = self.draws_trial_started.take() else {
+            self.draws_trial_baseline = mean;
             self.draws_trial_started = Some(now);
             renderer.set_indirect_draws(true);
             log::info!(
-                "Horizon renderer: trying indirect multi-draws with occlusion culling ({ms:.1} ms \
-                 a frame before)"
+                "Horizon renderer: trying indirect multi-draws with occlusion culling ({mean:.1} \
+                 ms a frame over {DRAWS_TRIAL_WINDOW} frames, {sections} sections in view)"
             );
             return;
         };
-        if now.duration_since(started) < Duration::from_secs(10) {
-            return;
-        }
         // Keep it only when the frame time actually held. Android's baseline is a call a section,
         // which `indirect_draws_wanted` measured faster than indirect multi-draws on Adreno, so
         // the pair has to earn its keep; a share of hidden indices is not enough, because the
         // read-back test and the second pass cost GPU time of their own that a phone's tiled GPU
         // pays badly.
         let hidden = renderer.occlusion_stats().map_or(0.0, |(_, share)| share);
-        let keep = ms <= self.draws_trial_baseline * 1.02;
+        let keep = mean <= self.draws_trial_baseline * 1.02;
         if !keep {
             renderer.set_indirect_draws(false);
         }
         log::info!(
-            "Horizon renderer: {} ({:.1} ms a frame before, {ms:.1} ms in the trial, {:.0}% of \
-             solid indices hidden)",
+            "Horizon renderer: {} ({:.1} ms a frame before, {mean:.1} ms in the trial, {:.0}% of \
+             solid indices hidden, {sections} sections in view, {:.1} s)",
             if keep {
                 "kept indirect multi-draws with occlusion culling"
             } else {
@@ -23485,6 +23541,7 @@ impl Game<'_> {
             },
             self.draws_trial_baseline,
             hidden * 100.0,
+            now.duration_since(started).as_secs_f32(),
         );
         // Once a run: the trial's answer stands until the next start.
         self.draws_trial_done = true;
@@ -23580,6 +23637,10 @@ impl Game<'_> {
             .map(|(name, ms)| format!("{name} {ms:.2}"))
             .collect();
         let (frame_ms, cpu_ms, gpu_ms) = self.frame_graph.last().unwrap_or_default();
+        // The frame's GPU time the pass medians cannot account for: the copies a frame records
+        // outside any pass (staging belts, section mesh copies, query resolves). Named here
+        // because a term no pass owns is the one a render change cannot target by guesswork.
+        let outside = (gpu_ms - total).max(0.0);
         // What the frame drew, so the numbers can be read against the draws they came from: a
         // pass's time means something else flat than a call a section, and at another size.
         let draws = renderer.section_draw_calls;
@@ -23591,9 +23652,9 @@ impl Game<'_> {
             });
         log::info!(
             "Horizon renderer: a settled frame's GPU time by pass (median ms of \
-             {PASS_TRIAL_WINDOW} frames{}): {} = {total:.2}; frame {frame_ms:.1} ms, cpu \
-             {cpu_ms:.1} ms, gpu {gpu_ms:.1} ms ({sections} sections in view, {draws} draw calls, \
-             {}, {drawn})",
+             {PASS_TRIAL_WINDOW} frames{}): {} = {total:.2} ({outside:.1} ms outside the \
+             passes); frame {frame_ms:.1} ms, cpu {cpu_ms:.1} ms, gpu {gpu_ms:.1} ms ({sections} \
+             sections in view, {draws} draw calls, {}, {drawn})",
             // The second window is the frame the run draws from then on.
             if self.pass_trial_round > 0 {
                 ", after the draw trials"

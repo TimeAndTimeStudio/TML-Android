@@ -371,6 +371,28 @@ common ancestor to merge from. Stable upstream changes that matter to phones are
   The first window is measured on the draws a run starts with, the second on the draws it keeps,
   so `World` can be read against the flat path the phone now actually uses and the 4.9 ms gap
   can be attacked from numbers rather than guesses.
+- The 1.0.94 run (same Mali-G57 MC2, 1600x720, scale 50%) carried both windows, and the trial
+  that decided the draws disagrees with both. Before the trials: `World 4.62, Post 0.82, Hand
+  1.19, Screen effects 1.01, HUD 0.50, Animated sprites 0.06 = 8.20; frame 14.8 ms, cpu 4.7 ms,
+  gpu 14.4 ms (317 sections in view, 471 draw calls, a call a section, drawn at 800x360)`; flat
+  then measured 10.6 ms against 10.9 ms and was dropped, correctly. The indirect multi-draw
+  trial took its baseline from `FrameGraph::summary` (a 160-frame average) at 17.4 ms — 64%
+  above the 10.6 ms the flat trial had just measured on the *same* per-section draws — and kept
+  the pair at 14.7 ms, while the view had grown from 317 to 333 sections. After it the second
+  window read `World 7.92, Occlusion test 0.82, World after culling 0.52, Post 1.06, Hand 1.45,
+  HUD 0.60, Animated sprites 0.17 = 12.54; frame 14.4 ms, cpu 5.0 ms, gpu 14.8 ms (333 sections
+  in view, 14 draw calls)`: 4.3 ms more in passes than before the trials, the same GPU frame.
+  The frame never got faster; a moved view and a second measure made the trial think it did.
+- 1.0.95 fixes that trial and changes nothing that is drawn. The indirect multi-draw trial now
+  times its own two 60-frame windows the way the flat trial does (the GPU's own time where the
+  timer has an answer), restarts a window whose section count moves by a tenth, waits 2 s for
+  the view to hold still, and gives up after 60 s (back to per-section draws) instead of
+  comparing a snapshot taken before the trial with one taken after. "Within 2%" now means the
+  same view timed the same way, which is what it was meant to mean; a phone that keeps the pair
+  has to show it on its own frame. The pass line also names the frame time no pass timer owns —
+  `= 8.20 (6.2 ms outside the passes)` in this run, 2.3 ms after the trials — which is where the
+  copies a frame records outside any pass live (staging belts, section mesh copies, query
+  resolves) and the only term left that no pass name can explain.
 
 ## Ported after the shader-pack removal (2026-11-24)
 

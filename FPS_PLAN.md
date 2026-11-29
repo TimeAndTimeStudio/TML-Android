@@ -161,7 +161,14 @@ Also landed with P1: `requeue` ranks the generation queue at most every 250 ms
     taken a second time (`... (median ms of 60 frames, after the draw trials)`) once both draw
     trials have answered, so the split describes the draws a run ends up with. That run also
     left 4.9 ms of a 13.2 ms GPU frame in no pass timer (8.30 ms of passes), the largest term
-    still unnamed.
+    still unnamed. Since 1.0.95 the line names it (`= 8.20 (6.2 ms outside the passes)`): the
+    copies a frame records outside any pass live there, so the next change measures those
+    instead of a pass. The same run showed the indirect multi-draw trial deciding on two
+    different measures — a 17.4 ms baseline from `FrameGraph::summary` (160 frames) against a
+    14.7 ms trial — while the view grew 317 to 333 sections; it kept the pair and the pass sum
+    went 8.20 to 12.54 ms for the same 14.8 and 14.4 ms GPU frames. That trial now times two
+    60-frame windows on a still view with the flat trial's measure, like flat, so a keep needs
+    the same view to actually be faster, not a baseline taken while the world was still filling.
 
 ### P3 — explicitly not in this plan
 
