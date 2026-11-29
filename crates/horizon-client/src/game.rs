@@ -23303,6 +23303,10 @@ impl Game<'_> {
         if !cfg!(target_os = "android") || self.flat_trial_done {
             return;
         }
+        // The frame's pass breakdown is measured on an untouched frame first (`trial_pass_costs`).
+        if !self.pass_trial_done {
+            return;
+        }
         let now = Instant::now();
         let Some(renderer) = self.renderer.as_mut() else {
             return;
@@ -23489,9 +23493,15 @@ impl Game<'_> {
     /// (`FPS_PLAN.md`), so the next render change is whichever pass owns the frame's time; the
     /// F3 overlay shows that on a desk, and this line puts it in a phone's diagnostics. Nothing
     /// that is drawn changes: the pass timers are on for the window and off after it.
+    ///
+    /// It goes first (`trial_flat_draws` waits for it): a phone's session is short, and the two
+    /// draw trials below it each need a minute of still frames, so a run that ends early still
+    /// says where the frame's time went.
     fn trial_pass_costs(&mut self) {
         // Frames the window is timed over (a second at 60 fps).
         const PASS_TRIAL_WINDOW: u32 = 60;
+        // Frames a phone takes to find a still view, then gives up and lets the other trials run.
+        const PASS_TRIAL_GIVE_UP: Duration = Duration::from_secs(90);
         if !cfg!(target_os = "android") || self.pass_trial_done {
             return;
         }
@@ -23501,14 +23511,25 @@ impl Game<'_> {
             self.pass_trial_on = false;
             return;
         };
-        // Both draw trials answer first: each changes what a frame draws.
-        if !self.flat_trial_done || !self.draws_trial_done {
+        // The title screen draws no sections: its frame is not a world's.
+        if renderer.drawn_sections == 0 {
+            self.pass_trial_at = None;
+            self.pass_trial_settle = None;
+            self.pass_trial_frames = 0;
             return;
         }
         let at = *self
             .pass_trial_at
             .get_or_insert(now + Duration::from_secs(5));
         if now < at {
+            return;
+        }
+        if now.duration_since(at) > PASS_TRIAL_GIVE_UP {
+            log::info!(
+                "Horizon renderer: gave up on the frame's pass breakdown (the view kept changing)"
+            );
+            self.pass_trial_on = false;
+            self.pass_trial_done = true;
             return;
         }
         // A window of another view would mix passes that never ran together.

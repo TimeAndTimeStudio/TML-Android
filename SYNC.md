@@ -330,6 +330,15 @@ common ancestor to merge from. Stable upstream changes that matter to phones are
   steps, and a drag sets `horizon.resolution_scale`, mirrors it into the mobile settings and hands
   it to `Renderer::set_world_post` in the same frame, so the world's target is rebuilt at the new
   size at once. A vertical swipe over the card still scrolls the pane and changes nothing.
+- The 1.0.91 run (same Mali-G57 MC2) put the still view at 14.3 ms a frame on 356 sections,
+  against 24.8 ms of GPU time and a 33.6 ms frame in 1.0.90 — the size the world is drawn at is
+  the lever that moved, as expected. It carried no pass breakdown, though: `trial_pass_costs`
+  waited for both draw trials (a minute of still frames each), and the session ended before
+  that. The pass trial now runs first, so a short run still says where the frame's time went;
+  the two draw trials wait for its answer, it skips a frame that draws no sections (the title
+  screen), and it gives up after 90 s of a moving view so the other trials still run. A rebuilt
+  world target also logs its size and scale (`the world draws at 800x360 (50% of the window's
+  1600x720)`), so a run's log shows the resolution scale that was actually in force.
 
 ## Ported after the shader-pack removal (2026-11-24)
 
