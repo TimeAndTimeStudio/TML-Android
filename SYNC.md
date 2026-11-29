@@ -393,6 +393,23 @@ common ancestor to merge from. Stable upstream changes that matter to phones are
   `= 8.20 (6.2 ms outside the passes)` in this run, 2.3 ms after the trials — which is where the
   copies a frame records outside any pass live (staging belts, section mesh copies, query
   resolves) and the only term left that no pass name can explain.
+- 1.0.96 removes the trials and their logs — the last change before the stable release. The
+  measurements they were built for are in: flat flip-flopped on the Mali-G57 MC2 (17.3 against
+  16.4 ms dropped, 9.0 against 12.4 kept, 10.6 against 10.9 dropped — no stable answer on this
+  device), indirect multi-draws with occlusion culling lost every honest comparison (20.7
+  against 16.5 ms, 39 % of the solid indices hidden), and the pass windows plus the resolution
+  scale did the real work (`World` 19.07 -> 8.41 ms, frame 33.6 -> 13.3 ms at 50 %). What the
+  harness left behind was rendering toggled mid-run, GPU timers over 60-frame windows and a
+  logcat line whenever it fired — nothing a player reads, and not a stable way to ship. Gone:
+  `trial_flat_draws`, `trial_gpu_culling`, `trial_pass_costs` and their ~20 `Game` fields, the
+  every-20-s "sections and draw calls" line, `the world draws at ...` on a rebuilt world
+  target, and the renderer APIs only those trials used (`drew_flat` and its `flat_frame_drawn`
+  field, `flat_draws_triable`, `cull_available`, `occlusion_stats`, `world_drawn_size`,
+  `FrameGraph::last`). What stays: the platform's own draw path (a call a section on Mali,
+  indirect multi-draws where they measured faster), manual A/B (`horizon-ctl section-draws
+  flat|indirect|direct`, `HORIZON_FLAT_DRAWS`, `HORIZON_GPU_CULL`), the F3 overlay's per-pass
+  medians (`own_pass_times`, while the debug overlay or `gpu-passes on` is in force) and the
+  overlay's section and draw-call counters.
 
 ## Ported after the shader-pack removal (2026-11-24)
 

@@ -1286,12 +1286,6 @@ pub struct Renderer {
     /// and the draw calls the backend issued for them.
     pub section_draws: usize,
     pub section_draw_calls: usize,
-    /// Whether the last frame drew its sections flat (`flat_draws`: flat exists and is on,
-    /// while a frame may still keep a call a section below `flat::min_sections`).
-    flat_frame_drawn: bool,
-    /// When the next line of section and draw counts goes to the log: they say what occlusion
-    /// culling is worth on a device (`HORIZON_GPU_CULL=0` for the other side of the A/B).
-    stats_at: Instant,
     pub uploaded_bytes: u64,
     started: Instant,
     /// The next frame to write to a PNG path (control socket, F2, world icon).
@@ -4192,8 +4186,7 @@ impl Renderer {
                     cull::Cull::new(&device, config.format.remove_srgb_suffix(), depth_test);
                 cull.always = cull_env.as_deref() == Ok("all");
                 // Tiled GPUs: testing a few sections costs more than drawing them. A phone's
-                // render distance leaves a few hundred in view, so its threshold is low (the
-                // trial in `game.rs` keeps the pair only when the frame time holds).
+                // render distance leaves a few hundred in view, so its threshold is low.
                 if !cull.always {
                     cull.min_sections = if cfg!(target_os = "android") {
                         cull::PHONE_MIN_SECTIONS
@@ -4495,8 +4488,6 @@ impl Renderer {
             drawn_sections: 0,
             section_draws: 0,
             section_draw_calls: 0,
-            flat_frame_drawn: false,
-            stats_at: Instant::now() + std::time::Duration::from_secs(10),
             uploaded_bytes: 0,
             started: Instant::now(),
             screenshot: None,
@@ -4801,11 +4792,6 @@ impl Renderer {
     pub fn flat_draws(&self) -> bool {
         self.flat_on
     }
-    /// Whether the last frame's sections were drawn flat (`flat_draws` alone leaves out the
-    /// frames below the count `set_flat_draws_always` reaches).
-    pub fn drew_flat(&self) -> bool {
-        self.flat_frame_drawn
-    }
     /// Switches between flat and per-section draws, for A/B checks.
     pub fn set_flat_draws(&mut self, on: bool) -> Result<()> {
         if on && self.flat.is_none() {
@@ -4814,18 +4800,8 @@ impl Renderer {
         self.flat_on = on;
         Ok(())
     }
-    /// Whether flat section draws exist here but a frame without a shader pack never draws
-    /// them (the section count they need is out of reach): what the phone's trial may turn on
-    /// (`game.rs trial_flat_draws`).
-    pub fn flat_draws_triable(&self) -> bool {
-        self.flat_on
-            && self
-                .flat
-                .as_ref()
-                .is_some_and(|flat| flat.min_sections == usize::MAX)
-    }
     /// Draws a frame without a shader pack flat whatever the section count (`on`), or back to
-    /// the per-section draws, for the phone's trial and `section-draws flat`.
+    /// the per-section draws, for `section-draws flat`.
     pub fn set_flat_draws_always(&mut self, on: bool) {
         let Some(flat) = &mut self.flat else {
             return;
@@ -4858,30 +4834,12 @@ impl Renderer {
         self.multi_draw
     }
 
-    /// Whether the device can run occlusion culling at all (it draws through indirect
-    /// multi-draws, which are off on Android until a trial says otherwise: `game.rs`
-    /// `trial_gpu_culling`).
-    pub fn cull_available(&self) -> bool {
-        self.cull.is_some()
-    }
-
-    /// What occlusion culling's last read-back test hid: the boxes it drew and did not
-    /// see, and the share of the frame's solid indices those boxes kept out of the
-    /// passes (`game.rs trial_gpu_culling` keeps the pair when this pays).
-    pub fn occlusion_stats(&self) -> Option<([usize; 2], f32)> {
-        self.cull
-            .as_ref()
-            .filter(|_| self.cull_on)
-            .map(|cull| cull.hidden)
-    }
-
     pub fn set_indirect_draws(&mut self, on: bool) {
         self.multi_draw = on && self.indirect_capable;
     }
 
     /// Back to the platform's own choice of section draws: indirect multi-draws where they
-    /// measured faster, a call a section on Android. A pack taking over ends the trial that was
-    /// trying the other way (`game.rs trial_gpu_culling`).
+    /// measured faster, a call a section on Android.
     pub fn reset_indirect_draws(&mut self) {
         self.multi_draw = self.indirect_capable && indirect_draws_wanted();
     }
@@ -5972,11 +5930,6 @@ impl Renderer {
             .as_ref()
             .map(pack_timing::PassTiming::medians)
             .unwrap_or_default()
-    }
-    /// The size the world is drawn at (`None`: straight to the window), so the phone's pass
-    /// report says which resolution the numbers were taken at.
-    pub fn world_drawn_size(&self) -> Option<[u32; 2]> {
-        self.world_post.size()
     }
     /// Diagnostic distributions from the existing pass timers, without another profiler.
     pub fn diagnostic_pass_times(&self) -> serde_json::Value {
@@ -7138,42 +7091,6 @@ impl Renderer {
         } else {
             self.section_draws
         };
-        if now >= self.stats_at {
-            self.stats_at = now + std::time::Duration::from_secs(20);
-            let (drawn, casters, calls) = (
-                self.drawn_sections,
-                shadow_visible.len(),
-                self.section_draw_calls,
-            );
-            // The test runs through indirect multi-draws, or for a pack that asked for it
-            // (`HORIZON_PACK_CULL=1`, skipping sections between frames).
-            let testing = self.cull_on && (self.multi_draw || false);
-            match self
-                .cull
-                .as_ref()
-                .filter(|_| testing)
-                .map(|cull| cull.hidden)
-            {
-                // What the last test hid: the boxes it saw and did not, and the share of solid
-                // indices those boxes kept out of the passes.
-                Some(([hidden, seen], share)) if hidden + seen > 0 => log::info!(
-                    "Horizon renderer: {drawn} sections and {casters} shadow casters drawn with \
-                     {calls} draw calls; occlusion culling hid {hidden} of {} boxes, {:.0}% of \
-                     solid indices",
-                    hidden + seen,
-                    share * 100.0,
-                ),
-                Some(_) => log::info!(
-                    "Horizon renderer: {drawn} sections and {casters} shadow casters drawn with \
-                     {calls} draw calls; occlusion culling on (no test result back yet)",
-                ),
-                None => log::info!(
-                    "Horizon renderer: {drawn} sections and {casters} shadow casters drawn with \
-                     {calls} draw calls (occlusion culling {})",
-                    on_off(testing),
-                ),
-            }
-        }
 
         let debug_depth = frame.debug_lines.len() as u32;
         let debug_top = frame.debug_lines_on_top.len() as u32;
@@ -7664,7 +7581,6 @@ impl Renderer {
             }
             _ => false,
         };
-        self.flat_frame_drawn = flat_frame;
         if flat_frame {
             self.section_draw_calls = self.flat.as_ref().map_or(0, |f| f.shadow_calls[0]);
         } else if self.multi_draw && !self.draws.is_empty() {
