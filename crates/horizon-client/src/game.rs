@@ -2535,12 +2535,16 @@ struct Game<'a> {
     draws_trial_baseline: f32,
     draws_trial_started: Option<Instant>,
     /// The trial of flat section draws on Android, where frames without a shader pack
-    /// otherwise keep a call a section: when to start it, the frame time before it, when it
-    /// began, and whether its answer is in (`trial_flat_draws`).
+    /// otherwise keep a call a section: when it may start, the section count and time the view
+    /// last held still, the frame time before flat was switched on, whether it is on, whether
+    /// its answer is in, and the frames of the window being timed (`trial_flat_draws`).
     flat_trial_at: Option<Instant>,
+    flat_trial_settle: Option<(usize, Instant)>,
     flat_trial_baseline: f32,
     flat_trial_started: Option<Instant>,
     flat_trial_done: bool,
+    flat_trial_sum: f32,
+    flat_trial_frames: u32,
     started: Instant,
     /// `SpectatorGui`: the menu a spectator opens with the hotbar keys.
     spectator_gui: horizon_client::spectator_menu::SpectatorGui,
@@ -19057,9 +19061,12 @@ impl<'a> Game<'a> {
             draws_trial_baseline: 0.0,
             draws_trial_started: None,
             flat_trial_at: None,
+            flat_trial_settle: None,
             flat_trial_baseline: 0.0,
             flat_trial_started: None,
             flat_trial_done: false,
+            flat_trial_sum: 0.0,
+            flat_trial_frames: 0,
             health_hud: hud_layout::HealthHud::default(),
             started: now,
             spectator_gui: Default::default(),
@@ -23260,10 +23267,19 @@ impl Game<'_> {
     /// can read the arena from its vertex stage could draw the frame's sections as one index
     /// list (`flat`). Only Adreno's Vulkan was measured (46.05 ms of GPU time a frame against
     /// 22.30 ms flat on an Adreno 710), so the other phones keep a call a section until their
-    /// own says otherwise. Once the world has warmed up, flat is tried for ten seconds and kept
-    /// only when the frame time held: the log says which way it went, and a device that says no
-    /// is back on the per-section draws for the rest of the run.
+    /// own says otherwise.
+    ///
+    /// Two windows are timed, `FLAT_TRIAL_WINDOW` frames each: the first with a call a section,
+    /// the second flat, and both with the view holding still (a window whose section count moved
+    /// by a tenth is restarted). Flat stays only when the second window is within 2% of the
+    /// first: the copy and the index list cost GPU time of their own, so they have to pay for
+    /// themselves. The log says which way it went, and a device that says no, or whose view kept
+    /// moving, is back on the per-section draws.
     fn trial_flat_draws(&mut self) {
+        // Frames a window is timed over (three seconds at 20 fps).
+        const FLAT_TRIAL_WINDOW: u32 = 60;
+        // Frames a phone takes to compare, then gives up and keeps the per-section draws.
+        const FLAT_TRIAL_GIVE_UP: Duration = Duration::from_secs(60);
         if !cfg!(target_os = "android") || self.flat_trial_done {
             return;
         }
@@ -23271,58 +23287,92 @@ impl Game<'_> {
         let Some(renderer) = self.renderer.as_mut() else {
             return;
         };
-        if !renderer.flat_draws_triable() {
-            // Flat is off here, or a frame without a pack already draws flat (Adreno, Metal):
-            // there is nothing to compare.
+        // Before flat is on, only a device that keeps it for shader packs is tried: Adreno and
+        // Metal already draw frames flat, and the asset below is about the others. (`triable`
+        // turns false once flat is on, so it must not be asked again mid-trial.)
+        if self.flat_trial_started.is_none() && !renderer.flat_draws_triable() {
             self.flat_trial_done = true;
             return;
         }
-        if self.flat_trial_started.is_none() {
-            let at = *self
-                .flat_trial_at
-                .get_or_insert(now + Duration::from_secs(25));
-            if now < at {
-                return;
-            }
+        let earliest = *self
+            .flat_trial_at
+            .get_or_insert(now + Duration::from_secs(25));
+        if now < earliest {
+            return;
         }
-        let Some(summary) = self.frame_graph.summary() else {
+        if now.duration_since(earliest) > FLAT_TRIAL_GIVE_UP {
+            if self.flat_trial_started.take().is_some() {
+                renderer.set_flat_draws_always(false);
+            }
+            log::info!(
+                "Horizon renderer: gave up on flat section draws (the view kept changing); a \
+                 call a section"
+            );
+            self.flat_trial_done = true;
+            return;
+        }
+        // One frame of the window being timed: the GPU's own time where the timer has an
+        // answer, the frame's otherwise (the phone is GPU-bound either way).
+        let (sections, steady) = (renderer.drawn_sections, self.flat_trial_settle);
+        let steady = match steady {
+            Some((seen, since)) if seen.abs_diff(sections) * 10 <= seen.max(sections) => {
+                now.duration_since(since) >= Duration::from_secs(2)
+            }
+            _ => {
+                self.flat_trial_settle = Some((sections, now));
+                false
+            }
+        };
+        if !steady {
+            // A window of another world would not compare with the one before it.
+            self.flat_trial_sum = 0.0;
+            self.flat_trial_frames = 0;
+            if self.flat_trial_started.take().is_some() {
+                renderer.set_flat_draws_always(false);
+                log::info!(
+                    "Horizon renderer: the view moved during the flat trial ({sections} sections \
+                     in view); measuring again"
+                );
+            }
+            return;
+        }
+        let Some((frame_ms, _, gpu_ms)) = self.frame_graph.last() else {
             return;
         };
-        let ms = if summary.gpu_ms > 0.0 {
-            summary.gpu_ms
-        } else {
-            summary.frame_ms
-        };
-        let Some(started) = self.flat_trial_started else {
-            if ms <= 0.0 {
-                return;
-            }
-            self.flat_trial_baseline = ms;
+        let ms = if gpu_ms > 0.0 { gpu_ms } else { frame_ms };
+        self.flat_trial_sum += ms;
+        self.flat_trial_frames += 1;
+        if self.flat_trial_frames < FLAT_TRIAL_WINDOW {
+            return;
+        }
+        let mean = self.flat_trial_sum / self.flat_trial_frames as f32;
+        self.flat_trial_sum = 0.0;
+        self.flat_trial_frames = 0;
+        let Some(started) = self.flat_trial_started.take() else {
+            self.flat_trial_baseline = mean;
             self.flat_trial_started = Some(now);
             renderer.set_flat_draws_always(true);
             log::info!(
-                "Horizon renderer: trying flat section draws on this GPU ({ms:.1} ms a frame \
-                 before)"
+                "Horizon renderer: trying flat section draws on this GPU (a call a section \
+                 {mean:.1} ms a frame over {FLAT_TRIAL_WINDOW} frames, {sections} sections in \
+                 view)"
             );
             return;
         };
-        if now.duration_since(started) < Duration::from_secs(10) {
-            return;
-        }
-        // The copy and the index list cost GPU time of their own, so flat has to pay for them:
-        // the same bar the culling trial keeps its pair by.
-        let keep = ms <= self.flat_trial_baseline * 1.02;
+        let keep = mean <= self.flat_trial_baseline * 1.02;
         if !keep {
             renderer.set_flat_draws_always(false);
         }
         log::info!(
-            "Horizon renderer: {} ({:.1} ms a frame before, {ms:.1} ms in the trial)",
+            "Horizon renderer: {} ({:.1} ms a frame with a call a section, {mean:.1} ms flat over \
+             {FLAT_TRIAL_WINDOW} frames, {sections} sections in view, {:.1} s)",
             if keep {
                 "kept flat section draws"
             } else {
                 "dropped flat section draws; a call a section again"
             },
             self.flat_trial_baseline,
+            now.duration_since(started).as_secs_f32(),
         );
         // Once a run: the trial's answer stands until the next start.
         self.flat_trial_done = true;
@@ -23338,13 +23388,8 @@ impl Game<'_> {
             return;
         }
         // Flat is measured alone first (`trial_flat_draws`), or both trials would judge a
-        // frame the other one just changed.
-        if !self.flat_trial_done
-            && self
-                .renderer
-                .as_ref()
-                .is_some_and(|r| r.flat_draws_triable())
-        {
+        // frame the other one just changed. Its answer, or its giving up, comes first.
+        if !self.flat_trial_done {
             return;
         }
         let now = Instant::now();

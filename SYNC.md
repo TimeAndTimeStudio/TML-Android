@@ -298,6 +298,17 @@ common ancestor to merge from. Stable upstream changes that matter to phones are
   answer so the two never judge the same frame. `section-draws flat` lowers the bar too, so
   the A/B knob works on a phone (`set_flat_draws_always`); `HORIZON_FLAT_DRAWS=1` still forces
   it from `horizon-args.txt`.
+- The first run of that trial (a Mali-G57 MC2, vivo V2160) showed it could not report: turning
+  flat on lowers `min_sections` below `usize::MAX`, so `flat_draws_triable` was false on the
+  next frame, the early return marked the trial done, and flat stayed on with no verdict in the
+  log. Its baseline was also taken 25 s after the first frame while the world was still
+  loading (5 sections, then 331 once the view distance settled), so the two windows measured
+  different scenes. Both are fixed: the bar is checked only before flat is on, each window is
+  `60` frames of its own samples (`FrameGraph::last`), and a window whose visible section count
+  moves by a tenth restarts — a trial that never gets two still windows gives up after 60 s on
+  the per-section draws. The indirect-draws trial now waits for that answer rather than for the
+  `triable` bar, which had let it run mid-trial (it measured 15.2 ms against 18.5 ms with 79%
+  of solid indices hidden, and was dropped: the same result as the Adreno 710).
 
 ## Ported after the shader-pack removal (2026-11-24)
 

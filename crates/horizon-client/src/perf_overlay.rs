@@ -43,6 +43,11 @@ impl FrameGraph {
         }
         self.window.push_back(frame_ms);
     }
+    /// The newest frame's frame, CPU and GPU milliseconds (a caller that samples frame by frame,
+    /// like the phone's flat-draws trial, cannot use the windowed averages).
+    pub fn last(&self) -> Option<(f32, f32, f32)> {
+        self.frames.back().copied()
+    }
     pub fn summary(&self) -> Option<FrameSummary> {
         if self.frames.is_empty() {
             return None;
