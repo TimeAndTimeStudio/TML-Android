@@ -381,6 +381,14 @@ impl Post {
                 // New textures: no history yet.
                 self.taa_this_frame.jitter[2] = 1.0;
                 self.target = Some(target);
+                log::info!(
+                    "Horizon renderer: the world draws at {}x{} ({:.0}% of the window's {}x{})",
+                    size[0],
+                    size[1],
+                    self.effective_scale() * 100.0,
+                    window[0],
+                    window[1]
+                );
                 break;
             }
             drop(target);
