@@ -20973,7 +20973,6 @@ fn start_game<'a>(
         // pause or idle limit without focus. In memory only, never saved.
         game.settings.vsync = false;
         game.settings.max_fps = 260;
-        game.settings.inactivity_fps_limit = "minimized".into();
         game.options.no_pause = true;
     }
     game.apply_settings();
@@ -21493,6 +21492,16 @@ impl Loading {
             // No world is open yet: nothing to save.
             event_loop.exit();
             return;
+        }
+        // Android: the fetched files looked at once when the title comes up. A set that lost
+        // files (an uninstall keeps the marker in the TML folder, not the files) opens the
+        // setup to fetch them again — even when the prepared resources still load, which is
+        // how the title used to come up over a broken set with no repair ever offered.
+        if !self.setup.files_checked && self.failure.is_none() {
+            self.setup.files_checked = true;
+            if horizon_client::platform::registered() && crate::accounts::files_lost() {
+                self.failure = Some("The game files are not all there: download them again.".into());
+            }
         }
         if self.failure.is_some() {
             // Prepared resources handed in (Android's "Open with" or the picker): load again.

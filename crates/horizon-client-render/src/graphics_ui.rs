@@ -45,7 +45,7 @@ impl Page {
         match self {
             Page::General => "How far you see, the window and the HUD.",
             Page::Quality => "The sky and weather, lighting, textures and the image.",
-            Page::Performance => "Chunk loading, culling and power use.",
+            Page::Performance => "Chunk loading and culling.",
             Page::Advanced => "The performance overlay over the game.",
         }
     }
@@ -95,7 +95,6 @@ pub enum H {
     HdrPeak,
     HdrPaperWhite,
     HdrUiBrightness,
-    BatteryMode,
     ShadowCache,
     GraphicsApi,
     TranslucentBatching,
@@ -173,11 +172,6 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                             Opt::MaxFps,
                             None,
                             "Caps frames per second; a cap saves power and heat.",
-                        ),
-                        v(
-                            Opt::InactivityFps,
-                            None,
-                            "Lowers the frame rate when minimised, or idle too.",
                         ),
                         v(
                             Opt::Fov,
@@ -384,14 +378,6 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                             "Reuses statue geometry until its block state changes.",
                         ),
                     ],
-                ),
-                (
-                    "Power",
-                    vec![h(
-                        H::BatteryMode,
-                        None,
-                        "60 FPS cap (30 in menus or unfocused), half the workers: less power.",
-                    )],
                 ),
             ],
         ),
@@ -665,7 +651,6 @@ impl H {
             H::HdrKey => {
                 Text::translate("Shortcut: %s", &[crate::keybinds::display_name(&g.hdr_key)])
             }
-            H::BatteryMode => labelled("Battery Mode", on_off(g.battery)),
             H::ShadowCache => labelled("Shadow Cache", on_off(g.shadow_cache)),
             H::GraphicsApi => labelled("Graphics API", g.api.label()),
             // Greyed out where the device can't (`Item::blocked`): Off, as it is there,
@@ -781,7 +766,6 @@ impl H {
                 g.frame_generation = step(&FrameGeneration::ALL, g.frame_generation, back)
             }
             H::Hdr => g.hdr = !g.hdr,
-            H::BatteryMode => g.battery = !g.battery,
             H::ShadowCache => g.shadow_cache = !g.shadow_cache,
             H::GraphicsApi => g.api = step(GraphicsApi::choices(), g.api, back),
             H::TranslucentBatching => g.translucent_batching = !g.translucent_batching,
@@ -874,7 +858,6 @@ impl Item {
             Item::Horizon(H::AnimatedTextures) => g.animated_textures,
             Item::Horizon(H::DitherCutoutMips) => g.dither_cutout_mips,
             Item::Horizon(H::Hdr) => g.hdr,
-            Item::Horizon(H::BatteryMode) => g.battery,
             Item::Horizon(H::ShadowCache) => g.shadow_cache,
             Item::Horizon(H::TranslucentBatching) => g.translucent_batching,
             Item::Vanilla(Opt::ViewBobbing) => s.view_bobbing,
@@ -935,7 +918,6 @@ impl Item {
                     | H::PresentMode
                     | H::Workers
                     | H::FrameGeneration
-                    | H::BatteryMode
                     | H::ShadowCache
                     | H::GraphicsApi
             ) | Item::Vanilla(
@@ -945,7 +927,6 @@ impl Item {
                     | Opt::MaxFps
                     | Opt::Fov
                     | Opt::Gamma
-                    | Opt::InactivityFps
                     | Opt::ViewBobbing
                     | Opt::ChunkFade
                     | Opt::Vignette
@@ -1351,7 +1332,6 @@ impl GraphicsUi {
         s.gui_scale = b.gui_scale;
         s.vsync = b.vsync;
         s.max_fps = b.max_fps;
-        s.inactivity_fps_limit = b.inactivity_fps_limit.clone();
         s.fov = b.fov;
         s.view_bobbing = b.view_bobbing;
         s.attack_indicator = b.attack_indicator;

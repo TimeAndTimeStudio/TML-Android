@@ -97,7 +97,7 @@ The game still draws the minimap, for the native mod (`native_minimap` in `nativ
   unchanged, and the block still breaks and drops as usual. Client-only:
   nothing is sent (`game.rs`, `destroy_particles` and `crack_particle`).
 
-### Auto-reconnect (`autoReconnect`, default off)
+### Auto-reconnect (`autoReconnect`, default on)
 - On the "Connection lost" screen after a multiplayer connection drops, a
   countdown "Reconnecting in N s" with a Cancel button, then a new connection
   to the same address.

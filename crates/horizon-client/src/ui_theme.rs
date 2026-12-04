@@ -603,8 +603,9 @@ pub fn draw_boot_log(atlas: &HudAtlas, batch: &mut HudBatch, logs: &[String]) {
     }
     let mut ui = Ui::new(atlas, batch, (0.0, 0.0));
     let (size, line, pad) = (MICRO, MICRO * 1.5, 16.0);
-    let max_w = ui.w / 2.0;
-    let max_rows = (((ui.h - pad) / line) as usize).clamp(1, 24);
+    // Wrap at the full width, and keep as many rows as the screen holds.
+    let max_w = ui.w - pad * 2.0;
+    let max_rows = (((ui.h - pad) / line) as usize).max(1);
     let mut y = ui.h - pad - line;
     let mut drawn = 0;
     'lines: for text in logs.iter().rev() {
@@ -791,8 +792,8 @@ mod tests {
             .fold((f32::MAX, f32::MIN), |(a, b), x| (a.min(x), b.max(x)));
         assert!(min >= 4.0, "the line stays inside the left inset");
         assert!(
-            max - min <= batch.width / 2.0 + 1.0,
-            "a too wide line is cut to half the screen"
+            max - min <= batch.width - 30.0,
+            "a long line wraps at the full width, not half"
         );
 
         let mut batch = HudBatch::new([1280, 720]);

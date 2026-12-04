@@ -266,7 +266,6 @@ impl Opt {
             Opt::CutoutLeaves => "options.cutoutLeaves",
             Opt::ImprovedTransparency => "options.improvedTransparency",
             Opt::AttackIndicator => "options.attackIndicator",
-            Opt::InactivityFps => "options.inactivityFpsLimit",
             Opt::ChunkBuilder => "options.prioritizeChunkUpdates",
             Opt::MenuBlur => "options.accessibility.menu_background_blurriness",
             Opt::ToggleCrouch => "key.sneak",
@@ -425,13 +424,6 @@ impl Opt {
     /// OptionInstance's static or value-dependent tooltip translation.
     fn tooltip_key(self, s: &Settings) -> String {
         let key = match self {
-            Opt::InactivityFps => {
-                if s.inactivity_fps_limit == "minimized" {
-                    "options.inactivityFpsLimit.minimized"
-                } else {
-                    "options.inactivityFpsLimit.afk"
-                }
-            }
             Opt::ChunkBuilder => [
                 "options.prioritizeChunkUpdates.none",
                 "options.prioritizeChunkUpdates.byPlayer",
@@ -911,11 +903,6 @@ impl Opt {
                 "options.attack.crosshair",
                 "options.attack.hotbar",
             ][usize::from(s.attack_indicator.min(2))]),
-            Opt::InactivityFps => tr(if s.inactivity_fps_limit == "minimized" {
-                "options.inactivityFpsLimit.minimized"
-            } else {
-                "options.inactivityFpsLimit.afk"
-            }),
             Opt::ChunkBuilder => tr([
                 "options.prioritizeChunkUpdates.none",
                 "options.prioritizeChunkUpdates.byPlayer",
@@ -1260,13 +1247,6 @@ impl Opt {
             Opt::CutoutLeaves => s.cutout_leaves = !s.cutout_leaves,
             Opt::ImprovedTransparency => s.improved_transparency = !s.improved_transparency,
             Opt::AttackIndicator => s.attack_indicator = next(s.attack_indicator, 3),
-            Opt::InactivityFps => {
-                s.inactivity_fps_limit = if s.inactivity_fps_limit == "afk" {
-                    "minimized".into()
-                } else {
-                    "afk".into()
-                }
-            }
             Opt::ChunkBuilder => s.prioritize_chunk_updates = next(s.prioritize_chunk_updates, 3),
             Opt::ToggleCrouch => s.toggle_crouch = !s.toggle_crouch,
             Opt::ToggleSprint => s.toggle_sprint = !s.toggle_sprint,
@@ -3410,7 +3390,6 @@ impl OptionsUi {
                     &[
                         Opt::MaxFps,
                         Opt::Vsync,
-                        Opt::InactivityFps,
                         Opt::GuiScale,
                         Opt::Gamma,
                     ]
@@ -3419,7 +3398,6 @@ impl OptionsUi {
                     &[
                         Opt::MaxFps,
                         Opt::Vsync,
-                        Opt::InactivityFps,
                         Opt::GuiScale,
                         Opt::Fullscreen,
                         Opt::ExclusiveFullscreen,
@@ -7648,12 +7626,11 @@ mod tests {
         // VideoSettingsScreen.addOptions: the exclusive mode row, displayOptions, the preset,
         // qualityOptions, then the preferences.
         assert_eq!(
-            opts[..9],
+            opts[..8],
             [
                 Opt::ExclusiveMode,
                 Opt::MaxFps,
                 Opt::Vsync,
-                Opt::InactivityFps,
                 Opt::GuiScale,
                 Opt::Fullscreen,
                 Opt::ExclusiveFullscreen,
@@ -7813,15 +7790,6 @@ mod tests {
     #[test]
     fn option_tooltip_keys_follow_value_dependent_descriptions() {
         let mut s = Settings::default();
-        assert_eq!(
-            Opt::InactivityFps.tooltip_key(&s),
-            "options.inactivityFpsLimit.afk.tooltip"
-        );
-        s.inactivity_fps_limit = "minimized".into();
-        assert_eq!(
-            Opt::InactivityFps.tooltip_key(&s),
-            "options.inactivityFpsLimit.minimized.tooltip"
-        );
         for (value, name) in ["none", "byPlayer", "nearby"].iter().enumerate() {
             s.prioritize_chunk_updates = value as u8;
             assert_eq!(
@@ -7833,53 +7801,6 @@ mod tests {
             Opt::MenuBlur.tooltip_key(&s),
             "options.accessibility.menu_background_blurriness.tooltip"
         );
-    }
-
-    #[test]
-    #[ignore = "requires prepared language data in HORIZON_TEST_RESOURCES; run alone"]
-    fn classic_hover_draws_the_selected_options_wrapped_tooltip() {
-        let root = std::path::PathBuf::from(
-            std::env::var_os("HORIZON_TEST_RESOURCES").expect("HORIZON_TEST_RESOURCES"),
-        );
-        lang::set(lang::Language::load(&[&root], "en_us"));
-        let atlas = atlas();
-        let mut s = Settings::default();
-        let mut ui = OptionsUi::default();
-        ui.show(Page::Video);
-        for mode in ["afk", "minimized"] {
-            s.inactivity_fps_limit = mode.into();
-            let (widgets, _, _, _) = ui.layout(&s, 480.0, 480.0);
-            let option = widgets
-                .iter()
-                .find(|w| {
-                    matches!(
-                        w.kind,
-                        WKind::Button {
-                            act: Act::Cycle(Opt::InactivityFps),
-                            ..
-                        }
-                    )
-                })
-                .unwrap();
-            let cursor = (option.x + 1.0, option.y + 1.0);
-            let mut actual = HudBatch::new([480, 480]);
-            ui.draw(&s, &mut actual, &atlas, cursor);
-            let key = format!("options.inactivityFpsLimit.{mode}.tooltip");
-            assert!(lang::has(&key));
-            let mut expected = HudBatch::new([480, 480]);
-            ui::tooltip(
-                &mut expected,
-                &atlas,
-                &atlas.font.split(&tr(&key), 170.0),
-                cursor,
-            );
-            assert!(!expected.vertices.is_empty());
-            let tail = &actual.vertices[actual.vertices.len() - expected.vertices.len()..];
-            assert_eq!(
-                bytemuck::cast_slice::<_, u8>(tail),
-                bytemuck::cast_slice::<_, u8>(&expected.vertices)
-            );
-        }
     }
 
     #[test]

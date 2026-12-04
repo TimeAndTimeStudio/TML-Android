@@ -230,6 +230,40 @@ fn a_file_that_is_not_the_listed_one_is_refused() {
 }
 
 #[test]
+fn what_is_not_in_place_is_named_without_a_network_call() {
+    let f = fake();
+    let root = std::env::temp_dir().join(format!("starling-files-missing-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    // Nothing fetched yet: the pinned version JSON and the two jars are what is not there.
+    assert_eq!(
+        missing(&root, &f.pins, ALL),
+        vec![
+            root.join("versions/T/T.json"),
+            root.join("versions/T/T.jar"),
+            root.join("versions/T/T-server.jar"),
+        ]
+    );
+    assert_eq!(
+        f.hits.load(Ordering::Relaxed),
+        0,
+        "missing() fetches nothing"
+    );
+    download(&sources(&f), &f.pins, &root, ALL, &|_| {}, &|| false).unwrap();
+    assert_eq!(missing(&root, &f.pins, ALL), Vec::<PathBuf>::new());
+    // What a preparation fails on: a jar, a library and the objects an index lists, gone.
+    std::fs::remove_file(root.join("versions/T/T-server.jar")).unwrap();
+    std::fs::remove_file(root.join("libraries/a/a/1/a.jar")).unwrap();
+    std::fs::remove_dir_all(root.join("assets/objects")).unwrap();
+    let absent = missing(&root, &f.pins, ALL);
+    assert!(absent.contains(&root.join("versions/T/T-server.jar")));
+    assert!(absent.contains(&root.join("libraries/a/a/1/a.jar")));
+    assert!(absent.contains(&root.join("assets/objects")));
+    // A library another OS is for is not one the fetch lays down, so it is never asked for.
+    assert!(!absent.iter().any(|path| path.to_string_lossy().contains("/w/")));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
 fn starlings_pins_are_the_research_lock() {
     let pins = Pins::starling();
     assert_eq!(pins.version, "26.3");

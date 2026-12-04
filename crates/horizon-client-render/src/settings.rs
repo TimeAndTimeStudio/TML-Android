@@ -182,7 +182,6 @@ pub struct Settings {
     pub improved_transparency: bool,
     /// 0 off, 1 crosshair, 2 hotbar.
     pub attack_indicator: u8,
-    pub inactivity_fps_limit: String,
     /// The creative screen with the inventory and a crafting grid beside it, as Bedrock's.
     pub bedrock_inventory: bool,
     pub prioritize_chunk_updates: u8,
@@ -286,7 +285,6 @@ impl Default for Settings {
             cutout_leaves: true,
             improved_transparency: false,
             attack_indicator: 1,
-            inactivity_fps_limit: "afk".into(),
             bedrock_inventory: true,
             prioritize_chunk_updates: 0,
             menu_blur: 5,
@@ -501,7 +499,6 @@ impl Settings {
             cutout_leaves: f.bool("cutoutLeaves"),
             improved_transparency: f.bool("improvedTransparency"),
             attack_indicator: f.int("attackIndicator") as u8,
-            inactivity_fps_limit: f.name("inactivityFpsLimit"),
             // Saved by what turns it off, so a file from before it has it on.
             bedrock_inventory: !f.bool("javaCreativeInventory"),
             prioritize_chunk_updates: f.int("prioritizeChunkUpdates") as u8,
@@ -606,7 +603,6 @@ impl Settings {
         put_b(&mut f, "cutoutLeaves", self.cutout_leaves);
         put_b(&mut f, "improvedTransparency", self.improved_transparency);
         put_i(&mut f, "attackIndicator", i32::from(self.attack_indicator));
-        put_name(&mut f, "inactivityFpsLimit", &self.inactivity_fps_limit);
         put_b(&mut f, "javaCreativeInventory", !self.bedrock_inventory);
         put_i(
             &mut f,
@@ -832,7 +828,6 @@ pub enum Opt {
     CutoutLeaves,
     ImprovedTransparency,
     AttackIndicator,
-    InactivityFps,
     ChunkBuilder,
     MenuBlur,
     ToggleCrouch,
@@ -1014,7 +1009,6 @@ mod tests {
         assert_eq!(fresh.max_fps, 120);
         assert_eq!(fresh.max_fps, empty.max_fps);
         assert_eq!(fresh.vsync, empty.vsync);
-        assert_eq!(fresh.inactivity_fps_limit, empty.inactivity_fps_limit);
         assert_eq!(fresh.render_distance, empty.render_distance);
         assert_eq!(fresh.simulation_distance, empty.simulation_distance);
     }

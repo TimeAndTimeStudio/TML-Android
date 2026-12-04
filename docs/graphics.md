@@ -21,7 +21,7 @@ Every setting applies at once, except worker threads, the graphics API and trans
 
 | Page | Setting | Stored in |
 | --- | --- | --- |
-| General | render distance, simulation distance, brightness, GUI scale, fullscreen, VSync, max framerate, inactivity framerate, FOV, view bobbing, attack indicator, autosave indicator | `options.txt` (vanilla keys) |
+| General | render distance, simulation distance, brightness, GUI scale, fullscreen, VSync, max framerate, FOV, view bobbing, attack indicator, autosave indicator | `options.txt` (vanilla keys) |
 | | preset, LOD distance, far detail, BlueMap finding and radius (on servers, at the next join) | `horizon-graphics.txt` |
 | Quality | clouds, cloud distance, weather radius, particles, smooth lighting, biome blend, entity distance, entity shadows, vignette, chunk fade, mipmap levels, cutout leaves, improved transparency | `options.txt` |
 | | sky, fog, weather, animated textures, distant plant dither (`ditherCutoutMips`, off by default: cutouts from 64 texels up), resolution scale, anti-aliasing (FXAA or TAA), TAA upscaling, screenshot quality, frame generation | `horizon-graphics.txt` |

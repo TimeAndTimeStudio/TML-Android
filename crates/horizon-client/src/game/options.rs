@@ -674,14 +674,14 @@ impl Game<'_> {
         self.apply_ui_settings();
     }
     /// `FramerateLimitTracker.getFramerateLimit`: the Max Framerate option,
-    /// throttled when minimised, idle, or in a menu without a world.
+    /// throttled when minimised or in a menu without a world. Starling never
+    /// uses the AFK throttle: a phone player is either touching the screen or
+    /// the game is minimised, so only the minimise and menu limits apply.
     pub(super) fn framerate_limit(&self) -> i32 {
         let context = FrameContext {
-            inactivity: if self.settings.inactivity_fps_limit == "minimized" {
-                InactivityFpsLimit::Minimized
-            } else {
-                InactivityFpsLimit::Afk
-            },
+            inactivity: InactivityFpsLimit::Minimized,
+            now_ms: self.started.elapsed().as_millis() as i64,
+            latest_input_ms: self.last_input.duration_since(self.started).as_millis() as i64,
             iconified: self
                 .window
                 .as_ref()
@@ -692,23 +692,18 @@ impl Game<'_> {
                 .window
                 .as_ref()
                 .is_some_and(|w| matches!(w.fullscreen(), Some(Fullscreen::Exclusive(_)))),
-            now_ms: self.started.elapsed().as_millis() as i64,
-            latest_input_ms: self.last_input.duration_since(self.started).as_millis() as i64,
             has_level: self.title.is_none(),
             has_screen: self.title.is_some() || self.screen != super::Screen::Playing,
             has_overlay: false,
         };
         let limit = framerate_limit(self.settings.max_fps as i32, context);
-        let limit = self
-            .settings
-            .horizon
-            .battery_limit(limit, self.title.is_none(), self.focused);
-        // Starling: on a phone a menu over the world (pause, inventory, ...) draws at most 60
-        // frames a second. A paused game's menu draws its kept backdrop (`menu_blur_cache`) so
-        // cheaply that it ran at 300+ FPS, warming the phone for nothing.
+        // Starling: on a phone every screen (the title, menus, the chat, the pause menu over the
+        // world) draws at most 30 frames a second. A screen already redraws little (a paused
+        // game's menu keeps its blurred backdrop, `menu_blur_cache`), so 30 holds them just as
+        // smooth while halving the frames the phone draws, and with them the power.
         #[cfg(target_os = "android")]
         let limit = if context.has_screen {
-            limit.min(60)
+            limit.min(30)
         } else {
             limit
         };
