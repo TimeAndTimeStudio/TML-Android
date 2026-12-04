@@ -896,8 +896,8 @@ impl Game<'_> {
             }
         }
         self.touch.live = live;
-        // Fingers resting on the controls send no events: still input for the idle frame cap
-        // (Inactivity FPS Limit: AFK), as a held key would be.
+        // Fingers resting on the controls send no events: still activity for the idle-time
+        // diagnostic, as a held key would be.
         if self.touch.controls.touching() || self.touch.pointer.down() {
             self.last_input = now;
         }
@@ -931,9 +931,12 @@ impl Game<'_> {
         let context = self.text_context();
         if context != self.touch.context {
             self.touch.context = context;
+            // Chat comes up with the keyboard down — a tap on its line raises it
+            // (`keyboard_after_tap`) instead of every chat opening covering the screen.
+            // The other screens made for typing open it with them.
             self.touch.wanted = matches!(
                 context,
-                Some("chat" | "sign" | "book" | "command" | "mod" | "catalog")
+                Some("sign" | "book" | "command" | "mod" | "catalog")
             );
             // The finger that opened it lifts on the new screen: that is not a tap beside its field.
             if self.touch.wanted {
@@ -994,11 +997,12 @@ impl Game<'_> {
         let on = self.on_text_field();
         self.cursor = cursor;
         let wanted = match (context, on) {
-            // Its line, above the keyboard, keeps it; a tap on the rest puts it away, and with it
-            // away any tap brings it back.
+            // Its line — at the bottom with the keyboard down, above the keyboard when it is
+            // up — brings it up and keeps it; a tap on the rest puts it away. Opening chat
+            // lands no tap on the line, so no keyboard comes up with the screen.
             ("chat", _) => {
                 let lift = self.keyboard_height() as f32 / batch.scale;
-                !self.touch.wanted || gui.1 + lift >= batch.height - 16.0
+                gui.1 + lift >= batch.height - 16.0
             }
             (_, Some(on)) => on,
             // Its place isn't known: the tap that focused it opens it, then a tap goes either way.

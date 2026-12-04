@@ -174,7 +174,10 @@ impl Default for Extras {
             minimap_round: false,
             minimap_zoom: 1.0,
             minimap_rotate: false,
-            auto_reconnect: false,
+            // On by default: a phone's network drops for a moment (a tunnel, a hand-off
+            // between Wi-Fi and mobile data), and sitting on "Connection lost" until the
+            // player notices loses the session. Joining again after the backoff keeps it.
+            auto_reconnect: true,
             ui_sound_reserve: false,
             own_name_tag: false,
             hide_block_particles: false,
@@ -800,10 +803,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn everything_is_off_by_default_and_round_trips() {
+    fn only_auto_reconnect_is_on_by_default_and_everything_round_trips() {
         let d = Extras::default();
         assert!(!d.fullbright && !d.dynamic_lights);
-        assert!(!d.zoom && !d.fps && !d.keystrokes && !d.minimap && !d.auto_reconnect);
+        assert!(!d.zoom && !d.fps && !d.keystrokes && !d.minimap && d.auto_reconnect);
         assert!(!d.mouse_tweaks && !d.sort && !d.own_name_tag && !d.ui_sound_reserve);
         assert!(!d.hide_block_particles);
         assert!(!d.music_page && d.music_off.is_empty());

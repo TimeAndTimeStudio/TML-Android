@@ -407,6 +407,16 @@ impl Game<'_> {
                 ))
             }
             "static-cutout" => self.static_cutout_command(&words),
+            "solid-sdr" => {
+                let r = self.renderer.as_mut().ok_or("no renderer")?;
+                match words.get(1).copied() {
+                    None => {}
+                    Some("on") => r.set_solid_sdr(true),
+                    Some("off") => r.set_solid_sdr(false),
+                    Some(other) => return Err(format!("unknown solid sdr mode {other}").into()),
+                }
+                Ok(Some(json!({ "ok": true, "solid_sdr": r.solid_sdr_on() })))
+            }
             "section-cull" => {
                 let r = self.renderer.as_mut().ok_or("no renderer")?;
                 match words.get(1).copied() {

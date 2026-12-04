@@ -42,8 +42,8 @@ LABEL = "TML"
 # CI builds, signed with that repository's test key: the release key stays out of it.
 DEV_SUFFIX = ".dev"
 VARIANTS = {"dev": (DEV_SUFFIX, " Dev"), "preview": (".preview", " Preview")}
-VERSION_NAME = "1.0.96"
-VERSION_CODE = 111
+VERSION_NAME = "1.0.97"
+VERSION_CODE = 112
 MIN_SDK = 26  # AAudio (cpal)
 TARGET_SDK = 35
 PLATFORM = 36
@@ -181,10 +181,6 @@ def assets(out):
         for name in ["manifest.json", *sorted(manifest["classes"])]:
             kit.write(bundle / name, "exporters/" + name)
     zip_folder(HERE.parent / "lowbudget" / "pack", folder / "lowbudget.zip")
-    rp_dir = HERE.parent / "resourcepacks"
-    if rp_dir.exists():
-        for rp in rp_dir.glob("*.zip"):
-            shutil.copyfile(rp, folder / rp.name)
     return folder
 
 

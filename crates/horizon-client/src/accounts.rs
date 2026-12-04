@@ -207,11 +207,58 @@ pub fn files() -> Files {
     let mut s = shared();
     if !s.files_seen {
         s.files_seen = true;
-        if s.files == Files::Missing && files_root().join(FILES_DONE).exists() {
+        if s.files == Files::Missing && fetched_are_there() {
             s.files = Files::Ready;
         }
     }
     s.files.clone()
+}
+
+/// Whether what the fetch put in place is still all there. The marker alone is not the files:
+/// an uninstall takes the app's own files and leaves the marker in the TML folder, so the jars,
+/// libraries and assets the pinned version needs are looked at before the marker skips the
+/// download — a folder that lost files is fetched again, not prepared over and over.
+fn fetched_are_there() -> bool {
+    let root = files_root();
+    root.join(FILES_DONE).is_file()
+        && starling_account::files::missing(
+            &root,
+            &Pins::starling(),
+            Wanted {
+                server: true,
+                libraries: true,
+                assets: true,
+            },
+        )
+        .is_empty()
+}
+
+/// Look at the fetched files once when the title comes up: a fetch that once finished (its
+/// marker is in place) but whose files are no longer all there — an uninstall takes the app's
+/// own files and leaves the marker in the TML folder. True then, so the setup opens and the
+/// download repairs the set, instead of the game running on files that lost pieces.
+pub fn files_lost() -> bool {
+    if !files_root().join(FILES_DONE).is_file() || fetched_are_there() {
+        return false;
+    }
+    let mut s = shared();
+    s.files_seen = true;
+    s.files = Files::Missing;
+    log::warn!("Horizon: the fetched game files are not all there; fetching them again");
+    true
+}
+
+/// Look at the fetched files after a preparation failed: it may have found what the fetch lost
+/// while the marker still said the files were there. True when they are not all there — the
+/// download then runs to repair them, and the preparing starts again by itself.
+pub fn recheck_files() -> bool {
+    let mut s = shared();
+    if s.files != Files::Ready || fetched_are_there() {
+        return false;
+    }
+    log::warn!("Horizon: the fetched game files are not all there; fetching them again");
+    s.files = Files::Missing;
+    true
 }
 
 /// Saved profiles, including offline names; metadata only, never credentials.

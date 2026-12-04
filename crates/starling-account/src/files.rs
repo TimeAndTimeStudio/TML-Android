@@ -241,6 +241,101 @@ fn library_applies(library: &Value) -> bool {
     allowed
 }
 
+/// Every file [`download`] would fetch that is not in place — with no hashing of what is there
+/// (the download hashes each file as it goes): what a preparation needs before it runs. The
+/// marker that says the fetch finished is not the files: an uninstall takes the app's own files
+/// and leaves the marker in the TML folder, so the game looks here before the marker skips the
+/// download, and a folder that lost files is fetched again instead of a preparation failing on
+/// them over and over.
+pub fn missing(root: &Path, pins: &Pins, wanted: Wanted) -> Vec<PathBuf> {
+    let v = &pins.version;
+    let mut absent = Vec::new();
+    let version_dir = root.join("versions").join(v);
+    let manifest_path = version_dir.join(format!("{v}.json"));
+    let json: Option<Value> = match std::fs::read(&manifest_path) {
+        Ok(data) if pins.manifests.contains(&sha1_hex(&data)) => serde_json::from_slice(&data).ok(),
+        _ => None,
+    };
+    if json.is_none() {
+        // Without the pinned version JSON nothing else can be named, and the fetch reads it first.
+        absent.push(manifest_path);
+    }
+    let mut jars = vec![version_dir.join(format!("{v}.jar"))];
+    if wanted.server {
+        jars.push(version_dir.join(format!("{v}-server.jar")));
+    }
+    absent.extend(jars.into_iter().filter(|jar| !jar.is_file()));
+    let Some(json) = json else {
+        return absent;
+    };
+    if wanted.libraries {
+        for library in json["libraries"].as_array().into_iter().flatten() {
+            let artifact = &library["downloads"]["artifact"];
+            let (Some(path), Some(_url), Some(_sha1)) = (
+                artifact["path"].as_str(),
+                artifact["url"].as_str(),
+                artifact["sha1"].as_str(),
+            ) else {
+                continue;
+            };
+            if !library_applies(library) || path.contains("..") {
+                continue;
+            }
+            let file = root.join("libraries").join(path);
+            if !file.is_file() {
+                absent.push(file);
+            }
+        }
+    }
+    if wanted.assets {
+        let index = &json["assetIndex"];
+        let (Some(id), Some(sha1)) = (index["id"].as_str(), index["sha1"].as_str()) else {
+            return absent;
+        };
+        let index_path = root.join("assets/indexes").join(format!("{id}.json"));
+        let data = match std::fs::read(&index_path) {
+            Ok(data) if sha1_hex(&data) == sha1 => data,
+            _ => {
+                // The fetch reads the index first; without it the objects cannot be named.
+                absent.push(index_path);
+                return absent;
+            }
+        };
+        let listed = serde_json::from_slice::<Value>(&data).ok().and_then(|index| {
+            index["objects"].as_object().map(|objects| {
+                objects
+                    .values()
+                    .filter(|object| {
+                        object["hash"].as_str().is_some_and(|hash| {
+                            hash.len() == 40 && hash.bytes().all(|b| b.is_ascii_hexdigit())
+                        })
+                    })
+                    .count()
+            })
+        });
+        // Counted over the two-letter folders: a stat of each of the thousands of objects is
+        // what a check on every start cannot afford.
+        if !listed.is_some_and(|expected| objects_present(root, expected)) {
+            absent.push(root.join("assets/objects"));
+        }
+    }
+    absent
+}
+
+/// Whether at least `expected` asset objects are in `root`'s `assets/objects`.
+fn objects_present(root: &Path, expected: usize) -> bool {
+    let Ok(folders) = std::fs::read_dir(root.join("assets/objects")) else {
+        return false;
+    };
+    let mut present = 0;
+    for folder in folders.flatten() {
+        if folder.path().is_dir() {
+            present += std::fs::read_dir(folder.path()).map_or(0, |entries| entries.count());
+        }
+    }
+    present >= expected
+}
+
 /// Fetch the pinned version's files into `root`, in the official launcher's layout: what is
 /// there already with the right hash is kept, so an interrupted download resumes. The version
 /// JSON must be one Starling pins; every other file is checked against the hash it lists.

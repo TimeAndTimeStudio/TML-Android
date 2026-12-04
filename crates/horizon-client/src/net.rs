@@ -537,6 +537,12 @@ fn log_connecting(host: &str, port: u16) {
 /// that sends nothing for 30 s has frozen or dropped off the network.
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
 
+/// `ChannelOption.CONNECT_TIMEOUT_MILLIS` (30000): vanilla's wait for a
+/// server's TCP handshake. A phone's network (DNS over mobile data, a Wi-Fi
+/// hand-off mid-connect) can take far longer than a desktop's to open the
+/// socket, so a shorter wait here turns a slow join into "timed out".
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
+
 /// `ConnectScreen.startConnecting`: the socket to a server, with `read_timeout`
 /// ([`READ_TIMEOUT`]) on every read. The friends relay supplies a concrete
 /// endpoint, not a Minecraft hostname, so it skips the SRV lookup. Returns the
@@ -548,9 +554,9 @@ fn connect_tcp(
     read_timeout: Duration,
 ) -> Result<(Connection, String, u16), String> {
     let (c, host, port) = if relayed {
-        Connection::connect(host, port, Duration::from_secs(10)).map(|c| (c, host.to_owned(), port))
+        Connection::connect(host, port, CONNECT_TIMEOUT).map(|c| (c, host.to_owned(), port))
     } else {
-        Connection::connect_server_with_address(host, port, Duration::from_secs(10))
+        Connection::connect_server_with_address(host, port, CONNECT_TIMEOUT)
     }
     .map_err(|e| e.to_string())?;
     c.reader

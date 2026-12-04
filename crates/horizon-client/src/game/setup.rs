@@ -138,6 +138,9 @@ pub(super) struct Setup {
     fishing_open: bool,
     /// The low-budget skin put on the menus, once.
     skinned: bool,
+    /// The fetched files looked at once when the title comes up, to repair a set that lost
+    /// files (an uninstall keeps the marker in the TML folder, not the files themselves).
+    pub(super) files_checked: bool,
 }
 
 impl Setup {
@@ -506,7 +509,7 @@ impl Loading {
             (Files::Ready, _) if preparer::stage() == Stage::Idle && !self.setup.prepared => {
                 preparer::start(self.vanilla_root.clone());
             }
-            (Files::Missing, State::SignedIn(_))
+            (Files::Missing, State::SignedIn(_) | State::OfflineProfile(_))
                 if !self.setup.cancelled && self.setup.form.is_none() =>
             {
                 accounts::download_files()

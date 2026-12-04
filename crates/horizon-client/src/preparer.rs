@@ -97,7 +97,15 @@ pub fn start(resources: PathBuf) {
                 }
                 Err(e) => {
                     log::warn!("Horizon: the game files were not prepared: {e}");
-                    Stage::Failed(e)
+                    // The preparation may have found what the fetch lost — the marker alone
+                    // said the files were there. The download then repairs them and the
+                    // preparing starts again by itself, instead of the same preparation
+                    // failing over and over.
+                    if crate::accounts::recheck_files() {
+                        Stage::Idle
+                    } else {
+                        Stage::Failed(e)
+                    }
                 }
             };
         });
@@ -279,89 +287,6 @@ pub fn skin() -> Option<PathBuf> {
             log::warn!("Horizon: the setup's skin did not unpack: {e}");
             None
         }
-    }
-}
-
-/// Bundled resource packs the app carries (e.g. Faithful 32x),
-/// put in `resourcepacks/` of the game folder so the player can choose to activate them.
-pub fn put_resource_packs(game_folder: &Path) {
-    let packs = [
-        "Faithful 32x - 26.3.zip",
-        "TML.zip",
-    ];
-    let dir = game_folder.join("resourcepacks");
-    for pack_name in packs {
-        let Some(bytes) = crate::platform::asset(pack_name) else {
-            continue;
-        };
-        let stamp = format!("{}-{:08x}", bytes.len(), crc32(&bytes));
-        let target = dir.join(pack_name);
-        let marker =
-            crate::logging::private_home().join(format!(".pack-{}", crc32(pack_name.as_bytes())));
-        let recorded = std::fs::read_to_string(&marker).ok();
-        // This version is already there.
-        if recorded.as_deref() == Some(&stamp) {
-            continue;
-        }
-        // An update replaces a pack that is still there; one the player deleted stays deleted
-        // (it was being put back on every start).
-        if !target.exists() && recorded.is_some() {
-            continue;
-        }
-        match std::fs::create_dir_all(&dir)
-            .and_then(|()| std::fs::write(&target, &bytes))
-            .and_then(|()| std::fs::write(&marker, &stamp))
-        {
-            Ok(()) => log::info!("TML: {pack_name} put in {}", dir.display()),
-            Err(e) => log::warn!(
-                "TML: {pack_name} could not be put in {}: {e}",
-                dir.display()
-            ),
-        }
-    }
-    put_tml_ui_pack(game_folder);
-}
-
-/// TML UI (`TML.zip`) is turned on for a new install, once: its marker is written after that,
-/// and the player's own pack list is left alone (it was being added back on every start, so the
-/// pack could not be removed).
-fn put_tml_ui_pack(game_folder: &Path) {
-    const PACK: &str = "file/TML.zip";
-    let applied = crate::logging::private_home().join(".tml-ui-default");
-    if applied.exists() {
-        return;
-    }
-    let options_file = game_folder.join("options.txt");
-    let Ok(content) = std::fs::read_to_string(&options_file) else {
-        // No options yet: the first start writes them, and this runs again then.
-        return;
-    };
-    if content.contains(PACK) {
-        let _ = std::fs::write(&applied, b"1");
-        return;
-    }
-    let mut found_packs = false;
-    let mut new_lines = Vec::new();
-    for line in content.lines() {
-        if let Some(list) = line.strip_prefix("resourcePacks:") {
-            found_packs = true;
-            let trimmed = list.trim();
-            if trimmed == "[]" {
-                new_lines.push(format!("resourcePacks:[\"vanilla\",\"{PACK}\"]"));
-            } else if let Some(without) = trimmed.strip_suffix(']') {
-                new_lines.push(format!("resourcePacks:{without},\"{PACK}\"]"));
-            } else {
-                new_lines.push(line.to_string());
-            }
-        } else {
-            new_lines.push(line.to_string());
-        }
-    }
-    if !found_packs {
-        new_lines.push(format!("resourcePacks:[\"vanilla\",\"{PACK}\"]"));
-    }
-    if std::fs::write(&options_file, new_lines.join("\n") + "\n").is_ok() {
-        let _ = std::fs::write(&applied, b"1");
     }
 }
 

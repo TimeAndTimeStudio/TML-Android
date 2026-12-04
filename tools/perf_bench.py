@@ -88,8 +88,9 @@ SCENES = [
 # The graphics settings are those of vanilla's default preset (Fancy) with the
 # preset set to Custom, so the render distance is the one asked for (a preset
 # would replace it on load). maxFps 260 is "Unlimited"; inactivityFpsLimit
-# minimized turns off the 30 FPS limit both games apply after a minute without
-# input. Everything not listed stays at vanilla's default.
+# minimized turns off the 30 FPS limit vanilla applies after a minute without
+# input (Horizon applies no inactivity limit). Everything not listed stays at
+# vanilla's default.
 OPTIONS = {
     "version": "{data_version}",
     "graphicsPreset": '"custom"',

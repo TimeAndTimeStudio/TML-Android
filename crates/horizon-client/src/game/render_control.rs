@@ -15,6 +15,7 @@ pub const HELP: &[&str] = &[
     "sky-order [early|late]         the vanilla sky before or after solid terrain, on Android's Vulkan (A/B checks); replies the mode",
     "section-cull [on|off]          occlusion culling of solid sections (A/B checks); replies the mode",
     "static-cutout [on|off]         cutouts without their fade while nothing fades, on Adreno's Vulkan (A/B checks); replies the mode",
+    "solid-sdr [on|off]             an SDR frame's solid terrain without HDR output's mark (A/B checks); replies the mode",
     "section-sides [on|off]         leave out solid quads facing away from the eye (A/B checks); replies the mode",
     "settled-terrain [on|off]       less work for whole sections without RGSS, on Adreno's Vulkan (A/B checks); replies the mode",
 ];

@@ -976,6 +976,9 @@ pub struct Renderer {
     device_lost: Arc<std::sync::atomic::AtomicBool>,
     pub config: wgpu::SurfaceConfiguration,
     solid: wgpu::RenderPipeline,
+    /// `solid` for an SDR frame (terrain.wgsl's `fs_solid_sdr`): no HDR mark.
+    solid_sdr: wgpu::RenderPipeline,
+    pub solid_sdr_on: bool,
     /// `solid` split in two passes for the world pass (terrain.wgsl's `opaque_quad`).
     solid_opaque: wgpu::RenderPipeline,
     solid_cutout: wgpu::RenderPipeline,
@@ -2587,6 +2590,19 @@ impl Renderer {
             "Terrain solid cutout",
             "vs_terrain_cutout",
             "fs_solid",
+            &terrain_buffers,
+            tri,
+            Some(wgpu::Face::Back),
+            true,
+            true,
+            None,
+        );
+        // `fs_solid` without HDR output's mark: an SDR frame reads no alpha (terrain.wgsl's
+        // `fs_solid_sdr`), so the face normal, HDR lighting and emission thresholds go.
+        let solid_sdr = pipeline(
+            "Terrain solid (SDR)",
+            "vs_terrain",
+            "fs_solid_sdr",
             &terrain_buffers,
             tri,
             Some(wgpu::Face::Back),
@@ -4298,6 +4314,8 @@ impl Renderer {
             device_lost,
             config,
             solid,
+            solid_sdr,
+            solid_sdr_on: true,
             solid_opaque,
             solid_cutout,
             solid_paths,
@@ -4767,6 +4785,15 @@ impl Renderer {
             paths.static_cutout_on = on;
         }
         Ok(())
+    }
+    /// Whether an SDR frame draws the solid terrain a settled one can't without HDR output's
+    /// mark (terrain.wgsl's `fs_solid_sdr`).
+    pub fn solid_sdr_on(&self) -> bool {
+        self.solid_sdr_on
+    }
+    /// Switches drawing solid terrain without HDR output's mark, for A/B checks.
+    pub fn set_solid_sdr(&mut self, on: bool) {
+        self.solid_sdr_on = on;
     }
     /// Whether frames that may take it draw whole sections through less work (`solid_paths`).
     pub fn settled_terrain_on(&self) -> bool {
@@ -7827,7 +7854,14 @@ impl Renderer {
                 && solid_paths::can_use_settled(&self.origins, self.texture_filtering)
         });
         self.settled_single_active = settled_single.is_some();
-        let solid_pipeline = settled_single.unwrap_or(&self.solid);
+        // Without HDR output there is no mark to carry, so the sections a settled frame
+        // can't draw take the SDR solid shader (`fs_solid_sdr`).
+        let sdr_solid = self.solid_sdr_on && !hdr;
+        let solid_pipeline = settled_single.unwrap_or(if sdr_solid {
+            &self.solid_sdr
+        } else {
+            &self.solid
+        });
         let split_solid = splits_solid(&self.info);
         // What this frame's instances allow its two solid passes (`solid_paths`).
         let sdr_paths = (self.cutout_sdr_on && !hdr)
