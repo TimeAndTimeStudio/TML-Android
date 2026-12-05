@@ -54,7 +54,7 @@ impl Group {
             Group::Move => "Move and look",
             Group::Act => "Act on the world",
             Group::Screens => "Screens, menus and chat",
-            Group::Multiplayer => "Multiplayer, LAN and friends",
+            Group::Multiplayer => "Multiplayer and LAN",
             Group::World => "World and cheats",
             Group::Scripting => "Scripting and benchmarks",
         }
@@ -164,7 +164,7 @@ const CONFIRM: Param = Param {
 /// MCP tools that delete or overwrite the player's things (`destructiveHint`).
 pub const DESTRUCTIVE: &[&str] = &["world-delete", "fill", "setblock"];
 /// MCP tools that reach other players or the network (`openWorldHint`): only when the player asks.
-pub const OPEN_WORLD: &[&str] = &["connect", "lan", "friends", "chat", "command"];
+pub const OPEN_WORLD: &[&str] = &["connect", "lan", "chat", "command"];
 
 macro_rules! cmd {
     ($name:expr, $group:ident, $usage:expr, $summary:expr, $details:expr, [$($ex:expr),* $(,)?], $params:expr, mcp: $mcp:expr, local: $local:expr $(, wire: $wire:expr)?) => {
@@ -414,10 +414,10 @@ pub const COMMANDS: &[Cmd] = &[
         "As the inventory key does while riding; also opens the nearest one's.", ["horizon-ctl mount-menu"], &[], mcp: true, local: false),
     cmd!("chat-log", Screens, "chat-log [N]", "the newest N chat messages", "", ["horizon-ctl chat-log 5"], &[], mcp: false, local: false),
     // Multiplayer
-    cmd!("connect", Multiplayer, "connect ADDRESS [NAME]", "join a multiplayer server, or a friend's world by its invite code, from the title screen",
-        "ADDRESS is HOST[:PORT], or friend:CODE for an invite code. Only when the player asks: it reaches the network.",
-        ["horizon-ctl connect play.example.net", "horizon-ctl connect localhost:25565", "horizon-ctl connect friend:0B33K-Q405Q-..."],
-        &[p("address", Ty::Str, "HOST[:PORT] or friend:CODE"), opt("name", Ty::Str, "player name when offline")], mcp: true, local: false),
+    cmd!("connect", Multiplayer, "connect ADDRESS [NAME]", "join a multiplayer server, from the title screen",
+        "ADDRESS is HOST[:PORT]. Only when the player asks: it reaches the network.",
+        ["horizon-ctl connect play.example.net", "horizon-ctl connect localhost:25565"],
+        &[p("address", Ty::Str, "HOST[:PORT]"), opt("name", Ty::Str, "player name when offline")], mcp: true, local: false),
     cmd!("disconnect", Multiplayer, "disconnect", "leave the server, back to the server list", "", ["horizon-ctl disconnect"], &[], mcp: true, local: false),
     cmd!("servers", Multiplayer, "servers", "the Multiplayer screen's server list: name and address",
         "Add, edit and remove them on the Multiplayer screen (click-button Multiplayer, then ui).", ["horizon-ctl servers"], &[], mcp: true, local: false),
@@ -429,9 +429,6 @@ pub const COMMANDS: &[Cmd] = &[
         "sign-in gives a code the player types at the link (only the player signs in); files needs a signed-in owner of the game. The status never shows a token.",
         ["horizon-ctl account status", "horizon-ctl account sign-in", "horizon-ctl account files"],
         &[p("action", Ty::Enum(&["status", "sign-in", "cancel", "sign-out", "files", "stop-files"]), "what to do")], mcp: true, local: false),
-    cmd!("friends", Multiplayer, "friends host|stop|status", "Play with Friends: share the open world behind an invite code, stop, or see who joined",
-        "status gives the code: share it only when the player asks. Friends join with connect friend:CODE.",
-        ["horizon-ctl friends host", "horizon-ctl friends status"], &[p("action", Ty::Enum(&["host", "stop", "status"]), "what to do")], mcp: true, local: false),
     // World
     cmd!("give", World, "give ITEM [COUNT]", "add items to the inventory", "", ["horizon-ctl give oak_log 16"],
         &[p("item", Ty::Str, "item id"), opt("count", Ty::Int, "how many (default 1)")], mcp: true, local: false),

@@ -69,7 +69,6 @@ GAME_PATHS = ["crates/", "xtask/", "packaging/", "Cargo.toml", "Cargo.lock", "re
 LAUNCHER_PATHS = [
     "launcher/",
     "crates/horizon-bench/",
-    "crates/horizon-friends/",
     "crates/horizon-mcp/",
     "crates/horizon-mods/",
     "crates/horizon-port-pack/",

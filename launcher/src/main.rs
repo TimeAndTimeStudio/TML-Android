@@ -306,14 +306,8 @@ struct Launcher {
     starting_client: Option<String>,
     /// Play was pressed on a version not prepared yet: it starts once this preparation ends well.
     play_when_prepared: Option<String>,
-    /// Join a friend: the code typed on the Play page, and the one the game
-    /// starting now joins.
-    friend_code: line_edit::LineEdit,
-    friend_focused: bool,
-    friend_focus: FocusHandle,
     /// The window's width at the last frame: Home's head lays out by it, as the mockup's `xl`.
     window_width: f32,
-    joining: Option<String>,
     /// Where the next start goes at once: `--world <folder>` or `--server <address>`.
     quick_play: Option<(&'static str, String)>,
     /// The instance the running game plays and when it started: its play time grows on exit.
@@ -579,11 +573,7 @@ impl Launcher {
             dev_options: false,
             starting_client: None,
             play_when_prepared: None,
-            friend_code: line_edit::LineEdit::new(String::new(), 256, 32),
-            friend_focused: false,
             window_width: 0.,
-            friend_focus: cx.focus_handle(),
-            joining: None,
             quick_play: None,
             client_run: None,
             client_vars: Vec::new(),
@@ -1029,7 +1019,6 @@ impl Launcher {
                                 self.owner_screen_open = true;
                                 self.client_error = Some(format!("{}.", tr(account::NEEDS_OWNER)));
                                 self.starting_pack = None;
-                                self.joining = None;
                                 self.quick_play = None;
                                 continue;
                             }
@@ -1072,11 +1061,6 @@ impl Launcher {
                         if let Err(e) = profile {
                             self.client_error = Some(e);
                             continue;
-                        }
-                        if let Some(code) = self.joining.take() {
-                            if let Err(e) = backend::join_friend(&mut cmd, &code) {
-                                self.client_error = Some(e);
-                            }
                         }
                         if let Some((flag, value)) = self.quick_play.take() {
                             cmd.arg(flag).arg(value);
@@ -1537,8 +1521,7 @@ impl Launcher {
             .cloned();
         if let Some(instance) = java {
             // Mojang's game: no Horizon version or preparation, only no game already running.
-            // It joins a server; a friend's code and opening a world are Horizon's.
-            self.joining = None;
+            // It joins a server; opening a world is Horizon's.
             let server = self
                 .quick_play
                 .take()
@@ -1593,7 +1576,7 @@ impl Launcher {
     }
 
     /// Whether the selected instance's version can start now, from a shortcut (a server's Join,
-    /// a world's Play, a friend's code): Horizon's only, never a Java instance.
+    /// a world's Play): Horizon's only, never a Java instance.
     pub(crate) fn can_start_selected(&self) -> bool {
         self.selected_instance().is_none_or(|i| i.java.is_none())
             && self.selected().is_some_and(|tag| self.can_start(tag))
@@ -2228,8 +2211,8 @@ fn play_press(prepared: bool, owner: Option<bool>, busy: bool) -> PlayPress {
     }
 }
 
-/// Whether a shortcut that starts the game at once (a server's Join, a world's Play, a friend's
-/// code, a pack's Play) starts it now: only when Play would play. Never while a preparation runs:
+/// Whether a shortcut that starts the game at once (a server's Join, a world's Play,
+/// a pack's Play) starts it now: only when Play would play. Never while a preparation runs:
 /// the game would open on half-written files.
 fn starts_now(prepared: bool, preparing: bool, running: bool) -> bool {
     play_press(prepared, None, preparing || running) == PlayPress::Play
@@ -3260,8 +3243,8 @@ impl Launcher {
                                 // after pressing it, not below the fold (#666).
                                 .children(steps),
                         )
-                        // Notes and friends are Horizon's.
-                        .children(java.is_none().then(|| self.home_card(&tag, cx))),
+                        // Notes are Horizon's.
+                        .children(java.is_none().then(|| self.home_card(&tag))),
                 )
         };
         let mut page = div().flex().flex_col().gap(px(28.)).child(banner);
@@ -4154,8 +4137,6 @@ impl Launcher {
         (rows, n)
     }
 
-    /// Join a friend: a code field and Join, which starts the game straight
-    /// into the friend's world (errors show in the game).
     /// Plays the selected instance straight into a world (`--world`) or a server (`--server`):
     /// flags every Horizon release takes.
     pub(crate) fn quick_play(&mut self, flag: &'static str, value: String) {
@@ -4163,17 +4144,6 @@ impl Launcher {
         self.play();
         if self.starting_client.is_none() {
             self.quick_play = None;
-        }
-    }
-
-    fn join_friend(&mut self) {
-        if horizon_friends::invite::parse(self.friend_code.text()).is_none() {
-            return;
-        }
-        self.joining = Some(self.friend_code.text().to_string());
-        self.play();
-        if self.starting_client.is_none() {
-            self.joining = None;
         }
     }
 
@@ -4760,7 +4730,6 @@ impl Render for Launcher {
             self.bench_scroll(window);
         }
         self.servers.note_focus(window, cx);
-        self.friend_focused = self.friend_focus.is_focused(window);
         self.mods.note_focus(window);
         self.github.note_focus(window);
         self.args_focused = self.args_focus.is_focused(window);

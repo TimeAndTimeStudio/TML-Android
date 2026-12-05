@@ -31,8 +31,6 @@ members = [
     "crates/horizon-prepare",
     "crates/horizon-telemetry",
     "crates/horizon-bench",
-    "crates/horizon-friends",
-    "crates/horizon-relay",
     "crates/horizon-mods",
     "crates/horizon-port-pack",
     "crates/horizon-shaders",

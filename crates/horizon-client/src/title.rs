@@ -1746,10 +1746,8 @@ impl Title {
                         2,
                     ),
                 ];
-                // CommonButtons' icon buttons; Horizon's Join a Friend (an
-                // invite code) sits behind vanilla's Friends button.
+                // CommonButtons' icon buttons.
                 for (i, (key, plain, id, icon)) in [
-                    ("gui.friends.open", "Friends", 5, "friends/friends"),
                     ("options.language", "Language...", 6, "icon/language"),
                     (
                         "options.accessibility",
@@ -1762,7 +1760,7 @@ impl Title {
                 .enumerate()
                 {
                     let mut button = b(
-                        cx - 34.0 + i as f32 * 24.0,
+                        cx - 22.0 + i as f32 * 24.0,
                         y + 72.0,
                         20.0,
                         &lang::get_or(key, plain),
@@ -2375,14 +2373,13 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
             }
             _ => return Narratable::button(b.label.clone(), rect, b.enabled),
         }
-        // CommonButtons and FriendsButton narrate their `.narration`, and
+        // CommonButtons narrate their `.narration`, and
         // read their tooltip as a hint.
         let icon = |narration: &str, tooltip: &str| {
             Narratable::named(narration_text(narration, &[]), rect, b.enabled)
                 .hint(narration_text(tooltip, &[]))
         };
         let narratable = match b.id {
-            5 => icon("gui.friends.open.narration", "gui.friends.open.tooltip"),
             6 => icon("options.language.narration", "options.language.tooltip"),
             7 => icon(
                 "accessibility.onboarding.accessibility.button.narration",
@@ -2393,7 +2390,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
         // TitleScreen.init adds the icon row after Minecraft Realms and before
         // Options... and Quit Game, which Horizon draws first.
         narratable.order(match b.id {
-            5..=7 => 1,
+            6 | 7 => 1,
             2 | 3 => 2,
             _ => 0,
         })
@@ -3378,9 +3375,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
             self.focused_button = hit;
         } else if matches!(
             self.mode,
-            Mode::Multiplayer(
-                crate::multiplayer::Screen::Edit { .. } | crate::multiplayer::Screen::Friend { .. }
-            )
+            Mode::Multiplayer(crate::multiplayer::Screen::Edit { .. })
         ) {
             // A press on a text field takes the focus from the button.
             self.focused_button = None;
@@ -3450,10 +3445,6 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                 }
                 crate::multiplayer::Outcome::None => Action::None,
             },
-            (Mode::Main, Some(5)) => {
-                self.mode = Mode::Multiplayer(crate::multiplayer::Screen::friend());
-                Action::None
-            }
             (Mode::Main, Some(8)) => {
                 self.mode = Mode::Account(account::Screen::default());
                 Action::None
@@ -4731,8 +4722,7 @@ const WORLD_NAME: crate::clipboard::FieldId = ("world.name", 0);
 const WORLD_SEED: crate::clipboard::FieldId = ("world.seed", 0);
 const FLAT_SHARE: crate::clipboard::FieldId = ("world.flat-share", 0);
 /// The focused field of the world screens and the server screens: the list's
-/// search, a world name or seed, or Add Server, Direct Connection and Join a
-/// Friend.
+/// search, a world name or seed, or Add Server and Direct Connection.
 fn caret_field<'a>(
     mode: &'a mut Mode,
     search_focused: bool,
@@ -4861,9 +4851,8 @@ mod classic_tests {
             let cx = (w / 2.0).floor();
             let y = (h / 4.0).floor() + 48.0;
             for (id, x, enabled, icon) in [
-                (5, cx - 34.0, true, "friends/friends"),
-                (6, cx - 10.0, true, "icon/language"),
-                (7, cx + 14.0, true, "icon/accessibility"),
+                (6, cx - 22.0, true, "icon/language"),
+                (7, cx + 2.0, true, "icon/accessibility"),
             ] {
                 let b = buttons.iter().find(|b| b.id == id).unwrap();
                 assert_eq!(
@@ -4878,22 +4867,12 @@ mod classic_tests {
                         _ => (Action::None, true),
                     }
                 );
-                if id == 5 {
-                    assert!(matches!(
-                        title.mode,
-                        Mode::Multiplayer(crate::multiplayer::Screen::Friend { .. })
-                    ));
-                    title.mode = Mode::Main;
-                }
             }
             for id in [2, 3] {
                 assert_eq!(buttons.iter().find(|b| b.id == id).unwrap().y, y + 96.0);
             }
-            // The four-pixel gaps around icons must not activate a button.
-            assert_eq!(
-                title.click(cx + 12.0, y + 82.0, (w, h)),
-                (Action::None, false)
-            );
+            // The four-pixel path between the icons must not activate a button.
+            assert_eq!(title.click(cx, y + 82.0, (w, h)), (Action::None, false));
             assert_eq!(
                 title.click(cx + 24.0, y + 92.0, (w, h)),
                 (Action::None, false)
@@ -4951,7 +4930,7 @@ mod classic_tests {
             "gui/title/edition".into(),
             crate::hud::Rect { w: 128, h: 16, ..r },
         );
-        for (i, icon) in ["friends/friends", "icon/language", "icon/accessibility"]
+        for (i, icon) in ["icon/language", "icon/accessibility"]
             .into_iter()
             .enumerate()
         {
@@ -4976,7 +4955,7 @@ mod classic_tests {
         assert_eq!(batch.vertices[6].pos, [cx - 64.0, 67.0]);
         assert_eq!(batch.vertices[8].pos, [cx + 64.0, 81.0]);
         assert_eq!(batch.vertices[8].uv, [1.0, 14.0 / 16.0]);
-        for i in 0..3 {
+        for i in 0..2 {
             let quad = batch
                 .vertices
                 .as_chunks::<6>()
@@ -4984,7 +4963,7 @@ mod classic_tests {
                 .iter()
                 .find(|quad| quad[0].uv == [0.25 + i as f32 * 0.125, 0.0])
                 .unwrap();
-            let x = cx - 34.0 + i as f32 * 24.0 + 3.0;
+            let x = cx - 22.0 + i as f32 * 24.0 + 3.0;
             let y = (batch.height / 4.0).floor() + 48.0 + 72.0 + 3.0;
             assert_eq!(quad[0].pos, [x, y]);
             assert_eq!(quad[2].pos, [x + 15.0, y + 15.0]);

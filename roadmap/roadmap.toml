@@ -601,19 +601,6 @@ dev = """Asked often in the suggestion queue. Horizon speaks 26.3's protocol; th
 links = ["#3023"]
 
 [[item]]
-id = "friends-online-mode"
-title = "Online-mode checks for Play with Friends"
-status = "later"
-area = "servers"
-plain = """Friends who join through an invite code could prove who they are with their Microsoft account, as on \
-online-mode servers."""
-dev = """Play with Friends joins over an encrypted tunnel with an invite code (docs/play-with-friends.md, \
-'Identity'). Online-mode checks against Mojang's session servers can be added on top of the same tunnel; \
-they need Microsoft sign-in first, which is coming soon. Play with Friends stays self-hosted between \
-players, with no relay run by the project."""
-links = ["docs/play-with-friends.md"]
-
-[[item]]
 id = "orbital-laser"
 title = "Orbital Laser on the normal game"
 status = "later"

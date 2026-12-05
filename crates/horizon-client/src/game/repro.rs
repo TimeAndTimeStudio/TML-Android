@@ -1635,7 +1635,7 @@ fn extract_zip(path: &Path, dest: &Path) -> Result<()> {
 }
 
 /// The status the bundle carries: no server address, players, name tags or
-/// clipboard (an invite code lives there).
+/// clipboard.
 fn bundle_status(status: &Value) -> Value {
     let mut status = status.clone();
     if let Some(obj) = status.as_object_mut() {
@@ -1934,7 +1934,7 @@ mod tests {
             "name_tags": ["Alice"],
             "sidebar": "scores",
             "input": { "recording": { "dir": "/home/alice/recordings/x" } },
-            "debug": { "clipboard": "invite-code", "fps": 60 },
+            "debug": { "clipboard": "copied text", "fps": 60 },
             "fps": 60,
         });
         let reduced = bundle_status(&status);

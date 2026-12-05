@@ -264,7 +264,7 @@ The connecting screen follows vanilla's states: "Connecting to the server..." un
 request, "Logging in..." while joining the session service, "Encrypting...", then "Joining world...".
 Code: `horizon-protocol` (`rsa.rs`, `crypto::server_hash`), `horizon-client` (`auth.rs`, `net.rs`).
 
-Horizon's dedicated server verifies players when `online-mode=true`. A LAN or Play with Friends world
+Horizon's dedicated server verifies players when `online-mode=true`. A LAN world
 verifies its guests when the host is signed in, as vanilla's `IntegratedServer` does
 (`OnlineMode::lan`); under an offline name it stays offline-mode. The host's own player joins through
 memory and is never asked to authenticate.

@@ -88,8 +88,7 @@ passes on without checking it).
 | Install, remove a version | Play | yes | yes | yes | yes | `remove` needs `confirm` in MCP |
 | Pick the version that plays | Play | no | no | yes | yes | `settings selected-version TAG` |
 | Prepare resources | Play | yes | yes | yes | yes | |
-| Start the game | Play | yes | yes | yes | yes | `play --world --creative --join --arg --account`; MCP `play` adds `offscreen` |
-| Join a friend by invite code | Play | yes | no | yes | yes | `play --join CODE` |
+| Start the game | Play | yes | yes | yes | yes | `play --world --creative --arg --account`; MCP `play` adds `offscreen` |
 | Dedicated server here: start, console, log, stop | Servers | yes | yes | yes | yes | `server`; MCP `server`, `server_command`, `server_log`, `server_stop` |
 | Hosted servers: list, create, set up, run a command, forget | Servers | yes | no | yes | yes | `servers ...`; `servers_forget` needs `confirm` |
 | Accounts: list, sign in, sign out, select, offline | Settings | yes | part | yes | yes | names and UUIDs only; sign-in is a device code; `account_offline` was missing |
@@ -119,9 +118,8 @@ passes on without checking it).
 | Worlds: rename, back up | Edit World | part | part | yes | yes | `world-rename`, `world-backup` |
 | Worlds: delete | Select World | part | part | yes | yes | `world-delete FOLDER --confirm`; it was possible through `click` without any confirm |
 | Servers list | Multiplayer | part | part | yes | yes | `servers` (names and addresses; reads servers.dat) |
-| Join a server or an invite code, leave | Multiplayer | part | no | yes | yes | `connect`, `disconnect` |
+| Join a server, leave | Multiplayer | part | no | yes | yes | `connect`, `disconnect` |
 | Open to LAN | Pause > Open to LAN | part | no | yes | yes | `lan open\|close\|status` |
-| Play with Friends: host, stop, status | Pause | part | no | yes | yes | `friends host\|stop\|status` |
 | Vanilla options, every page | Options | yes | part | yes | yes | `options-get`, `options-set` (all of options.txt, typed); `options PAGE` was socket-only |
 | Horizon Settings: Graphics, Controller, Extras, Mods, AI Agent | Horizon Settings | part | part | yes | yes | `options horizon\|graphics\|extras\|agent...`, then `ui`/`click`/`set` |
 | Agent control on or off, status, connection details | Horizon Settings > AI Agent | no | no | yes | yes | new page (#1353) |
@@ -247,8 +245,8 @@ turn the switch off.
   CLI the flag is `--confirm`. The launcher CLI asks nothing: a person typing `remove` meant it.
 - **Ask before reaching out.** A command that sends data or reaches other people carries
   `openWorldHint`, and its description says "only when the player asks". In the game these are
-  `connect`, `lan`, `friends`, `chat` and `command`; in the launcher, `data allow`, `data send`,
-  `data bug`, `data benchmark` and `servers create`. `play`'s `join` argument says the same.
+  `connect`, `lan`, `chat` and `command`; in the launcher, `data allow`, `data send`,
+  `data bug`, `data benchmark` and `servers create`.
   Telemetry stays opt-in, and only `data allow` turns it on.
 - **No secrets.** No surface returns tokens, session files, keychain entries or invite secrets
   the player didn't ask to share:
@@ -334,7 +332,7 @@ A recording is one folder, a bundle is that folder plus the logs in one zip:
   `repro/<stamp>-NAME.zip` with the recording, `logs/latest.log`, a crash report from this
   recording's session, a reduced `status.json` and a README. The export scrubs the user folder,
   IPs, UUIDs, the world and server names and the other players' names; `status.json` loses the
-  server, name tags, sidebar and clipboard (an invite code lives there). Nothing is uploaded
+  server, name tags, sidebar and clipboard. Nothing is uploaded
   automatically: the player attaches the zip to the bug report.
 - A player without `horizon-ctl` uses the debug keys: **F3+R** starts a recording and F3+R again
   stops it and writes the bundle (the chat shows the path); **F3+E** writes the bundle of the

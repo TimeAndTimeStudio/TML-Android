@@ -53,8 +53,8 @@ AREAS = [
     ("server", "Area: dedicated and integrated server, hosting",
      r"^crates/horizon-server|/dedicated(?:\.rs$|/)|" + _GAME + r"(?:integrated|levels|server_travel)\.rs$"
      r"|^docs/hosting"),
-    ("multiplayer", "Area: protocol, LAN, multiplayer client, friends",
-     r"^crates/(?:horizon-protocol|horizon-friends|horizon-relay)/|/lan/|" + _GAME + r"(?:lan\w*|remote\w*|net)\.rs$"),
+    ("multiplayer", "Area: protocol, LAN, multiplayer client",
+     r"^crates/horizon-protocol/|/lan/|" + _GAME + r"(?:lan\w*|remote\w*|net)\.rs$"),
     ("saves", "Area: saving and loading worlds",
      r"^crates/horizon-world/src/(?:region|nbt)\.rs$|/datafix/|" + _GAME
      + r"(?:save|saving|persist|entity_nbt|block_entity_nbt)\.rs$"),
