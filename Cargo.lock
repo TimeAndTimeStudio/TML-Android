@@ -1275,7 +1275,6 @@ dependencies = [
  "horizon-core",
  "horizon-cosmetics",
  "horizon-dualsense",
- "horizon-hdr",
  "horizon-items",
  "horizon-mods",
  "horizon-narrator",
@@ -1352,7 +1351,6 @@ dependencies = [
  "horizon-command",
  "horizon-core",
  "horizon-dualsense",
- "horizon-hdr",
  "horizon-items",
  "horizon-mcp",
  "horizon-mods",
@@ -1407,7 +1405,6 @@ dependencies = [
  "horizon-command",
  "horizon-core",
  "horizon-cosmetics",
- "horizon-hdr",
  "horizon-items",
  "horizon-narrator",
  "horizon-optifine",
@@ -1473,17 +1470,6 @@ dependencies = [
  "cpal",
  "hidapi",
  "log",
-]
-
-[[package]]
-name = "horizon-hdr"
-version = "0.1.0"
-dependencies = [
- "ash",
- "wayland-backend",
- "wayland-client",
- "wayland-protocols",
- "wgpu",
 ]
 
 [[package]]

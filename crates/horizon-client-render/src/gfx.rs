@@ -2063,17 +2063,7 @@ async fn open_backend(
         memory_hints: wgpu::MemoryHints::MemoryUsage,
         ..Default::default()
     };
-    #[cfg(not(target_os = "macos"))]
-    let opened = match info.backend {
-        wgpu::Backend::Vulkan => horizon_hdr::open_vulkan_device(&adapter, &desc),
-        _ => None,
-    };
-    #[cfg(target_os = "macos")]
-    let opened = None;
-    let opened = match opened {
-        Some(opened) => opened,
-        None => adapter.request_device(&desc).await,
-    };
+    let opened = adapter.request_device(&desc).await;
     match opened {
         Ok((device, queue)) => {
             let device_lost = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -5706,7 +5696,7 @@ impl Renderer {
         device: &wgpu::Device,
         surface: &wgpu::Surface<'_>,
         config: &wgpu::SurfaceConfiguration,
-        hdr: Option<&hdr::Hdr>,
+        _hdr: Option<&hdr::Hdr>,
         device_lost: &std::sync::atomic::AtomicBool,
     ) -> std::result::Result<(), String> {
         let validation = device.push_error_scope(wgpu::ErrorFilter::Validation);
@@ -5718,15 +5708,6 @@ impl Renderer {
         }
         if device_lost.load(std::sync::atomic::Ordering::Relaxed) {
             return Err("the graphics device was lost".into());
-        }
-        if let Some(hdr) = hdr {
-            horizon_hdr::set_metadata(
-                device,
-                surface,
-                hdr.paper_white,
-                hdr.declared_peak(),
-                hdr.black,
-            );
         }
         Ok(())
     }
@@ -5762,17 +5743,7 @@ impl Renderer {
             self.send_hdr_metadata();
         }
     }
-    fn send_hdr_metadata(&self) {
-        if let (Some(surface), Some(hdr)) = (&self.surface, &self.hdr) {
-            horizon_hdr::set_metadata(
-                &self.device,
-                surface,
-                hdr.paper_white,
-                hdr.declared_peak(),
-                hdr.black,
-            );
-        }
-    }
+    fn send_hdr_metadata(&self) {}
     /// The swapchain's configuration: `config` (what every pipeline draws in), or
     /// HDR10 or scRGB while HDR output is on.
     fn surface_config(&self) -> wgpu::SurfaceConfiguration {
@@ -10783,9 +10754,7 @@ mod sprite_upload_tests {
 /// from the OS (on Windows, DXGI's luminances and the SDR white level).
 #[derive(Default)]
 struct DisplayWatch {
-    #[cfg(target_os = "linux")]
-    wayland: Option<horizon_hdr::wayland::Watch>,
-    /// Without Wayland's event, what wgpu last read and when to read it again: the OS
+    /// What wgpu last read and when to read it again: the OS
     /// sends no event for a moved window or a changed SDR brightness slider.
     polled: Option<(Option<crate::graphics::Reported>, std::time::Instant)>,
 }
@@ -10798,20 +10767,10 @@ impl DisplayWatch {
         surface: Option<&wgpu::Surface>,
         adapter: &wgpu::Adapter,
     ) -> (Self, Option<crate::graphics::Reported>) {
-        #[cfg(target_os = "linux")]
-        if let Some((wayland, now)) = horizon_hdr::wayland::Watch::new(window) {
-            let watch = Self {
-                wayland: Some(wayland),
-                polled: None,
-            };
-            return (watch, now.map(reported));
-        }
         let _ = window;
         let now = surface.and_then(|surface| os_reported(&surface.display_hdr_info(adapter)));
         log_os_reported(now);
         let watch = Self {
-            #[cfg(target_os = "linux")]
-            wayland: None,
             polled: Some((now, std::time::Instant::now() + DISPLAY_POLL)),
         };
         (watch, now)
@@ -10822,10 +10781,6 @@ impl DisplayWatch {
         surface: Option<&wgpu::Surface>,
         adapter: &wgpu::Adapter,
     ) -> Option<Option<crate::graphics::Reported>> {
-        #[cfg(target_os = "linux")]
-        if let Some(wayland) = &mut self.wayland {
-            return wayland.changed().map(|now| now.map(reported));
-        }
         let (last, next) = self.polled.as_mut()?;
         let time = std::time::Instant::now();
         if time < *next {
@@ -10924,25 +10879,4 @@ fn os_reported(info: &wgpu::DisplayHdrInfo) -> Option<crate::graphics::Reported>
     })
 }
 
-/// What a compositor's luminances mean in HDR output's scale.
-///
-/// KWin maps content's reference white (203 nits in PQ, BT.2408) onto its own, so the
-/// desktop's white is 203 there and the peak is the target's maximum over that ratio.
-/// Checked on KWin. Hyprland (0.57) reports the standard 203, and shows HDR windows below
-/// the SDR white of its desktop (which it doesn't report), so Auto can't match its desktop
-/// there. Other compositors are unchecked. The peak is kept within the settings' lowest and
-/// PQ's top, so the metadata never ends below the black level.
-#[cfg(target_os = "linux")]
-fn reported(l: horizon_hdr::wayland::Luminances) -> crate::graphics::Reported {
-    let peak = (l.target_max * 203.0 / l.reference.max(1.0)).round() as u32;
-    log_display(format!(
-        "Horizon renderer: the compositor shows this window with reference white {} nits, \
-         {}..{} nits: peak {peak} nits in HDR output's scale",
-        l.reference, l.target_min, l.target_max,
-    ));
-    crate::graphics::Reported {
-        paper_white: 203,
-        peak: peak.clamp(200, 10_000),
-        black: hundredths_of_a_nit(l.target_min * 203.0 / l.reference.max(1.0)),
-    }
-}
+
