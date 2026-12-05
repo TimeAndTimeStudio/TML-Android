@@ -167,36 +167,7 @@ pub(super) fn player_joined(id: u128, name: &str) {
     }
 }
 
-/// `server.toml`'s `[anticheat]`, beside server.properties when horizon-server runs the game; the
-/// default (on) without the file or the section, off (with an error logged) when the section is wrong.
-fn load_anticheat() -> horizon_anticheat::Config {
-    let Ok(text) = std::fs::read_to_string("server.toml") else {
-        return Default::default();
-    };
-    match horizon_anticheat::Config::from_server_toml(&text) {
-        Ok(config) => {
-            if config.enabled {
-                log(
-                    "INFO",
-                    "Anticheat on (server.toml [anticheat]; enabled = false turns it off)",
-                );
-            }
-            config
-        }
-        Err(e) => {
-            log(
-                "ERROR",
-                &format!("server.toml: {e}; the anticheat stays off"),
-            );
-            horizon_anticheat::Config {
-                enabled: false,
-                ..Default::default()
-            }
-        }
-    }
-}
-
-/// `server.toml`'s `[chat_filter]` (docs/chat-filter.md), like `[anticheat]`: on by default, off (with an
+/// `server.toml`'s `[chat_filter]` (docs/chat-filter.md): on by default, off (with an
 /// error logged) when the section is wrong. The mutes are kept beside server.properties.
 fn load_chat_filter() -> Option<horizon_chat_filter::Guard> {
     let text = std::fs::read_to_string("server.toml").unwrap_or_default();
@@ -1002,7 +973,6 @@ impl Game<'_> {
             return Ok(());
         }
         self.sync_ops(&lists);
-        let anticheat = load_anticheat();
         let chat_filter = load_chat_filter();
         // Horizon's far ring (docs/hosting.md): server.toml's `max_view_distance`.
         let far = props
@@ -1020,7 +990,6 @@ impl Game<'_> {
                     &format!("Sending saved chunks up to {far} chunks away (max_view_distance)"),
                 );
             }
-            host.hub.set_anticheat(anticheat);
             host.hub.set_chat_filter(chat_filter);
             host.hub.spawn_protection = props.spawn_protection;
             host.hub.chat_spam_threshold = props.chat_spam_threshold_seconds.wrapping_mul(20);
@@ -1899,55 +1868,6 @@ impl Game<'_> {
                 translatable("multiplayer.disconnect.not_whitelisted", &[]),
             );
         }
-    }
-
-    /// The anticheat bans a player (`HostEvent::Ban`): `banned-players.json` gets it as `/ban` adds it,
-    /// with the anticheat as its source, and the player is sent away with the ban's message.
-    pub(super) fn anticheat_ban(
-        &mut self,
-        hub: &mut horizon_client::lan::hub::Hub,
-        uuid: u128,
-        name: &str,
-        reason: &str,
-    ) {
-        let Some(lists) = &self.server_lists else {
-            // No ban list to add to: the anticheat's kick, so a flagged cheater still doesn't stay.
-            log(
-                "WARN",
-                &format!("Can't ban {name} ({reason}): no ban list; kicked"),
-            );
-            let conns: Vec<u32> = hub
-                .guests
-                .iter()
-                .filter(|g| g.uuid == uuid)
-                .map(|g| g.conn)
-                .collect();
-            for conn in conns {
-                hub.anticheat_kick(conn);
-            }
-            return;
-        };
-        let user = NameAndId {
-            id: uuid,
-            name: name.to_owned(),
-        };
-        lists.lock().unwrap().bans.add(BanEntry::new(
-            user,
-            Some("Horizon anticheat".into()),
-            None,
-            Some(reason.to_owned()),
-        ));
-        log("INFO", &format!("Banned {name}: {reason}"));
-        let conns: Vec<u32> = hub
-            .guests
-            .iter()
-            .filter(|g| g.uuid == uuid)
-            .map(|g| g.conn)
-            .collect();
-        for conn in conns {
-            hub.kick(conn, translatable("multiplayer.disconnect.banned", &[]));
-        }
-        events::record("ban", name, uuid, serde_json::json!({ "reason": reason }));
     }
 
     pub(super) fn kick_uuid(&mut self, uuid: u128, reason: Tag) {

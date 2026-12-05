@@ -944,21 +944,8 @@ enum Cmd {
         #[command(subcommand)]
         action: Option<ServersCmd>,
     },
-    /// Serve the Model Context Protocol on stdin and stdout, for AI agents (refused while No AI
-    /// is on)
-    Mcp,
-    /// How to connect an AI agent (Claude Code, Codex, Cursor, any MCP client) to `mcp`: the
-    /// config to paste and the command that adds it (refused while No AI is on)
-    AgentConfig {
-        /// Only this client
-        #[arg(long, value_parser = ["claude-code", "codex", "cursor", "generic"])]
-        client: Option<String>,
-        /// Start the MCP server as a client would and say whether it answered
-        #[arg(long)]
-        test: bool,
-    },
-    /// Show or set No AI: on hides and turns off every AI feature (the companion, agent control,
-    /// horizon-ctl and both MCP servers); off, the default, makes them available
+    /// Show or set No AI: on hides and turns off every AI feature (the companion and agent
+    /// control); off, the default, makes them available
     NoAi {
         /// Omit to show the current state
         #[arg(value_parser = ["on", "off"])]
@@ -973,14 +960,10 @@ enum Cmd {
     },
 }
 
-/// The CLI's definition, for the MCP tools generated from it (cli_tools.rs).
+/// The CLI's definition, for the reference doc generated from it (cli_tools.rs).
 pub fn command() -> clap::Command {
     <Cli as clap::CommandFactory>::command()
 }
-
-/// The commands that exist for AI agents: hidden and refused while No AI is on. Every other
-/// command stays: the launcher, packagers and scripts need them, and none drives the game.
-pub const AI_COMMANDS: [&str; 2] = ["mcp", "agent-config"];
 
 /// The keys `settings` sets.
 const SETTING_KEYS: [&str; 13] = [
@@ -1109,21 +1092,9 @@ fn settings_json(s: &backend::Settings) -> serde_json::Value {
 /// Runs a subcommand and returns the exit code, or None when the window should open.
 pub fn run() -> Option<i32> {
     use clap::FromArgMatches;
-    let no_ai = backend::no_ai();
-    let mut definition = command();
-    if no_ai {
-        // Hidden from the help too; a call still gets the refusal below.
-        for name in AI_COMMANDS {
-            definition = definition.mut_subcommand(name, |c| c.hide(true));
-        }
-    }
-    let cli = Cli::from_arg_matches(&definition.get_matches()).unwrap_or_else(|e| e.exit());
+    let cli = Cli::from_arg_matches(&command().get_matches()).unwrap_or_else(|e| e.exit());
     let command = cli.command?;
-    let result = match command {
-        Cmd::Mcp | Cmd::AgentConfig { .. } if no_ai => Err(horizon_core::no_ai::REFUSAL.into()),
-        Cmd::Mcp => crate::mcp::serve(),
-        command => execute(command, cli.json),
-    };
+    let result = execute(command, cli.json);
     Some(match result {
         Ok(()) => 0,
         Err(e) => {
@@ -1541,47 +1512,6 @@ fn execute(command: Cmd, as_json: bool) -> Result<(), String> {
                 println!("No AI is off: AI features are available.");
             }
         }
-        Cmd::AgentConfig { test: true, .. } => {
-            let tools = horizon_launcher::agents::self_test(&backend::update_target())?;
-            if as_json {
-                json(serde_json::json!({ "answered": true, "tools": tools }));
-            } else {
-                println!("The MCP server answered with {tools} tools.");
-            }
-        }
-        Cmd::AgentConfig { client, .. } => {
-            use horizon_launcher::agents;
-            let exe = &backend::update_target();
-            if as_json {
-                let mut all = agents::json(exe);
-                if let Some(id) = &client {
-                    all["clients"] = all["clients"]
-                        .as_array()
-                        .into_iter()
-                        .flatten()
-                        .filter(|c| c["id"] == id.as_str())
-                        .cloned()
-                        .collect();
-                }
-                json(all);
-                return Ok(());
-            }
-            for c in agents::clients(exe)
-                .iter()
-                .filter(|c| client.as_ref().is_none_or(|id| id == c.id))
-            {
-                println!("{}", c.name);
-                if let Some(line) = c.add_line() {
-                    println!("  Add it with:  {line}");
-                }
-                println!("  Or put this in {}:", c.file);
-                for line in c.config.lines() {
-                    println!("    {line}");
-                }
-                println!();
-            }
-            println!("Then ask your agent to say hello: it can call the links tool, or play.");
-        }
         Cmd::Settings { key, value } => {
             let mut settings = backend::Settings::load();
             if let Some(key) = key {
@@ -1699,7 +1629,6 @@ fn execute(command: Cmd, as_json: bool) -> Result<(), String> {
         Cmd::Servers { action } => servers(action.unwrap_or(ServersCmd::List), as_json)?,
         Cmd::Rust { action } => rust(action.unwrap_or(RustCmd::Status), as_json)?,
         Cmd::Java { action } => java(action.unwrap_or(JavaCmd::List), as_json)?,
-        Cmd::Mcp => unreachable!(),
     }
     Ok(())
 }

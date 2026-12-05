@@ -169,7 +169,6 @@ const SESSION: &[&str] = &[
     "repro-export",
     "quit",
     "launch",
-    "mcp",
     "bench",
     "sleep",
 ];

@@ -16,7 +16,6 @@ mod datapacks_page;
 mod dev_options;
 mod export_page;
 mod frame;
-mod game_tools;
 mod github_mods_page;
 mod glass;
 mod glass_home;
@@ -38,7 +37,6 @@ mod language_page;
 mod launch_page;
 mod line_edit;
 mod markdown;
-mod mcp;
 mod microsoft;
 mod modpacks_page;
 mod mods_page;
@@ -324,8 +322,6 @@ struct Launcher {
     proxy_focus: FocusHandle,
     /// Opt-in data collection: the player's answer and Settings' section (`collection`).
     collection: collection::Collection,
-    /// Settings' "Connect an AI agent" (`agents_page`).
-    agents: agents_page::AgentsUi,
     /// How many play Horizon now, while the server answers ("N playing now" on the Play page).
     playing: Option<u64>,
     /// How many play on the official server now, while it answers ("M on the official SMP").
@@ -578,7 +574,6 @@ impl Launcher {
             client_run: None,
             client_vars: Vec::new(),
             collection: collection::Collection::load(),
-            agents: agents_page::AgentsUi::default(),
             playing: None,
             official_players: None,
             tx,
@@ -3636,7 +3631,6 @@ impl Launcher {
                     }),
             )
             .child(self.collection_section(cx))
-            .children(self.agents_section(cx))
             .children(self.dev_options_section(cx))
     }
 
