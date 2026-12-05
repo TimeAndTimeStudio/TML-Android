@@ -128,16 +128,13 @@ Besides the Vineflower sources in `.local/minecraft/<version>/sources/`, `tools/
 ## Player-facing integration and deterministic fixtures
 
 `python3 tools/lan_e2e.py` runs every LAN check with an integrated server thread,
-the same path as normal single player. `python3 tools/test_friends.py --client
-target/fast/horizon-client --relay target/fast/horizon-relay --baseline` covers
-plain LAN, direct invitations, a local relay and ended invitations in that mode.
+the same path as normal single player.
 Run Linux games under `xvfb-run -a` when no display is available. Each
 process gets scratch game, launcher, XDG data and config homes; telemetry, audio
 and launcher self-update are disabled.
 
-`lan_integration` and `friends_integration` register these suites with `parity.py`.
-`friends_integration` (under a minute) is selected like any harness when the
-drivers or game implementation change. `lan_integration` is the whole LAN suite
+`lan_integration` registers this suite with `parity.py`.
+`lan_integration` is the whole LAN suite
 (~40 minutes on a loaded runner, and single checks flake under load), so
 `tools/parity_hosts.json` lists it under `named_only`: no automatic selection
 (`--changed`, `--failed`, `--flake-check`, CI, parity-main) picks it; it runs

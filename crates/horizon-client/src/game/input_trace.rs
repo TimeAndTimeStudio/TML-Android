@@ -626,7 +626,7 @@ mod tests {
     fn private_arguments_are_dropped() {
         assert_eq!(redact_command("chat /login hunter2"), "chat <redacted>");
         assert_eq!(
-            redact_command("connect friend:ABCD-1234"),
+            redact_command("connect play.example.net"),
             "connect <redacted>"
         );
         assert_eq!(

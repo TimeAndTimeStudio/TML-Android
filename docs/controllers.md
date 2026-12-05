@@ -115,7 +115,7 @@ real mouse hands control back at once.
 Every interactive rectangle a screen draws registers itself as a focus
 target with its kind (`widgets::target_as`): classic buttons, sliders, edit
 boxes and list rows (worlds, servers, languages), icon buttons (the title's
-and pause menu's Friends button), inventory and container slots, creative and recipe-book
+and pause menu's), inventory and container slots, creative and recipe-book
 tabs, and the stations' own buttons (trades, loom patterns, beacon effects,
 enchantments, stonecutter recipes, the recipe book's recipes, pages and
 filter). A screen that registers nothing falls back to the pointer.
@@ -261,7 +261,7 @@ Both modes reach every screen through the pointer events. Focus mode
 registers targets on: the title menus (main, world list and its search, create
 and edit world, delete, multiplayer list and its edit screens), every options
 page (vanilla's and Horizon Settings with the pages it opens, key and
-controller binds, language list), pause and Play with Friends, death, chat, signs and books (their buttons), the
+controller binds, language list), pause, death, chat, signs and books (their buttons), the
 survival and creative inventories, every container and station (chests,
 furnaces, brewing, crafter, crafting table with its recipe book, anvil,
 grindstone, smithing, stonecutter, loom, cartography, enchanting, beacon,

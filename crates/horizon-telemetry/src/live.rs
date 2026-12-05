@@ -5,7 +5,7 @@
 //! (2026-10-22) to count every player and tell them, in the launcher's first-run question, its
 //! Settings and the privacy page. So a ping holds only what the count needs: a random session ID
 //! made when the game starts and kept only in its memory (not the install ID), the Horizon
-//! version, the platform and whether a LAN or play-with-friends world is open. The game sends
+//! version, the platform and whether a LAN world is open. The game sends
 //! one every [`INTERVAL`]; the server counts a session while its last ping is under
 //! [`WINDOW`] old and serves the counts exactly. It writes down only the totals, once a minute,
 //! for the history on playhorizon.dev/stats: never a session.
@@ -39,7 +39,7 @@ pub struct Ping {
     pub version: String,
     /// One of [`PLATFORMS`].
     pub platform: String,
-    /// A world is open to LAN or to friends over the internet.
+    /// A world is open to LAN.
     pub lan: bool,
 }
 
@@ -93,7 +93,7 @@ pub fn platform() -> &'static str {
 pub struct Count {
     /// Sessions that pinged within the window.
     pub playing: u64,
-    /// Of those, the ones with a LAN or play-with-friends world open.
+    /// Of those, the ones with a LAN world open.
     pub lan: u64,
     /// Per version: the most played ones, the rest summed under `other`.
     pub versions: BTreeMap<String, u64>,

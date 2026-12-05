@@ -1,7 +1,7 @@
 //! The anonymous "I'm playing" ping (`horizon_telemetry::live`, docs/telemetry.md) behind the
 //! launcher's "N playing now". While the game runs, a thread of its own sends a random session
-//! ID made here and kept only in memory, the version, the platform and whether a LAN or
-//! play-with-friends world is open, every minute and at once when that last one changes.
+//! ID made here and kept only in memory, the version, the platform and whether a LAN
+//! world is open, every minute and at once when that last one changes.
 //! It sends nothing when sending is turned off (`HORIZON_TELEMETRY_URL=off`) or with
 //! `HORIZON_NO_HEARTBEAT=1` (automated runs).
 use std::sync::OnceLock;
@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use horizon_telemetry::live::{self, Ping};
 
-/// A world is open to LAN or to friends.
+/// A world is open to LAN.
 static LAN: AtomicBool = AtomicBool::new(false);
 static PINGER: OnceLock<Thread> = OnceLock::new();
 
@@ -38,7 +38,7 @@ pub fn start() {
     }
 }
 
-/// Whether a world is open to LAN or friends; a change is sent at once.
+/// Whether a world is open to LAN; a change is sent at once.
 pub fn set_lan(open: bool) {
     if LAN.swap(open, Ordering::Relaxed) != open
         && let Some(pinger) = PINGER.get()

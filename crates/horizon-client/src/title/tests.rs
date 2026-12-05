@@ -2399,15 +2399,6 @@ fn the_multiplayer_screens_have_their_own_ids() {
         "edit_server"
     );
     assert_eq!(
-        M::Friend {
-            code: String::new(),
-            relay: String::new(),
-            focus: 0,
-        }
-        .id(),
-        "friends_join"
-    );
-    assert_eq!(
         M::Disconnected {
             reason: String::new(),
             retry: None,

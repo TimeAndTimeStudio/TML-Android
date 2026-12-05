@@ -62,17 +62,7 @@ impl Launcher {
                         ))
                         .children(self.folder_group(java.is_none(), cx)),
                 );
-        // The mockup's `xl:flex-row`: under 1280 px the invite code goes under the actions, as
-        // wide as the page.
-        let wide = self.window_width >= 1280.;
-        div()
-            .flex()
-            .when(wide, |d| d.items_end().justify_between())
-            .when(!wide, |d| d.flex_col())
-            .gap(px(32.))
-            .pt(px(64.))
-            .child(left)
-            .child(self.glass_join_friend(tag, wide, cx))
+        div().pt(px(64.)).child(left)
     }
 
     /// The edition tabs (`Tabs`, size `sm`): the instance's own lit. An instance's edition is
@@ -703,77 +693,6 @@ impl Launcher {
             );
         }
         Some(wrap)
-    }
-
-    /// The invite code field (`JoinFriend`): 340 wide (`wide`), else the page's width; the icon
-    /// inside on the left, Join inside on the right.
-    fn glass_join_friend(&self, tag: &str, wide: bool, cx: &mut Context<Self>) -> Div {
-        let t = self.theme;
-        let focused = self.friend_focused;
-        let field = div()
-            .id("friend-code")
-            .track_focus(&self.friend_focus)
-            .flex()
-            .items_center()
-            .size_full()
-            .pl(px(48.))
-            .pr(px(84.))
-            .rounded(px(radius::LARGE))
-            .bg(white(if focused { 0.09 } else { 0.06 }))
-            .font_family(horizon_theme::glass::FONT)
-            .text_size(px(14.))
-            .text_color(white(ink::FULL))
-            .cursor_text()
-            .overflow_hidden()
-            .child(line_edit::content(
-                &self.friend_code,
-                &t,
-                focused,
-                false,
-                false,
-                "Paste a friend's invite code",
-            ))
-            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
-                window.focus(&this.friend_focus, cx);
-                cx.notify();
-            }))
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
-                match line_edit::handle(&mut this.friend_code, ev, cx) {
-                    line_edit::Key::Pass => return,
-                    line_edit::Key::Enter => this.join_friend(),
-                    line_edit::Key::Escape => window.blur(cx),
-                    _ => {}
-                }
-                cx.stop_propagation();
-                cx.notify();
-            }));
-        let field = line_edit::mouse(field, cx, |this| &mut this.friend_code);
-        let valid = horizon_friends::invite::parse(self.friend_code.text()).is_some();
-        let can = valid && (tag.is_empty() || self.can_start(tag));
-        let join = ui::quiet("join-friend", tr("Join"), 40., &t);
-        let join = if can {
-            join.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.join_friend();
-                cx.notify();
-            }))
-        } else {
-            join.opacity(0.4).cursor_default()
-        };
-        div()
-            .relative()
-            .flex_none()
-            .when(wide, |d| d.w(px(340.)))
-            .when(!wide, |d| d.w_full())
-            .h(px(TALL))
-            .child(field)
-            .child(
-                div()
-                    .absolute()
-                    .left(px(16.))
-                    .top(px((TALL - 19.) / 2.))
-                    .child(ui::icon("user-add-01", 19., white(ink::NOTE))),
-            )
-            .child(div().absolute().right(px(8.)).top(px(8.)).child(join))
     }
 }
 

@@ -17,8 +17,6 @@ use std::{
 const SERVER_NAME: crate::clipboard::FieldId = ("server.name", 0);
 const SERVER_ADDRESS: crate::clipboard::FieldId = ("server.address", 0);
 const SERVER_DIRECT: crate::clipboard::FieldId = ("server.direct", 0);
-const FRIEND_CODE: crate::clipboard::FieldId = ("friend.code", 0);
-const FRIEND_RELAY: crate::clipboard::FieldId = ("friend.relay", 0);
 
 /// The result of pinging one address.
 #[derive(Clone, Debug)]
@@ -118,14 +116,6 @@ pub enum Screen {
         name: String,
         lines: std::cell::Cell<usize>,
     },
-    /// Join a friend's world with its invite code (Horizon's own, behind the
-    /// title screen's Friends button).
-    Friend {
-        code: String,
-        /// The relay for short codes (optional; saved on Join).
-        relay: String,
-        focus: u8,
-    },
     Disconnected {
         reason: String,
         /// Auto-reconnect's next attempt, until it is cancelled.
@@ -150,7 +140,6 @@ impl Screen {
             Self::Edit { index: Some(_), .. } => "edit_server",
             Self::Direct { .. } => "direct_connect",
             Self::ConfirmDelete { .. } => "server_delete",
-            Self::Friend { .. } => "friends_join",
             Self::Disconnected { .. } => "disconnected",
         }
     }
@@ -790,24 +779,6 @@ impl Screen {
                     53,
                 ),
             ],
-            Self::Friend { code, .. } => vec![
-                b(
-                    half(w) - 100.0,
-                    quarter(h) + 96.0 + 18.0,
-                    200.0,
-                    &crate::lang::get_or("horizon.multiplayer.join", "Join"),
-                    horizon_friends::invite::parse(code).is_some(),
-                    56,
-                ),
-                b(
-                    half(w) - 100.0,
-                    quarter(h) + 120.0 + 18.0,
-                    200.0,
-                    &crate::lang::get_or("gui.cancel", "Cancel"),
-                    true,
-                    57,
-                ),
-            ],
             Self::Disconnected { retry, .. } => {
                 let mut v = vec![b(
                     half(w) - 100.0,
@@ -909,10 +880,6 @@ impl Screen {
                     ]),
                 )
             }
-            Self::Friend { .. } => ScreenInfo::new(
-                "multiplayer/friend",
-                get("horizon.multiplayer.join_friend", "Join a Friend"),
-            ),
             // DisconnectedScreen: its title and the reason.
             Self::Disconnected { reason, .. } => ScreenInfo::new(
                 "multiplayer/disconnected",
@@ -1348,38 +1315,6 @@ impl Screen {
                     centered(batch, &line.plain(), top + 17.0 + i as f32 * 9.0, u32::MAX);
                 }
             }
-            Self::Friend { code, relay, focus } => {
-                centered(
-                    batch,
-                    &crate::lang::get_or("horizon.multiplayer.join_friend", "Join a Friend"),
-                    20.0,
-                    u32::MAX,
-                );
-                Self::field(
-                    atlas,
-                    batch,
-                    caret,
-                    focused_at,
-                    &crate::lang::get_or("horizon.multiplayer.invite_code", "Invite Code"),
-                    code,
-                    FRIEND_CODE,
-                    max,
-                    (53.0, 64.0),
-                    *focus == 0,
-                );
-                Self::field(
-                    atlas,
-                    batch,
-                    caret,
-                    focused_at,
-                    &crate::lang::get_or("horizon.multiplayer.relay", "Relay (optional)"),
-                    relay,
-                    FRIEND_RELAY,
-                    max,
-                    (94.0, 105.0),
-                    *focus == 1,
-                );
-            }
             Self::Disconnected { reason, retry } => {
                 centered(
                     batch,
@@ -1450,7 +1385,6 @@ impl Screen {
                     address: String::new(),
                 }
             }
-            (Self::List { .. }, Some(47)) => *self = Self::friend(),
             (Self::List { .. }, Some(42)) => {
                 *self = Self::Edit {
                     index: None,
@@ -1624,11 +1558,8 @@ impl Screen {
                 *self = Self::list(saves);
             }
             (
-                Self::Edit { .. }
-                | Self::Direct { .. }
-                | Self::Friend { .. }
-                | Self::Disconnected { .. },
-                Some(51 | 53 | 54 | 57),
+                Self::Edit { .. } | Self::Direct { .. } | Self::Disconnected { .. },
+                Some(51 | 53 | 54),
             ) => *self = Self::list(saves),
             (Self::Disconnected { retry, .. }, Some(55)) => *retry = None,
             (Self::Direct { address }, Some(52)) => {
@@ -1637,23 +1568,9 @@ impl Screen {
                     lan: false,
                 };
             }
-            (Self::Friend { code, relay, .. }, Some(56)) => {
-                if horizon_friends::invite::parse(code).is_some() {
-                    crate::net::save_friends_relay(relay.trim());
-                    let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
-                    return Outcome::Connect {
-                        address: format!("{}{code}", crate::net::FRIEND),
-                        lan: false,
-                    };
-                }
-            }
-            (Self::Edit { .. } | Self::Friend { .. }, None) => {
-                let boxes = if matches!(self, Self::Edit { .. }) {
-                    [66.0, 106.0]
-                } else {
-                    [64.0, 105.0]
-                };
-                let (Self::Edit { focus, .. } | Self::Friend { focus, .. }) = self else {
+            (Self::Edit { .. }, None) => {
+                let boxes = [66.0, 106.0];
+                let Self::Edit { focus, .. } = self else {
                     unreachable!()
                 };
                 for (i, fy) in [(0u8, boxes[0]), (1, boxes[1])] {
@@ -1760,16 +1677,13 @@ impl Screen {
         }
     }
     /// The focused box, in GUI pixels: name at 66, address at 106
-    /// (`ManageServerScreen`), direct address at 116, friend fields at 64 and 105.
+    /// (`ManageServerScreen`), direct address at 116.
     pub fn focused_box(&self, (w, _h): (f32, f32)) -> Option<[f32; 4]> {
         let y = match self {
             Self::Edit { focus: 0, .. } => 66.0,
             Self::Edit { focus: 1, .. } => 106.0,
             Self::Edit { .. } => return None,
             Self::Direct { .. } => 116.0,
-            Self::Friend { focus: 0, .. } => 64.0,
-            Self::Friend { focus: 1, .. } => 105.0,
-            Self::Friend { .. } => return None,
             _ => return None,
         };
         Some([(w / 2.0).floor() - 100.0, y, 200.0, 20.0])
@@ -1788,22 +1702,7 @@ impl Screen {
                 _ => None,
             },
             Self::Direct { address } => Some(address),
-            Self::Friend {
-                code, relay, focus, ..
-            } => match *focus {
-                0 => Some(code),
-                1 => Some(relay),
-                _ => None,
-            },
             _ => None,
-        }
-    }
-    /// Join a friend, with the relay the player set before.
-    pub fn friend() -> Self {
-        Self::Friend {
-            code: String::new(),
-            relay: crate::net::friends_relay_setting().unwrap_or_default(),
-            focus: 0,
         }
     }
     /// Auto-reconnect's attempt, once its countdown is over.
@@ -1860,27 +1759,20 @@ impl Screen {
             Self::Edit { focus: 0, .. } => SERVER_NAME,
             Self::Edit { .. } => SERVER_ADDRESS,
             Self::Direct { .. } => SERVER_DIRECT,
-            Self::Friend { focus: 0, .. } => FRIEND_CODE,
-            Self::Friend { .. } => FRIEND_RELAY,
             _ => return None,
         };
         let max = self.max_length();
         self.focused_field().map(|f| (id, f, max))
     }
-    /// Invite codes with IPv6 and a relay run past a server address's 128.
     fn max_length(&self) -> usize {
-        if matches!(self, Self::Friend { .. }) {
-            256
-        } else {
-            128
-        }
+        128
     }
-    /// Tab (`reverse`: Shift+Tab) through the focus order of `ManageServerScreen`
-    /// and the friend screen: the text fields, then the enabled `buttons`, then
+    /// Tab (`reverse`: Shift+Tab) through the focus order of `ManageServerScreen`:
+    /// the text fields, then the enabled `buttons`, then
     /// round to the first field. `button` is the focused button, if any; a field
     /// has the focus (`focus` below 2) only while no button does.
     pub fn tab_dir(&mut self, reverse: bool, buttons: &[u8], button: &mut Option<u8>) {
-        let (Self::Edit { focus, .. } | Self::Friend { focus, .. }) = self else {
+        let Self::Edit { focus, .. } = self else {
             return;
         };
         let stops = 2 + buttons.len();
@@ -1925,18 +1817,9 @@ impl Screen {
     }
 }
 
-/// Direct Connection's address; a full invite code pasted there joins the
-/// friend (a short relay code could be a host name, so it needs Join a Friend).
+/// Direct Connection's address.
 fn direct_address(address: &str) -> String {
-    let code: String = address.chars().filter(|c| !c.is_whitespace()).collect();
-    if matches!(
-        horizon_friends::invite::parse(&code),
-        Some(horizon_friends::invite::Parsed::Long(_))
-    ) {
-        format!("{}{code}", crate::net::FRIEND)
-    } else {
-        address.trim().to_owned()
-    }
+    address.trim().to_owned()
 }
 /// Greedy word wrap to a pixel width.
 pub fn wrap(text: &str, width: f32, atlas: &HudAtlas) -> Vec<String> {
@@ -2016,21 +1899,11 @@ mod tests {
     }
 
     #[test]
-    fn direct_connection_joins_a_pasted_invite_and_keeps_host_names() {
-        let invite = horizon_friends::invite::Invite {
-            secret: *b"0123456789",
-            port: 25580,
-            endpoints: vec!["192.168.1.20:25580".parse().unwrap()],
-            relay: None,
-        }
-        .encode();
-        assert_eq!(
-            direct_address(&format!(" {invite} ")),
-            format!("{}{invite}", crate::net::FRIEND)
-        );
+    fn direct_connection_keeps_host_names() {
         for host in ["localhost", "example.org:25566", "abcdefgh", "[::1]:25568"] {
             assert_eq!(direct_address(host), host);
         }
+        assert_eq!(direct_address("  example.org  "), "example.org");
     }
 
     #[test]
@@ -2103,12 +1976,6 @@ mod tests {
         };
         assert_eq!(at(&direct, 427.0, 334.0), [(113.0, 191.0), (113.0, 215.0)]);
         assert_eq!(at(&direct, 320.0, 240.0), [(60.0, 168.0), (60.0, 192.0)]);
-        let friend = Screen::Friend {
-            code: String::new(),
-            relay: String::new(),
-            focus: 0,
-        };
-        assert_eq!(at(&friend, 427.0, 253.0), [(113.0, 177.0), (113.0, 201.0)]);
         let lost = Screen::Disconnected {
             reason: String::new(),
             retry: None,

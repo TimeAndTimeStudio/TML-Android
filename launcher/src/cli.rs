@@ -751,11 +751,8 @@ enum Cmd {
         /// Creative mode for a new world
         #[arg(long)]
         creative: bool,
-        /// Join a friend's world with its invite code
-        #[arg(long)]
-        join: Option<String>,
         /// Join this server at once: an address, or a server of the list by name or position
-        #[arg(long, conflicts_with_all = ["world", "join"])]
+        #[arg(long, conflicts_with = "world")]
         server: Option<String>,
         /// An extra argument for the game, passed through as-is (repeatable), for example
         /// --server-thread
@@ -1398,7 +1395,6 @@ fn execute(command: Cmd, as_json: bool) -> Result<(), String> {
             instance,
             world,
             creative,
-            join,
             server,
             arg,
             account,
@@ -1408,15 +1404,10 @@ fn execute(command: Cmd, as_json: bool) -> Result<(), String> {
                 None => instances::selected(),
             };
             if instance.java.is_some() {
-                if version.is_some()
-                    || world.is_some()
-                    || join.is_some()
-                    || creative
-                    || account.is_some()
-                {
+                if version.is_some() || world.is_some() || creative || account.is_some() {
                     return Err(format!(
-                        "{} plays Minecraft: Java Edition: --version, --world, --creative, \
-                         --join and --account are for Horizon instances.",
+                        "{} plays Minecraft: Java Edition: --version, --world, --creative \
+                         and --account are for Horizon instances.",
                         instance.name
                     ));
                 }
@@ -1461,9 +1452,6 @@ fn execute(command: Cmd, as_json: bool) -> Result<(), String> {
             let mut cmd =
                 backend::client_as(&instance.resolve_version(version.as_deref())?, who.as_ref())?;
             instances::apply(&mut cmd, &instance)?;
-            if let Some(code) = join {
-                backend::join_friend(&mut cmd, &code)?;
-            }
             if let Some(world) = world {
                 cmd.arg("--world").arg(world);
             }

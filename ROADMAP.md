@@ -418,16 +418,6 @@ More: [#3023](https://github.com/horizon-rust/horizon/issues/3023)
 
 </details>
 
-#### Online-mode checks for Play with Friends
-
-Friends who join through an invite code could prove who they are with their Microsoft account, as on online-mode servers.
-
-<details><summary>Technical</summary>
-
-Play with Friends joins over an encrypted tunnel with an invite code ([docs/play-with-friends.md](docs/play-with-friends.md), 'Identity'). Online-mode checks against Mojang's session servers can be added on top of the same tunnel; they need Microsoft sign-in first, which is coming soon. Play with Friends stays self-hosted between players, with no relay run by the project.
-
-</details>
-
 #### Prepare a version without Java
 
 Set up Horizon, a server first, without Java on your computer: published tables are combined with your own copy of the game.

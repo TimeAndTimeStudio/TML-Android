@@ -22,7 +22,6 @@ impl Screen {
             | Self::Stats
             | Self::Advancements
             | Self::WorldOptions
-            | Self::Friends
             | Self::Social
             | Self::ServerLinks
             | Self::ConfirmLink
@@ -115,11 +114,9 @@ fn pause_buttons(
     v
 }
 
-/// The icon row: report bugs, feedback, friends, player reporting.
-/// `FRIENDS_ICON` (vanilla's `CommonButtons.friends`) opens Horizon's
-/// Play with Friends; the first two open their link through
-/// `ConfirmLinkScreen`; player reporting opens `SocialInteractionsScreen`.
-const FRIENDS_ICON: usize = 2;
+/// The icon row: report bugs, feedback, player reporting.
+/// The first two open their link through `ConfirmLinkScreen`; player
+/// reporting opens `SocialInteractionsScreen`.
 /// `CommonLinks.SNAPSHOT_BUGS_FEEDBACK`, behind `PauseScreen.REPORT_BUGS`.
 const BUGS_LINK: &str = "https://aka.ms/snapshotbugs?ref=game";
 /// `CommonLinks.RELEASE_FEEDBACK` / `SNAPSHOT_FEEDBACK`, by `WorldVersion.stable()`.
@@ -131,28 +128,10 @@ fn feedback_link() -> &'static str {
     }
 }
 /// `PauseScreen.createPauseMenu`'s icon tooltips (`SpriteIconButton.withTootip`).
-const ICON_LABELS: [&str; 4] = [
-    "menu.reportBugs",
-    "menu.sendFeedback",
-    "gui.friends.open",
-    "menu.playerReporting",
-];
-/// Whether an icon button is active: `reportBugsButton.active =
-/// !dataVersion().isSideSeries()` (26.3 is the `main` series), the feedback
-/// button always, friends when the friends list is shown.
-fn icon_active(icon: usize, friends: bool) -> bool {
-    match icon {
-        0 | 1 | 3 => true,
-        FRIENDS_ICON => friends,
-        _ => false,
-    }
-}
-fn pause_icon_focus_ids(friends: bool) -> Vec<u8> {
-    (0..4)
-        .filter(|&i| icon_active(i, friends))
-        .map(|i| if i == FRIENDS_ICON { 10 } else { 12 + i as u8 })
-        .collect()
-}
+const ICON_LABELS: [&str; 3] = ["menu.reportBugs", "menu.sendFeedback", "menu.playerReporting"];
+/// The pause icon row's button ids, left to right. They skip 14, the
+/// custom-additions button that has no icon.
+const PAUSE_ICON_IDS: [u8; 3] = [12, 13, 15];
 const SPLIT_SETTINGS: &str = "horizon.pages.split_settings";
 fn pause_icons(
     w: f32,
@@ -160,14 +139,13 @@ fn pause_icons(
     links: bool,
     additions: bool,
     split: bool,
-) -> [(f32, f32, &'static str); 4] {
+) -> [(f32, f32, &'static str); 3] {
     let (x0, y0) = pause_grid(w, h, u8::from(links || additions) + u8::from(split));
     let (x0, y) = (x0 + 60.0, y0 + 98.0);
     [
         (x0, y, "gui/sprites/pause_menu/bug"),
         (x0 + 24.0, y, "gui/sprites/pause_menu/social_interactions"),
-        (x0 + 48.0, y, "gui/sprites/friends/friends"),
-        (x0 + 72.0, y, "gui/sprites/pause_menu/player_reporting"),
+        (x0 + 48.0, y, "gui/sprites/pause_menu/player_reporting"),
     ]
 }
 /// DeathScreen.init: a hardcore player can only spectate.
@@ -233,7 +211,6 @@ impl Game<'_> {
         self.remote.is_some() && self.integrated.is_none()
     }
     pub(super) fn draw_pause_menu(&mut self, batch: &mut HudBatch) {
-        let friends = self.friends_view().shown;
         let atlas = &self.gui.atlas;
         let (w, h) = (batch.width, batch.height);
         ui::menu_background(batch, atlas, 0.0, 0.0, w, h, true);
@@ -284,19 +261,11 @@ impl Game<'_> {
         .into_iter()
         .enumerate()
         {
-            let active = icon_active(i, friends);
-            let is_focused = (self.pause_focus == Some(10) && i == FRIENDS_ICON)
-                || (self.pause_focus == Some(12 + i as u8));
+            // PauseScreen.createPauseMenu: the bug and feedback buttons are
+            // live on the main series, player reporting always.
+            let active = true;
+            let is_focused = self.pause_focus == Some(PAUSE_ICON_IDS[i]);
             let hover = active && (ui::hovered(self.cursor, x, y, 20.0, 20.0) || is_focused);
-            // The icon has no label: name it for controller focus and the
-            // control socket's widget tree.
-            if i == FRIENDS_ICON {
-                horizon_client::widgets::record(
-                    horizon_client::friends_screen::TITLE,
-                    [x, y, 20.0, 20.0],
-                    active,
-                );
-            }
             ui::button(
                 batch,
                 atlas,
@@ -308,34 +277,20 @@ impl Game<'_> {
                 active,
                 hover,
             );
-            // PauseScreen adds the icon row after Statistics: the icons'
-            // messages (their tooltips too), the friends button's own.
+            // PauseScreen adds the icon row after Statistics: each icon's
+            // message, its tooltip too.
             widgets::last_narratable_at(3 + i, |n| {
                 let t = |key: &str| Text::translate(key, &[]).plain();
-                let key = [
-                    "menu.reportBugs",
-                    "menu.sendFeedback",
-                    "",
-                    "menu.playerReporting",
-                ][i];
-                *n = if i == FRIENDS_ICON {
-                    widgets::Narratable::named(t("gui.friends.open.narration"), n.rect, active)
-                        .hint(t("gui.friends.open.tooltip"))
-                } else {
-                    widgets::Narratable::button(t(key), n.rect, active).hint(t(key))
-                }
-                .hovered(hover);
+                *n = widgets::Narratable::button(t(ICON_LABELS[i]), n.rect, active)
+                    .hint(t(ICON_LABELS[i]))
+                    .hovered(hover);
             });
             // SpriteIconButton.CenteredIcon: the 15x15 sprite at
             // x + width / 2 - 15 / 2 in integer pixels, untinted even
             // when the button is inactive.
             batch.sprite_scaled(atlas, sprite, x + 3.0, y + 3.0, 15.0, 15.0, u32::MAX);
             if hover {
-                tooltip = Some(if i == FRIENDS_ICON {
-                    Text::literal(horizon_client::friends_screen::title())
-                } else {
-                    Text::translate(ICON_LABELS[i], &[])
-                });
+                tooltip = Some(Text::translate(ICON_LABELS[i], &[]));
             }
         }
         // SpriteIconButton.withTootip: the label as a tooltip.
@@ -360,7 +315,6 @@ impl Game<'_> {
             3 => self.open_stats(),
             4 => self.open_advancements(true),
             9 => self.open_world_options(),
-            10 => self.screen = Screen::Friends,
             // DialogConnectionAccess.openDialog(Dialogs.SERVER_LINKS).
             11 => {
                 self.links_ui.scroll = 0.0;
@@ -405,7 +359,6 @@ impl Game<'_> {
             additions.is_some(),
             self.options.split_guest || self.split_hud.menu,
         );
-        let friends = icons[FRIENDS_ICON];
         let hit = pause_buttons(
             w,
             h,
@@ -418,16 +371,10 @@ impl Game<'_> {
         .find(|b| b.5 && ui::hovered(self.cursor, b.0, b.1, b.2, 20.0))
         .map(|b| b.4)
         .or_else(|| {
-            // The report bugs, feedback and player reporting icons (ids 12, 13 and 15).
-            [0, 1, 3]
-                .into_iter()
+            // The report bugs, feedback and player reporting icons.
+            (0..3)
                 .find(|&i| ui::hovered(self.cursor, icons[i].0, icons[i].1, 20.0, 20.0))
-                .map(|i| 12 + i as u8)
-        })
-        .or_else(|| {
-            (self.friends_view().shown
-                && ui::hovered(self.cursor, friends.0, friends.1, 20.0, 20.0))
-            .then_some(10)
+                .map(|i| PAUSE_ICON_IDS[i])
         });
         if let Some(id) = hit {
             self.pause_focus = Some(id);
@@ -455,8 +402,7 @@ impl Game<'_> {
             self.options.split_guest || self.split_hud.menu,
         );
         let mut active_ids: Vec<u8> = buttons.into_iter().filter(|b| b.5).map(|b| b.4).collect();
-        let friends = self.friends_view().shown;
-        active_ids.extend(pause_icon_focus_ids(friends));
+        active_ids.extend(PAUSE_ICON_IDS);
         if active_ids.is_empty() {
             return Ok(());
         }
@@ -507,7 +453,6 @@ impl Game<'_> {
                     .filter(|b| b.5)
                     .map(|b| (b.4, b.0, b.1, b.2))
                     .collect();
-                let friends = self.friends_view().shown;
                 for (i, (x, y, _)) in pause_icons(
                     w,
                     h,
@@ -518,10 +463,7 @@ impl Game<'_> {
                 .into_iter()
                 .enumerate()
                 {
-                    if icon_active(i, friends) {
-                        let id = if i == FRIENDS_ICON { 10 } else { 12 + i as u8 };
-                        rects.push((id, x, y, 20.0));
-                    }
+                    rects.push((PAUSE_ICON_IDS[i], x, y, 20.0));
                 }
                 let cur_id = self.pause_focus.unwrap_or(0);
                 if let Some(cur) = rects.iter().find(|r| r.0 == cur_id) {
@@ -831,7 +773,7 @@ impl Game<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Screen, death_buttons, pause_buttons, pause_icon_focus_ids, pause_icons};
+    use super::{Screen, death_buttons, pause_buttons, pause_icons};
 
     #[test]
     fn death_buttons_sit_on_whole_gui_pixels() {
@@ -880,21 +822,6 @@ mod tests {
             assert!(quit.5);
             assert!(buttons.iter().any(|b| b.4 == 9 && b.5));
         }
-    }
-
-    #[test]
-    fn pause_icons_report_bugs_and_feedback_are_active_like_vanilla() {
-        use super::{FRIENDS_ICON, icon_active};
-        // PauseScreen.createPauseMenu: the bug and feedback buttons are live,
-        // friends follows its list, player reporting opens the social screen.
-        assert!(icon_active(0, false) && icon_active(1, false) && icon_active(3, false));
-        assert!(icon_active(FRIENDS_ICON, true) && !icon_active(FRIENDS_ICON, false));
-    }
-
-    #[test]
-    fn pause_keyboard_focus_includes_the_active_icon_buttons() {
-        assert_eq!(pause_icon_focus_ids(false), [12, 13, 15]);
-        assert_eq!(pause_icon_focus_ids(true), [12, 13, 10, 15]);
     }
 
     #[test]

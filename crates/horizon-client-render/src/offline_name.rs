@@ -6,7 +6,7 @@
 //! the LAN host's own profile: every guest got the host's offline UUID and was
 //! refused with "You logged in from another location". The generated name is
 //! kept in `horizon-player.txt` next to `options.txt` so the same player gets
-//! the same offline UUID (and inventory on a friend's world) every time.
+//! the same offline UUID (and inventory on a LAN world) every time.
 //!
 //! The player may choose the name instead (Options > Skin Customization): the file then marks it
 //! chosen, and worlds open with it even while an account is signed in. The file also keeps the

@@ -146,7 +146,7 @@ drift. Gameplay is about 420 000 lines (`game/` 133 k, `mobs/` 62 k, `lan/` 15 k
 | Part | Where | Shared by |
 |---|---|---|
 | Parallel tick (section 4) | `game/levels.rs`, `game/integrated.rs`, `game/dedicated.rs`, and the scheduler as a new module beside them | integrated server, LAN, dedicated |
-| Network front (5) | the hub, `lan/` (`conn.rs`, `hub.rs`, `chunks.rs`, `tracking.rs`); framing in `horizon-protocol` | LAN, Play with Friends, dedicated, the integrated server's memory connection where it applies |
+| Network front (5) | the hub, `lan/` (`conn.rs`, `hub.rs`, `chunks.rs`, `tracking.rs`); framing in `horizon-protocol` | LAN, dedicated, the integrated server's memory connection where it applies |
 | Saving and light off the tick thread (5.5) | `game/saving.rs`, `save.rs`, `horizon-world` | everyone |
 | Fast path (8) | `horizon-protocol` (the `horizon:hello` payloads), `lan/conn.rs` (server), `net.rs` and `game/remote*.rs` (client) | every Horizon client against every Horizon server |
 | Operations (9.2) | `crates/horizon-server` (supervisor, panel, control API, MCP), `crates/horizon-server-files` | dedicated |
@@ -457,12 +457,12 @@ the ones that should land in horizon first: the server builds on them, so triage
 | #3366 | ThatCakeIsAPie | **use**: faster surface rules, i.e. more chunks generated a second for exploring players |
 | #3706, #3878 | arismoko | **use** (W9): read-only native world and server-tick hooks, the base of the plugin API |
 | #3827 | abit-foggy | **use if proven on the server bench**: incremental tick-chunk membership and random-tick bounds touch `tick_blocks` on the server too. It needs the bench and parity, not only the client's frame times |
-| #3868 | spidercraft | **covered** for the server: the dedicated server already runs online mode with the session check. The PR is for LAN and Play with Friends |
+| #3868 | spidercraft | **covered** for the server: the dedicated server already runs online mode with the session check. The PR is for LAN |
 | #3750, #3851 | leifiyoo, DUzzL | **use**: block entities replaced as vanilla does; the axolotl test fix (main's failing `pr_ready` test) |
 | #3369–#3374 | ThatCakeIsAPie | not for the server core: upgrading 26.2 data packs is an owner's tool, which the supervisor can call later |
 | #3201 | damnurmum | not for the server: packet translation for client mods |
 | #3276 | dan4ikx | not for the server now: client audio, UDP and mod payloads. Its client-to-server mod channels are a starting point for W9's plugin channels, and must not collide with `horizon:hello` (8) |
-| #3869, #3724, #3023 | spidercraft, aangeraakt, Web-mc1 | not for the server: Play with Friends codes, client skins, the launcher's ViaProxy |
+| #3869, #3724, #3023 | spidercraft, aangeraakt, Web-mc1 | not for the server: client skins, the launcher's ViaProxy |
 | #3669, #3841, #3865, #3881 | various | not for the server: client-side fixes |
 
 **Server parity fixes from contributors** land on their own merits: they are already the server's code: #3716, #3645, #3686, #2990, #2987, #2577, #3401, #3621, #3675, #3748, #3875, #3908.

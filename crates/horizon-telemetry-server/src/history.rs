@@ -1,7 +1,7 @@
 //! The live count over time, for playhorizon.dev/stats: `GET /v1/live/history`.
 //!
 //! Once a minute the server writes the live count (`live`) down: how many play, how many have a
-//! world open to LAN or friends, and how many per platform. Only those totals, never a session,
+//! world open to LAN, and how many per platform. Only those totals, never a session,
 //! a version or an address. Three tables, coarser as they age:
 //!
 //! - `live_minute`: one row a minute, kept [`crate::Config::live_minute_days`] (7 days).

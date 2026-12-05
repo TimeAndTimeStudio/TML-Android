@@ -115,8 +115,8 @@ impl OnlineMode {
             prevent_proxy,
         })
     }
-    /// IntegratedServer.initServer (`setUsesAuthentication(true)`): a LAN or
-    /// friends world authenticates its guests when the host is signed in;
+    /// IntegratedServer.initServer (`setUsesAuthentication(true)`): a LAN
+    /// world authenticates its guests when the host is signed in;
     /// an offline name hosts in offline mode.
     pub fn lan() -> Option<Arc<Self>> {
         crate::auth::current()?;

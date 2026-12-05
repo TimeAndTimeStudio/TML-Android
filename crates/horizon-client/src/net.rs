@@ -379,68 +379,9 @@ impl Drop for Session {
     }
 }
 
-/// An address of the form `friend:K7QM-3XPD` joins a friend's world through
-/// its invite code (horizon-friends): the session goes through a tunnel the
-/// client reaches on a loopback port, so everything after is a plain join.
-pub const FRIEND: &str = horizon_friends::ADDRESS_PREFIX;
-
-/// An address as players and logs see it: a friend's invite code stays
-/// out of it (its secret is in there).
+/// An address as players and logs see it.
 pub fn shown_address(address: &str) -> String {
-    match address.strip_prefix(FRIEND) {
-        Some(code) => match horizon_friends::invite::parse(code) {
-            Some(horizon_friends::invite::Parsed::Short(c)) => {
-                format!("Friend's world ({}-****)", c.nameplate)
-            }
-            _ => "Friend's world".to_owned(),
-        },
-        None => address.to_owned(),
-    }
-}
-
-/// The relay the player set (`friendsRelay` in horizon.txt, beside
-/// options.txt), else `HORIZON_RELAY_URL`. None by default.
-pub fn friends_relay_setting() -> Option<String> {
-    let dir = std::env::current_dir().ok()?;
-    crate::ui_theme::preference(&dir, "friendsRelay")
-        .filter(|r| !r.is_empty())
-        .or_else(horizon_friends::relay_url)
-}
-/// Remember the relay typed on Join a friend (empty forgets it).
-pub fn save_friends_relay(relay: &str) {
-    if let Ok(dir) = std::env::current_dir() {
-        crate::ui_theme::set_preference(&dir, "friendsRelay", (!relay.is_empty()).then_some(relay));
-    }
-}
-
-/// Reach the friend's world from the code (directly, or through a relay)
-/// and open the tunnel: the loopback address to connect to.
-fn join_friend(code: &str, lang: &Language, send: &Sender<Event>) -> Result<(String, u16), Reason> {
-    use horizon_friends::{
-        PathMode,
-        guest::{self, GuestConfig},
-    };
-    status(send, &tr(lang, "horizon.multiplayer.finding_friend"));
-    let tunnel = guest::join(&GuestConfig {
-        code: code.to_owned(),
-        relay: friends_relay_setting(),
-        protocol: PROTOCOL_VERSION,
-        game: horizon_protocol::GAME_VERSION.to_owned(),
-        path: PathMode::from_env(),
-    })
-    .map_err(|e| Reason::plain(e.to_string()))?;
-    status(
-        send,
-        &if tunnel.direct {
-            tr(lang, "horizon.multiplayer.connected_friend_direct")
-        } else {
-            tr(lang, "horizon.multiplayer.connected_friend_relay")
-        },
-    );
-    let (port, _) = tunnel
-        .serve_loopback()
-        .map_err(|e| Reason::plain(e.to_string()))?;
-    Ok(("127.0.0.1".to_owned(), port))
+    address.to_owned()
 }
 
 fn status(send: &Sender<Event>, text: &str) {
@@ -544,21 +485,15 @@ const READ_TIMEOUT: Duration = Duration::from_secs(30);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// `ConnectScreen.startConnecting`: the socket to a server, with `read_timeout`
-/// ([`READ_TIMEOUT`]) on every read. The friends relay supplies a concrete
-/// endpoint, not a Minecraft hostname, so it skips the SRV lookup. Returns the
-/// resolved host and port for `ConnectScreen`'s login handshake.
+/// ([`READ_TIMEOUT`]) on every read. Returns the resolved host and port for
+/// `ConnectScreen`'s login handshake.
 fn connect_tcp(
     host: &str,
     port: u16,
-    relayed: bool,
     read_timeout: Duration,
 ) -> Result<(Connection, String, u16), String> {
-    let (c, host, port) = if relayed {
-        Connection::connect(host, port, CONNECT_TIMEOUT).map(|c| (c, host.to_owned(), port))
-    } else {
-        Connection::connect_server_with_address(host, port, CONNECT_TIMEOUT)
-    }
-    .map_err(|e| e.to_string())?;
+    let (c, host, port) = Connection::connect_server_with_address(host, port, CONNECT_TIMEOUT)
+        .map_err(|e| e.to_string())?;
     c.reader
         .set_read_timeout(Some(read_timeout))
         .map_err(|e| e.to_string())?;
@@ -608,24 +543,18 @@ fn run(
     let (host, port, mut c) = if let Some(pipe) = local {
         (address.to_owned(), 0, Connection::local(pipe))
     } else {
-        let (host, port) = match address.strip_prefix(FRIEND) {
-            Some(code) => join_friend(code, lang, send)?,
-            None => {
-                let Some(target) = parse_address(address) else {
-                    // A refusal: never retried (`horizon.multiplayer
-                    // .invalid_address` is in reconnect's key list).
-                    return Err(Reason::keyed_arg(
-                        "horizon.multiplayer.invalid_address",
-                        lang,
-                        address,
-                    ));
-                };
-                status(send, &tr(lang, "connect.connecting"));
-                log_connecting(&target.0, target.1);
-                target
-            }
+        let Some(target) = parse_address(address) else {
+            // A refusal: never retried (`horizon.multiplayer.invalid_address`
+            // is in reconnect's key list).
+            return Err(Reason::keyed_arg(
+                "horizon.multiplayer.invalid_address",
+                lang,
+                address,
+            ));
         };
-        let (c, host, port) = connect_tcp(&host, port, address.starts_with(FRIEND), READ_TIMEOUT)
+        status(send, &tr(lang, "connect.connecting"));
+        log_connecting(&target.0, target.1);
+        let (c, host, port) = connect_tcp(&target.0, target.1, READ_TIMEOUT)
             .map_err(Reason::plain)?;
         (host, port, c)
     };
@@ -1311,7 +1240,7 @@ mod tests {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
         let held = std::thread::spawn(move || listener.accept().map(|(stream, _)| stream));
-        let (c, _, _) = connect_tcp("127.0.0.1", port, true, Duration::from_millis(300)).unwrap();
+        let (c, _, _) = connect_tcp("127.0.0.1", port, Duration::from_millis(300)).unwrap();
         let _server = held.join().unwrap().unwrap();
         let (mut reader, writer) = c.split();
         let (done, result) = channel();
