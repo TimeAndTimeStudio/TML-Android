@@ -1,6 +1,6 @@
 //! Agent control as a setting (Horizon Settings > AI Agent): when the control socket is open, who
 //! is connected, and the details an agent needs. The socket opens when the game was started for
-//! an agent (`--control`, `--control-socket`: horizon-ctl launch, the launcher's MCP `play`) or
+//! an agent (`--control`, `--control-socket`: horizon-ctl launch) or
 //! when the player turned Agent Control on, and never under No AI (`horizon_core::no_ai`).
 //! Turning either switch in the game opens or closes it at once.
 use super::Game;
@@ -111,8 +111,7 @@ impl Game<'_> {
         lines
     }
 
-    /// What Copy Connection Details puts on the clipboard: the socket, a horizon-ctl line to try,
-    /// and an MCP client's config for this game.
+    /// What Copy Connection Details puts on the clipboard: the socket and a horizon-ctl line to try.
     pub(super) fn agent_details(&self) -> String {
         let socket = self.agent_socket_path();
         let ctl = std::env::current_exe()
@@ -122,14 +121,11 @@ impl Game<'_> {
             } else {
                 "horizon-ctl"
             });
-        let config = serde_json::json!({ "mcpServers": { "horizon-game": {
-            "command": ctl, "args": ["--socket", socket, "mcp"] } } });
         format!(
-            "Horizon agent control (this computer only)\nSocket: {}\nTry it: \"{}\" --socket \"{}\" state\nMCP config:\n{}\n",
+            "Horizon agent control (this computer only)\nSocket: {}\nTry it: \"{}\" --socket \"{}\" state\n",
             socket.display(),
             ctl.display(),
             socket.display(),
-            serde_json::to_string_pretty(&config).unwrap_or_default()
         )
     }
 }

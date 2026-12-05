@@ -179,12 +179,6 @@ pub struct Guest {
     /// A position move arrived since the client's last ClientTickEnd
     /// (receivedPositionThisTick): a second one is a protocol error.
     pub position_this_tick: bool,
-    /// Violation levels and the checks' state (the anticheat, when on).
-    pub anticheat: horizon_anticheat::Player,
-    /// The movement prediction's replay of the client's own moves (only while it runs).
-    pub replay: Option<Box<super::prediction::Replay>>,
-    /// What the server sent this tick that changes how the client moves (only while it records).
-    pub changes: std::sync::Mutex<Vec<horizon_anticheat::prediction::Change>>,
     /// It accepted a move since the last entity range checks
     /// (ServerChunkCache.move), which then check all of its pairs again.
     pub moved: bool,
@@ -412,9 +406,6 @@ impl Guest {
             vehicle_gravity: 0.0,
             vehicle_rests: false,
             position_this_tick: false,
-            anticheat: Default::default(),
-            replay: None,
-            changes: Default::default(),
             moved: false,
             tab_hidden: Default::default(),
             loaded: false,
@@ -503,9 +494,6 @@ impl Guest {
         })
     }
     pub fn send(&self, packet: &play::Clientbound) {
-        if self.anticheat.record.is_some() {
-            self.note_change(packet);
-        }
         self.sender.send(packet.encode());
     }
     /// Whether the guest is placed and on a Horizon client (the only one that
@@ -526,53 +514,6 @@ impl Guest {
             })),
             Err(e) => log::debug!("Horizon: attachment sync not sent: {e}"),
         }
-    }
-    /// What `packet` changes about how the client moves, for the prediction's replay: kept until
-    /// the tick's ping places it (`Hub::anticheat_ping`).
-    fn note_change(&self, packet: &play::Clientbound) {
-        use horizon_anticheat::prediction::Change;
-        use play::Clientbound as C;
-        let own = |id: i32| id == self.entity_id;
-        let change = match packet {
-            C::SetEntityMotion(p) if own(p.id) => {
-                Change::Velocity(horizon_protocol::buf::LpVec3::quantize(p.velocity))
-            }
-            C::Explode(p) => match p.knockback {
-                Some(k) => Change::Knockback(k),
-                None => return,
-            },
-            C::UpdateAttributes(p) if own(p.id) => {
-                let speed = self.motion.as_ref().and_then(|m| {
-                    m.attributes
-                        .key("minecraft:movement_speed")
-                        .map(|k| k.attribute().registry_id())
-                });
-                let sprint = p
-                    .values
-                    .iter()
-                    .find(|a| Some(a.attribute) == speed)
-                    .map(|a| a.modifiers.iter().any(|m| m.id == "minecraft:sprinting"));
-                Change::Attributes { sprint }
-            }
-            // Entity.DATA_SHARED_FLAGS_ID: its sprinting bit (0x08).
-            C::SetEntityData(p) if own(p.id) => match p.values.iter().find(|v| v.0 == 0) {
-                Some(&(_, _, horizon_protocol::entity_data::Value::Byte(flags))) => {
-                    Change::Sprinting(flags & 0x08 != 0)
-                }
-                _ => return,
-            },
-            C::UpdateMobEffect(p) if own(p.id) => Change::Effects,
-            C::RemoveMobEffect(p) if own(p.id) => Change::Effects,
-            C::PlayerAbilities(_) => Change::Abilities,
-            // The chest slot (InventoryMenu's slot 6): a glider.
-            C::ContainerSetSlot(p) if p.container == 0 && p.slot == 6 => Change::Abilities,
-            C::ContainerSetContent(p) if p.container == 0 => Change::Abilities,
-            _ => return,
-        };
-        self.changes
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .push(change);
     }
     /// `Entity.stopRiding`: out of the vehicle it rode.
     pub fn stop_riding(&mut self) {

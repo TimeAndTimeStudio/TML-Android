@@ -1,10 +1,9 @@
 //! horizon-ctl: play and script a running Horizon client through its control
-//! socket, from a shell, a script or an AI agent (`horizon-ctl mcp`).
+//! socket, from a shell, a script or an AI agent.
 #![forbid(unsafe_code)]
 extern crate horizon_client_lib as horizon_client;
 mod commands;
 mod launch;
-mod mcp;
 
 use std::{
     io::{BufRead, BufReader, Write},
@@ -525,17 +524,6 @@ fn main() -> ExitCode {
                 }
             }
         }
-        Some("mcp") if session.allowed().is_err() => {
-            eprintln!("horizon-ctl mcp: {}", horizon_core::no_ai::REFUSAL);
-            DENIED
-        }
-        Some("mcp") => match mcp::serve(&mut session) {
-            Ok(()) => 0,
-            Err(e) => {
-                eprintln!("horizon-ctl mcp: {e}");
-                UNREACHABLE
-            }
-        },
         // The original form: stdin, keep going after errors.
         Some("-") => script(&mut session, std::io::stdin().lock(), true, pretty),
         Some("script") => {
@@ -554,7 +542,7 @@ fn main() -> ExitCode {
                 _ => script(&mut session, std::io::stdin().lock(), keep_going, pretty),
             }
         }
-        // Text for people; scripts and MCP get the JSON reply.
+        // Text for people; scripts get the JSON reply.
         Some("logs") => match session.run(&args) {
             Ok(reply) => {
                 print!("{}", reply["text"].as_str().unwrap_or_default());

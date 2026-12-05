@@ -283,7 +283,6 @@ mod postprocess;
 mod potent_sulfur;
 mod potions;
 mod powder_snow;
-mod prediction;
 mod processing;
 mod pumpkin;
 mod quick_actions;

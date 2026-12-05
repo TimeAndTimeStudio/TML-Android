@@ -194,12 +194,6 @@ pub enum HostEvent {
     Warn(String),
     /// A server log error (LOGGER.error).
     Error(String),
-    /// The anticheat bans this player (`banned-players.json`, then the ban's kick).
-    Ban {
-        uuid: u128,
-        name: String,
-        reason: String,
-    },
 }
 
 /// The criteria `CriteriaTriggers.TICK` granted one player.
@@ -299,8 +293,6 @@ pub struct Hub {
     /// The `player_movement_check` and `elytra_movement_check` game rules,
     /// set by the game before each tick.
     pub movement_checks: (bool, bool),
-    /// The anticheat, when `server.toml` turns it on (dedicated servers).
-    pub anticheat: Option<Box<super::anticheat::Anticheat>>,
     /// The chat filter, when `server.toml` turns it on (dedicated servers).
     pub chat_filter: Option<Box<horizon_chat_filter::Guard>>,
     /// The far ring, when `server.toml`'s `max_view_distance` turns it on (dedicated servers).
@@ -364,9 +356,6 @@ pub struct Hub {
     pub synced: Vec<(i32, i32)>,
     /// What one tick of entity tracking sends each guest, kept between ticks.
     entity_out: Vec<Vec<Vec<u8>>>,
-    /// Each placed guest's entities gone this tick, where they were last sent (only while the
-    /// prediction records).
-    entity_gone: Vec<Vec<[f64; 3]>>,
     /// Server mods' commands, a root in the commands report's format, sent
     /// after vanilla's; the key the game last set them for.
     mod_commands: (serde_json::Value, Option<u64>),
@@ -617,7 +606,6 @@ impl Hub {
             sound_seeds: Mutex::new(LegacyRandom::new(crate::sound_engine::unique_seed())),
             immediate_respawn: false,
             movement_checks: (true, true),
-            anticheat: None,
             chat_filter: None,
             far: None,
             singleplayer_owner: None,
@@ -645,7 +633,6 @@ impl Hub {
             joined: Default::default(),
             synced: Vec::new(),
             entity_out: Vec::new(),
-            entity_gone: Vec::new(),
             mod_commands: (serde_json::Value::Null, None),
             native_menu_events: Vec::new(),
             pending_kicks: Vec::new(),
@@ -1630,7 +1617,6 @@ impl Hub {
     /// packets queued for its own level's pass.
     pub fn poll(&mut self, ctx: &mut TickCtx) -> Vec<HostEvent> {
         self.ticks += 1;
-        self.anticheat_tick(ctx.tick_rate);
         let mut events = std::mem::take(&mut self.pending_kicks);
         for event in self.lan.poll() {
             match event {
@@ -2259,7 +2245,6 @@ impl Hub {
             keys
         };
         if !bulk.is_empty() {
-            let recording = self.recording();
             let columns: Vec<&Chunk> = bulk
                 .iter()
                 .filter_map(|k| world.chunks.get(k).map(|c| &**c))
@@ -2283,29 +2268,6 @@ impl Hub {
                 for &i in &viewers {
                     self.guests[i].sender.send(body.clone());
                 }
-                if recording {
-                    // The prediction's replay excuses a client near the column: any of its blocks may have
-                    // changed, so the one nearest the player stands for them.
-                    for &i in &viewers {
-                        let g = &mut self.guests[i];
-                        let Some(record) = g.anticheat.record.as_deref_mut() else {
-                            continue;
-                        };
-                        let slack = super::prediction::slack(std::array::from_fn(|i| {
-                            g.position[i] - g.previous_position[i]
-                        }));
-                        let column =
-                            |c: f64, at: i32| (c.floor() as i32).clamp(at * 16, at * 16 + 15);
-                        let at = [
-                            column(g.position[0], key.0),
-                            g.position[1].floor() as i32,
-                            column(g.position[2], key.1),
-                        ];
-                        if super::prediction::near(g.position, at, slack) {
-                            record.changed_near(self.ticks, at);
-                        }
-                    }
-                }
             }
             self.encoder.clear_batch_wire();
         }
@@ -2322,8 +2284,6 @@ impl Hub {
         let mut changes = std::mem::take(log);
         changes.sort_unstable();
         changes.dedup();
-        // The prediction's replay excuses a client that hadn't seen a change near it.
-        let recording = self.recording();
         // Group by section.
         let mut sections: std::collections::BTreeMap<(i32, i32, i32), Vec<(i32, i32, i32)>> =
             Default::default();
@@ -2369,22 +2329,6 @@ impl Hub {
             let body = packet.encode();
             for &i in &viewers {
                 self.guests[i].sender.send(body.clone());
-            }
-            if recording {
-                for &i in &viewers {
-                    let g = &mut self.guests[i];
-                    let Some(record) = g.anticheat.record.as_deref_mut() else {
-                        continue;
-                    };
-                    let slack = super::prediction::slack(std::array::from_fn(|i| {
-                        g.position[i] - g.previous_position[i]
-                    }));
-                    for &(x, y, z) in &positions {
-                        if super::prediction::near(g.position, [x, y, z], slack) {
-                            record.changed_near(self.ticks, [x, y, z]);
-                        }
-                    }
-                }
             }
             // Block entities with data the client shows.
             for &(x, y, z) in &positions {
@@ -2659,16 +2603,12 @@ impl Hub {
         let dimension = &self.config.dimension;
         let here = |g: &Guest| g.placed && g.dimension == *dimension;
         outs.resize_with(self.guests.iter().filter(|g| here(g)).count(), Vec::new);
-        // The prediction's replay excuses a client that may still have an entity that left it.
-        let recording = self.recording();
-        let mut gone = std::mem::take(&mut self.entity_gone);
-        gone.resize_with(outs.len(), Vec::new);
         let mut viewers: Vec<Viewer> = self
             .guests
             .iter_mut()
             .filter(|g| here(g))
-            .zip(outs.iter_mut().zip(gone.iter_mut()))
-            .map(|(g, (out, gone))| Viewer {
+            .zip(outs.iter_mut())
+            .map(|(g, out)| Viewer {
                 entity_id: g.entity_id,
                 spectator: g.spectator(),
                 permission: g.permission,
@@ -2678,7 +2618,7 @@ impl Hub {
                 chunks: &g.sent_chunks,
                 tracker: &mut g.tracker,
                 out,
-                gone: recording.then_some(gone),
+                gone: None,
             })
             .collect();
         level.range_percent = Some(self.entity_range_percent);
@@ -2690,26 +2630,6 @@ impl Hub {
         for (g, out) in self.guests.iter().filter(|g| here(g)).zip(outs.iter_mut()) {
             g.sender.send_many(out.drain(..));
         }
-        let ticks = self.ticks;
-        for (g, gone) in self
-            .guests
-            .iter_mut()
-            .filter(|g| here(g))
-            .zip(gone.iter_mut())
-        {
-            let slack = super::prediction::slack(std::array::from_fn(|i| {
-                g.position[i] - g.previous_position[i]
-            }));
-            for at in gone.drain(..) {
-                let block = at.map(|v| v.floor() as i32);
-                if let Some(record) = g.anticheat.record.as_deref_mut()
-                    && super::prediction::near(g.position, block, slack)
-                {
-                    record.entity_gone(ticks);
-                }
-            }
-        }
-        self.entity_gone = gone;
         self.entity_out = outs;
         self.entities.insert(self.config.dimension.clone(), level);
     }
@@ -3076,7 +2996,6 @@ impl Hub {
     fn set_sprinting(&mut self, i: usize, sprinting: bool) {
         let g = &mut self.guests[i];
         g.sprinting = sprinting;
-        g.anticheat.sprinting = sprinting;
         if let Some(m) = g.motion.as_mut() {
             let _ = m.set_sprint_modifier(sprinting);
         }
@@ -3135,7 +3054,6 @@ impl Hub {
                     if !self.guests[i].client_loaded() => {}
                 // handleAcceptTeleportPacket.
                 S::AcceptTeleportation(p) => {
-                    let recording = self.recording();
                     let g = &mut self.guests[i];
                     if let Some((id, at)) = g.awaiting_teleport
                         && id == p.id
@@ -3151,14 +3069,6 @@ impl Hub {
                         }
                         g.position = at;
                         g.awaiting_teleport = None;
-                        // The prediction's replay starts again where the client now is.
-                        if recording {
-                            let kept = g.awaiting_keeps_motion;
-                            g.anticheat
-                                .record
-                                .get_or_insert_default()
-                                .teleported(at, kept);
-                        }
                         let rot = (p.yaw, p.pitch);
                         self.position_change(i, [p.x, p.y, p.z], rot, 0, ctx, events);
                     }
@@ -3208,20 +3118,17 @@ impl Hub {
                     }
                     g.max_unacknowledged = 10;
                 }
-                S::Pong(p) => self.anticheat_pong(i, p.id),
+                S::Pong(_) => {}
                 // handleAttack is the game's too: a move queued behind an attack would move
                 // the player (or land them on the ground, losing a falling attack's critical
                 // hit) before the game checks their reach and state.
                 S::Attack(p) => {
-                    if !self.anticheat_attack(i, p.id, events) {
-                        events.push(HostEvent::Packet(conn, Box::new(S::Attack(p))));
-                        if self.move_queued(i) {
-                            break;
-                        }
+                    events.push(HostEvent::Packet(conn, Box::new(S::Attack(p))));
+                    if self.move_queued(i) {
+                        break;
                     }
                 }
                 S::Punch(p) => {
-                    self.anticheat_swing(i);
                     events.push(HostEvent::Packet(conn, Box::new(S::Punch(p))));
                 }
                 S::ClientTickEnd(_) => {
@@ -3231,7 +3138,6 @@ impl Hub {
                         g.known_movement = [0.0; 3];
                     }
                     g.position_this_tick = false;
-                    self.anticheat_tick_end(i, events);
                 }
                 // ServerGamePacketListenerImpl.handleRecipeBookChangeSettingsPacket.
                 S::RecipeBookChangeSettings(p) => {
@@ -3408,9 +3314,6 @@ impl Hub {
             self.kick(conn, invalid_movement());
             return;
         }
-        if self.anticheat.is_some() {
-            self.anticheat_moved(i, pos, rot, flags);
-        }
         let g = &mut self.guests[i];
         if pos.is_some() {
             if g.position_this_tick {
@@ -3512,26 +3415,11 @@ impl Hub {
             self.resend_teleport(i, Some(start));
             return;
         }
-        // The anticheat's `ground`: a claim of the ground with nothing to
-        // stand on is dropped (no-fall, walking on water).
-        let (mut flags, mut corrected) = (flags, false);
-        if flags & 1 != 0 && self.anticheat.is_some() {
-            match self.anticheat_ground(i, to, stands, ctx, events) {
-                Some(true) => {
-                    let g = &mut self.guests[i];
-                    (g.yaw, g.pitch) = (yaw, pitch);
-                    return;
-                }
-                Some(false) => (flags, corrected) = (flags & !1, true),
-                None => {}
-            }
-        }
         // clientIsFloating, from the move that is accepted: no upward-or-level
         // step onto something, nothing but air around the body, and nothing
         // that lets the player hover (the server's allow-flight, mayfly,
-        // levitation, gliding, riptide). A move whose ground claim the anticheat dropped never counts:
-        // a false claim ends in the anticheat's own kick, logged and told to the operators, or not at all.
-        let floating = !corrected && ctx.collision.is_some() && {
+        // levitation, gliding, riptide).
+        let floating = ctx.collision.is_some() && {
             let g = &self.guests[i];
             to[1] - g.position[1] >= -0.03125
                 && !stands
@@ -3890,7 +3778,6 @@ impl Hub {
         // ClientPacketListener.handleRespawn without KEEP_ENTITY_DATA: the client's new player
         // starts with wasSprinting false. (A level change keeps it: the new player sprints on, or
         // says STOP.)
-        g.anticheat.sprinting = false;
         // The respawned player is a new one, without effects; so is the
         // client's (ClientPacketListener.handleRespawn).
         g.effects = Default::default();

@@ -1794,9 +1794,6 @@ impl Game<'_> {
                 event @ (HostEvent::Chat { .. } | HostEvent::Warn(_) | HostEvent::Error(_)) => {
                     self.lan_log_event(event);
                 }
-                HostEvent::Ban { uuid, name, reason } => {
-                    self.anticheat_ban(&mut host.hub, uuid, &name, &reason);
-                }
                 HostEvent::ChatFiltered {
                     sender,
                     name,
@@ -2414,7 +2411,6 @@ impl Game<'_> {
         self.lan_update_waypoints(&mut host);
         self.lan_sync_scoreboard(&mut host);
         self.lan_sync_border(&mut host);
-        host.hub.anticheat_ping();
         drop(holding);
         self.flush_attachment_sync(&mut host);
         self.flush_native_net(&mut host);

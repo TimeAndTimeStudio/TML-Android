@@ -1209,14 +1209,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "horizon-anticheat"
-version = "0.1.0"
-dependencies = [
- "serde",
- "toml",
-]
-
-[[package]]
 name = "horizon-assets"
 version = "0.1.0"
 dependencies = [
@@ -1263,7 +1255,6 @@ dependencies = [
  "fs4",
  "gilrs",
  "glam",
- "horizon-anticheat",
  "horizon-assets",
  "horizon-bench",
  "horizon-chat-filter",
@@ -1341,7 +1332,6 @@ dependencies = [
  "fs4",
  "gilrs",
  "glam",
- "horizon-anticheat",
  "horizon-assets",
  "horizon-bench",
  "horizon-chat-filter",
@@ -1352,7 +1342,6 @@ dependencies = [
  "horizon-core",
  "horizon-dualsense",
  "horizon-items",
- "horizon-mcp",
  "horizon-mods",
  "horizon-narrator",
  "horizon-optifine",
@@ -1485,13 +1474,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "horizon-mcp"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
 name = "horizon-mods"
 version = "0.1.0"
 dependencies = [
@@ -1583,11 +1565,9 @@ dependencies = [
  "ab_glyph",
  "base64",
  "chrono",
- "horizon-anticheat",
  "horizon-bench",
  "horizon-chat-filter",
  "horizon-core",
- "horizon-mcp",
  "horizon-release-sign",
  "horizon-server-files",
  "libc",

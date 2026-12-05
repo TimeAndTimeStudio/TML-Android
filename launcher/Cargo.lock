@@ -2635,7 +2635,6 @@ dependencies = [
  "gpui-fast-platform",
  "horizon-bench",
  "horizon-core",
- "horizon-mcp",
  "horizon-mods",
  "horizon-port-pack",
  "horizon-prepare",
@@ -2670,13 +2669,6 @@ dependencies = [
  "winreg",
  "winresource",
  "zip",
-]
-
-[[package]]
-name = "horizon-mcp"
-version = "0.1.0"
-dependencies = [
- "serde_json",
 ]
 
 [[package]]
