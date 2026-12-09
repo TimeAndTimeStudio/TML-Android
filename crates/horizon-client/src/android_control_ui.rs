@@ -922,46 +922,48 @@ impl TouchUi {
                 _ => Action::Key(*k),
             });
         }
-        let raw_x = p[0] + if self.hub_visible { 0. } else { 36. };
-        let smp_btn_x = (w - 48.0) * 0.5;
-        if (smp_btn_x..smp_btn_x + 48.0).contains(&raw_x) && (3.0..24.0).contains(&p[1]) {
-            return Some(Action::SellPad(SellPadOp::ToggleHub));
-        }
-        let smp_x = (w - 150.0) * 0.5;
-        if self.smp_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (30.0..102.0).contains(&p[1]) {
-            const SMP_CMDS: [&str; 9] = ["sell", "buy", "ah", "mail", "home", "wo", "sb", "m", "img"];
-            let col = ((raw_x - smp_x) / 50.0) as usize;
-            let row = ((p[1] - 30.0) / 24.0) as usize;
-            if let Some(&cmd) = SMP_CMDS.get(row * 3 + col) {
-                return Some(Action::RunCommand(cmd.to_string()));
+        if !menu && self.utility_offset_y == 0.0 {
+            let raw_x = p[0] + if self.hub_visible { 0. } else { 36. };
+            let smp_btn_x = (w - 48.0) * 0.5;
+            if (smp_btn_x..smp_btn_x + 48.0).contains(&raw_x) && (3.0..24.0).contains(&p[1]) {
+                return Some(Action::SellPad(SellPadOp::ToggleHub));
             }
-        }
-        if self.smp_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (102.0..126.0).contains(&p[1]) {
-            let is_ah = raw_x >= smp_x + 75.0;
-            return Some(Action::SellPad(SellPadOp::Open(is_ah)));
-        }
-        if self.smp_open && self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (126.0..270.0).contains(&p[1]) {
-            let row = ((p[1] - 126.0) / 24.0) as usize;
-            let col = ((raw_x - smp_x) / 50.0) as usize;
-            return match (row, col) {
-                (0, _) => Some(Action::SellPad(SellPadOp::ToggleMode)),
-                (1, 0) => Some(Action::SellPad(SellPadOp::Digit('1'))),
-                (1, 1) => Some(Action::SellPad(SellPadOp::Digit('2'))),
-                (1, 2) => Some(Action::SellPad(SellPadOp::Digit('3'))),
-                (2, 0) => Some(Action::SellPad(SellPadOp::Digit('4'))),
-                (2, 1) => Some(Action::SellPad(SellPadOp::Digit('5'))),
-                (2, 2) => Some(Action::SellPad(SellPadOp::Digit('6'))),
-                (3, 0) => Some(Action::SellPad(SellPadOp::Digit('7'))),
-                (3, 1) => Some(Action::SellPad(SellPadOp::Digit('8'))),
-                (3, 2) => Some(Action::SellPad(SellPadOp::Digit('9'))),
-                (4, 0) => Some(Action::SellPad(SellPadOp::Clear)),
-                (4, 1) => Some(Action::SellPad(SellPadOp::Digit('0'))),
-                (4, 2) => Some(Action::SellPad(SellPadOp::Backspace)),
-                (5, 0) => Some(Action::SellPad(SellPadOp::Add(100))),
-                (5, 1) => Some(Action::SellPad(SellPadOp::Add(1000))),
-                (5, 2) => Some(Action::SellPad(SellPadOp::Confirm)),
-                _ => None,
-            };
+            let smp_x = (w - 150.0) * 0.5;
+            if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (30.0..102.0).contains(&p[1]) {
+                const SMP_CMDS: [&str; 9] = ["sell", "buy", "ah", "mail", "home", "wo", "sb", "m", "img"];
+                let col = ((raw_x - smp_x) / 50.0) as usize;
+                let row = ((p[1] - 30.0) / 24.0) as usize;
+                if let Some(&cmd) = SMP_CMDS.get(row * 3 + col) {
+                    return Some(Action::RunCommand(cmd.to_string()));
+                }
+            }
+            if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (102.0..126.0).contains(&p[1]) {
+                let is_ah = raw_x >= smp_x + 75.0;
+                return Some(Action::SellPad(SellPadOp::Open(is_ah)));
+            }
+            if self.smp_open && self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (30.0..174.0).contains(&p[1]) {
+                let row = ((p[1] - 30.0) / 24.0) as usize;
+                let col = ((raw_x - smp_x) / 50.0) as usize;
+                return match (row, col) {
+                    (0, _) => Some(Action::SellPad(SellPadOp::ToggleMode)),
+                    (1, 0) => Some(Action::SellPad(SellPadOp::Digit('1'))),
+                    (1, 1) => Some(Action::SellPad(SellPadOp::Digit('2'))),
+                    (1, 2) => Some(Action::SellPad(SellPadOp::Digit('3'))),
+                    (2, 0) => Some(Action::SellPad(SellPadOp::Digit('4'))),
+                    (2, 1) => Some(Action::SellPad(SellPadOp::Digit('5'))),
+                    (2, 2) => Some(Action::SellPad(SellPadOp::Digit('6'))),
+                    (3, 0) => Some(Action::SellPad(SellPadOp::Digit('7'))),
+                    (3, 1) => Some(Action::SellPad(SellPadOp::Digit('8'))),
+                    (3, 2) => Some(Action::SellPad(SellPadOp::Digit('9'))),
+                    (4, 0) => Some(Action::SellPad(SellPadOp::Clear)),
+                    (4, 1) => Some(Action::SellPad(SellPadOp::Digit('0'))),
+                    (4, 2) => Some(Action::SellPad(SellPadOp::Backspace)),
+                    (5, 0) => Some(Action::SellPad(SellPadOp::Add(100))),
+                    (5, 1) => Some(Action::SellPad(SellPadOp::Add(1000))),
+                    (5, 2) => Some(Action::SellPad(SellPadOp::Confirm)),
+                    _ => None,
+                };
+            }
         }
         None
     }
@@ -997,42 +999,43 @@ impl TouchUi {
                 button(b, a, "RMB", rmb.0[0], rmb.0[1], rmb.0[2]);
             }
         }
-        if !self.goy_mode && crate::android_controls::current_hud_opacity_scale() > 0.01 {
+        if !menu && self.utility_offset_y == 0.0 && !self.goy_mode && crate::android_controls::current_hud_opacity_scale() > 0.01 {
             let smp_btn_x = (b.width - 48.0) * 0.5;
             button(
                 b,
                 a,
                 if self.smp_open { "SMP*" } else { "SMP" },
                 smp_btn_x,
-                3.0 + self.utility_offset_y,
+                3.0,
                 48.0,
             );
             if self.smp_open {
                 let smp_x = (b.width - 150.0) * 0.5;
-                for (i, label) in ["Sell", "Buy", "AH", "Mail", "Home", "World", "SB", "Money", "Img"]
-                    .into_iter()
-                    .enumerate()
-                {
-                    let bx = smp_x + (i % 3) as f32 * 50.0;
-                    let by = 30.0 + self.utility_offset_y + (i / 3) as f32 * 24.0;
-                    button(b, a, label, bx, by, 47.0);
-                }
-                button(b, a, "List $", smp_x, 102.0 + self.utility_offset_y, 72.0);
-                button(b, a, "AH $", smp_x + 75.0, 102.0 + self.utility_offset_y, 72.0);
-                if self.sell_pad_open {
+                if !self.sell_pad_open {
+                    for (i, label) in ["Sell", "Buy", "AH", "Mail", "Home", "World", "SB", "Money", "Img"]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        let bx = smp_x + (i % 3) as f32 * 50.0;
+                        let by = 30.0 + (i / 3) as f32 * 24.0;
+                        button(b, a, label, bx, by, 47.0);
+                    }
+                    button(b, a, "List $", smp_x, 102.0, 72.0);
+                    button(b, a, "AH $", smp_x + 75.0, 102.0, 72.0);
+                } else {
                     let mode = if self.sell_pad_ah { "AH" } else { "MKT" };
                     let display = if self.sell_pad_price.is_empty() {
                         format!("{mode}: 0")
                     } else {
                         format!("{mode}: {}", self.sell_pad_price)
                     };
-                    button(b, a, &display, smp_x, 126.0 + self.utility_offset_y, 147.0);
+                    button(b, a, &display, smp_x, 30.0, 147.0);
                     const PAD_LABELS: [&str; 15] = [
                         "1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "<-", "+100", "+1k", "OK!",
                     ];
                     for (i, lbl) in PAD_LABELS.into_iter().enumerate() {
                         let bx = smp_x + (i % 3) as f32 * 50.0;
-                        let by = 150.0 + self.utility_offset_y + (i / 3) as f32 * 24.0;
+                        let by = 54.0 + (i / 3) as f32 * 24.0;
                         button(b, a, lbl, bx, by, 47.0);
                     }
                 }
