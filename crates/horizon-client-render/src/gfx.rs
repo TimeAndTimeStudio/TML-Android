@@ -4884,6 +4884,34 @@ impl Renderer {
         } else {
             ""
         };
+        // Build the stitched block sprite atlas so gbuffers_terrain and gbuffers_water run!
+        if self.pack_atlas.is_none() && !self.sprite_textures.is_empty() {
+            let sprite = self.sprite_textures[0].width();
+            let layers: u32 = self
+                .sprite_textures
+                .iter()
+                .map(|t| t.depth_or_array_layers())
+                .sum();
+            let mut enc = self
+                .device
+                .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                    label: Some("Shader pack block atlas"),
+                });
+            let mut atlas = pack_atlas::PackAtlas::new(
+                &self.device,
+                &mut enc,
+                &self.sprite_textures,
+                self.sprite_split,
+                layers,
+                sprite,
+            );
+            if let Some(a) = &mut atlas {
+                a.separate_ao = self.separate_ao;
+            }
+            self.queue.submit([enc.finish()]);
+            self.pack_atlas = atlas;
+        }
+        let terrain_inputs = self.pack_atlas.as_ref().map(|a| a.terrain_inputs(false));
         let inputs = horizon_shaders::GameInputs {
             sky: Some(pack_sky::inputs()),
             celestial: Some(pack_sky::celestial_inputs()),
@@ -4892,7 +4920,7 @@ impl Renderer {
             weather: Some(pack_weather::inputs()),
             lines: Some(pack_lines::inputs()),
             hand: Some(pack_hand::inputs()),
-            ..horizon_shaders::GameInputs::default()
+            ..pack_atlas::game_terrain(terrain_inputs, &[])
         };
         let post = horizon_shaders::load_post(&pack, folder, &props, &macros, &inputs);
         match self.set_shader_pack(dimension, Some(post), &[]) {
