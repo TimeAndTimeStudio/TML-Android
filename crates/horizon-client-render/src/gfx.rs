@@ -4918,7 +4918,7 @@ impl Renderer {
             self.queue.submit([enc.finish()]);
             self.pack_atlas = atlas;
         }
-        self.pack_terrain_flat = self.flat.is_some();
+        self.pack_terrain_flat = self.flat.is_some() && self.flat_on;
         let terrain_inputs = self
             .pack_atlas
             .as_ref()
@@ -7068,7 +7068,12 @@ impl Renderer {
         // Occlusion culling leaves the sections its last result did not see
         // to phase 2, after the others, with instance counts of 0. Whether
         // the frame has draws enough goes by the last one's.
-        let pack_terrain = false;
+        let pack_terrain = !frame.title
+            && self
+                .pack_post
+                .as_ref()
+                .and_then(|p| p.1.as_ref())
+                .is_some_and(pack_post::PackPost::has_terrain);
         let pack_cull = false;
         let mut cull = self
             .cull
