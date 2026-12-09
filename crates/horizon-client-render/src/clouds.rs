@@ -37,7 +37,7 @@ pub fn face_mask(x: i32, z: i32, bottom: f32, empty: [bool; 4]) -> u16 {
             mask |= 1 << (i + 2);
         }
     }
-    if x.abs() <= 1 && z.abs() <= 1 {
+    if x.abs() <= 1 && z.abs() <= 1 && bottom <= 0.0 && bottom + 4.0 >= 0.0 {
         mask |= 63 << 6;
     }
     mask
