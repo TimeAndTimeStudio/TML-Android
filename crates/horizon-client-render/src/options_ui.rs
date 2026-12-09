@@ -1752,6 +1752,7 @@ enum Act {
     ToggleShaders,
     ToggleHeavyPacks,
     SelectShaderPack(Option<String>),
+    CycleShaderOption(String, String),
     None,
     Push(Page),
     Done,
@@ -3304,8 +3305,17 @@ impl OptionsUi {
                         )),
                     ),
                 ];
+                let sp_dir = std::path::Path::new("shaderpacks");
+                let bliss_path = sp_dir.join("TML-Bliss-Light.zip");
+                if !bliss_path.exists() {
+                    let _ = std::fs::create_dir_all(sp_dir);
+                    let _ = std::fs::write(
+                        &bliss_path,
+                        include_bytes!("../assets/TML-Bliss-Light.zip"),
+                    );
+                }
                 let mut packs: Vec<String> =
-                    horizon_shaders::discover::candidates(std::path::Path::new("shaderpacks"))
+                    horizon_shaders::discover::candidates(sp_dir)
                         .into_iter()
                         .map(|(name, _)| name)
                         .collect();
@@ -3349,7 +3359,7 @@ impl OptionsUi {
                 } else {
                     "Turn Off Heavy Packs: OFF"
                 };
-                vec![
+                let mut rows = vec![
                     Row::Header("Active Shader Pack"),
                     Row::Buttons(
                         button(0.0, 0.0, 150.0, active_name.into(), Act::None),
@@ -3365,7 +3375,50 @@ impl OptionsUi {
                             Act::SelectShaderPack(None),
                         )),
                     ),
-                ]
+                ];
+                if let Some(pack_name) = &self.selected_shader_pack {
+                    let pack_path = std::path::Path::new("shaderpacks").join(pack_name);
+                    if let Ok(pack) = horizon_shaders::Pack::open(&pack_path) {
+                        let opts = horizon_shaders::options(&pack);
+                        let chosen_path = horizon_shaders::chosen_file(&pack_path);
+                        let chosen = std::fs::read_to_string(&chosen_path)
+                            .map(|t| horizon_shaders::parse_chosen(&t))
+                            .unwrap_or_default();
+                        if !opts.is_empty() {
+                            rows.push(Row::Header("Pack Options"));
+                            for pair in opts.chunks(2) {
+                                let mk = |o: &horizon_shaders::PackOption| {
+                                    let cur = chosen
+                                        .get(&o.name)
+                                        .map(String::as_str)
+                                        .unwrap_or(o.default.as_str());
+                                    let next = if o.values.is_empty() {
+                                        if cur == "true" { "false" } else { "true" }.to_owned()
+                                    } else {
+                                        let idx = o
+                                            .values
+                                            .iter()
+                                            .position(|v| v == cur)
+                                            .unwrap_or(0);
+                                        o.values[(idx + 1) % o.values.len()].clone()
+                                    };
+                                    let lbl = format!("{}: {}", o.name, cur);
+                                    button(
+                                        0.0,
+                                        0.0,
+                                        150.0,
+                                        lbl.into(),
+                                        Act::CycleShaderOption(o.name.clone(), next),
+                                    )
+                                };
+                                let left = mk(&pair[0]);
+                                let right = pair.get(1).map(mk);
+                                rows.push(Row::Buttons(left, right));
+                            }
+                        }
+                    }
+                }
+                rows
             }
             Page::Horizon => {
                 let open =
@@ -5812,6 +5865,21 @@ impl OptionsUi {
                             self.shaders_enabled = pack.is_some();
                             self.selected_shader_pack = pack;
                         }
+                        Act::CycleShaderOption(name, next_val) => {
+                            if let Some(pack_name) = &self.selected_shader_pack {
+                                let pack_path =
+                                    std::path::Path::new("shaderpacks").join(pack_name);
+                                let chosen_path = horizon_shaders::chosen_file(&pack_path);
+                                let mut chosen = std::fs::read_to_string(&chosen_path)
+                                    .map(|t| horizon_shaders::parse_chosen(&t))
+                                    .unwrap_or_default();
+                                chosen.insert(name, next_val);
+                                let _ = std::fs::write(
+                                    &chosen_path,
+                                    horizon_shaders::chosen_text(&chosen),
+                                );
+                            }
+                        }
                         Act::NextSkin => {
                             let page = &mut self.skin;
                             page.choice.file =
@@ -6869,6 +6937,21 @@ impl OptionsUi {
                         Act::SelectShaderPack(pack) => {
                             self.shaders_enabled = pack.is_some();
                             self.selected_shader_pack = pack;
+                        }
+                        Act::CycleShaderOption(name, next_val) => {
+                            if let Some(pack_name) = &self.selected_shader_pack {
+                                let pack_path =
+                                    std::path::Path::new("shaderpacks").join(pack_name);
+                                let chosen_path = horizon_shaders::chosen_file(&pack_path);
+                                let mut chosen = std::fs::read_to_string(&chosen_path)
+                                    .map(|t| horizon_shaders::parse_chosen(&t))
+                                    .unwrap_or_default();
+                                chosen.insert(name, next_val);
+                                let _ = std::fs::write(
+                                    &chosen_path,
+                                    horizon_shaders::chosen_text(&chosen),
+                                );
+                            }
                         }
                         Act::ToggleRecording => events.push(Event::ToggleRecording),
                         Act::DiagnosticsExport => events.push(Event::DiagnosticsExport),
