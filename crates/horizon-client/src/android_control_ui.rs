@@ -341,6 +341,7 @@ pub enum Action {
     LatchF3,
     Pick,
     DebugCombo(KeyCode),
+    RunCommand(&'static str),
     Key(KeyCode),
     Keyboard,
     VirtualMouse,
@@ -902,6 +903,14 @@ impl TouchUi {
                 _ => Action::Key(*k),
             });
         }
+        if self.expanded && (209.0..359.0).contains(&p[0]) && (27.0..99.0).contains(&p[1]) {
+            const SMP_CMDS: [&str; 9] = ["sell", "buy", "ah", "mailbox", "home", "wo", "sb", "m", "img"];
+            let col = ((p[0] - 209.0) / 50.0) as usize;
+            let row = ((p[1] - 27.0) / 24.0) as usize;
+            if let Some(&cmd) = SMP_CMDS.get(row * 3 + col) {
+                return Some(Action::RunCommand(cmd));
+            }
+        }
         None
     }
     pub fn draw(&self, b: &mut HudBatch, a: &HudAtlas, menu: bool) {
@@ -968,6 +977,14 @@ impl TouchUi {
                 3.0 + self.utility_offset_y,
                 width,
             );
+        }
+        for (i, label) in ["Sell", "Buy", "AH", "Mail", "Home", "World", "SB", "Money", "Img"]
+            .into_iter()
+            .enumerate()
+        {
+            let bx = 209.0 + (i % 3) as f32 * 50.0 - if self.hub_visible { 0. } else { 36. };
+            let by = 27.0 + self.utility_offset_y + (i / 3) as f32 * 24.0;
+            button(b, a, label, bx, by, 47.0);
         }
         button(
             b,
