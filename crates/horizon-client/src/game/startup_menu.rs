@@ -816,6 +816,7 @@ impl Loading {
                 Event::ImportButtonImage(_) => {
                     horizon_client::platform::pick_file();
                 }
+                Event::SetShaderPack(_) => {}
                 Event::Credits => {
                     if let Some(gui) = &self.gui {
                         let name = self.options.as_ref().map_or_else(

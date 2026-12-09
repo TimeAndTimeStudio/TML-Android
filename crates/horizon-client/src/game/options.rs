@@ -506,6 +506,7 @@ impl Game<'_> {
                 }
                 Event::NativeSettings(i) => self.native_settings_refresh(i),
                 Event::Credits => self.open_win_screen(false, super::win::Finish::Options),
+                Event::SetShaderPack(pack) => self.apply_shader_pack(pack),
                 Event::Narrator => self.narrator_status_changed(),
             }
         }
@@ -735,6 +736,22 @@ impl Game<'_> {
         let limit = self.framerate_limit();
         let mut clock = horizon_client::window::SleepingClock(self.frame_clock);
         horizon_client::window::end_frame_on_grid(&mut self.limiter, limit, &mut clock);
+    }
+    pub(super) fn apply_shader_pack(&mut self, pack_name: Option<String>) {
+        let Some(r) = self.renderer.as_mut() else {
+            return;
+        };
+        let Some(name) = pack_name else {
+            r.clear_shader_pack();
+            log::info!("shader pack cleared");
+            return;
+        };
+        let dim = match self.dim {
+            super::Dim::Overworld => 0,
+            super::Dim::Nether => -1,
+            super::Dim::End => 1,
+        };
+        r.load_shader_pack_by_name(std::path::Path::new("shaderpacks"), &name, dim);
     }
 }
 
