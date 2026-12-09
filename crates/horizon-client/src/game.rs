@@ -55,16 +55,12 @@ mod agent;
 mod agent_settings;
 mod allays;
 mod armor_stands;
-mod arms;
 mod atlas_slots;
 mod attachment_sync;
 mod banners;
-mod basins;
 mod beacon;
-mod bearings;
 mod beds;
 mod beehives;
-mod belts;
 mod block_editor;
 mod block_edits;
 mod block_entity_anims;
@@ -89,7 +85,6 @@ mod cat_spawner;
 mod chat;
 mod chat_filter;
 mod chiseled_bookshelf;
-mod chutes;
 mod client_ambient;
 mod clipboard;
 mod code_of_conduct;
@@ -136,7 +131,6 @@ mod extras;
 mod falling_damage;
 mod falling_trees;
 mod fangs;
-mod fans;
 #[cfg(target_os = "android")]
 mod files_offer;
 mod fireworks;
@@ -145,7 +139,6 @@ mod fov;
 mod foxes;
 mod frames;
 mod functions;
-mod funnels;
 mod game_mode;
 mod game_tests;
 mod gamemode_switcher;
@@ -169,8 +162,6 @@ mod jigsaw_blocks;
 mod jigsaw_edit;
 mod jukebox;
 mod key_focus;
-mod kinetic_machines;
-mod kinetics;
 mod lan;
 mod lan_actions;
 mod lan_attributes;
@@ -198,7 +189,6 @@ mod llamas;
 mod locator_bar;
 mod loom;
 mod mace;
-mod machine_entities;
 mod machines;
 mod maps;
 mod memory;
@@ -283,7 +273,6 @@ mod postprocess;
 mod potent_sulfur;
 mod potions;
 mod powder_snow;
-mod processing;
 mod pumpkin;
 mod quick_actions;
 mod raids;
@@ -307,7 +296,6 @@ mod repro;
 mod respawn_anchor;
 mod saves_control;
 mod saving;
-mod saws;
 mod scoreboard;
 mod screen_info;
 mod screens;
@@ -1934,10 +1922,6 @@ struct WorldRest {
     stations: horizon_client::stations::StationData,
     /// Content mods' kinetic parts, by state.
     kinetics: horizon_client::kinetics::KineticTable,
-    /// Create's processing recipes the content root holds (game/kinetic_machines.rs).
-    create_recipes: kinetic_machines::Recipes,
-    /// Create's basin recipes and the crafting ones a basin takes (game/basins.rs).
-    basin_recipes: basins::BasinRecipes,
 }
 
 /// The content tables a world's data packs change, loaded when the world
@@ -1974,12 +1958,6 @@ impl Resources {
     }
     fn kinetics(&self) -> &horizon_client::kinetics::KineticTable {
         &self.rest().kinetics
-    }
-    fn create_recipes(&self) -> &kinetic_machines::Recipes {
-        &self.rest().create_recipes
-    }
-    fn basin_recipes(&self) -> &basins::BasinRecipes {
-        &self.rest().basin_recipes
     }
     fn recipes(&self) -> &Recipes {
         &self.rest().recipes
@@ -2814,11 +2792,6 @@ struct Game<'a> {
     waypoints: horizon_client::locator_bar::ClientWaypoints,
     /// The camera the last frame drew from (position, yaw, pitch, fov), for the locator bar.
     locator_camera: Option<([f64; 3], f32, f32, f32)>,
-    /// The kinetic parts near the player and their speeds (game/kinetics.rs).
-    kinetics: kinetics::Kinetics,
-    /// Where this game simulates the world: its drills and crushing wheels at work
-    /// (game/kinetic_machines.rs).
-    machines: kinetic_machines::Machines,
     native_camera_frame: Option<horizon_client::mod_api::NativeCamera>,
     /// `LocalPlayer.postEffects`: the chains the server has the screen run
     /// (`ClientboundPostEffectsPacket`), in order.
@@ -6151,13 +6124,6 @@ impl Game<'_> {
             _ => self.pick(),
         };
         // A content mod's crank takes the use: held, it turns (game/kinetics.rs), and nothing is
-        // placed against it.
-        if block_hit
-            .as_ref()
-            .is_some_and(|h| self.kinetic_crank_at(h.pos))
-        {
-            return Ok(Some(Hand::Main));
-        }
         let hands = match guest {
             Some(GuestUse::OnBlock(hand) | GuestUse::Item(hand) | GuestUse::Entity(hand, _)) => {
                 vec![hand]
@@ -6283,21 +6249,6 @@ impl Game<'_> {
             && let Some(hit) = block_hit
         {
             let held = self.held().cloned();
-            // Create's arm in hand marks what it works with (arms.rs).
-            if self.use_arm_item(hit.pos) {
-                self.swing_arm();
-                return Ok(true);
-            }
-            // A content mod's machine (Create's depot, millstone: processing.rs).
-            if self.use_machine(hit.pos, hit.face) {
-                self.swing_arm();
-                return Ok(true);
-            }
-            // Create's belt connector on a shaft (belts.rs).
-            if self.use_belt_connector(hit.pos, sneaking) {
-                self.swing_arm();
-                return Ok(true);
-            }
             if self.use_lectern(hit.pos, held.as_ref()) {
                 self.swing_arm();
                 return Ok(true);
@@ -6709,8 +6660,6 @@ impl Game<'_> {
         };
         let target = [pos.x, pos.y, pos.z];
         let state = self.apply_item_block_state(target, state, &stack)?;
-        // Create's arm takes the points marked for it.
-        self.arm_placed(target);
         let name = self.res.facts().get(state).name.clone();
         if let Some(entity) = self.new_block_entity(&name) {
             let key = (target[0], target[1], target[2]);
@@ -7589,7 +7538,6 @@ impl Game<'_> {
             horizon_client::spans::time("tick_tnt", || self.tick_tnt())?;
         }
         if running {
-            horizon_client::spans::time("tick_kinetic_machines", || self.tick_kinetic_machines())?;
             horizon_client::spans::time("tick_block_entities", || self.tick_block_entities())?;
             horizon_client::spans::time("tick_sculk_entities", || self.tick_sculk_entities());
             horizon_client::spans::time("tick_sculk_blocks", || self.tick_sculk_blocks())?;
@@ -8277,8 +8225,6 @@ impl Game<'_> {
         self.draw_link_prompt(&mut batch);
         self.draw_touch(&mut batch);
         self.draw_chat_bar(&mut batch);
-        // Starling: the kinetic part looked at, its speed and stress (kinetics.rs).
-        self.draw_kinetic_info(&mut batch);
         self.draw_command_prompt(&mut batch);
         // The ToastManager draws over every screen, the title and the
         // options included: the narrator's toast follows the player there.
@@ -11201,7 +11147,6 @@ impl Game<'_> {
         self.moving_piston_geometry(camera, alpha, &mut out);
         // LevelRenderer.submitTransientBlocks.
         self.transient_block_geometry(camera, &mut out);
-        self.kinetic_geometry(camera, &mut out);
         self.tnt_geometry(camera, alpha, &mut out);
         self.painting_geometry(camera, &mut out);
         self.frame_geometry(camera, &mut out);
@@ -18502,7 +18447,6 @@ impl Game<'_> {
                     self.extras_retry()?;
                     self.apply_mouse_look();
                     self.pad_look(elapsed.as_secs_f32());
-                    self.kinetics_frame();
                     self.advance_flight();
                     self.tick_world_icon();
                     let ticked = Instant::now();
@@ -19208,8 +19152,6 @@ impl<'a> Game<'a> {
             waypoint_styles: prepared.waypoint_styles,
             waypoints: Default::default(),
             locator_camera: None,
-            kinetics: Default::default(),
-            machines: Default::default(),
             native_camera_frame: None,
             post_effects: Vec::new(),
             spectated_post_effect: None,
@@ -20608,48 +20550,8 @@ fn load_world_rest(
             log::warn!("Horizon: kinetic parts not loaded: {e}");
             Default::default()
         });
-    // Create's basin recipes, with the crafting ones a mixer or a press takes (game/basins.rs).
-    let basin_recipes = if kinetics.is_empty() {
-        basins::BasinRecipes::default()
-    } else {
-        let crafting: Vec<basins::CraftingRecipe> = recipes
-            .crafting
-            .iter()
-            .filter_map(|(_, r)| {
-                use horizon_client::crafting::Recipe as R;
-                let set = |i: &horizon_client::crafting::Ingredient| {
-                    i.items.iter().map(|s| Arc::from(s.as_str())).collect()
-                };
-                let (shapeless, ingredients, result) = match r {
-                    R::Shapeless {
-                        ingredients,
-                        result,
-                    } => (true, ingredients.iter().map(set).collect(), result),
-                    R::Shaped { cells, result, .. } => {
-                        (false, cells.iter().flatten().map(set).collect(), result)
-                    }
-                    R::Special(_) => return None,
-                };
-                Some(basins::CraftingRecipe {
-                    shapeless,
-                    ingredients,
-                    result: result.item.clone()?,
-                    count: result.count,
-                })
-            })
-            .collect();
-        let fluid_tags = basins::fluid_tags(root);
-        basins::BasinRecipes::load(
-            root,
-            &|t| items.item_tag_order.get(t).cloned().unwrap_or_default(),
-            &|t| fluid_tags.get(t).cloned().unwrap_or_default(),
-            &crafting,
-        )
-    };
     Ok(WorldRest {
         kinetics,
-        basin_recipes,
-        create_recipes: kinetic_machines::Recipes::load(root, &items),
         stations,
         items,
         recipes,
