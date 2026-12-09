@@ -82,6 +82,7 @@ pub struct TouchUi {
     pointer_drag: Option<u64>,
     held_keys: BTreeMap<u64, KeyCode>,
     pub f3_latched: bool,
+    pub smp_open: bool,
     pub sell_pad_open: bool,
     pub sell_pad_ah: bool,
     pub sell_pad_price: String,
@@ -135,6 +136,7 @@ impl Default for TouchUi {
             pointer_drag: None,
             held_keys: BTreeMap::new(),
             f3_latched: false,
+            smp_open: false,
             sell_pad_open: false,
             sell_pad_ah: false,
             sell_pad_price: String::new(),
@@ -344,6 +346,7 @@ pub enum Gesture {
     Scroll(f32),
 }
 pub enum SellPadOp {
+    ToggleHub,
     Open(bool),
     ToggleMode,
     Digit(char),
@@ -919,21 +922,26 @@ impl TouchUi {
                 _ => Action::Key(*k),
             });
         }
-        if self.expanded && (209.0..359.0).contains(&p[0]) && (27.0..99.0).contains(&p[1]) {
+        let smp_btn_x = (width - 48.0) * 0.5;
+        if (smp_btn_x..smp_btn_x + 48.0).contains(&p[0]) && (3.0..24.0).contains(&p[1]) {
+            return Some(Action::SellPad(SellPadOp::ToggleHub));
+        }
+        let smp_x = (width - 150.0) * 0.5;
+        if self.smp_open && (smp_x..smp_x + 150.0).contains(&p[0]) && (30.0..102.0).contains(&p[1]) {
             const SMP_CMDS: [&str; 9] = ["sell", "buy", "ah", "mail", "home", "wo", "sb", "m", "img"];
-            let col = ((p[0] - 209.0) / 50.0) as usize;
-            let row = ((p[1] - 27.0) / 24.0) as usize;
+            let col = ((p[0] - smp_x) / 50.0) as usize;
+            let row = ((p[1] - 30.0) / 24.0) as usize;
             if let Some(&cmd) = SMP_CMDS.get(row * 3 + col) {
                 return Some(Action::RunCommand(cmd.to_string()));
             }
         }
-        if self.expanded && (209.0..359.0).contains(&p[0]) && (99.0..123.0).contains(&p[1]) {
-            let is_ah = p[0] >= 284.0;
+        if self.smp_open && (smp_x..smp_x + 150.0).contains(&p[0]) && (102.0..126.0).contains(&p[1]) {
+            let is_ah = p[0] >= smp_x + 75.0;
             return Some(Action::SellPad(SellPadOp::Open(is_ah)));
         }
-        if self.expanded && self.sell_pad_open && (209.0..359.0).contains(&p[0]) && (123.0..267.0).contains(&p[1]) {
-            let row = ((p[1] - 123.0) / 24.0) as usize;
-            let col = ((p[0] - 209.0) / 50.0) as usize;
+        if self.smp_open && self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&p[0]) && (126.0..270.0).contains(&p[1]) {
+            let row = ((p[1] - 126.0) / 24.0) as usize;
+            let col = ((p[0] - smp_x) / 50.0) as usize;
             return match (row, col) {
                 (0, _) => Some(Action::SellPad(SellPadOp::ToggleMode)),
                 (1, 0) => Some(Action::SellPad(SellPadOp::Digit('1'))),
@@ -988,6 +996,47 @@ impl TouchUi {
                 button(b, a, "RMB", rmb.0[0], rmb.0[1], rmb.0[2]);
             }
         }
+        if !self.goy_mode && crate::android_controls::current_hud_opacity_scale() > 0.01 {
+            let smp_btn_x = (b.width - 48.0) * 0.5;
+            button(
+                b,
+                a,
+                if self.smp_open { "SMP*" } else { "SMP" },
+                smp_btn_x,
+                3.0 + self.utility_offset_y,
+                48.0,
+            );
+            if self.smp_open {
+                let smp_x = (b.width - 150.0) * 0.5;
+                for (i, label) in ["Sell", "Buy", "AH", "Mail", "Home", "World", "SB", "Money", "Img"]
+                    .into_iter()
+                    .enumerate()
+                {
+                    let bx = smp_x + (i % 3) as f32 * 50.0;
+                    let by = 30.0 + self.utility_offset_y + (i / 3) as f32 * 24.0;
+                    button(b, a, label, bx, by, 47.0);
+                }
+                button(b, a, "List $", smp_x, 102.0 + self.utility_offset_y, 72.0);
+                button(b, a, "AH $", smp_x + 75.0, 102.0 + self.utility_offset_y, 72.0);
+                if self.sell_pad_open {
+                    let mode = if self.sell_pad_ah { "AH" } else { "MKT" };
+                    let display = if self.sell_pad_price.is_empty() {
+                        format!("{mode}: 0")
+                    } else {
+                        format!("{mode}: {}", self.sell_pad_price)
+                    };
+                    button(b, a, &display, smp_x, 126.0 + self.utility_offset_y, 147.0);
+                    const PAD_LABELS: [&str; 15] = [
+                        "1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "<-", "+100", "+1k", "OK!",
+                    ];
+                    for (i, lbl) in PAD_LABELS.into_iter().enumerate() {
+                        let bx = smp_x + (i % 3) as f32 * 50.0;
+                        let by = 150.0 + self.utility_offset_y + (i / 3) as f32 * 24.0;
+                        button(b, a, lbl, bx, by, 47.0);
+                    }
+                }
+            }
+        }
         if !self.expanded {
             if !self.goy_mode && crate::android_controls::current_hud_opacity_scale() > 0.01 {
                 button(
@@ -1020,34 +1069,6 @@ impl TouchUi {
                 3.0 + self.utility_offset_y,
                 width,
             );
-        }
-        for (i, label) in ["Sell", "Buy", "AH", "Mail", "Home", "World", "SB", "Money", "Img"]
-            .into_iter()
-            .enumerate()
-        {
-            let bx = 209.0 + (i % 3) as f32 * 50.0 - if self.hub_visible { 0. } else { 36. };
-            let by = 27.0 + self.utility_offset_y + (i / 3) as f32 * 24.0;
-            button(b, a, label, bx, by, 47.0);
-        }
-        let smp_x = 209.0 - if self.hub_visible { 0. } else { 36. };
-        button(b, a, "List $", smp_x, 99.0 + self.utility_offset_y, 72.0);
-        button(b, a, "AH $", smp_x + 75.0, 99.0 + self.utility_offset_y, 72.0);
-        if self.sell_pad_open {
-            let mode = if self.sell_pad_ah { "AH" } else { "MKT" };
-            let display = if self.sell_pad_price.is_empty() {
-                format!("{mode}: 0")
-            } else {
-                format!("{mode}: {}", self.sell_pad_price)
-            };
-            button(b, a, &display, smp_x, 123.0 + self.utility_offset_y, 147.0);
-            const PAD_LABELS: [&str; 15] = [
-                "1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "<-", "+100", "+1k", "OK!",
-            ];
-            for (i, lbl) in PAD_LABELS.into_iter().enumerate() {
-                let bx = smp_x + (i % 3) as f32 * 50.0;
-                let by = 147.0 + self.utility_offset_y + (i / 3) as f32 * 24.0;
-                button(b, a, lbl, bx, by, 47.0);
-            }
         }
         button(
             b,
