@@ -8851,7 +8851,9 @@ impl Renderer {
             && !first_frame
             && !reconfigure
             && self.hdr_marker.is_none()
-            && (surface_frame.is_none() || self.config.present_mode != wgpu::PresentMode::Fifo)
+            && (cfg!(target_os = "android")
+                || surface_frame.is_none()
+                || self.config.present_mode != wgpu::PresentMode::Fifo)
         {
             let offscreen = surface_frame.is_none();
             // Culling reads its results back as soon as the frame is submitted, as here.
