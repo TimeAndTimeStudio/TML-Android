@@ -3273,25 +3273,25 @@ impl OptionsUi {
                 };
                 let mut rows = vec![
                     Row::Buttons(
-                        button(0.0, 0.0, 150.0, sh_lbl.to_owned(), Act::ToggleShaders),
+                        button(0.0, 0.0, 150.0, sh_lbl.into(), Act::ToggleShaders),
                         Some(button(
                             0.0,
                             0.0,
                             150.0,
-                            heavy_lbl.to_owned(),
+                            heavy_lbl.into(),
                             Act::ToggleHeavyPacks,
                         )),
                     ),
-                    Row::Header("Shader Packs (shaderpacks/)".to_owned()),
+                    Row::Header("Shader Packs (shaderpacks/)"),
                     Row::Buttons(
                         button(
                             0.0,
                             0.0,
                             150.0,
                             if self.selected_shader_pack.is_none() {
-                                "[Active] OFF (Vanilla)".to_owned()
+                                "[Active] OFF (Vanilla)".into()
                             } else {
-                                "OFF (Vanilla)".to_owned()
+                                "OFF (Vanilla)".into()
                             },
                             Act::SelectShaderPack(None),
                         ),
@@ -3299,7 +3299,7 @@ impl OptionsUi {
                             0.0,
                             0.0,
                             150.0,
-                            "Graphics Settings...".to_owned(),
+                            "Graphics Settings...".into(),
                             Act::Push(Page::GraphicsAdvanced),
                         )),
                     ),
@@ -3324,7 +3324,7 @@ impl OptionsUi {
                             0.0,
                             0.0,
                             150.0,
-                            label,
+                            label.into(),
                             Act::SelectShaderPack(Some(name.clone())),
                         )
                     };
