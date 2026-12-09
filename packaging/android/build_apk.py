@@ -75,7 +75,7 @@ ICONS = {
 PREPARE_KIT = (
     "research-lock.json",
     "crates/horizon-prepare/src/exporters.rs",
-    "mods/horizon/src/test/java",
+    "crates/horizon-prepare/exporters_java",
 )
 
 
