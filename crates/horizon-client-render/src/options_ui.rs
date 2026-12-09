@@ -2237,9 +2237,18 @@ impl Default for OptionsUi {
             profile_key: None,
             skin_cloud: Default::default(),
             catalog_buttons: false,
-            shaders_enabled: false,
+            shaders_enabled: std::fs::read_to_string(
+                crate::logging::game_home().join("shaderpacks/selected.txt"),
+            )
+            .ok()
+            .is_some_and(|s| !s.trim().is_empty()),
             turn_off_heavy_packs: true,
-            selected_shader_pack: None,
+            selected_shader_pack: std::fs::read_to_string(
+                crate::logging::game_home().join("shaderpacks/selected.txt"),
+            )
+            .ok()
+            .map(|s| s.trim().to_owned())
+            .filter(|s| !s.is_empty()),
             shader_status: None,
             skin: SkinPage::default(),
         }
@@ -5877,6 +5886,9 @@ impl OptionsUi {
                             } else {
                                 None
                             };
+                            let sel_path = crate::logging::game_home().join("shaderpacks/selected.txt");
+                            let _ = std::fs::create_dir_all(sel_path.parent().unwrap());
+                            let _ = std::fs::write(&sel_path, next.as_deref().unwrap_or(""));
                             events.push(Event::SetShaderPack(next));
                         }
                         Act::ToggleHeavyPacks => {
@@ -5885,6 +5897,9 @@ impl OptionsUi {
                         Act::SelectShaderPack(pack) => {
                             self.shaders_enabled = pack.is_some();
                             self.selected_shader_pack = pack.clone();
+                            let sel_path = crate::logging::game_home().join("shaderpacks/selected.txt");
+                            let _ = std::fs::create_dir_all(sel_path.parent().unwrap());
+                            let _ = std::fs::write(&sel_path, pack.as_deref().unwrap_or(""));
                             events.push(Event::SetShaderPack(pack));
                         }
                         Act::CycleShaderOption(name, next_val) => {
@@ -6962,6 +6977,9 @@ impl OptionsUi {
                             } else {
                                 None
                             };
+                            let sel_path = crate::logging::game_home().join("shaderpacks/selected.txt");
+                            let _ = std::fs::create_dir_all(sel_path.parent().unwrap());
+                            let _ = std::fs::write(&sel_path, next.as_deref().unwrap_or(""));
                             events.push(Event::SetShaderPack(next));
                         }
                         Act::ToggleHeavyPacks => {
@@ -6970,6 +6988,9 @@ impl OptionsUi {
                         Act::SelectShaderPack(pack) => {
                             self.shaders_enabled = pack.is_some();
                             self.selected_shader_pack = pack.clone();
+                            let sel_path = crate::logging::game_home().join("shaderpacks/selected.txt");
+                            let _ = std::fs::create_dir_all(sel_path.parent().unwrap());
+                            let _ = std::fs::write(&sel_path, pack.as_deref().unwrap_or(""));
                             events.push(Event::SetShaderPack(pack));
                         }
                         Act::CycleShaderOption(name, next_val) => {

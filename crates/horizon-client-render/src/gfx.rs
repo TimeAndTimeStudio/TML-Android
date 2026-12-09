@@ -4752,6 +4752,13 @@ impl Renderer {
     /// VSync on presents with Fifo, capped to the display's refresh rate in a
     /// window and in fullscreen alike; Horizon's present-mode setting applies
     /// only with VSync off (`window::chosen_present_mode`).
+    /// Returns the dimension id the active shader pack was compiled for, if any.
+    pub fn shader_pack_dimension(&self) -> Option<i32> {
+        self.pack_post
+            .as_ref()
+            .and_then(|(dim, post)| post.as_ref().map(|_| *dim))
+    }
+
     /// Unloads any active Iris GPU shader pack.
     pub fn clear_shader_pack(&mut self) {
         self.pack_post = None;
@@ -4911,7 +4918,11 @@ impl Renderer {
             self.queue.submit([enc.finish()]);
             self.pack_atlas = atlas;
         }
-        let terrain_inputs = self.pack_atlas.as_ref().map(|a| a.terrain_inputs(false));
+        self.pack_terrain_flat = self.flat.is_some();
+        let terrain_inputs = self
+            .pack_atlas
+            .as_ref()
+            .map(|a| a.terrain_inputs(self.pack_terrain_flat));
         let inputs = horizon_shaders::GameInputs {
             sky: Some(pack_sky::inputs()),
             celestial: Some(pack_sky::celestial_inputs()),
