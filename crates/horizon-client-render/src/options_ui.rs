@@ -1740,6 +1740,8 @@ pub enum Page {
     Music,
     /// Shader Packs: toggle shaders, Turn Off Heavy Packs safeguard, and pick a pack.
     Shaders,
+    /// Shader Pack Settings: per-pack options, reset, and safeguard.
+    ShaderSettings,
 }
 #[derive(Clone, Debug, PartialEq)]
 enum Act {
@@ -3074,6 +3076,7 @@ impl OptionsUi {
             Page::SplitSetup => "horizon.pages.split_setup",
             Page::Music => "horizon.pages.music",
             Page::Shaders => "Shaders",
+            Page::ShaderSettings => "Shader Pack Settings",
         }
     }
     fn scrollbar_x(&self, width: f32) -> f32 {
@@ -3296,8 +3299,8 @@ impl OptionsUi {
                             0.0,
                             0.0,
                             150.0,
-                            "Graphics Settings...".into(),
-                            Act::Push(Page::GraphicsAdvanced),
+                            "Shader Pack Settings...".into(),
+                            Act::Push(Page::ShaderSettings),
                         )),
                     ),
                 ];
@@ -3330,6 +3333,39 @@ impl OptionsUi {
                     rows.push(Row::Buttons(left, right));
                 }
                 rows
+            }
+            Page::ShaderSettings => {
+                let active_name = self
+                    .selected_shader_pack
+                    .as_deref()
+                    .unwrap_or("OFF (Vanilla)");
+                let sh_lbl = if self.shaders_enabled {
+                    "Shaders: ON"
+                } else {
+                    "Shaders: OFF"
+                };
+                let heavy_lbl = if self.turn_off_heavy_packs {
+                    "Turn Off Heavy Packs: ON"
+                } else {
+                    "Turn Off Heavy Packs: OFF"
+                };
+                vec![
+                    Row::Header("Active Shader Pack"),
+                    Row::Buttons(
+                        button(0.0, 0.0, 150.0, active_name.into(), Act::None),
+                        Some(button(0.0, 0.0, 150.0, sh_lbl.into(), Act::ToggleShaders)),
+                    ),
+                    Row::Buttons(
+                        button(0.0, 0.0, 150.0, heavy_lbl.into(), Act::ToggleHeavyPacks),
+                        Some(button(
+                            0.0,
+                            0.0,
+                            150.0,
+                            "Reset to Vanilla".into(),
+                            Act::SelectShaderPack(None),
+                        )),
+                    ),
+                ]
             }
             Page::Horizon => {
                 let open =
