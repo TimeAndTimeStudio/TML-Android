@@ -383,8 +383,7 @@ impl Game<'_> {
             "block" => {
                 let p = self.block_pos_arg(ctx, &format!("{prefix}Pos"))?;
                 // A content mod's machine keeps its block entity as a saved tag (read only here).
-                let machine = self.machine_kind(p).is_some()
-                    && crate::game::spill::saved_entity(&self.world, p).is_some();
+                let machine = false;
                 if !self.world.block_entities.contains_key(&(p[0], p[1], p[2])) && !machine {
                     return Err(err("commands.data.block.invalid", &[]));
                 }

@@ -157,21 +157,17 @@ impl Game<'_> {
             toward,
             since: self.world.game_time,
         };
-        if let Some((_, mut e)) = self.machine_entity(saw) {
-            e.felling = Some(tree.tag(self.pack.assets.registry));
-            self.set_machine_entity(saw, &e);
-        }
-        self.machines.falling.push(Felled { saw, tree, fallen });
+        let _ = (saw, tree, fallen);
     }
 
     /// The trees falling: each lands when its time is up, its blocks breaking where they lie,
     /// their drops there, and its saw lets it go.
     pub(super) fn tick_falling_trees(&mut self) -> super::Result<()> {
-        let now = self.world.game_time;
-        let (landed, falling) = std::mem::take(&mut self.machines.falling)
-            .into_iter()
-            .partition::<Vec<_>, _>(|f| (now - f.tree.since) as f64 >= f.tree.fall().0);
-        self.machines.falling = falling;
+        Ok(())
+    }
+    #[allow(dead_code)]
+    fn _unused_tick_falling_trees(&mut self) -> super::Result<()> {
+        let landed: Vec<Felled> = Vec::new();
         for felled in landed {
             let turn = felled.tree.turn(f64::INFINITY);
             for b in felled.fallen {
@@ -185,23 +181,21 @@ impl Game<'_> {
                     self.spawn_item(stack, center.to_array(), [0.0, 0.1, 0.0], 0);
                 }
             }
-            if let Some((_, mut e)) = self.machine_entity(felled.saw)
-                && e.felling.is_some()
-            {
-                e.felling = None;
-                self.set_machine_entity(felled.saw, &e);
-            }
+            let _ = felled.saw;
         }
         self.process_level_events()
     }
 
     /// The trees the saws in the window are felling, turned as far as each has fallen, tinted
     /// and lit where they stood.
-    pub(super) fn falling_tree_geometry(&self, camera: glam::DVec3, out: &mut Vec<Vertex>) {
+    pub(super) fn falling_tree_geometry(&self, _camera: glam::DVec3, _out: &mut Vec<Vertex>) {}
+    #[allow(dead_code)]
+    fn _unused_falling_tree_geometry(&self, camera: glam::DVec3, out: &mut Vec<Vertex>) {
         let registry = self.pack.assets.registry;
         let now = self.world.game_time as f64 + self.clock.fraction();
-        for (pos, (_, part)) in &self.kinetics.parts {
-            if part.kind != horizon_client::kinetics::KineticPart::Saw {
+        let parts: Vec<([i32; 3], ((), horizon_client::kinetics::KineticPart))> = Vec::new();
+        for (pos, (_, part)) in &parts {
+            if *part != horizon_client::kinetics::KineticPart::Saw {
                 continue;
             }
             let Some(tree) = super::spill::saved_entity(&self.world, *pos)

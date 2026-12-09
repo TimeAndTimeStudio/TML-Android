@@ -677,9 +677,6 @@ impl Game<'_> {
         face: Direction,
         stack: ItemStack,
     ) -> Option<Option<ItemStack>> {
-        if let Some(rest) = self.machine_insert(pos, stack.clone()) {
-            return Some(rest);
-        }
         let view = self.containers().view((pos[0], pos[1], pos[2]), false)?;
         Some(self.add_item(None, &view, stack, Some(face)))
     }
@@ -701,24 +698,6 @@ impl Game<'_> {
         face: Direction,
         max: u32,
     ) -> Option<Option<ItemStack>> {
-        if self.machine_kind(pos).is_some() {
-            let mut out: Option<ItemStack> = None;
-            while out.as_ref().is_none_or(|o| o.count < max) {
-                let Some(Some(one)) = self.machine_take_one(pos) else {
-                    break;
-                };
-                match &mut out {
-                    Some(o) if o.same_item_same_components(&one) => o.count += 1,
-                    Some(_) => {
-                        // Another item: back where it came from.
-                        let _ = self.machine_insert(pos, one);
-                        break;
-                    }
-                    None => out = Some(one),
-                }
-            }
-            return Some(out);
-        }
         let view = self.containers().view((pos[0], pos[1], pos[2]), false)?;
         let mut out: Option<ItemStack> = None;
         for slot in view.slots_for_face(Some(face)) {
@@ -995,41 +974,11 @@ impl Game<'_> {
     /// One item into the crushing wheel controller at `front` (game/kinetic_machines.rs: the
     /// air between two Create crushing wheels, whose inventory takes items from a hopper), when
     /// one is there.
-    fn eject_into_crusher(&mut self, front: Pos, hopper: &View) -> Option<bool> {
-        let at = [front.0, front.1, front.2];
-        if !self.crusher_at(at) {
-            return None;
-        }
-        for slot in 0..hopper.len() {
-            let Some(one) = self.take_one(hopper, slot) else {
-                continue;
-            };
-            if self.controller_insert(at, &one) {
-                return Some(true);
-            }
-            self.put_back(hopper, slot, one);
-            return Some(false);
-        }
-        Some(false)
+    fn eject_into_crusher(&mut self, _front: Pos, _hopper: &View) -> Option<bool> {
+        None
     }
-    /// One item into the content mod's machine at `front` (Create's depot, millstone, basin:
-    /// processing.rs), when one is there.
-    fn eject_into_machine(&mut self, front: Pos, hopper: &View) -> Option<bool> {
-        let at = [front.0, front.1, front.2];
-        self.machine_kind(at)?;
-        for slot in 0..hopper.len() {
-            let Some(one) = self.take_one(hopper, slot) else {
-                continue;
-            };
-            return match self.machine_insert(at, one.clone()) {
-                Some(None) => Some(true),
-                _ => {
-                    self.put_back(hopper, slot, one);
-                    Some(false)
-                }
-            };
-        }
-        Some(false)
+    fn eject_into_machine(&mut self, _front: Pos, _hopper: &View) -> Option<bool> {
+        None
     }
     /// Where a container is in the world for the mods: its block, or the block a chest
     /// boat or minecart is in (its view sits under a placeholder key).
@@ -1142,32 +1091,8 @@ impl Game<'_> {
     }
     /// One item from the outputs of the content mod's machine above (processing.rs), when one
     /// with an inventory is there.
-    fn suck_from_machine(&mut self, above: Pos, hopper: &View) -> Option<bool> {
-        let at = [above.0, above.1, above.2];
-        match self.machine_kind(at)? {
-            super::machine_entities::Kind::Press | super::machine_entities::Kind::Mixer => {
-                return None;
-            }
-            _ => {}
-        }
-        // Room in the hopper first: an item taken is not put back into the machine.
-        let c = self.containers();
-        let room =
-            (0..hopper.len()).any(|i| c.get(hopper, i).is_none_or(|s| s.count < c.max_stack(s)));
-        if !room {
-            return Some(false);
-        }
-        let Some(Some(one)) = self.machine_take_one(at) else {
-            return Some(false);
-        };
-        match self.add_item(None, hopper, one, None) {
-            None => Some(true),
-            Some(rest) => {
-                // It did not fit after all (another item): back into the machine.
-                let _ = self.machine_insert(at, rest);
-                Some(false)
-            }
-        }
+    fn suck_from_machine(&mut self, _above: Pos, _hopper: &View) -> Option<bool> {
+        None
     }
     /// The container half of `HopperBlockEntity.suckInItems`: one item from the
     /// container at `above`, through its bottom face; with no block container

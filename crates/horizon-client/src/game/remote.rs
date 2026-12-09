@@ -8462,11 +8462,6 @@ impl Game<'_> {
         if !self.anchor_takes(hit.pos, held) && self.anchor_takes(hit.pos, self.offhand.as_ref()) {
             return (InteractionResult::Pass, DryUse::default());
         }
-        // A content mod's machine takes the click where its server would (processing.rs): a
-        // depot's top, a millstone with an empty hand. Nothing is placed against it.
-        if self.machine_takes(hit.pos, hit.face, held) {
-            return (InteractionResult::Success, DryUse::default());
-        }
         // BeehiveBlock.useItemOn: shears or a glass bottle on a full hive
         // (honey level 5) is SUCCESS, so the click ends after UseItemOn and
         // no UseItem follows (the server does the harvest, see `use_beehive`).
@@ -8613,8 +8608,7 @@ impl Game<'_> {
     /// building-blocking entities; random draws, scheduled ticks and events
     /// stay in the preview.
     fn remote_can_place(&mut self, hit: &super::Hit, stack: &ItemStack) -> Option<DryPlace> {
-        // A crank takes the use (game/kinetics.rs): nothing is predicted against it.
-        if !self.may_build() || self.kinetic_crank_at(hit.pos) {
+        if !self.may_build() {
             return None;
         }
         let ctx = horizon_world::level::PlaceContext {
