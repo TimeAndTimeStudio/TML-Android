@@ -16001,6 +16001,22 @@ impl Game<'_> {
         let glowing = std::mem::take(self.glowing_vertices.get_mut());
         let shadow_only = std::mem::take(self.shadow_only_vertices.get_mut());
         let skin = std::mem::take(self.skin_frame.get_mut());
+        if !title && self.ui.options.shaders_enabled {
+            if let Some(pack_name) = self.ui.options.selected_shader_pack.clone() {
+                let cur_dim = match self.dim {
+                    Dim::Overworld => 0,
+                    Dim::Nether => -1,
+                    Dim::End => 1,
+                };
+                let loaded_dim = self
+                    .renderer
+                    .as_ref()
+                    .and_then(|r| r.shader_pack_dimension());
+                if loaded_dim != Some(cur_dim) {
+                    self.apply_shader_pack(Some(pack_name));
+                }
+            }
+        }
         let frame = Frame {
             boss_world_fog: false,
             hand_items: &[],
