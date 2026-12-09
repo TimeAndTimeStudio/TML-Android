@@ -1595,6 +1595,9 @@ impl Game<'_> {
                 self.mobile.controls.clear();
                 self.mobile.controls.ignore(t.id);
                 match action {
+                    Action::RunCommand(cmd) => {
+                        self.send_command(cmd);
+                    }
                     Action::LatchF3 => {
                         let was = self.mobile.ui.key_held(KeyCode::F3);
                         self.mobile.ui.f3_latched = !self.mobile.ui.f3_latched;
