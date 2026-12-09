@@ -1738,6 +1738,8 @@ pub enum Page {
     /// The built-in music tracks, by situation: play one, turn any off
     /// (vanilla's `minecraft:audio/background_music` pools).
     Music,
+    /// Shader Packs: toggle shaders, Turn Off Heavy Packs safeguard, and pick a pack.
+    Shaders,
 }
 #[derive(Clone, Debug, PartialEq)]
 enum Act {
@@ -1745,6 +1747,9 @@ enum Act {
     DiagnosticsOpen,
     DiagnosticsRecord,
     DiagnosticsGpu,
+    ToggleShaders,
+    ToggleHeavyPacks,
+    SelectShaderPack(Option<String>),
     None,
     Push(Page),
     Done,
@@ -1904,6 +1909,9 @@ pub enum Event {
     DiagnosticsOpen,
     DiagnosticsRecord,
     DiagnosticsGpu,
+    ToggleShaders,
+    ToggleHeavyPacks,
+    SelectShaderPack(Option<String>),
     /// An accepted button press or the release of a slider.
     ButtonClick,
     /// Close the options screens (back to the pause menu or title).
@@ -2126,6 +2134,9 @@ pub struct OptionsUi {
     /// Whether the Mods, Resource Packs and Shader Packs pages have their Catalog button: the
     /// game's options on a phone (`offer_catalog`). The menus before the game can't show it.
     catalog_buttons: bool,
+    pub shaders_enabled: bool,
+    pub turn_off_heavy_packs: bool,
+    pub selected_shader_pack: Option<String>,
     skin: SkinPage,
 }
 /// The Skin Customization page: the name being typed and the skins to choose from, read from
@@ -2223,6 +2234,9 @@ impl Default for OptionsUi {
             profile_key: None,
             skin_cloud: Default::default(),
             catalog_buttons: false,
+            shaders_enabled: false,
+            turn_off_heavy_packs: true,
+            selected_shader_pack: None,
             skin: SkinPage::default(),
         }
     }
@@ -3062,6 +3076,7 @@ impl OptionsUi {
             Page::SplitProfiles => "horizon.pages.split_profiles",
             Page::SplitSetup => "horizon.pages.split_setup",
             Page::Music => "horizon.pages.music",
+            Page::Shaders => "Shaders",
         }
     }
     fn scrollbar_x(&self, width: f32) -> f32 {
@@ -3243,6 +3258,80 @@ impl OptionsUi {
                     }
                 }
                 flush(&mut rows, &mut section);
+                rows
+            }
+            Page::Shaders => {
+                let sh_lbl = if self.shaders_enabled {
+                    "Shaders: ON"
+                } else {
+                    "Shaders: OFF"
+                };
+                let heavy_lbl = if self.turn_off_heavy_packs {
+                    "Turn Off Heavy Packs: ON"
+                } else {
+                    "Turn Off Heavy Packs: OFF"
+                };
+                let mut rows = vec![
+                    Row::Buttons(
+                        button(0.0, 0.0, 150.0, sh_lbl.to_owned(), Act::ToggleShaders),
+                        Some(button(
+                            0.0,
+                            0.0,
+                            150.0,
+                            heavy_lbl.to_owned(),
+                            Act::ToggleHeavyPacks,
+                        )),
+                    ),
+                    Row::Header("Shader Packs (shaderpacks/)".to_owned()),
+                    Row::Buttons(
+                        button(
+                            0.0,
+                            0.0,
+                            150.0,
+                            if self.selected_shader_pack.is_none() {
+                                "[Active] OFF (Vanilla)".to_owned()
+                            } else {
+                                "OFF (Vanilla)".to_owned()
+                            },
+                            Act::SelectShaderPack(None),
+                        ),
+                        Some(button(
+                            0.0,
+                            0.0,
+                            150.0,
+                            "Graphics Settings...".to_owned(),
+                            Act::Push(Page::GraphicsAdvanced),
+                        )),
+                    ),
+                ];
+                let mut packs: Vec<String> =
+                    horizon_shaders::discover::candidates(std::path::Path::new("shaderpacks"))
+                        .into_iter()
+                        .map(|(name, _)| name)
+                        .collect();
+                if !packs.iter().any(|p| p == "TML-Bliss-Light.zip") {
+                    packs.insert(0, "TML-Bliss-Light.zip".to_owned());
+                }
+                for pair in packs.chunks(2) {
+                    let mk = |name: &String| {
+                        let active = self.selected_shader_pack.as_deref() == Some(name.as_str());
+                        let label = if active {
+                            format!("[Active] {name}")
+                        } else {
+                            name.clone()
+                        };
+                        button(
+                            0.0,
+                            0.0,
+                            150.0,
+                            label,
+                            Act::SelectShaderPack(Some(name.clone())),
+                        )
+                    };
+                    let left = mk(&pair[0]);
+                    let right = pair.get(1).map(mk);
+                    rows.push(Row::Buttons(left, right));
+                }
                 rows
             }
             Page::Horizon => {
@@ -4087,7 +4176,7 @@ impl OptionsUi {
                     ),
                     ("options.chat", Some(Page::Chat)),
                     ("options.resourcepack", (!self.split_guest).then_some(Page::Packs)),
-                    ("Shaders...", (!self.split_guest).then_some(Page::GraphicsAdvanced)),
+                    ("Shaders...", (!self.split_guest).then_some(Page::Shaders)),
                     ("options.accessibility", Some(Page::Accessibility)),
                     // Credits & Attribution (WinScreen's credits).
                     ("options.credits_and_attribution", Some(Page::Credits)),
@@ -5682,6 +5771,14 @@ impl OptionsUi {
                         Act::BedrockInventory => s.bedrock_inventory = !s.bedrock_inventory,
                         Act::Credits => events.push(Event::Credits),
                         Act::CopyAgentDetails => events.push(Event::CopyAgentDetails),
+                        Act::ToggleShaders => self.shaders_enabled = !self.shaders_enabled,
+                        Act::ToggleHeavyPacks => {
+                            self.turn_off_heavy_packs = !self.turn_off_heavy_packs;
+                        }
+                        Act::SelectShaderPack(pack) => {
+                            self.shaders_enabled = pack.is_some();
+                            self.selected_shader_pack = pack;
+                        }
                         Act::NextSkin => {
                             let page = &mut self.skin;
                             page.choice.file =
@@ -6732,6 +6829,14 @@ impl OptionsUi {
                         Act::OpenCatalog(shelf) => events.push(Event::OpenCatalog(shelf)),
                         Act::Credits => events.push(Event::Credits),
                         Act::CopyAgentDetails => events.push(Event::CopyAgentDetails),
+                        Act::ToggleShaders => self.shaders_enabled = !self.shaders_enabled,
+                        Act::ToggleHeavyPacks => {
+                            self.turn_off_heavy_packs = !self.turn_off_heavy_packs;
+                        }
+                        Act::SelectShaderPack(pack) => {
+                            self.shaders_enabled = pack.is_some();
+                            self.selected_shader_pack = pack;
+                        }
                         Act::ToggleRecording => events.push(Event::ToggleRecording),
                         Act::DiagnosticsExport => events.push(Event::DiagnosticsExport),
                         Act::DiagnosticsOpen => events.push(Event::DiagnosticsOpen),
