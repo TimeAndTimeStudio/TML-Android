@@ -23,7 +23,7 @@ mod condition;
 mod config;
 mod core_shader;
 mod custom;
-mod discover;
+pub mod discover;
 mod lang;
 mod macros;
 mod options;
