@@ -938,8 +938,12 @@ impl TouchUi {
                 }
             }
             if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (138.0..162.0).contains(&p[1]) {
-                let is_ah = raw_x >= smp_x + 75.0;
-                return Some(Action::SellPad(SellPadOp::Open(is_ah)));
+                let col = ((raw_x - smp_x) / 50.0) as usize;
+                return match col {
+                    0 => Some(Action::RunCommand("price".to_string())),
+                    1 => Some(Action::SellPad(SellPadOp::Open(false))),
+                    _ => Some(Action::SellPad(SellPadOp::Open(true))),
+                };
             }
             if self.smp_open && self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (66.0..210.0).contains(&p[1]) {
                 let row = ((p[1] - 66.0) / 24.0) as usize;
@@ -1020,8 +1024,9 @@ impl TouchUi {
                         let by = 66.0 + (i / 3) as f32 * 24.0;
                         button(b, a, label, bx, by, 47.0);
                     }
-                    button(b, a, "List $", smp_x, 138.0, 72.0);
-                    button(b, a, "AH $", smp_x + 75.0, 138.0, 72.0);
+                    button(b, a, "Price", smp_x, 138.0, 47.0);
+                    button(b, a, "List $", smp_x + 50.0, 138.0, 47.0);
+                    button(b, a, "AH $", smp_x + 100.0, 138.0, 47.0);
                 } else {
                     let mode = if self.sell_pad_ah { "AH" } else { "MKT" };
                     let display = if self.sell_pad_price.is_empty() {
