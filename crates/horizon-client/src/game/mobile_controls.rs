@@ -1596,11 +1596,19 @@ impl Game<'_> {
                 self.mobile.controls.ignore(t.id);
                 match action {
                     Action::RunCommand(cmd) => {
+                        self.mobile.ui.smp_open = false;
+                        self.mobile.ui.sell_pad_open = false;
                         self.send_command(&cmd);
                     }
                     Action::SellPad(op) => {
                         use crate::android_control_ui::SellPadOp;
                         match op {
+                            SellPadOp::ToggleHub => {
+                                self.mobile.ui.smp_open = !self.mobile.ui.smp_open;
+                                if !self.mobile.ui.smp_open {
+                                    self.mobile.ui.sell_pad_open = false;
+                                }
+                            }
                             SellPadOp::Open(is_ah) => {
                                 if self.mobile.ui.sell_pad_open && self.mobile.ui.sell_pad_ah == is_ah {
                                     self.mobile.ui.sell_pad_open = false;
