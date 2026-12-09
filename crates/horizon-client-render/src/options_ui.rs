@@ -1961,6 +1961,8 @@ pub enum Event {
     Credits,
     /// Copy how an agent connects (the AI Agent page).
     CopyAgentDetails,
+    /// Load or clear an Iris GPU shader pack.
+    SetShaderPack(Option<String>),
     /// The AI Agent page's recording button: start or stop.
     ToggleRecording,
     /// The AI Agent page's export button.
@@ -3317,7 +3319,7 @@ impl OptionsUi {
                 let mut packs: Vec<String> =
                     horizon_shaders::discover::candidates(sp_dir)
                         .into_iter()
-                        .map(|(name, _)| name)
+                        .map(|f| f.name)
                         .collect();
                 if !packs.iter().any(|p| p == "TML-Bliss-Light.zip") {
                     packs.insert(0, "TML-Bliss-Light.zip".to_owned());
@@ -5859,13 +5861,22 @@ impl OptionsUi {
                         Act::BedrockInventory => s.bedrock_inventory = !s.bedrock_inventory,
                         Act::Credits => events.push(Event::Credits),
                         Act::CopyAgentDetails => events.push(Event::CopyAgentDetails),
-                        Act::ToggleShaders => self.shaders_enabled = !self.shaders_enabled,
+                        Act::ToggleShaders => {
+                            self.shaders_enabled = !self.shaders_enabled;
+                            let next = if self.shaders_enabled {
+                                self.selected_shader_pack.clone()
+                            } else {
+                                None
+                            };
+                            events.push(Event::SetShaderPack(next));
+                        }
                         Act::ToggleHeavyPacks => {
                             self.turn_off_heavy_packs = !self.turn_off_heavy_packs;
                         }
                         Act::SelectShaderPack(pack) => {
                             self.shaders_enabled = pack.is_some();
-                            self.selected_shader_pack = pack;
+                            self.selected_shader_pack = pack.clone();
+                            events.push(Event::SetShaderPack(pack));
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
@@ -5879,6 +5890,9 @@ impl OptionsUi {
                                     &chosen_path,
                                     horizon_shaders::chosen_text(&chosen),
                                 );
+                                if self.shaders_enabled {
+                                    events.push(Event::SetShaderPack(Some(pack_name.clone())));
+                                }
                             }
                         }
                         Act::NextSkin => {
@@ -6931,13 +6945,22 @@ impl OptionsUi {
                         Act::OpenCatalog(shelf) => events.push(Event::OpenCatalog(shelf)),
                         Act::Credits => events.push(Event::Credits),
                         Act::CopyAgentDetails => events.push(Event::CopyAgentDetails),
-                        Act::ToggleShaders => self.shaders_enabled = !self.shaders_enabled,
+                        Act::ToggleShaders => {
+                            self.shaders_enabled = !self.shaders_enabled;
+                            let next = if self.shaders_enabled {
+                                self.selected_shader_pack.clone()
+                            } else {
+                                None
+                            };
+                            events.push(Event::SetShaderPack(next));
+                        }
                         Act::ToggleHeavyPacks => {
                             self.turn_off_heavy_packs = !self.turn_off_heavy_packs;
                         }
                         Act::SelectShaderPack(pack) => {
                             self.shaders_enabled = pack.is_some();
-                            self.selected_shader_pack = pack;
+                            self.selected_shader_pack = pack.clone();
+                            events.push(Event::SetShaderPack(pack));
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
@@ -6951,6 +6974,9 @@ impl OptionsUi {
                                     &chosen_path,
                                     horizon_shaders::chosen_text(&chosen),
                                 );
+                                if self.shaders_enabled {
+                                    events.push(Event::SetShaderPack(Some(pack_name.clone())));
+                                }
                             }
                         }
                         Act::ToggleRecording => events.push(Event::ToggleRecording),

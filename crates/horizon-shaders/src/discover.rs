@@ -16,26 +16,15 @@ pub struct Found {
     pub problem: Option<String>,
 }
 
+/// Alias for `discover` used by TML's shader picker UI.
+pub fn candidates(dir: &Path) -> Vec<Found> {
+    discover(dir)
+}
+
 /// The packs in `dir`, sorted by name ignoring case. Hidden entries and files that are not
 /// `.zip` (the game's own option files live beside the packs) are skipped.
 pub fn discover(dir: &Path) -> Vec<Found> {
-    candidates(dir)
-        .into_iter()
-        .map(|(name, path)| {
-            let problem = Pack::open(&path).err().map(|e| e.to_string());
-            Found {
-                name,
-                path,
-                problem,
-            }
-        })
-        .collect()
-}
-
-/// The entries of `dir` that [`discover`] takes for packs, by name and path in its order,
-/// without opening any of them: nothing of a pack is read.
-pub fn candidates(dir: &Path) -> Vec<(String, PathBuf)> {
-    let mut found: Vec<(String, PathBuf)> = fs::read_dir(dir)
+    let mut found: Vec<Found> = fs::read_dir(dir)
         .into_iter()
         .flatten()
         .flatten()
@@ -48,10 +37,15 @@ pub fn candidates(dir: &Path) -> Vec<(String, PathBuf)> {
             if name.starts_with('.') || !(path.is_dir() || is_zip) {
                 return None;
             }
-            Some((name, path))
+            let problem = Pack::open(&path).err().map(|e| e.to_string());
+            Some(Found {
+                name,
+                path,
+                problem,
+            })
         })
         .collect();
-    found.sort_by_cached_key(|(name, _)| (name.to_lowercase(), name.clone()));
+    found.sort_by_cached_key(|f| (f.name.to_lowercase(), f.name.clone()));
     found
 }
 

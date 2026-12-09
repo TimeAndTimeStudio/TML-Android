@@ -745,7 +745,7 @@ fn create_page(
 
 /// `create_buffer` with an out-of-memory failure returned instead of raised
 /// (raised errors are fatal).
-fn try_create(
+pub(super) fn try_create(
     device: &wgpu::Device,
     label: &str,
     size: u64,

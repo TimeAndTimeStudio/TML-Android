@@ -105,6 +105,7 @@ pub struct SkinFrame {
     pub new_model: Vec<SkinVertex>,
     pub parts: Vec<SkinPart>,
     pub jobs: Vec<SkinJob>,
+    pub spans: Vec<super::pack_draw::EntitySpan>,
     /// Vertices the jobs write: a whole number of quads.
     pub vertices: u32,
     /// Glowing entities' silhouettes posed here (`OutlineBufferSource`'s copy of

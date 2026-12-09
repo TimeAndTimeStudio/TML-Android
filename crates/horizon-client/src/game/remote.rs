@@ -5224,15 +5224,18 @@ impl Game<'_> {
                 };
                 self.tab_list.header = text(&p.header);
                 self.tab_list.footer = text(&p.footer);
-                let is_time_smp = self.tab_list.header.as_ref().is_some_and(|h| {
-                    let full: String = h.spans.iter().map(|s| s.text.as_str()).collect();
-                    let low = full.to_ascii_lowercase();
-                    low.contains("time smp") || low.contains("timesmp")
-                });
-                self.mobile.ui.smp_allowed = is_time_smp;
-                if !is_time_smp {
-                    self.mobile.ui.smp_open = false;
-                    self.mobile.ui.sell_pad_open = false;
+                #[cfg(target_os = "android")]
+                {
+                    let is_time_smp = self.tab_list.header.as_ref().is_some_and(|h| {
+                        let full: String = h.spans.iter().map(|s| s.text.as_str()).collect();
+                        let low = full.to_ascii_lowercase();
+                        low.contains("time smp") || low.contains("timesmp")
+                    });
+                    self.mobile.ui.smp_allowed = is_time_smp;
+                    if !is_time_smp {
+                        self.mobile.ui.smp_open = false;
+                        self.mobile.ui.sell_pad_open = false;
+                    }
                 }
             }
             C::InitializeBorder(p) => {

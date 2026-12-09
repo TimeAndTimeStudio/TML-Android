@@ -16002,6 +16002,9 @@ impl Game<'_> {
         let shadow_only = std::mem::take(self.shadow_only_vertices.get_mut());
         let skin = std::mem::take(self.skin_frame.get_mut());
         let frame = Frame {
+            boss_world_fog: false,
+            hand_items: &[],
+            pack: Default::default(),
             weather: &weather,
             weather_time: horizon_client::weather::Time::new(self.world.game_time, alpha as f32),
             nether_lighting: self.dim == Dim::Nether,
@@ -20830,6 +20833,9 @@ fn hwnd(window: &Window) -> Option<isize> {
 
 fn loading_frame(hud: &HudBatch) -> Frame<'_> {
     Frame {
+        boss_world_fog: false,
+        hand_items: &[],
+        pack: Default::default(),
         weather: &[],
         weather_time: horizon_client::weather::Time::new(0, 0.0),
         camera: glam::DVec3::new(0.5, 100.0, 0.5),

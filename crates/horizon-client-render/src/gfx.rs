@@ -58,6 +58,14 @@ pub use entity_batch::{
 };
 pub use view::{View, ViewSet};
 
+fn end_fog_sky(frame: &Frame) -> bool {
+    !frame.title && frame.end_sky && frame.boss_world_fog
+}
+
+fn is_native_terrain(_layer: u32) -> bool {
+    false
+}
+
 /// Window.getAppropriateLineWidth, in framebuffer pixels.
 pub fn outline_width(width: u32) -> f32 {
     2.5f32.max(width as f32 / 1920.0 * 2.5)
@@ -193,7 +201,19 @@ pub mod native_render;
 mod occlusion;
 mod oit;
 mod oit_features;
+mod pack_atlas;
+mod pack_center_depth;
 pub mod pack_draw;
+mod pack_entities;
+mod pack_hand;
+mod pack_images;
+mod pack_lines;
+mod pack_post;
+mod pack_shadow;
+mod pack_sky;
+mod pack_textures;
+pub mod pack_uniforms;
+mod pack_weather;
 pub(crate) mod pack_timing;
 mod page_runs;
 pub mod panorama;
@@ -661,6 +681,7 @@ pub struct Frame<'a> {
     pub skybox: bool,
     /// The End: clear to black and draw the resident sky box behind the world.
     pub end_sky: bool,
+    pub boss_world_fog: bool,
     /// End sky atlas bounds (u0, v0, u1, v1); absent when the sprite is missing.
     pub end_sky_sprite: Option<[f32; 4]>,
     /// Environmental fog start/end (Nether 10..96), if any.
@@ -738,6 +759,8 @@ pub struct Frame<'a> {
     pub stars: Option<(Mat4, f32)>,
     /// First-person hand and held item, drawn after clearing depth.
     pub hand: &'a [Vertex],
+    pub hand_items: &'a [(u32, i32)],
+    pub pack: pack_uniforms::PackInputs,
     /// `CameraRenderState.hudFov`: the hand's own field of view
     /// (`GameRenderer.render3dHud`).
     pub hand_fov_degrees: f32,
@@ -1263,6 +1286,17 @@ pub struct Renderer {
     own_timing: Option<pack_timing::PassTiming>,
     /// Set 1 of the cloud pipeline, for a shader pack's `gbuffers_clouds`.
     cloud_bindings: wgpu::BindGroupLayout,
+    /// The shader pack's post-processing, and the dimension (legacy id) it was loaded for.
+    pack_post: Option<(i32, Option<pack_post::PackPost>)>,
+    /// Rain and snow handed to a shader pack's `gbuffers_weather`, once a pack draws them.
+    pack_weather: Option<pack_weather::PackWeather>,
+    /// The block sprites as one atlas, while a shader pack is loaded.
+    pack_atlas: Option<pack_atlas::PackAtlas>,
+    pack_material_atlases: Option<[pack_atlas::PackAtlas; 2]>,
+    /// The pack's terrain program reads flat draws' vertices.
+    pack_terrain_flat: bool,
+    /// Shader-pack terrain pages used by post processing, retained between frames.
+    pack_pages: Vec<pack_post::TerrainPage>,
     /// OptiFine/Iris separate ambient occlusion: pass vertex alpha to hz_Color.a.
     pub separate_ao: bool,
     pub hud: HudRenderer,
@@ -4483,6 +4517,12 @@ impl Renderer {
             pass_timing: pack_timing::PassTiming::logging(),
             own_timing: None,
             cloud_bindings,
+            pack_post: None,
+            pack_weather: None,
+            pack_atlas: None,
+            pack_material_atlases: None,
+            pack_terrain_flat: false,
+            pack_pages: Vec::new(),
             separate_ao: false,
             hud,
             menu_blur: None,
@@ -4712,6 +4752,127 @@ impl Renderer {
     /// VSync on presents with Fifo, capped to the display's refresh rate in a
     /// window and in fullscreen alike; Horizon's present-mode setting applies
     /// only with VSync off (`window::chosen_present_mode`).
+    /// Unloads any active Iris GPU shader pack.
+    pub fn clear_shader_pack(&mut self) {
+        self.pack_post = None;
+        self.pack_atlas = None;
+        self.pack_material_atlases = None;
+        self.pack_weather = None;
+        self.pack_pages.clear();
+    }
+
+    /// Compiles and activates an Iris GPU shader pack for `dimension` (0=Overworld, -1=Nether, 1=End).
+    pub fn set_shader_pack(
+        &mut self,
+        dimension: i32,
+        pack: Option<horizon_shaders::Post>,
+        block_ids: &[i32],
+    ) -> std::result::Result<Option<(Vec<String>, Vec<String>)>, String> {
+        if pack.is_none() {
+            self.clear_shader_pack();
+            return Ok(None);
+        }
+        let instance = wgpu::vertex_attr_array![5=>Float32x4];
+        let vertex = wgpu::VertexBufferLayout {
+            array_stride: std::mem::size_of::<TerrainVertex>() as u64,
+            step_mode: wgpu::VertexStepMode::Vertex,
+            attributes: &TERRAIN_ATTRIBUTES,
+        };
+        let instances = wgpu::VertexBufferLayout {
+            array_stride: 16,
+            step_mode: wgpu::VertexStepMode::Instance,
+            attributes: &instance,
+        };
+        let buffers = [Some(vertex), Some(instances)];
+        let flat = self.pack_terrain_flat;
+        let sprite_rects = self
+            .pack_atlas
+            .as_ref()
+            .map_or_else(Vec::new, |a| a.rects_table());
+        let post = pack.map(|post| {
+            let world = pack_post::World {
+                atlas: self.pack_atlas.as_ref().map(|a| (a.view.clone(), a.size())),
+                sprite_rects: &sprite_rects,
+                material_maps: self
+                    .pack_material_atlases
+                    .as_ref()
+                    .map(|a| [a[0].view.clone(), a[1].view.clone()]),
+                lightmap: self.lightmap_view.clone(),
+                gui_size: self
+                    .hud
+                    .atlas_texture
+                    .as_ref()
+                    .map_or([1, 1], |t| [t.width(), t.height()]),
+                terrain: self.pack_atlas.as_ref().map(|_| pack_post::Geometry {
+                    buffers: if flat { &[] } else { &buffers },
+                    table: self.flat.as_ref().filter(|_| flat).map(|f| &f.draw_layout),
+                    depth_write: true,
+                    atlas: None,
+                    material_maps: true,
+                    ids: None,
+                    cull: true,
+                    prepass: false,
+                }),
+                block_ids,
+                celestial: self
+                    .hud
+                    .atlas_texture
+                    .as_ref()
+                    .map(|t| t.create_view(&Default::default())),
+                clouds: Some(&self.cloud_bindings),
+                weather: true,
+                hand: true,
+            };
+            pack_post::PackPost::new(
+                &self.device,
+                &self.queue,
+                &self.adapter,
+                post,
+                self.config.format.remove_srgb_suffix(),
+                world,
+                &std::sync::atomic::AtomicBool::new(false),
+            )
+        });
+        match post.transpose() {
+            Ok(p) => {
+                let report = p.as_ref().map(pack_post::PackPost::report);
+                self.pack_post = Some((dimension, p));
+                Ok(report)
+            }
+            Err(e) => {
+                self.clear_shader_pack();
+                Err(format!("{e:?}"))
+            }
+        }
+    }
+
+    /// Opens and activates an Iris shader pack by filename from `dir` for `dimension`.
+    pub fn load_shader_pack_by_name(&mut self, dir: &std::path::Path, name: &str, dimension: i32) {
+        let path = dir.join(name);
+        let pack = match horizon_shaders::Pack::open(&path) {
+            Ok(p) => p,
+            Err(e) => {
+                log::warn!("shader pack {name}: open failed: {e}");
+                self.clear_shader_pack();
+                return;
+            }
+        };
+        let macros = horizon_shaders::Macros::default();
+        let props_text = pack.read_text("shaders.properties").unwrap_or_default();
+        let props = horizon_shaders::Properties::parse(&props_text, &macros);
+        let folder = match dimension {
+            -1 => "world-1",
+            1 => "world1",
+            _ => "world0",
+        };
+        let inputs = horizon_shaders::GameInputs::default();
+        let post = horizon_shaders::load_post(&pack, folder, &props, &macros, &inputs);
+        match self.set_shader_pack(dimension, Some(post), &[]) {
+            Ok(report) => log::info!("shader pack {name} loaded (dim {dimension}): {report:?}"),
+            Err(e) => log::warn!("shader pack {name} refused: {e}"),
+        }
+    }
+
     pub fn set_present_mode(&mut self, vsync: bool, mode: crate::graphics::PresentMode) {
         use crate::graphics::PresentMode as P;
         use crate::window::{PresentMode, chosen_present_mode};
@@ -7606,22 +7767,59 @@ impl Renderer {
             timer.begin(&mut encoder);
         }
         // The world's targets: the screen, or the scaled target of `post`.
-        // TML has no shader packs: nothing but the game's own passes reads the world.
-        let pack_reads_world = false;
+        let pack_post = !frame.title && self.pack_post.as_ref().is_some_and(|p| p.1.is_some());
+        let pack_reads_world = pack_post;
         laps.lap("r_uploads");
         // Phase 2 of occlusion culling draws over the depth, and TAA or OIT reads it.
         let keep_depth = (taa && self.world_post.taa)
             || oit_on
             || native_render::render_needs().world_depth
-            || fg;
-        let pack_draws_terrain = false;
+            || fg
+            || pack_post;
+        let pack_draws_terrain = pack_post
+            && self
+                .pack_post
+                .as_ref()
+                .and_then(|p| p.1.as_ref())
+                .is_some_and(pack_post::PackPost::has_terrain)
+            && flat_frame == self.pack_terrain_flat;
         let pack_draws_shadow = false;
-        let pack_draws_sky = false;
-        let pack_draws_celestial = false;
-        let pack_draws_water = false;
-        let pack_draws_clouds = false;
-        let pack_draws_hand = false;
-        let pack_draws_weather = false;
+        let pack_draws_sky = pack_post
+            && self
+                .pack_post
+                .as_ref()
+                .and_then(|p| p.1.as_ref())
+                .is_some_and(pack_post::PackPost::has_sky);
+        let pack_draws_celestial = pack_post
+            && self
+                .pack_post
+                .as_ref()
+                .and_then(|p| p.1.as_ref())
+                .is_some_and(pack_post::PackPost::has_celestial);
+        let pack_draws_water = pack_draws_terrain
+            && self
+                .pack_post
+                .as_ref()
+                .and_then(|p| p.1.as_ref())
+                .is_some_and(pack_post::PackPost::has_water);
+        let pack_draws_clouds = pack_post
+            && self
+                .pack_post
+                .as_ref()
+                .and_then(|p| p.1.as_ref())
+                .is_some_and(pack_post::PackPost::has_clouds);
+        let pack_draws_hand = pack_post
+            && self
+                .pack_post
+                .as_ref()
+                .and_then(|p| p.1.as_ref())
+                .is_some_and(pack_post::PackPost::has_hand);
+        let pack_draws_weather = pack_post
+            && self
+                .pack_post
+                .as_ref()
+                .and_then(|p| p.1.as_ref())
+                .is_some_and(pack_post::PackPost::has_weather);
         let scaled = self.world_post.prepare(
             &self.device,
             [self.config.width, self.config.height],
@@ -8712,6 +8910,99 @@ impl Renderer {
                 };
                 self.draw_overlay(&mut encoder, frame, &generated_view, generated, &overlay);
             }
+        } else if let Some((color, depth)) = &scaled
+            && pack_post
+            && let Some((dimension, Some(mut post))) = self.pack_post.take()
+        {
+            let size = self.world_post.size().unwrap_or([1, 1]);
+            let weather = match &self.hud.atlas_texture {
+                Some(atlas) if pack_draws_weather => self
+                    .pack_weather
+                    .get_or_insert_with(|| pack_weather::PackWeather::new(&self.device))
+                    .prepare(
+                        &self.device,
+                        &mut encoder,
+                        &mut self.uploads,
+                        atlas,
+                        frame.weather,
+                        frame.weather_time,
+                        &self.indices,
+                    ),
+                _ => None,
+            };
+            post.set_weather(weather);
+            let flat = self.flat.as_ref().filter(|_| flat_frame);
+            self.pack_pages.clear();
+            if flat.is_some() && pack_draws_terrain {
+                self.pack_pages.extend(
+                    self.arena
+                        .page_buffers()
+                        .map(|(p, b)| (p, b.clone(), None)),
+                );
+            }
+            let pages = &self.pack_pages;
+            let mut terrain =
+                |rp: &mut wgpu::RenderPass<'_>,
+                 list: pack_post::TerrainList,
+                 page: &dyn Fn(&mut wgpu::RenderPass<'_>, u32),
+                 geometry: Option<(u32, &wgpu::BindGroupLayout)>| {
+                    use pack_post::TerrainList as L;
+                    if !pack_draws_terrain
+                        || matches!(list, L::ShadowSolid | L::ShadowTranslucent)
+                    {
+                        return;
+                    }
+                    match flat {
+                        Some(flat) => {
+                            let calls = match list {
+                                L::Solid => &flat.calls[..flat.solid_calls],
+                                L::Translucent => flat.translucent_calls(),
+                                _ => &[],
+                            };
+                            if geometry.is_none() {
+                                flat.draw_with(
+                                    rp,
+                                    calls,
+                                    flat_vertices(&self.arena, self.translucent_arena.as_ref()),
+                                    page,
+                                );
+                            }
+                        }
+                        None if geometry.is_some() => {}
+                        None => {
+                            rp.set_index_buffer(self.indices.slice(..), wgpu::IndexFormat::Uint32);
+                            rp.set_vertex_buffer(1, self.instances.slice(..));
+                            let (first, count) = match list {
+                                L::Solid => (0, solid_draws),
+                                L::Translucent => (solid_draws, translucent_draws),
+                                _ => (0, 0),
+                            };
+                            self.draw_sections(rp, &self.indirect, 0, first, count);
+                        }
+                    }
+                };
+            post.set_clouds(pack_draws_clouds.then(|| pack_post::Clouds {
+                vertices: self.cloud_buffer.clone(),
+                group: self.cloud_group.clone(),
+                indices: self.indices.clone(),
+                quads: cloud_quads,
+            }));
+            post.run(
+                &self.device,
+                &self.queue,
+                &mut encoder,
+                color,
+                depth,
+                &view_target,
+                frame,
+                &frame.pack,
+                size,
+                [self.config.width, self.config.height],
+                pages,
+                &mut terrain,
+            );
+            self.pack_pages.clear();
+            self.pack_post = Some((dimension, Some(post)));
         } else if scaled.is_some() {
             self.world_post.finish(
                 &self.queue,

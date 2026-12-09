@@ -2,12 +2,15 @@
 //! the root (licences, readmes, decoy folders) is ignored (spec 1.1). Every path a pack uses is
 //! relative to that `shaders` folder, written with `/`.
 
-use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::fmt;
 use std::fs;
 use std::io::{self, Cursor, Read};
 use std::path::{Path, PathBuf};
+
+/// The most bytes one file of a zipped pack unpacks to: far above any `.properties`, `.lang` or
+/// GLSL file, with room for the largest textures packs carry.
+pub const MAX_FILE: u64 = 64 << 20;
 use std::sync::Arc;
 
 use zip::ZipArchive;
@@ -23,11 +26,6 @@ pub struct Pack {
     /// The option values picked (`set_values`: a profile, `HORIZON_SHADER_OPTIONS`), applied
     /// after `chosen`.
     values: crate::Values,
-    /// Source text read so far, by its path inside `shaders`. A zip is decompressed once per
-    /// file rather than once per program that includes it, which is most of a pack's load when
-    /// its programs share a header (`basics/common.glsl` and the like). Text only: textures and
-    /// other binary files are not kept here.
-    cache: RefCell<HashMap<String, Option<Vec<u8>>>>,
 }
 
 enum Files {
@@ -86,7 +84,6 @@ impl Pack {
             files,
             chosen: BTreeMap::new(),
             values: Default::default(),
-            cache: RefCell::default(),
         })
     }
 
@@ -98,7 +95,6 @@ impl Pack {
             files,
             chosen: BTreeMap::new(),
             values: Default::default(),
-            cache: RefCell::default(),
         })
     }
 
@@ -144,27 +140,31 @@ impl Pack {
     }
 
     /// The bytes of a file, by its path inside `shaders` (`lang/en_us.lang`). `None` when it
-    /// doesn't exist or the path leaves the folder.
+    /// doesn't exist, the path leaves the folder, or a zipped file unpacks to more than
+    /// [`MAX_FILE`].
     pub fn read(&self, path: &str) -> Option<Vec<u8>> {
+        self.read_capped(path, MAX_FILE)
+    }
+
+    /// [`Pack::read`] with at most `cap` bytes from a zipped file. A zip's sizes are its own claim:
+    /// nothing is allocated from the declared size, and the inflated bytes stop one past `cap`, so
+    /// a deflate bomb in a downloaded pack (1.5 GiB of spaces zip to 1.5 MiB) can't abort the game.
+    fn read_capped(&self, path: &str, cap: u64) -> Option<Vec<u8>> {
         let path = normalize(path)?;
-        if let Some(cached) = self.cache.borrow().get(&path) {
-            return cached.clone();
-        }
-        let bytes = match &self.files {
+        match &self.files {
             Files::Folder(root) => fs::read(root.join(&path)).ok(),
             Files::Zip { archive, entries } => {
                 // A clone shares the bytes and the central directory; reading needs `&mut`.
                 let mut archive = archive.clone();
                 let mut entry = archive.by_index(*entries.get(&path)?).ok()?;
-                let mut out = Vec::with_capacity(entry.size() as usize);
-                entry.read_to_end(&mut out).ok()?;
-                Some(out)
+                if entry.size() > cap {
+                    return None;
+                }
+                let mut out = Vec::new();
+                (&mut entry).take(cap + 1).read_to_end(&mut out).ok()?;
+                (out.len() as u64 <= cap).then_some(out)
             }
-        };
-        if is_text(&path) {
-            self.cache.borrow_mut().insert(path, bytes.clone());
         }
-        bytes
     }
 
     /// A text file, decoded as UTF-8 (invalid bytes replaced) without its byte-order mark, with
@@ -267,17 +267,6 @@ impl Pack {
     }
 }
 
-/// Whether `path` is source or property text whose decompressed bytes are worth keeping
-/// between programs. Textures and other binary files are read once and not cached.
-fn is_text(path: &str) -> bool {
-    [
-        ".glsl", ".vsh", ".fsh", ".gsh", ".csh", ".properties", ".lang", ".txt", ".json",
-        ".toml", ".mcmeta",
-    ]
-    .iter()
-    .any(|ext| path.ends_with(ext))
-}
-
 /// `a/./b/../c` → `a/c`; `None` for a path that climbs out of `shaders`.
 pub(crate) fn normalize(path: &str) -> Option<String> {
     let mut parts: Vec<&str> = Vec::new();
@@ -317,6 +306,26 @@ pub(crate) mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn a_zipped_file_past_the_cap_reads_as_missing() {
+        // A deflate bomb: 64 KiB of spaces zip to almost nothing. Read with a 16 KiB cap here
+        // (MAX_FILE in the game), it is refused whatever it declares; the rest of the pack reads.
+        let bytes = zip(&[
+            ("shaders/shaders.properties", vec![b' '; 64 << 10]),
+            ("shaders/lib/common.glsl", b"void main() {}".to_vec()),
+        ]);
+        assert!(bytes.len() < 4 << 10);
+        let pack = Pack::from_zip_bytes("P.zip", bytes).unwrap();
+        assert_eq!(pack.read_capped("shaders.properties", 16 << 10), None);
+        assert_eq!(
+            pack.read_capped("shaders.properties", 64 << 10)
+                .unwrap()
+                .len(),
+            64 << 10
+        );
+        assert_eq!(pack.read("lib/common.glsl").unwrap(), b"void main() {}");
     }
 
     #[test]
