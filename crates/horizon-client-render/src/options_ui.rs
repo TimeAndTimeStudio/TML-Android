@@ -3377,17 +3377,19 @@ impl OptionsUi {
                     ),
                 ];
                 if let Some(pack_name) = &self.selected_shader_pack {
-                    let pack_path = std::path::Path::new("shaderpacks").join(pack_name);
+                    let sp_dir = std::path::Path::new("shaderpacks");
+                    let pack_path = sp_dir.join(pack_name);
                     if let Ok(pack) = horizon_shaders::Pack::open(&pack_path) {
                         let opts = horizon_shaders::options(&pack);
-                        let chosen_path = horizon_shaders::chosen_file(&pack_path);
+                        let opts_vec: Vec<&horizon_shaders::PackOption> = opts.values().collect();
+                        let chosen_path = sp_dir.join(horizon_shaders::chosen_file(pack_name));
                         let chosen = std::fs::read_to_string(&chosen_path)
                             .map(|t| horizon_shaders::parse_chosen(&t))
                             .unwrap_or_default();
-                        if !opts.is_empty() {
+                        if !opts_vec.is_empty() {
                             rows.push(Row::Header("Pack Options"));
-                            for pair in opts.chunks(2) {
-                                let mk = |o: &horizon_shaders::PackOption| {
+                            for pair in opts_vec.chunks(2) {
+                                let mk = |o: &&horizon_shaders::PackOption| {
                                     let cur = chosen
                                         .get(&o.name)
                                         .map(String::as_str)
@@ -5867,9 +5869,8 @@ impl OptionsUi {
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
-                                let pack_path =
-                                    std::path::Path::new("shaderpacks").join(pack_name);
-                                let chosen_path = horizon_shaders::chosen_file(&pack_path);
+                                let chosen_path = std::path::Path::new("shaderpacks")
+                                    .join(horizon_shaders::chosen_file(pack_name));
                                 let mut chosen = std::fs::read_to_string(&chosen_path)
                                     .map(|t| horizon_shaders::parse_chosen(&t))
                                     .unwrap_or_default();
@@ -6940,9 +6941,8 @@ impl OptionsUi {
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
-                                let pack_path =
-                                    std::path::Path::new("shaderpacks").join(pack_name);
-                                let chosen_path = horizon_shaders::chosen_file(&pack_path);
+                                let chosen_path = std::path::Path::new("shaderpacks")
+                                    .join(horizon_shaders::chosen_file(pack_name));
                                 let mut chosen = std::fs::read_to_string(&chosen_path)
                                     .map(|t| horizon_shaders::parse_chosen(&t))
                                     .unwrap_or_default();
