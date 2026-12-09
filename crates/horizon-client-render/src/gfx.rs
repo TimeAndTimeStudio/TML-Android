@@ -9022,6 +9022,12 @@ impl Renderer {
                         .page_buffers()
                         .map(|(p, b)| (p, b.clone(), None)),
                 );
+                if let Some(ta) = &self.translucent_arena {
+                    self.pack_pages.extend(
+                        ta.page_buffers()
+                            .map(|(p, b)| (p, b.clone(), None)),
+                    );
+                }
             }
             let pages = &self.pack_pages;
             let mut terrain =
