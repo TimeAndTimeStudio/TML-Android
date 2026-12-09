@@ -1371,7 +1371,9 @@ fn drag_slider(opt: Opt, s: &mut Settings, v: f32, events: &mut Vec<Event>) {
     };
     let before = volume(s);
     set_slider(opt, s, v);
-    events.push(Event::SliderDrag);
+    if !delays_apply(opt) {
+        events.push(Event::SliderDrag);
+    }
     if let (Opt::Volume(source), Some(after)) = (opt, volume(s))
         && before != Some(after)
     {
@@ -2004,7 +2006,13 @@ pub enum SkinAction {
 fn delays_apply(opt: Opt) -> bool {
     matches!(
         opt,
-        Opt::RenderDistance | Opt::SimulationDistance | Opt::BiomeBlend | Opt::WheelSensitivity
+        Opt::RenderDistance
+            | Opt::SimulationDistance
+            | Opt::CloudRange
+            | Opt::EntityDistance
+            | Opt::BiomeBlend
+            | Opt::MipmapLevels
+            | Opt::WheelSensitivity
     )
 }
 /// Whether a slider still shows its own position: while held, or for a
