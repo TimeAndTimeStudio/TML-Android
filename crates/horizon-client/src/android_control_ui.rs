@@ -82,6 +82,7 @@ pub struct TouchUi {
     pointer_drag: Option<u64>,
     held_keys: BTreeMap<u64, KeyCode>,
     pub f3_latched: bool,
+    pub smp_allowed: bool,
     pub smp_open: bool,
     pub sell_pad_open: bool,
     pub sell_pad_ah: bool,
@@ -136,6 +137,7 @@ impl Default for TouchUi {
             pointer_drag: None,
             held_keys: BTreeMap::new(),
             f3_latched: false,
+            smp_allowed: false,
             smp_open: false,
             sell_pad_open: false,
             sell_pad_ah: false,
@@ -922,7 +924,7 @@ impl TouchUi {
                 _ => Action::Key(*k),
             });
         }
-        if !menu && self.utility_offset_y == 0.0 {
+        if self.smp_allowed && !menu && self.utility_offset_y == 0.0 {
             let raw_x = p[0] + if self.hub_visible { 0. } else { 36. };
             let smp_btn_x = w - 54.0;
             if (smp_btn_x..smp_btn_x + 48.0).contains(&raw_x) && (42.0..63.0).contains(&p[1]) {
@@ -1003,7 +1005,7 @@ impl TouchUi {
                 button(b, a, "RMB", rmb.0[0], rmb.0[1], rmb.0[2]);
             }
         }
-        if !menu && self.utility_offset_y == 0.0 && !self.goy_mode && crate::android_controls::current_hud_opacity_scale() > 0.01 {
+        if self.smp_allowed && !menu && self.utility_offset_y == 0.0 && !self.goy_mode && crate::android_controls::current_hud_opacity_scale() > 0.01 {
             let smp_btn_x = b.width - 54.0;
             button(
                 b,
