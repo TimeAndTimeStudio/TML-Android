@@ -473,7 +473,7 @@ struct Run<'a> {
     inputs: artifacts::Inputs,
 }
 
-const PARITY: &str = "mods/horizon/src/test/java/dev/horizonlab/parity";
+const PARITY: &str = "crates/horizon-prepare/exporters_java/dev/horizonlab/parity";
 
 impl Run<'_> {
     /// Opens the next stage of `steps`.

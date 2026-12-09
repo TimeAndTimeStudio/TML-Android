@@ -135,7 +135,7 @@ pub(crate) fn classes(run: &Run) -> Result<PathBuf, String> {
             "-cp".into(),
             cp.to_string(),
             "-sourcepath".into(),
-            arg(&run.root.join("mods/horizon/src/test/java")),
+            arg(&run.root.join("crates/horizon-prepare/exporters_java")),
             "-d".into(),
             arg(&classes),
         ];
