@@ -25,9 +25,9 @@ use winit::{
 };
 
 /// How long a finger rests on a stack to pick half of it.
-const HOLD: Duration = Duration::from_millis(450);
+const HOLD: Duration = Duration::from_millis(320);
 /// A second tap on the picked stack this soon sends it across.
-const DOUBLE_TAP: Duration = Duration::from_millis(350);
+const DOUBLE_TAP: Duration = Duration::from_millis(400);
 /// How long a moved stack takes to slide to its slot.
 const SLIDE: Duration = Duration::from_millis(150);
 /// How far from a slot's middle a finger still means it: half its 18-pixel cell and 2 beyond.
