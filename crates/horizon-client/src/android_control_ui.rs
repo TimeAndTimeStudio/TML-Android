@@ -2353,13 +2353,18 @@ impl TouchUi {
                 return Some(InGameMenuAction::Close);
             }
 
-            // Left Sidebar Category Tabs (Recommended, Controls, Aiming, Buttons, Advanced)
+            // Left Sidebar Category Tabs (Minimal 3 tabs: General, Controls, Buttons)
             let tab_start_y = dy + 54.0;
-            for ti in 0..5u8 {
-                let ty = tab_start_y + ti as f32 * 39.0;
-                if inside([dx + 10.0, ty, side_w - 16.0, 35.0]) {
-                    if self.hub_tab != ti {
-                        self.hub_tab = ti;
+            for ti in 0..3u8 {
+                let ty = tab_start_y + ti as f32 * 42.0;
+                if inside([dx + 10.0, ty, side_w - 16.0, 36.0]) {
+                    let mapped = match ti {
+                        0 => 0u8, // General (Resolution, Sensitivity, Virtual Mouse, Edit Layout)
+                        1 => 1u8, // Controls (Split Touch, Auto Jump, Vibration, Movement)
+                        _ => 3u8, // Buttons (Button Scale, Key Shortcuts)
+                    };
+                    if self.hub_tab != mapped {
+                        self.hub_tab = mapped;
                         self.hub_scroll = 0.0;
                         self.tab_anim.set(0.0);
                         self.last_anim_tick.set(None);
@@ -2864,7 +2869,7 @@ impl TouchUi {
             dx + 48.0,
             dy + 25.0,
             muted_c,
-            "Configure touch controls, virtual mouse & feedback",
+            "Minimal controls, display & shortcuts",
         );
 
         // "Done" Button in top-right
@@ -2873,34 +2878,32 @@ impl TouchUi {
         ui.border(done_r[0], done_r[1], done_r[2], done_r[3], 9.0, border_c);
         ui.centered_fit(Face::SemiBold, 11.0, done_r, text_c, "Done");
 
-        // Left Sidebar Navigation Tabs (Recommended, Controls, Aiming, Buttons, Advanced)
-        let tabs: [(Icon, &str); 5] = [
-            (Icon::HorizonLogo, "Recommended"),
-            (Icon::Gamepad, "Controls"),
-            (Icon::Crosshair, "Aiming"),
-            (Icon::MicrosoftGrid, "Buttons"),
-            (Icon::Flask, "Advanced"),
+        // Left Sidebar Navigation Tabs (Minimal 3 tabs: General, Controls, Buttons)
+        let tabs: [(u8, Icon, &str); 3] = [
+            (0, Icon::HorizonLogo, "General"),
+            (1, Icon::Gamepad, "Controls"),
+            (3, Icon::MicrosoftGrid, "Buttons"),
         ];
         let tab_start_y = dy + 54.0;
-        for (ti, (ic, lbl)) in tabs.into_iter().enumerate() {
-            let ty = tab_start_y + ti as f32 * 39.0;
-            let active = self.hub_tab == ti as u8;
-            let tr = [dx + 10.0, ty, side_w - 18.0, 34.0];
+        for (ti, (tab_id, ic, lbl)) in tabs.into_iter().enumerate() {
+            let ty = tab_start_y + ti as f32 * 42.0;
+            let active = self.hub_tab == tab_id;
+            let tr = [dx + 10.0, ty, side_w - 18.0, 36.0];
             if active {
                 ui.rounded(tr[0], tr[1], tr[2], tr[3], 10.0, accent);
                 ui.border(tr[0], tr[1], tr[2], tr[3], 10.0, border_c);
             }
             let fg = if active { text_c } else { muted_c };
             if ic == Icon::HorizonLogo {
-                ui.tml_app_icon(tr[0] + 9.0, tr[1] + 9.0, 15.0);
+                ui.tml_app_icon(tr[0] + 9.0, tr[1] + 10.0, 15.0);
             } else {
-                ui.icon(ic, tr[0] + 9.0, tr[1] + 9.0, 15.0, fg);
+                ui.icon(ic, tr[0] + 9.0, tr[1] + 10.0, 15.0, fg);
             }
             ui.text(
                 if active { Face::SemiBold } else { Face::Medium },
-                10.6,
+                10.8,
                 tr[0] + 29.0,
-                tr[1] + 8.0,
+                tr[1] + 9.0,
                 fg,
                 lbl,
             );
