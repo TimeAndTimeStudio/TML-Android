@@ -2018,10 +2018,12 @@ fn delays_apply(opt: Opt) -> bool {
 /// Whether a slider still shows its own position: while held, or for a
 /// delayed one until its value applies (both then `resetValue`).
 fn slider_unsnapped(opt: Opt, held: bool, moved: Instant) -> bool {
-    if delays_apply(opt) {
+    if held {
+        true
+    } else if delays_apply(opt) {
         moved.elapsed().as_millis() < 600
     } else {
-        held
+        false
     }
 }
 pub struct OptionsUi {
@@ -4084,10 +4086,8 @@ impl OptionsUi {
                         (!self.split_guest).then_some(Page::Language),
                     ),
                     ("options.chat", Some(Page::Chat)),
-                    (
-                        "options.resourcepack",
-                        (!self.split_guest).then_some(Page::Packs),
-                    ),
+                    ("options.resourcepack", (!self.split_guest).then_some(Page::Packs)),
+                    ("Shaders...", (!self.split_guest).then_some(Page::GraphicsAdvanced)),
                     ("options.accessibility", Some(Page::Accessibility)),
                     // Credits & Attribution (WinScreen's credits).
                     ("options.credits_and_attribution", Some(Page::Credits)),
