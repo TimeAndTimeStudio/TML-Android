@@ -107,6 +107,13 @@ impl Properties {
         self.entry(key).map(|e| e.value.as_str())
     }
 
+    /// True when a mobile-friendly shader pack declares `starling.light = true` or `tml.light = true`.
+    pub fn is_light_pack(&self) -> bool {
+        self.get("starling.light")
+            .or_else(|| self.get("tml.light"))
+            .is_some_and(|v| v.eq_ignore_ascii_case("true"))
+    }
+
     pub fn entry(&self, key: &str) -> Option<&Entry> {
         self.entries.iter().find(|e| e.key == key)
     }
