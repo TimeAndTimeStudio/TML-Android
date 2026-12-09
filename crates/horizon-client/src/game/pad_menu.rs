@@ -1364,7 +1364,9 @@ impl Game<'_> {
         {
             return;
         }
-        self.pad.menu.osk = Some(Keyboard::default());
+        // Virtual on-screen gamepad keyboard disabled; use native Android IME instead.
+        let _ = Keyboard::default();
+        self.pad.menu.osk = None;
     }
 
     /// Chat or a sign opened by the pad (either menu mode): the keyboard
