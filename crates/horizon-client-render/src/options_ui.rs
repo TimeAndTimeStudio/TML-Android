@@ -2011,7 +2011,7 @@ fn delays_apply(opt: Opt) -> bool {
             | Opt::CloudRange
             | Opt::EntityDistance
             | Opt::BiomeBlend
-            | Opt::MipmapLevels
+            | Opt::Mipmaps
             | Opt::WheelSensitivity
     )
 }
