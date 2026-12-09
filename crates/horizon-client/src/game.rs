@@ -16004,7 +16004,12 @@ impl Game<'_> {
         let frame = Frame {
             boss_world_fog: false,
             hand_items: &[],
-            pack: Default::default(),
+            pack: horizon_client_lib::gfx::pack_uniforms::PackInputs {
+                day_time: self.world.day_time,
+                eye_in: if underwater { 1 } else { 0 },
+                brightness: self.settings.gamma,
+                ..Default::default()
+            },
             weather: &weather,
             weather_time: horizon_client::weather::Time::new(self.world.game_time, alpha as f32),
             nether_lighting: self.dim == Dim::Nether,

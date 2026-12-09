@@ -4847,29 +4847,68 @@ impl Renderer {
     }
 
     /// Opens and activates an Iris shader pack by filename from `dir` for `dimension`.
-    pub fn load_shader_pack_by_name(&mut self, dir: &std::path::Path, name: &str, dimension: i32) {
+    /// Returns a short human-readable status message for the UI.
+    pub fn load_shader_pack_by_name(
+        &mut self,
+        dir: &std::path::Path,
+        name: &str,
+        dimension: i32,
+    ) -> std::result::Result<String, String> {
         let path = dir.join(name);
         let pack = match horizon_shaders::Pack::open(&path) {
             Ok(p) => p,
             Err(e) => {
-                log::warn!("shader pack {name}: open failed: {e}");
+                let msg = format!("open failed: {e}");
+                log::warn!("shader pack {name}: {msg}");
                 self.clear_shader_pack();
-                return;
+                return Err(msg);
             }
         };
+        let chosen_path = dir.join(horizon_shaders::chosen_file(name));
+        let chosen = std::fs::read_to_string(&chosen_path)
+            .map(|t| horizon_shaders::parse_chosen(&t))
+            .unwrap_or_default();
+        let pack = pack.with_chosen(chosen);
         let macros = horizon_shaders::Macros::default();
         let props_text = pack.read_text("shaders.properties").unwrap_or_default();
         let props = horizon_shaders::Properties::parse(&props_text, &macros);
-        let folder = match dimension {
+        // OQ-12: use world0 / world-1 / world1 only when that subfolder exists in the pack,
+        // otherwise use the root `shaders/` folder ("").
+        let dim_folder = match dimension {
             -1 => "world-1",
             1 => "world1",
             _ => "world0",
         };
-        let inputs = horizon_shaders::GameInputs::default();
+        let folder = if !pack.list(dim_folder).is_empty() {
+            dim_folder
+        } else {
+            ""
+        };
+        let inputs = horizon_shaders::GameInputs {
+            sky: Some(pack_sky::inputs()),
+            celestial: Some(pack_sky::celestial_inputs()),
+            entities: Some(pack_entities::inputs()),
+            clouds: Some(pack_entities::cloud_inputs()),
+            weather: Some(pack_weather::inputs()),
+            lines: Some(pack_lines::inputs()),
+            hand: Some(pack_hand::inputs()),
+            ..horizon_shaders::GameInputs::default()
+        };
         let post = horizon_shaders::load_post(&pack, folder, &props, &macros, &inputs);
         match self.set_shader_pack(dimension, Some(post), &[]) {
-            Ok(report) => log::info!("shader pack {name} loaded (dim {dimension}): {report:?}"),
-            Err(e) => log::warn!("shader pack {name} refused: {e}"),
+            Ok(Some((ran, _notes))) => {
+                let msg = format!("Loaded ({} passes)", ran.len());
+                log::info!("shader pack {name} (dim {dimension}, folder '{folder}'): {msg}");
+                Ok(msg)
+            }
+            Ok(None) => {
+                log::info!("shader pack {name}: no passes");
+                Ok("Loaded (0 passes)".to_owned())
+            }
+            Err(e) => {
+                log::warn!("shader pack {name} refused: {e}");
+                Err(e)
+            }
         }
     }
 

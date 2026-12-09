@@ -743,6 +743,7 @@ impl Game<'_> {
         };
         let Some(name) = pack_name else {
             r.clear_shader_pack();
+            self.ui.options.shader_status = Some("Status: OFF (Vanilla)".to_owned());
             log::info!("shader pack cleared");
             return;
         };
@@ -751,7 +752,10 @@ impl Game<'_> {
             super::Dim::Nether => -1,
             super::Dim::End => 1,
         };
-        r.load_shader_pack_by_name(std::path::Path::new("shaderpacks"), &name, dim);
+        match r.load_shader_pack_by_name(&Self::game_dir().join("shaderpacks"), &name, dim) {
+            Ok(msg) => self.ui.options.shader_status = Some(format!("Status: {msg}")),
+            Err(e) => self.ui.options.shader_status = Some(format!("Error: {e}")),
+        }
     }
 }
 

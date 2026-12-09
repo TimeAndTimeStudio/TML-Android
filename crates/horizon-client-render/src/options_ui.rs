@@ -2139,6 +2139,7 @@ pub struct OptionsUi {
     pub shaders_enabled: bool,
     pub turn_off_heavy_packs: bool,
     pub selected_shader_pack: Option<String>,
+    pub shader_status: Option<String>,
     skin: SkinPage,
 }
 /// The Skin Customization page: the name being typed and the skins to choose from, read from
@@ -2239,6 +2240,7 @@ impl Default for OptionsUi {
             shaders_enabled: false,
             turn_off_heavy_packs: true,
             selected_shader_pack: None,
+            shader_status: None,
             skin: SkinPage::default(),
         }
     }
@@ -3307,17 +3309,23 @@ impl OptionsUi {
                         )),
                     ),
                 ];
-                let sp_dir = std::path::Path::new("shaderpacks");
+                if let Some(status) = &self.shader_status {
+                    rows.push(Row::Buttons(
+                        button(0.0, 0.0, 308.0, status.clone().into(), Act::None),
+                        None,
+                    ));
+                }
+                let sp_dir = crate::logging::game_home().join("shaderpacks");
                 let bliss_path = sp_dir.join("TML-Bliss-Light.zip");
                 if !bliss_path.exists() {
-                    let _ = std::fs::create_dir_all(sp_dir);
+                    let _ = std::fs::create_dir_all(&sp_dir);
                     let _ = std::fs::write(
                         &bliss_path,
                         include_bytes!("../assets/TML-Bliss-Light.zip"),
                     );
                 }
                 let mut packs: Vec<String> =
-                    horizon_shaders::discover::candidates(sp_dir)
+                    horizon_shaders::discover::candidates(&sp_dir)
                         .into_iter()
                         .map(|f| f.name)
                         .collect();
@@ -3379,7 +3387,7 @@ impl OptionsUi {
                     ),
                 ];
                 if let Some(pack_name) = &self.selected_shader_pack {
-                    let sp_dir = std::path::Path::new("shaderpacks");
+                    let sp_dir = crate::logging::game_home().join("shaderpacks");
                     let pack_path = sp_dir.join(pack_name);
                     if let Ok(pack) = horizon_shaders::Pack::open(&pack_path) {
                         let opts = horizon_shaders::options(&pack);
@@ -4267,6 +4275,7 @@ impl OptionsUi {
                     ("options.chat", Some(Page::Chat)),
                     ("options.resourcepack", (!self.split_guest).then_some(Page::Packs)),
                     ("Shaders...", (!self.split_guest).then_some(Page::Shaders)),
+                    ("Shader Settings...", (!self.split_guest).then_some(Page::ShaderSettings)),
                     ("options.accessibility", Some(Page::Accessibility)),
                     // Credits & Attribution (WinScreen's credits).
                     ("options.credits_and_attribution", Some(Page::Credits)),
@@ -5880,7 +5889,8 @@ impl OptionsUi {
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
-                                let chosen_path = std::path::Path::new("shaderpacks")
+                                let chosen_path = crate::logging::game_home()
+                                    .join("shaderpacks")
                                     .join(horizon_shaders::chosen_file(pack_name));
                                 let mut chosen = std::fs::read_to_string(&chosen_path)
                                     .map(|t| horizon_shaders::parse_chosen(&t))
@@ -6964,7 +6974,8 @@ impl OptionsUi {
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
-                                let chosen_path = std::path::Path::new("shaderpacks")
+                                let chosen_path = crate::logging::game_home()
+                                    .join("shaderpacks")
                                     .join(horizon_shaders::chosen_file(pack_name));
                                 let mut chosen = std::fs::read_to_string(&chosen_path)
                                     .map(|t| horizon_shaders::parse_chosen(&t))
