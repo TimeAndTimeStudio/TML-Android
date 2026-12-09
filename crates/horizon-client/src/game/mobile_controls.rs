@@ -1596,7 +1596,51 @@ impl Game<'_> {
                 self.mobile.controls.ignore(t.id);
                 match action {
                     Action::RunCommand(cmd) => {
-                        self.send_command(cmd);
+                        self.send_command(&cmd);
+                    }
+                    Action::SellPad(op) => {
+                        use crate::android_control_ui::SellPadOp;
+                        match op {
+                            SellPadOp::Open(is_ah) => {
+                                if self.mobile.ui.sell_pad_open && self.mobile.ui.sell_pad_ah == is_ah {
+                                    self.mobile.ui.sell_pad_open = false;
+                                } else {
+                                    self.mobile.ui.sell_pad_open = true;
+                                    self.mobile.ui.sell_pad_ah = is_ah;
+                                }
+                            }
+                            SellPadOp::ToggleMode => {
+                                self.mobile.ui.sell_pad_ah = !self.mobile.ui.sell_pad_ah;
+                            }
+                            SellPadOp::Digit(ch) => {
+                                if self.mobile.ui.sell_pad_price.len() < 10 {
+                                    self.mobile.ui.sell_pad_price.push(ch);
+                                }
+                            }
+                            SellPadOp::Add(delta) => {
+                                let cur: u64 = self.mobile.ui.sell_pad_price.parse().unwrap_or(0);
+                                self.mobile.ui.sell_pad_price = cur.saturating_add(delta).to_string();
+                            }
+                            SellPadOp::Clear => {
+                                self.mobile.ui.sell_pad_price.clear();
+                            }
+                            SellPadOp::Backspace => {
+                                self.mobile.ui.sell_pad_price.pop();
+                            }
+                            SellPadOp::Confirm => {
+                                let price = self.mobile.ui.sell_pad_price.trim().to_string();
+                                if !price.is_empty() && price != "0" {
+                                    let cmd = if self.mobile.ui.sell_pad_ah {
+                                        format!("ah sell {price} 24")
+                                    } else {
+                                        format!("sell {price}")
+                                    };
+                                    self.send_command(&cmd);
+                                    self.mobile.ui.sell_pad_price.clear();
+                                    self.mobile.ui.sell_pad_open = false;
+                                }
+                            }
+                        }
                     }
                     Action::LatchF3 => {
                         let was = self.mobile.ui.key_held(KeyCode::F3);
