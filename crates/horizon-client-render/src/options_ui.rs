@@ -1909,9 +1909,6 @@ pub enum Event {
     DiagnosticsOpen,
     DiagnosticsRecord,
     DiagnosticsGpu,
-    ToggleShaders,
-    ToggleHeavyPacks,
-    SelectShaderPack(Option<String>),
     /// An accepted button press or the release of a slider.
     ButtonClick,
     /// Close the options screens (back to the pause menu or title).
