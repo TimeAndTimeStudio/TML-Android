@@ -7922,7 +7922,7 @@ impl Renderer {
             );
         }
         // On Adreno, shader packs keep the draws they had: its bar is for frames without one.
-        let flat_by_count = !adreno::adreno_vulkan(&self.info) || (true && true);
+        let flat_by_count = !adreno::adreno_vulkan(&self.info) || self.pack_post.is_none();
         let flat_frame = match &mut self.flat {
             Some(flat)
                 if self.flat_on
@@ -7930,7 +7930,7 @@ impl Renderer {
                     && (((flat_by_count || flat.min_sections == 0)
                         && self.drawn_sections >= flat.min_sections)
                         || pack_terrain
-                        || false) =>
+                        || shadow_view.is_some()) =>
             {
                 let sections = &self.sections;
                 let lods = &self.lods;
@@ -7938,8 +7938,7 @@ impl Renderer {
                 let phase2 = self.cull.as_ref().filter(|_| culling).map(|c| &c.phase2);
                 let cache_quads = self.flat_quad_cache_on
                     && adreno::adreno_vulkan(&self.info)
-                    && true
-                    && true
+                    && self.pack_post.is_none()
                     && self.hdr.is_none()
                     && phase2.is_none();
                 crate::spans::time("flatten", || {
