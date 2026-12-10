@@ -7069,6 +7069,29 @@ impl Renderer {
         }
         let mut shadow_visible = std::mem::take(&mut self.shadow_visible);
         shadow_visible.clear();
+        let shadow_view = if !frame.title && self.realtime_shadows {
+            self.pack_post
+                .as_mut()
+                .and_then(|p| p.1.as_mut())
+                .and_then(|p| p.shadow_view(frame))
+        } else {
+            None
+        };
+        if let Some(sv) = &shadow_view {
+            let shadow_radius = ((sv.distance.unwrap_or(96.0) / 16.0).ceil() as i32)
+                .clamp(2, ((frame.detail_distance / 16.0) as i32).max(2));
+            let all_around = Frustum {
+                planes: [glam::Vec4::W; 6],
+            };
+            self.sections.visible(
+                camera,
+                shadow_radius,
+                &all_around,
+                |_| true,
+                |_, _| false,
+                &mut shadow_visible,
+            );
+        }
         if self.animated_textures {
             // Visibility is collected before terrain draw commands are recorded, so the
             // animation updates are uploaded here, ahead of every draw in this command buffer.
@@ -7435,9 +7458,21 @@ impl Renderer {
         self.translucency_cursor += budget;
         let translucent_draws = self.draws.len() as u32 - solid_draws;
         self.section_draws = self.draws.len();
-        // No pack draws a shadow pass: the shadow camera's lists are empty.
         let shadow_first = self.draws.len() as u32;
-        let shadow_solid = 0;
+        if shadow_view.is_some() {
+            let base = visible.len() + visible_lods.len();
+            for (k, v) in shadow_visible.iter().enumerate() {
+                let s = self.sections.get(v.slot);
+                if s.solid == 0 {
+                    continue;
+                }
+                let instance = (base + k) as u32;
+                let start = s.start as u32;
+                self.draws.push([s.solid * 6, 1, 0, start, instance]);
+                self.draw_pages.push((s.page, None));
+            }
+        }
+        let shadow_solid = self.draws.len() as u32 - shadow_first;
         let shadow_translucent = 0;
         laps.lap("r_nearby");
         // Metal replays a multi-draw as one draw call per entry.
@@ -9200,9 +9235,12 @@ impl Renderer {
                     }
                     match flat {
                         Some(flat) => {
+                            let [sh0, sh1] = flat.shadow_calls;
                             let calls = match list {
-                                L::Solid | L::ShadowSolid => &flat.calls[..flat.solid_calls],
-                                L::Translucent | L::ShadowTranslucent => flat.translucent_calls(),
+                                L::Solid => &flat.calls[..flat.solid_calls],
+                                L::Translucent => flat.translucent_calls(),
+                                L::ShadowSolid => &flat.calls[sh0..sh1],
+                                L::ShadowTranslucent => &[],
                             };
                             if geometry.is_none() {
                                 flat.draw_with(
@@ -9218,9 +9256,11 @@ impl Renderer {
                             rp.set_index_buffer(self.indices.slice(..), wgpu::IndexFormat::Uint32);
                             rp.set_vertex_buffer(1, self.instances.slice(..));
                             let (first, count) = match list {
-                                L::Solid | L::ShadowSolid => (0, solid_draws),
-                                L::Translucent | L::ShadowTranslucent => {
-                                    (solid_draws, translucent_draws)
+                                L::Solid => (0, solid_draws),
+                                L::Translucent => (solid_draws, translucent_draws),
+                                L::ShadowSolid => (shadow_first, shadow_solid),
+                                L::ShadowTranslucent => {
+                                    (shadow_first + shadow_solid, shadow_translucent)
                                 }
                             };
                             self.draw_sections(rp, &self.indirect, 0, first, count);
