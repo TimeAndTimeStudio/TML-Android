@@ -1,6 +1,6 @@
 //! Touch controls for phones (horizon-android): a stick that walks (floating under the finger,
 //! or fixed with its knob going to the finger), dragging anywhere else that turns the view (a tap there uses the held item, a still press breaks), buttons for
-//! every other action (jump, sneak, attack, use, inventory, chat, commands, pause, camera, drop,
+//! every other action (jump, sneak, attack, use, inventory, chat, commands, map, pause, camera, drop,
 //! offhand, the debug screen), and the hotbar's slots to tap. Each finger is claimed by one
 //! control when it lands and keeps it until it lifts.
 //!
@@ -47,6 +47,8 @@ pub enum Button {
     Camera,
     /// key.command: the chat with a slash.
     Command,
+    /// The server's map: sends `/map` to the world (with no server it opens nothing).
+    Map,
     /// key.debug.overlay (F3): held as the key, so a tap shows or hides the debug screen. While
     /// it is held, its combinations ([`DEBUG_COMBOS`]) show beside it.
     Debug,
@@ -84,7 +86,7 @@ pub const FUNCTION_KEYS: [&str; 11] = [
 ];
 
 impl Button {
-    pub const ALL: [Button; 14] = [
+    pub const ALL: [Button; 15] = [
         Button::Jump,
         Button::Sneak,
         Button::Inventory,
@@ -96,6 +98,7 @@ impl Button {
         Button::Offhand,
         Button::Camera,
         Button::Command,
+        Button::Map,
         Button::Debug,
         Button::Pick,
         Button::Players,
@@ -113,6 +116,7 @@ impl Button {
             Button::Offhand => "Swap",
             Button::Camera => "Cam",
             Button::Command => "/",
+            Button::Map => "Map",
             Button::Debug => "F3",
             Button::Pick => "Pick",
             Button::Players => "List",
@@ -132,6 +136,7 @@ impl Button {
             Button::Offhand => "offhand",
             Button::Camera => "camera",
             Button::Command => "command",
+            Button::Map => "map",
             Button::Debug => "debug",
             Button::Pick => "pick",
             Button::Players => "players",
@@ -399,6 +404,7 @@ impl Default for LayoutConfig {
                 (Button::Inventory, place(0.95, 0.111, 0.55)),
                 (Button::Chat, place(0.88, 0.111, 0.55)),
                 (Button::Command, place(0.81, 0.111, 0.5)),
+                (Button::Map, place(0.74, 0.111, 0.5)),
                 (Button::Pause, place(0.5, 0.0833, 0.45)),
                 (Button::Camera, place(0.43, 0.0833, 0.45)),
                 (Button::Debug, place(0.57, 0.0833, 0.45)),

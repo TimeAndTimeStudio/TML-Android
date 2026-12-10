@@ -947,6 +947,9 @@ impl TouchUi {
                     _ => Some(Action::SellPad(SellPadOp::Open(true))),
                 };
             }
+            if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (162.0..182.0).contains(&p[1]) {
+                return Some(Action::RunCommand("map".to_string()));
+            }
             if self.smp_open && self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (66.0..210.0).contains(&p[1]) {
                 let row = ((p[1] - 66.0) / 24.0) as usize;
                 let col = ((raw_x - smp_x) / 50.0) as usize;
@@ -1029,6 +1032,7 @@ impl TouchUi {
                     button(b, a, "Price", smp_x, 138.0, 47.0);
                     button(b, a, "List $", smp_x + 50.0, 138.0, 47.0);
                     button(b, a, "AH $", smp_x + 100.0, 138.0, 47.0);
+                    button(b, a, "Map", smp_x, 162.0, 147.0);
                 } else {
                     let mode = if self.sell_pad_ah { "AH" } else { "MKT" };
                     let display = if self.sell_pad_price.is_empty() {

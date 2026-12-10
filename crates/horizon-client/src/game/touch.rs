@@ -1250,6 +1250,8 @@ impl Game<'_> {
                     // key.command: the chat opened with a slash.
                     let _ = self.touch_key_tap(KeyCode::Slash);
                 }
+                // The map: send the server's `/map` command (the claim map / land GUI).
+                Action::Press(Button::Map) => self.handle_chat_input("/map"),
                 // F3 held as the key while the finger is on it (KeyboardHandler: its release
                 // toggles the debug screen).
                 Action::Press(Button::Debug) => {
