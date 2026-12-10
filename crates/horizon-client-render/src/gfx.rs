@@ -1288,6 +1288,14 @@ pub struct Renderer {
     cloud_bindings: wgpu::BindGroupLayout,
     /// The shader pack's post-processing, and the dimension (legacy id) it was loaded for.
     pack_post: Option<(i32, Option<pack_post::PackPost>)>,
+    /// Background 16 MB-stack shader pack compiler thread (prevents ANR & naga stack overflow).
+    pack_loading: Option<(
+        i32,
+        String,
+        std::thread::JoinHandle<
+            std::result::Result<Option<pack_post::PackPost>, String>,
+        >,
+    )>,
     /// Rain and snow handed to a shader pack's `gbuffers_weather`, once a pack draws them.
     pack_weather: Option<pack_weather::PackWeather>,
     /// The block sprites as one atlas, while a shader pack is loaded.
@@ -4518,6 +4526,7 @@ impl Renderer {
             own_timing: None,
             cloud_bindings,
             pack_post: None,
+            pack_loading: None,
             pack_weather: None,
             pack_atlas: None,
             pack_material_atlases: None,
@@ -4752,8 +4761,11 @@ impl Renderer {
     /// VSync on presents with Fifo, capped to the display's refresh rate in a
     /// window and in fullscreen alike; Horizon's present-mode setting applies
     /// only with VSync off (`window::chosen_present_mode`).
-    /// Returns the dimension id the active shader pack was compiled for, if any.
+    /// Returns the dimension id the active (or loading) shader pack was compiled for, if any.
     pub fn shader_pack_dimension(&self) -> Option<i32> {
+        if let Some((dim, _, _)) = &self.pack_loading {
+            return Some(*dim);
+        }
         self.pack_post
             .as_ref()
             .and_then(|(dim, post)| post.as_ref().map(|_| *dim))
@@ -4761,6 +4773,7 @@ impl Renderer {
 
     /// Unloads any active Iris GPU shader pack.
     pub fn clear_shader_pack(&mut self) {
+        self.pack_loading = None;
         self.pack_post = None;
         self.pack_atlas = None;
         self.pack_material_atlases = None;
@@ -4933,20 +4946,104 @@ impl Renderer {
             hand: Some(pack_hand::inputs()),
             ..pack_atlas::game_terrain(terrain_inputs, &[])
         };
-        let post = horizon_shaders::load_post(&pack, folder, &props, &macros, &inputs);
-        match self.set_shader_pack(dimension, Some(post), &[]) {
-            Ok(Some((ran, _notes))) => {
-                let msg = format!("Loaded ({} passes)", ran.len());
-                log::info!("shader pack {name} (dim {dimension}, folder '{folder}'): {msg}");
-                Ok(msg)
-            }
-            Ok(None) => {
-                log::info!("shader pack {name}: no passes");
-                Ok("Loaded (0 passes)".to_owned())
+        let device = self.device.clone();
+        let queue = self.queue.clone();
+        let adapter = self.adapter.clone();
+        let format = self.config.format.remove_srgb_suffix();
+        let atlas = self.pack_atlas.as_ref().map(|a| (a.view.clone(), a.size()));
+        let sprite_rects = self
+            .pack_atlas
+            .as_ref()
+            .map_or_else(Vec::new, |a| a.rects_table());
+        let material_maps = self
+            .pack_material_atlases
+            .as_ref()
+            .map(|a| [a[0].view.clone(), a[1].view.clone()]);
+        let lightmap = self.lightmap_view.clone();
+        let gui_size = self
+            .hud
+            .atlas_texture
+            .as_ref()
+            .map_or([1, 1], |t| [t.width(), t.height()]);
+        let celestial = self
+            .hud
+            .atlas_texture
+            .as_ref()
+            .map(|t| t.create_view(&Default::default()));
+        let flat = self.pack_terrain_flat;
+        let table = self.flat.as_ref().filter(|_| flat).map(|f| f.draw_layout.clone());
+        let terrain = self.pack_atlas.is_some();
+        let clouds = self.cloud_bindings.clone();
+        let folder_owned = folder.to_owned();
+        let name_owned = name.to_owned();
+        let handle = std::thread::Builder::new()
+            .name("Shader pack".into())
+            .stack_size(16 << 20)
+            .spawn(move || {
+                let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+                    let post =
+                        horizon_shaders::load_post(&pack, &folder_owned, &props, &macros, &inputs);
+                    let instance = wgpu::vertex_attr_array![5=>Float32x4];
+                    let vertex = wgpu::VertexBufferLayout {
+                        array_stride: std::mem::size_of::<TerrainVertex>() as u64,
+                        step_mode: wgpu::VertexStepMode::Vertex,
+                        attributes: &TERRAIN_ATTRIBUTES,
+                    };
+                    let instances = wgpu::VertexBufferLayout {
+                        array_stride: 16,
+                        step_mode: wgpu::VertexStepMode::Instance,
+                        attributes: &instance,
+                    };
+                    let buffers = [Some(vertex), Some(instances)];
+                    let world = pack_post::World {
+                        atlas,
+                        sprite_rects: &sprite_rects,
+                        material_maps,
+                        lightmap,
+                        gui_size,
+                        terrain: terrain.then(|| pack_post::Geometry {
+                            buffers: if flat { &[] } else { &buffers },
+                            table: table.as_ref(),
+                            depth_write: true,
+                            atlas: None,
+                            material_maps: true,
+                            ids: None,
+                            cull: true,
+                            prepass: false,
+                        }),
+                        block_ids: &[],
+                        celestial,
+                        clouds: Some(&clouds),
+                        weather: true,
+                        hand: true,
+                    };
+                    pack_post::PackPost::new(
+                        &device,
+                        &queue,
+                        &adapter,
+                        post,
+                        format,
+                        world,
+                        &std::sync::atomic::AtomicBool::new(false),
+                    )
+                    .map_err(|e| format!("{e:?}"))
+                }));
+                match res {
+                    Ok(Ok(p)) => Ok(Some(p)),
+                    Ok(Err(e)) => Err(e),
+                    Err(_) => Err("shader compiler panicked".to_owned()),
+                }
+            });
+        match handle {
+            Ok(thread) => {
+                self.pack_post = None;
+                self.pack_loading = Some((dimension, name_owned, thread));
+                Ok("Loading...".to_owned())
             }
             Err(e) => {
-                log::warn!("shader pack {name} refused: {e}");
-                Err(e)
+                let msg = format!("thread spawn failed: {e}");
+                log::warn!("shader pack {name}: {msg}");
+                Err(msg)
             }
         }
     }
@@ -7848,6 +7945,29 @@ impl Renderer {
         });
         if let Some(timer) = &mut self.gpu_timer {
             timer.begin(&mut encoder);
+        }
+        // Poll background shader pack compiler thread (16 MB stack, non-blocking).
+        if self
+            .pack_loading
+            .as_ref()
+            .is_some_and(|(_, _, t)| t.is_finished())
+            && let Some((dim, name, thread)) = self.pack_loading.take()
+        {
+            match thread.join() {
+                Ok(Ok(post)) => {
+                    let count = post.as_ref().map_or(0, |p| p.report().0.len());
+                    log::info!("shader pack {name} (dim {dim}): Loaded ({count} passes)");
+                    self.pack_post = Some((dim, post));
+                }
+                Ok(Err(e)) => {
+                    log::warn!("shader pack {name} (dim {dim}) refused: {e}");
+                    self.pack_post = Some((dim, None));
+                }
+                Err(_) => {
+                    log::warn!("shader pack {name} (dim {dim}) thread panicked");
+                    self.pack_post = Some((dim, None));
+                }
+            }
         }
         // The world's targets: the screen, or the scaled target of `post`.
         let pack_post = !frame.title && self.pack_post.as_ref().is_some_and(|p| p.1.is_some());

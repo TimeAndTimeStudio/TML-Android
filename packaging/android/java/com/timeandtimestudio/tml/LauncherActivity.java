@@ -167,17 +167,7 @@ public final class LauncherActivity extends Activity {
     }
 
     /** The file an "Open with" or a share hands to Horizon, if any. */
-    @SuppressWarnings("deprecation")
     private static Uri handedFile(Intent intent) {
-        if (intent == null) {
-            return null;
-        }
-        if (Intent.ACTION_VIEW.equals(intent.getAction())) {
-            return intent.getData();
-        }
-        if (Intent.ACTION_SEND.equals(intent.getAction())) {
-            return intent.getParcelableExtra(Intent.EXTRA_STREAM);
-        }
         return null;
     }
 
