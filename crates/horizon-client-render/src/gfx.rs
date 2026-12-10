@@ -4893,6 +4893,11 @@ impl Renderer {
             self.clear_shader_pack();
             return Err(msg);
         }
+        if self.sprite_textures.is_empty() {
+            // Wait until block sprites are uploaded after renderer handoff before compiling.
+            self.pack_status = Some("Waiting for sprites...".to_owned());
+            return Ok("Waiting for sprites...".to_owned());
+        }
         // Build the stitched block sprite atlas once so gbuffers_terrain and gbuffers_water run.
         if self.pack_atlas.is_none() && !self.sprite_textures.is_empty() {
             let sprite = self.sprite_textures[0].width();
