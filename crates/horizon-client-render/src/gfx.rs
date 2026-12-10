@@ -9025,7 +9025,7 @@ impl Renderer {
                 if let Some(ta) = &self.translucent_arena {
                     self.pack_pages.extend(
                         ta.page_buffers()
-                            .map(|(p, b)| (p, b.clone(), None)),
+                            .map(|(p, b)| (p + flat::TRANSLUCENT_KEYS, b.clone(), None)),
                     );
                 }
             }
