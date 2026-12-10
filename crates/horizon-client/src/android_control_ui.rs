@@ -932,7 +932,7 @@ impl TouchUi {
             }
             let smp_x = w - 156.0;
             if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (66.0..138.0).contains(&p[1]) {
-                const SMP_CMDS: [&str; 9] = ["sell", "buy", "ah", "mail", "home", "wo", "sb", "m", "img"];
+                const SMP_CMDS: [&str; 9] = ["sell", "buy", "ah", "mail", "home", "wo", "sb", "pay", "img"];
                 let col = ((raw_x - smp_x) / 50.0) as usize;
                 let row = ((p[1] - 66.0) / 24.0) as usize;
                 if let Some(&cmd) = SMP_CMDS.get(row * 3 + col) {
@@ -1018,7 +1018,7 @@ impl TouchUi {
             if self.smp_open {
                 let smp_x = b.width - 156.0;
                 if !self.sell_pad_open {
-                    for (i, label) in ["Sell", "Buy", "AH", "Mail", "Home", "World", "SB", "Money", "Img"]
+                    for (i, label) in ["Sell", "Buy", "AH", "Mail", "Home", "World", "SB", "Pay", "Img"]
                         .into_iter()
                         .enumerate()
                     {
