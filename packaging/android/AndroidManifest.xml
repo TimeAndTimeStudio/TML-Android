@@ -51,45 +51,6 @@
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:theme="@style/Starling.Launcher">
-            <!-- Packs, worlds, shader packs, mods and prepared resources as .zip, opened with
-                 or shared to Starling. -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="content" />
-                <data android:scheme="file" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/x-zip-compressed" />
-                <data android:mimeType="application/octet-stream" />
-            </intent-filter>
-            <!-- Starling's own extension (.starling: any of them, told apart by what it holds)
-                 and Horizon's mods (.hmod), by name as Bedrock does .mcpack: a file manager that
-                 does not know them offers the apps that do. The extra patterns let the path
-                 hold dots before the name. -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="content" />
-                <data android:scheme="file" />
-                <data android:host="*" />
-                <data android:mimeType="*/*" />
-                <data android:pathPattern=".*\\.starling" />
-                <data android:pathPattern=".*\\..*\\.starling" />
-                <data android:pathPattern=".*\\..*\\..*\\.starling" />
-                <data android:pathPattern=".*\\.hmod" />
-                <data android:pathPattern=".*\\..*\\.hmod" />
-                <data android:pathPattern=".*\\..*\\..*\\.hmod" />
-                <data android:pathPattern=".*\\.hnmod" />
-                <data android:pathPattern=".*\\..*\\.hnmod" />
-                <data android:pathPattern=".*\\..*\\..*\\.hnmod" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/x-zip-compressed" />
-                <data android:mimeType="application/octet-stream" />
-            </intent-filter>
         </activity>
         <!-- Keep the 0.2.3 home-screen component, but route before native loading. -->
         <activity-alias android:name="com.timeandtimestudio.tml.StarlingActivity"
