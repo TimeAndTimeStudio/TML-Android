@@ -1755,6 +1755,8 @@ enum Act {
     CycleShaderOption(String, String),
     PushShaderScreen(String),
     PopShaderScreen,
+    ToggleRealtimeShadows,
+    CycleShaderProfile,
     None,
     Push(Page),
     Done,
@@ -1965,6 +1967,8 @@ pub enum Event {
     CopyAgentDetails,
     /// Load or clear an Iris GPU shader pack.
     SetShaderPack(Option<String>),
+    /// Toggle real-time shadow maps for shader packs.
+    SetRealtimeShadows(bool),
     /// The AI Agent page's recording button: start or stop.
     ToggleRecording,
     /// The AI Agent page's export button.
@@ -2044,6 +2048,7 @@ struct ShaderPackCache {
     pack_name: String,
     options: std::collections::BTreeMap<String, horizon_shaders::PackOption>,
     screens: std::collections::BTreeMap<String, Vec<String>>,
+    profiles: Vec<(String, Vec<(String, String)>)>,
     labels: std::collections::BTreeMap<String, String>,
     chosen: std::collections::BTreeMap<String, String>,
 }
@@ -2058,12 +2063,27 @@ impl ShaderPackCache {
         let props = horizon_shaders::Properties::parse(&props_text, &macros);
         let mut screens: std::collections::BTreeMap<String, Vec<String>> =
             std::collections::BTreeMap::new();
+        let mut profiles: Vec<(String, Vec<(String, String)>)> = Vec::new();
         for e in &props.entries {
             let (k, v) = (e.key.as_str(), e.value.as_str());
             if k == "screen" || k.starts_with("screen.") {
                 let toks: Vec<String> = v.split_whitespace().map(str::to_owned).collect();
                 if !toks.is_empty() {
                     screens.insert(k.to_owned(), toks);
+                }
+            } else if let Some(pname) = k.strip_prefix("profile.") {
+                let mut kvs = Vec::new();
+                for tok in v.split_whitespace() {
+                    if let Some((ok, ov)) = tok.split_once('=') {
+                        kvs.push((ok.to_owned(), ov.to_owned()));
+                    } else if let Some(ok) = tok.strip_prefix('!') {
+                        kvs.push((ok.to_owned(), "false".to_owned()));
+                    } else if !tok.starts_with("profile.") {
+                        kvs.push((tok.to_owned(), "true".to_owned()));
+                    }
+                }
+                if !kvs.is_empty() {
+                    profiles.push((pname.to_owned(), kvs));
                 }
             }
         }
@@ -2092,9 +2112,43 @@ impl ShaderPackCache {
             pack_name: pack_name.to_owned(),
             options,
             screens,
+            profiles,
             labels,
             chosen,
         })
+    }
+
+    fn current_profile_idx(&self) -> Option<usize> {
+        self.profiles.iter().position(|(_, kvs)| {
+            kvs.iter().all(|(k, v)| {
+                let cur = self
+                    .chosen
+                    .get(k)
+                    .map(String::as_str)
+                    .or_else(|| self.options.get(k).map(|o| o.default.as_str()));
+                cur == Some(v.as_str())
+            })
+        })
+    }
+
+    fn profile_button(&self) -> Widget {
+        let name = match self.current_profile_idx() {
+            Some(i) => {
+                let raw = &self.profiles[i].0;
+                self.labels
+                    .get(&format!("profile.{raw}"))
+                    .map(String::as_str)
+                    .unwrap_or(raw.as_str())
+            }
+            None => "Custom",
+        };
+        button(
+            0.0,
+            0.0,
+            150.0,
+            format!("Profile: {name}").into(),
+            Act::CycleShaderProfile,
+        )
     }
 
     fn option_button(&self, o: &horizon_shaders::PackOption) -> Widget {
@@ -2232,6 +2286,7 @@ pub struct OptionsUi {
     catalog_buttons: bool,
     pub shaders_enabled: bool,
     pub turn_off_heavy_packs: bool,
+    pub realtime_shadows: bool,
     pub selected_shader_pack: Option<String>,
     pub shader_status: Option<String>,
     /// Iris category drill-down stack for Page::ShaderSettings (empty = root `screen`).
@@ -2343,6 +2398,7 @@ impl Default for OptionsUi {
             .ok()
             .is_some_and(|s| !s.trim().is_empty()),
             turn_off_heavy_packs: true,
+            realtime_shadows: false,
             selected_shader_pack: std::fs::read_to_string(
                 crate::logging::game_home().join("shaderpacks/selected.txt"),
             )
@@ -3486,6 +3542,11 @@ impl OptionsUi {
                 } else {
                     "Turn Off Heavy Packs: OFF"
                 };
+                let shadow_lbl = if self.realtime_shadows {
+                    "Realtime Shadows: ON"
+                } else {
+                    "Realtime Shadows: OFF"
+                };
                 let mut rows = vec![
                     Row::Header("Active Shader Pack"),
                     Row::Buttons(
@@ -3493,14 +3554,24 @@ impl OptionsUi {
                         Some(button(0.0, 0.0, 150.0, sh_lbl.into(), Act::ToggleShaders)),
                     ),
                     Row::Buttons(
-                        button(0.0, 0.0, 150.0, heavy_lbl.into(), Act::ToggleHeavyPacks),
+                        button(0.0, 0.0, 150.0, shadow_lbl.into(), Act::ToggleRealtimeShadows),
                         Some(button(
+                            0.0,
+                            0.0,
+                            150.0,
+                            heavy_lbl.into(),
+                            Act::ToggleHeavyPacks,
+                        )),
+                    ),
+                    Row::Buttons(
+                        button(
                             0.0,
                             0.0,
                             150.0,
                             "Reset to Vanilla".into(),
                             Act::SelectShaderPack(None),
-                        )),
+                        ),
+                        None,
                     ),
                 ];
                 if let Some(pack_name) = &self.selected_shader_pack {
@@ -3536,13 +3607,24 @@ impl OptionsUi {
                                 )),
                             ));
                         }
+                        if cur_screen.is_none() && !cache.profiles.is_empty() {
+                            if let Some(Row::Buttons(_, right)) = rows.last_mut() {
+                                *right = Some(cache.profile_button());
+                            }
+                        }
                         let screen_key = cur_screen
                             .map(|s| format!("screen.{s}"))
                             .unwrap_or_else(|| "screen".to_owned());
                         let mut items: Vec<Widget> = Vec::new();
                         if let Some(tokens) = cache.screens.get(&screen_key) {
                             for tok in tokens {
-                                if tok == "<empty>" || tok == "*" || tok == "<profile>" {
+                                if tok == "<empty>" || tok == "*" {
+                                    continue;
+                                }
+                                if tok == "<profile>" {
+                                    if !cache.profiles.is_empty() {
+                                        items.push(cache.profile_button());
+                                    }
                                     continue;
                                 }
                                 if tok.starts_with('[') && tok.ends_with(']') && tok.len() > 2 {
@@ -6056,6 +6138,40 @@ impl OptionsUi {
                             self.shader_screen_stack.pop();
                             self.scroll = 0.0;
                         }
+                        Act::ToggleRealtimeShadows => {
+                            self.realtime_shadows = !self.realtime_shadows;
+                            events.push(Event::SetRealtimeShadows(self.realtime_shadows));
+                        }
+                        Act::CycleShaderProfile => {
+                            if let Some(pack_name) = &self.selected_shader_pack {
+                                let mut cache_ref = self.shader_cache.borrow_mut();
+                                if let Some(cache) = cache_ref.as_mut()
+                                    && !cache.profiles.is_empty()
+                                {
+                                    let next_idx = cache
+                                        .current_profile_idx()
+                                        .map_or(0, |i| (i + 1) % cache.profiles.len());
+                                    let kvs = cache.profiles[next_idx].1.clone();
+                                    let chosen_path = crate::logging::game_home()
+                                        .join("shaderpacks")
+                                        .join(horizon_shaders::chosen_file(pack_name));
+                                    let mut chosen = std::fs::read_to_string(&chosen_path)
+                                        .map(|t| horizon_shaders::parse_chosen(&t))
+                                        .unwrap_or_default();
+                                    for (k, v) in kvs {
+                                        chosen.insert(k.clone(), v.clone());
+                                        cache.chosen.insert(k, v);
+                                    }
+                                    let _ = std::fs::write(
+                                        &chosen_path,
+                                        horizon_shaders::chosen_text(&chosen),
+                                    );
+                                    if self.shaders_enabled {
+                                        events.push(Event::SetShaderPack(Some(pack_name.clone())));
+                                    }
+                                }
+                            }
+                        }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
                                 let chosen_path = crate::logging::game_home()
@@ -7159,6 +7275,40 @@ impl OptionsUi {
                         Act::PopShaderScreen => {
                             self.shader_screen_stack.pop();
                             self.scroll = 0.0;
+                        }
+                        Act::ToggleRealtimeShadows => {
+                            self.realtime_shadows = !self.realtime_shadows;
+                            events.push(Event::SetRealtimeShadows(self.realtime_shadows));
+                        }
+                        Act::CycleShaderProfile => {
+                            if let Some(pack_name) = &self.selected_shader_pack {
+                                let mut cache_ref = self.shader_cache.borrow_mut();
+                                if let Some(cache) = cache_ref.as_mut()
+                                    && !cache.profiles.is_empty()
+                                {
+                                    let next_idx = cache
+                                        .current_profile_idx()
+                                        .map_or(0, |i| (i + 1) % cache.profiles.len());
+                                    let kvs = cache.profiles[next_idx].1.clone();
+                                    let chosen_path = crate::logging::game_home()
+                                        .join("shaderpacks")
+                                        .join(horizon_shaders::chosen_file(pack_name));
+                                    let mut chosen = std::fs::read_to_string(&chosen_path)
+                                        .map(|t| horizon_shaders::parse_chosen(&t))
+                                        .unwrap_or_default();
+                                    for (k, v) in kvs {
+                                        chosen.insert(k.clone(), v.clone());
+                                        cache.chosen.insert(k, v);
+                                    }
+                                    let _ = std::fs::write(
+                                        &chosen_path,
+                                        horizon_shaders::chosen_text(&chosen),
+                                    );
+                                    if self.shaders_enabled {
+                                        events.push(Event::SetShaderPack(Some(pack_name.clone())));
+                                    }
+                                }
+                            }
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {

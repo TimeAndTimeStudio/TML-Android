@@ -507,6 +507,11 @@ impl Game<'_> {
                 Event::NativeSettings(i) => self.native_settings_refresh(i),
                 Event::Credits => self.open_win_screen(false, super::win::Finish::Options),
                 Event::SetShaderPack(pack) => self.apply_shader_pack(pack),
+                Event::SetRealtimeShadows(on) => {
+                    if let Some(r) = self.renderer.as_mut() {
+                        r.realtime_shadows = on;
+                    }
+                }
                 Event::Narrator => self.narrator_status_changed(),
             }
         }

@@ -1298,6 +1298,8 @@ pub struct Renderer {
     )>,
     /// Live shader pack status string shown in Options -> Shaders.
     pack_status: Option<String>,
+    /// User toggle for real-time shadow maps (`pack_draws_shadow`, off by default on mobile).
+    pub realtime_shadows: bool,
     /// Rain and snow handed to a shader pack's `gbuffers_weather`, once a pack draws them.
     pack_weather: Option<pack_weather::PackWeather>,
     /// The block sprites as one atlas, while a shader pack is loaded.
@@ -4530,6 +4532,7 @@ impl Renderer {
             pack_post: None,
             pack_loading: None,
             pack_status: None,
+            realtime_shadows: false,
             pack_weather: None,
             pack_atlas: None,
             pack_material_atlases: None,
@@ -8005,7 +8008,14 @@ impl Renderer {
                 .and_then(|p| p.1.as_ref())
                 .is_some_and(pack_post::PackPost::has_terrain)
             && flat_frame == self.pack_terrain_flat;
-        let pack_draws_shadow = false;
+        let pack_draws_shadow = pack_post
+            && self.realtime_shadows
+            && self
+                .pack_post
+                .as_ref()
+                .and_then(|p| p.1.as_ref())
+                .is_some_and(pack_post::PackPost::has_shadow)
+            && flat_frame == self.pack_terrain_flat;
         let pack_draws_sky = pack_post
             && self
                 .pack_post
@@ -9175,17 +9185,19 @@ impl Renderer {
                  page: &dyn Fn(&mut wgpu::RenderPass<'_>, u32),
                  geometry: Option<(u32, &wgpu::BindGroupLayout)>| {
                     use pack_post::TerrainList as L;
-                    if !pack_draws_terrain
-                        || matches!(list, L::ShadowSolid | L::ShadowTranslucent)
-                    {
+                    let is_shadow = matches!(list, L::ShadowSolid | L::ShadowTranslucent);
+                    if if is_shadow {
+                        !pack_draws_shadow
+                    } else {
+                        !pack_draws_terrain
+                    } {
                         return;
                     }
                     match flat {
                         Some(flat) => {
                             let calls = match list {
-                                L::Solid => &flat.calls[..flat.solid_calls],
-                                L::Translucent => flat.translucent_calls(),
-                                _ => &[],
+                                L::Solid | L::ShadowSolid => &flat.calls[..flat.solid_calls],
+                                L::Translucent | L::ShadowTranslucent => flat.translucent_calls(),
                             };
                             if geometry.is_none() {
                                 flat.draw_with(
@@ -9201,9 +9213,10 @@ impl Renderer {
                             rp.set_index_buffer(self.indices.slice(..), wgpu::IndexFormat::Uint32);
                             rp.set_vertex_buffer(1, self.instances.slice(..));
                             let (first, count) = match list {
-                                L::Solid => (0, solid_draws),
-                                L::Translucent => (solid_draws, translucent_draws),
-                                _ => (0, 0),
+                                L::Solid | L::ShadowSolid => (0, solid_draws),
+                                L::Translucent | L::ShadowTranslucent => {
+                                    (solid_draws, translucent_draws)
+                                }
                             };
                             self.draw_sections(rp, &self.indirect, 0, first, count);
                         }
