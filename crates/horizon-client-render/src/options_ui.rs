@@ -3326,12 +3326,10 @@ impl OptionsUi {
                 }
                 let sp_dir = crate::logging::game_home().join("shaderpacks");
                 let bliss_path = sp_dir.join("TML-Bliss-Light.zip");
-                if !bliss_path.exists() {
+                let bundled = include_bytes!("../assets/TML-Bliss-Light.zip");
+                if std::fs::read(&bliss_path).ok().as_deref() != Some(bundled.as_slice()) {
                     let _ = std::fs::create_dir_all(&sp_dir);
-                    let _ = std::fs::write(
-                        &bliss_path,
-                        include_bytes!("../assets/TML-Bliss-Light.zip"),
-                    );
+                    let _ = std::fs::write(&bliss_path, bundled);
                 }
                 let mut packs: Vec<String> =
                     horizon_shaders::discover::candidates(&sp_dir)
