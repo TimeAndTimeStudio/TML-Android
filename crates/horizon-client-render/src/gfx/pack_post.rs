@@ -1312,13 +1312,20 @@ pub(super) fn set_prepass(on: bool) {
     PREPASS.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// The Auto profile, or `HORIZON_SHADER_PACK_PREPASS=1`: solid terrain draws its depth first with
-/// the program's own vertex stage and only the atlas' alpha test, then the program shades with
-/// depth writes off, so a phone's GPU can drop what is hidden before running the pack's fragment
-/// stage (grass and leaves stacked in front of each other otherwise run it once per layer).
+/// Whether solid terrain draws its depth first with the program's own vertex stage and only the
+/// atlas' alpha test, then shades with depth writes off, so the GPU can drop what is hidden
+/// before running the pack's fragment stage (grass and leaves stacked in front of each other
+/// otherwise run it once per layer). On by default on a phone, where it is much of what keeps the
+/// frame rate playable; the Auto profile or `HORIZON_SHADER_PACK_PREPASS=1` turns it on
+/// elsewhere, and `HORIZON_SHADER_PACK_PREPASS=0` turns it off anywhere (a device it upsets).
 pub(super) fn prepass_wanted() -> bool {
-    PREPASS.load(std::sync::atomic::Ordering::Relaxed)
-        || std::env::var_os("HORIZON_SHADER_PACK_PREPASS").is_some()
+    if PREPASS.load(std::sync::atomic::Ordering::Relaxed) {
+        return true;
+    }
+    match std::env::var("HORIZON_SHADER_PACK_PREPASS") {
+        Ok(v) => !matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "off"),
+        Err(_) => cfg!(target_os = "android"),
+    }
 }
 
 /// A pipeline layout's groups up to the last one used: a device limits how long the list is, the
