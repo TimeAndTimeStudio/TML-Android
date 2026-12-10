@@ -1296,6 +1296,8 @@ pub struct Renderer {
             std::result::Result<Option<pack_post::PackPost>, String>,
         >,
     )>,
+    /// Live shader pack status string shown in Options -> Shaders.
+    pack_status: Option<String>,
     /// Rain and snow handed to a shader pack's `gbuffers_weather`, once a pack draws them.
     pack_weather: Option<pack_weather::PackWeather>,
     /// The block sprites as one atlas, while a shader pack is loaded.
@@ -4527,6 +4529,7 @@ impl Renderer {
             cloud_bindings,
             pack_post: None,
             pack_loading: None,
+            pack_status: None,
             pack_weather: None,
             pack_atlas: None,
             pack_material_atlases: None,
@@ -4771,10 +4774,16 @@ impl Renderer {
             .and_then(|(dim, post)| post.as_ref().map(|_| *dim))
     }
 
+    /// Live shader pack status for the UI ("Loading...", "Loaded (5 passes)", "Error: ...").
+    pub fn shader_pack_status(&self) -> Option<&str> {
+        self.pack_status.as_deref()
+    }
+
     /// Unloads any active Iris GPU shader pack.
     pub fn clear_shader_pack(&mut self) {
         self.pack_loading = None;
         self.pack_post = None;
+        self.pack_status = Some("OFF (Vanilla)".to_owned());
         self.pack_atlas = None;
         self.pack_material_atlases = None;
         self.pack_weather = None;
@@ -4867,7 +4876,7 @@ impl Renderer {
     }
 
     /// Opens and activates an Iris shader pack by filename from `dir` for `dimension`.
-    /// Returns a short human-readable status message for the UI.
+    /// Runs zip open, GLSL translation, and Vulkan pipeline creation on a 16 MB background thread.
     pub fn load_shader_pack_by_name(
         &mut self,
         dir: &std::path::Path,
@@ -4875,36 +4884,13 @@ impl Renderer {
         dimension: i32,
     ) -> std::result::Result<String, String> {
         let path = dir.join(name);
-        let pack = match horizon_shaders::Pack::open(&path) {
-            Ok(p) => p,
-            Err(e) => {
-                let msg = format!("open failed: {e}");
-                log::warn!("shader pack {name}: {msg}");
-                self.clear_shader_pack();
-                return Err(msg);
-            }
-        };
-        let chosen_path = dir.join(horizon_shaders::chosen_file(name));
-        let chosen = std::fs::read_to_string(&chosen_path)
-            .map(|t| horizon_shaders::parse_chosen(&t))
-            .unwrap_or_default();
-        let pack = pack.with_chosen(chosen);
-        let macros = horizon_shaders::Macros::default();
-        let props_text = pack.read_text("shaders.properties").unwrap_or_default();
-        let props = horizon_shaders::Properties::parse(&props_text, &macros);
-        // OQ-12: use world0 / world-1 / world1 only when that subfolder exists in the pack,
-        // otherwise use the root `shaders/` folder ("").
-        let dim_folder = match dimension {
-            -1 => "world-1",
-            1 => "world1",
-            _ => "world0",
-        };
-        let folder = if !pack.list(dim_folder).is_empty() {
-            dim_folder
-        } else {
-            ""
-        };
-        // Build the stitched block sprite atlas so gbuffers_terrain and gbuffers_water run!
+        if !path.exists() {
+            let msg = format!("pack not found: {}", path.display());
+            log::warn!("shader pack {name}: {msg}");
+            self.clear_shader_pack();
+            return Err(msg);
+        }
+        // Build the stitched block sprite atlas once so gbuffers_terrain and gbuffers_water run.
         if self.pack_atlas.is_none() && !self.sprite_textures.is_empty() {
             let sprite = self.sprite_textures[0].width();
             let layers: u32 = self
@@ -4974,15 +4960,34 @@ impl Renderer {
         let table = self.flat.as_ref().filter(|_| flat).map(|f| f.draw_layout.clone());
         let terrain = self.pack_atlas.is_some();
         let clouds = self.cloud_bindings.clone();
-        let folder_owned = folder.to_owned();
+        let chosen_path = dir.join(horizon_shaders::chosen_file(name));
         let name_owned = name.to_owned();
         let handle = std::thread::Builder::new()
             .name("Shader pack".into())
             .stack_size(16 << 20)
             .spawn(move || {
                 let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+                    let pack = horizon_shaders::Pack::open(&path)
+                        .map_err(|e| format!("open failed: {e}"))?;
+                    let chosen = std::fs::read_to_string(&chosen_path)
+                        .map(|t| horizon_shaders::parse_chosen(&t))
+                        .unwrap_or_default();
+                    let pack = pack.with_chosen(chosen);
+                    let macros = horizon_shaders::Macros::default();
+                    let props_text = pack.read_text("shaders.properties").unwrap_or_default();
+                    let props = horizon_shaders::Properties::parse(&props_text, &macros);
+                    let dim_folder = match dimension {
+                        -1 => "world-1",
+                        1 => "world1",
+                        _ => "world0",
+                    };
+                    let folder = if !pack.list(dim_folder).is_empty() {
+                        dim_folder
+                    } else {
+                        ""
+                    };
                     let post =
-                        horizon_shaders::load_post(&pack, &folder_owned, &props, &macros, &inputs);
+                        horizon_shaders::load_post(&pack, folder, &props, &macros, &inputs);
                     let instance = wgpu::vertex_attr_array![5=>Float32x4];
                     let vertex = wgpu::VertexBufferLayout {
                         array_stride: std::mem::size_of::<TerrainVertex>() as u64,
@@ -5037,11 +5042,13 @@ impl Renderer {
         match handle {
             Ok(thread) => {
                 self.pack_post = None;
+                self.pack_status = Some("Loading...".to_owned());
                 self.pack_loading = Some((dimension, name_owned, thread));
                 Ok("Loading...".to_owned())
             }
             Err(e) => {
                 let msg = format!("thread spawn failed: {e}");
+                self.pack_status = Some(format!("Error: {msg}"));
                 log::warn!("shader pack {name}: {msg}");
                 Err(msg)
             }
@@ -7964,15 +7971,19 @@ impl Renderer {
             match thread.join() {
                 Ok(Ok(post)) => {
                     let count = post.as_ref().map_or(0, |p| p.report().0.len());
-                    log::info!("shader pack {name} (dim {dim}): Loaded ({count} passes)");
+                    let msg = format!("Loaded ({count} passes)");
+                    log::info!("shader pack {name} (dim {dim}): {msg}");
+                    self.pack_status = Some(msg);
                     self.pack_post = Some((dim, post));
                 }
                 Ok(Err(e)) => {
                     log::warn!("shader pack {name} (dim {dim}) refused: {e}");
+                    self.pack_status = Some(format!("Error: {e}"));
                     self.pack_post = Some((dim, None));
                 }
                 Err(_) => {
                     log::warn!("shader pack {name} (dim {dim}) thread panicked");
+                    self.pack_status = Some("Error: compiler panicked".to_owned());
                     self.pack_post = Some((dim, None));
                 }
             }

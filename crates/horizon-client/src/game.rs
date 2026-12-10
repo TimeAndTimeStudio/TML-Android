@@ -15946,6 +15946,14 @@ impl Game<'_> {
         let glowing = std::mem::take(self.glowing_vertices.get_mut());
         let shadow_only = std::mem::take(self.shadow_only_vertices.get_mut());
         let skin = std::mem::take(self.skin_frame.get_mut());
+        if let Some(status) = self
+            .renderer
+            .as_ref()
+            .and_then(|r| r.shader_pack_status())
+            .map(|s| format!("Status: {s}"))
+        {
+            self.ui.options.shader_status = Some(status);
+        }
         if !title && self.ui.options.shaders_enabled {
             if let Some(pack_name) = self.ui.options.selected_shader_pack.clone() {
                 let cur_dim = match self.dim {

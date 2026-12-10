@@ -1753,6 +1753,8 @@ enum Act {
     ToggleHeavyPacks,
     SelectShaderPack(Option<String>),
     CycleShaderOption(String, String),
+    PushShaderScreen(String),
+    PopShaderScreen,
     None,
     Push(Page),
     Done,
@@ -2036,6 +2038,98 @@ fn slider_unsnapped(opt: Opt, held: bool, moved: Instant) -> bool {
         false
     }
 }
+/// Cached parsed Iris shader pack options, category screens (`screen.*`), and en_US labels.
+/// Parsed once per selected pack instead of re-opening the `.zip` 60 times/sec.
+struct ShaderPackCache {
+    pack_name: String,
+    options: std::collections::BTreeMap<String, horizon_shaders::PackOption>,
+    screens: std::collections::BTreeMap<String, Vec<String>>,
+    labels: std::collections::BTreeMap<String, String>,
+    chosen: std::collections::BTreeMap<String, String>,
+}
+
+impl ShaderPackCache {
+    fn load(pack_name: &str) -> Option<Self> {
+        let sp_dir = crate::logging::game_home().join("shaderpacks");
+        let pack = horizon_shaders::Pack::open(&sp_dir.join(pack_name)).ok()?;
+        let options = horizon_shaders::options(&pack);
+        let macros = horizon_shaders::Macros::default();
+        let props_text = pack.read_text("shaders.properties").unwrap_or_default();
+        let props = horizon_shaders::Properties::parse(&props_text, &macros);
+        let mut screens: std::collections::BTreeMap<String, Vec<String>> =
+            std::collections::BTreeMap::new();
+        for e in &props.entries {
+            let (k, v) = (e.key.as_str(), e.value.as_str());
+            if k == "screen" || k.starts_with("screen.") {
+                let toks: Vec<String> = v.split_whitespace().map(str::to_owned).collect();
+                if !toks.is_empty() {
+                    screens.insert(k.to_owned(), toks);
+                }
+            }
+        }
+        let mut labels = std::collections::BTreeMap::new();
+        if let Some(lang) = pack.read_text("lang/en_US.lang") {
+            for line in lang.lines() {
+                let line = line.trim();
+                if line.is_empty() || line.starts_with('#') {
+                    continue;
+                }
+                if let Some((k, v)) = line.split_once('=') {
+                    let clean = v
+                        .split('§')
+                        .enumerate()
+                        .map(|(i, s)| if i == 0 { s } else { s.get(1..).unwrap_or("") })
+                        .collect::<String>();
+                    labels.insert(k.trim().to_owned(), clean.trim().to_owned());
+                }
+            }
+        }
+        let chosen_path = sp_dir.join(horizon_shaders::chosen_file(pack_name));
+        let chosen = std::fs::read_to_string(&chosen_path)
+            .map(|t| horizon_shaders::parse_chosen(&t))
+            .unwrap_or_default();
+        Some(Self {
+            pack_name: pack_name.to_owned(),
+            options,
+            screens,
+            labels,
+            chosen,
+        })
+    }
+
+    fn option_button(&self, o: &horizon_shaders::PackOption) -> Widget {
+        let cur = self
+            .chosen
+            .get(&o.name)
+            .map(String::as_str)
+            .unwrap_or(o.default.as_str());
+        let next = if o.values.is_empty() {
+            if cur == "true" { "false" } else { "true" }.to_owned()
+        } else {
+            let idx = o.values.iter().position(|v| v == cur).unwrap_or(0);
+            o.values[(idx + 1) % o.values.len()].clone()
+        };
+        let display_name = self
+            .labels
+            .get(&format!("option.{}", o.name))
+            .map(String::as_str)
+            .unwrap_or(o.name.as_str());
+        let display_val = self
+            .labels
+            .get(&format!("value.{}.{cur}", o.name))
+            .map(String::as_str)
+            .unwrap_or(cur);
+        let lbl = format!("{display_name}: {display_val}");
+        button(
+            0.0,
+            0.0,
+            150.0,
+            lbl.into(),
+            Act::CycleShaderOption(o.name.clone(), next),
+        )
+    }
+}
+
 pub struct OptionsUi {
     pub stack: Vec<Page>,
     scroll: f32,
@@ -2140,6 +2234,12 @@ pub struct OptionsUi {
     pub turn_off_heavy_packs: bool,
     pub selected_shader_pack: Option<String>,
     pub shader_status: Option<String>,
+    /// Iris category drill-down stack for Page::ShaderSettings (empty = root `screen`).
+    shader_screen_stack: Vec<String>,
+    /// Cached parsed Iris options/screens/lang so UI never re-opens the .zip 60x/sec.
+    shader_cache: std::cell::RefCell<Option<ShaderPackCache>>,
+    /// Cached list of discovered shader packs so Page::Shaders doesn't hit disk every frame.
+    shader_packs_cache: std::cell::RefCell<Option<Vec<String>>>,
     skin: SkinPage,
 }
 /// The Skin Customization page: the name being typed and the skins to choose from, read from
@@ -2250,6 +2350,9 @@ impl Default for OptionsUi {
             .map(|s| s.trim().to_owned())
             .filter(|s| !s.is_empty()),
             shader_status: None,
+            shader_screen_stack: Vec::new(),
+            shader_cache: std::cell::RefCell::new(None),
+            shader_packs_cache: std::cell::RefCell::new(None),
             skin: SkinPage::default(),
         }
     }
@@ -3324,21 +3427,28 @@ impl OptionsUi {
                         None,
                     ));
                 }
-                let sp_dir = crate::logging::game_home().join("shaderpacks");
-                let bliss_path = sp_dir.join("TML-Bliss-Light.zip");
-                let bundled = include_bytes!("../assets/TML-Bliss-Light.zip");
-                if std::fs::read(&bliss_path).ok().as_deref() != Some(bundled.as_slice()) {
-                    let _ = std::fs::create_dir_all(&sp_dir);
-                    let _ = std::fs::write(&bliss_path, bundled);
-                }
-                let mut packs: Vec<String> =
-                    horizon_shaders::discover::candidates(&sp_dir)
-                        .into_iter()
-                        .map(|f| f.name)
-                        .collect();
-                if !packs.iter().any(|p| p == "TML-Bliss-Light.zip") {
-                    packs.insert(0, "TML-Bliss-Light.zip".to_owned());
-                }
+                let packs: Vec<String> = {
+                    let mut cached = self.shader_packs_cache.borrow_mut();
+                    if cached.is_none() {
+                        let sp_dir = crate::logging::game_home().join("shaderpacks");
+                        let bliss_path = sp_dir.join("TML-Bliss-Light.zip");
+                        let bundled = include_bytes!("../assets/TML-Bliss-Light.zip");
+                        if std::fs::read(&bliss_path).ok().as_deref() != Some(bundled.as_slice()) {
+                            let _ = std::fs::create_dir_all(&sp_dir);
+                            let _ = std::fs::write(&bliss_path, bundled);
+                        }
+                        let mut found: Vec<String> =
+                            horizon_shaders::discover::candidates(&sp_dir)
+                                .into_iter()
+                                .map(|f| f.name)
+                                .collect();
+                        if !found.iter().any(|p| p == "TML-Bliss-Light.zip") {
+                            found.insert(0, "TML-Bliss-Light.zip".to_owned());
+                        }
+                        *cached = Some(found);
+                    }
+                    cached.clone().unwrap_or_default()
+                };
                 for pair in packs.chunks(2) {
                     let mk = |name: &String| {
                         let active = self.selected_shader_pack.as_deref() == Some(name.as_str());
@@ -3394,44 +3504,80 @@ impl OptionsUi {
                     ),
                 ];
                 if let Some(pack_name) = &self.selected_shader_pack {
-                    let sp_dir = crate::logging::game_home().join("shaderpacks");
-                    let pack_path = sp_dir.join(pack_name);
-                    if let Ok(pack) = horizon_shaders::Pack::open(&pack_path) {
-                        let opts = horizon_shaders::options(&pack);
-                        let opts_vec: Vec<&horizon_shaders::PackOption> = opts.values().collect();
-                        let chosen_path = sp_dir.join(horizon_shaders::chosen_file(pack_name));
-                        let chosen = std::fs::read_to_string(&chosen_path)
-                            .map(|t| horizon_shaders::parse_chosen(&t))
-                            .unwrap_or_default();
-                        if !opts_vec.is_empty() {
-                            rows.push(Row::Header("Pack Options"));
-                            for pair in opts_vec.chunks(2) {
-                                let mk = |o: &&horizon_shaders::PackOption| {
-                                    let cur = chosen
-                                        .get(&o.name)
-                                        .map(String::as_str)
-                                        .unwrap_or(o.default.as_str());
-                                    let next = if o.values.is_empty() {
-                                        if cur == "true" { "false" } else { "true" }.to_owned()
-                                    } else {
-                                        let idx = o
-                                            .values
-                                            .iter()
-                                            .position(|v| v == cur)
-                                            .unwrap_or(0);
-                                        o.values[(idx + 1) % o.values.len()].clone()
-                                    };
-                                    let lbl = format!("{}: {}", o.name, cur);
-                                    button(
+                    let mut cache_ref = self.shader_cache.borrow_mut();
+                    let need_load = cache_ref
+                        .as_ref()
+                        .is_none_or(|c| c.pack_name != *pack_name);
+                    if need_load {
+                        *cache_ref = ShaderPackCache::load(pack_name);
+                    }
+                    if let Some(cache) = cache_ref.as_ref() {
+                        let cur_screen = self.shader_screen_stack.last().map(String::as_str);
+                        if let Some(scr) = cur_screen {
+                            let scr_title = cache
+                                .labels
+                                .get(&format!("screen.{scr}"))
+                                .cloned()
+                                .unwrap_or_else(|| scr.replace('_', " "));
+                            rows.push(Row::Buttons(
+                                button(
+                                    0.0,
+                                    0.0,
+                                    150.0,
+                                    "< Back".into(),
+                                    Act::PopShaderScreen,
+                                ),
+                                Some(button(
+                                    0.0,
+                                    0.0,
+                                    150.0,
+                                    scr_title.into(),
+                                    Act::None,
+                                )),
+                            ));
+                        }
+                        let screen_key = cur_screen
+                            .map(|s| format!("screen.{s}"))
+                            .unwrap_or_else(|| "screen".to_owned());
+                        let mut items: Vec<Widget> = Vec::new();
+                        if let Some(tokens) = cache.screens.get(&screen_key) {
+                            for tok in tokens {
+                                if tok == "<empty>" || tok == "*" || tok == "<profile>" {
+                                    continue;
+                                }
+                                if tok.starts_with('[') && tok.ends_with(']') && tok.len() > 2 {
+                                    let sub = &tok[1..tok.len() - 1];
+                                    let label = cache
+                                        .labels
+                                        .get(&format!("screen.{sub}"))
+                                        .cloned()
+                                        .unwrap_or_else(|| sub.replace('_', " "));
+                                    items.push(button(
                                         0.0,
                                         0.0,
                                         150.0,
-                                        lbl.into(),
-                                        Act::CycleShaderOption(o.name.clone(), next),
-                                    )
-                                };
-                                let left = mk(&pair[0]);
-                                let right = pair.get(1).map(mk);
+                                        format!("[{label}] >").into(),
+                                        Act::PushShaderScreen(sub.to_owned()),
+                                    ));
+                                } else if let Some(o) = cache.options.get(tok) {
+                                    items.push(cache.option_button(o));
+                                }
+                            }
+                        } else {
+                            // Pack has no `screen=` layout: show all options flat.
+                            for o in cache.options.values() {
+                                items.push(cache.option_button(o));
+                            }
+                        }
+                        if !items.is_empty() {
+                            rows.push(Row::Header(if cur_screen.is_some() {
+                                "Category Options"
+                            } else {
+                                "Shader Categories & Options"
+                            }));
+                            let mut it = items.into_iter();
+                            while let Some(left) = it.next() {
+                                let right = it.next();
                                 rows.push(Row::Buttons(left, right));
                             }
                         }
@@ -5895,10 +6041,20 @@ impl OptionsUi {
                         Act::SelectShaderPack(pack) => {
                             self.shaders_enabled = pack.is_some();
                             self.selected_shader_pack = pack.clone();
+                            self.shader_screen_stack.clear();
+                            *self.shader_cache.borrow_mut() = None;
                             let sel_path = crate::logging::game_home().join("shaderpacks/selected.txt");
                             let _ = std::fs::create_dir_all(sel_path.parent().unwrap());
                             let _ = std::fs::write(&sel_path, pack.as_deref().unwrap_or(""));
                             events.push(Event::SetShaderPack(pack));
+                        }
+                        Act::PushShaderScreen(screen) => {
+                            self.shader_screen_stack.push(screen);
+                            self.scroll = 0.0;
+                        }
+                        Act::PopShaderScreen => {
+                            self.shader_screen_stack.pop();
+                            self.scroll = 0.0;
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
@@ -5908,11 +6064,14 @@ impl OptionsUi {
                                 let mut chosen = std::fs::read_to_string(&chosen_path)
                                     .map(|t| horizon_shaders::parse_chosen(&t))
                                     .unwrap_or_default();
-                                chosen.insert(name, next_val);
+                                chosen.insert(name.clone(), next_val.clone());
                                 let _ = std::fs::write(
                                     &chosen_path,
                                     horizon_shaders::chosen_text(&chosen),
                                 );
+                                if let Some(cache) = self.shader_cache.borrow_mut().as_mut() {
+                                    cache.chosen.insert(name, next_val);
+                                }
                                 if self.shaders_enabled {
                                     events.push(Event::SetShaderPack(Some(pack_name.clone())));
                                 }
@@ -6986,10 +7145,20 @@ impl OptionsUi {
                         Act::SelectShaderPack(pack) => {
                             self.shaders_enabled = pack.is_some();
                             self.selected_shader_pack = pack.clone();
+                            self.shader_screen_stack.clear();
+                            *self.shader_cache.borrow_mut() = None;
                             let sel_path = crate::logging::game_home().join("shaderpacks/selected.txt");
                             let _ = std::fs::create_dir_all(sel_path.parent().unwrap());
                             let _ = std::fs::write(&sel_path, pack.as_deref().unwrap_or(""));
                             events.push(Event::SetShaderPack(pack));
+                        }
+                        Act::PushShaderScreen(screen) => {
+                            self.shader_screen_stack.push(screen);
+                            self.scroll = 0.0;
+                        }
+                        Act::PopShaderScreen => {
+                            self.shader_screen_stack.pop();
+                            self.scroll = 0.0;
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
@@ -6999,11 +7168,14 @@ impl OptionsUi {
                                 let mut chosen = std::fs::read_to_string(&chosen_path)
                                     .map(|t| horizon_shaders::parse_chosen(&t))
                                     .unwrap_or_default();
-                                chosen.insert(name, next_val);
+                                chosen.insert(name.clone(), next_val.clone());
                                 let _ = std::fs::write(
                                     &chosen_path,
                                     horizon_shaders::chosen_text(&chosen),
                                 );
+                                if let Some(cache) = self.shader_cache.borrow_mut().as_mut() {
+                                    cache.chosen.insert(name, next_val);
+                                }
                                 if self.shaders_enabled {
                                     events.push(Event::SetShaderPack(Some(pack_name.clone())));
                                 }
