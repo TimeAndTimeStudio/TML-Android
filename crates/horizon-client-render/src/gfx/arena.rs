@@ -155,7 +155,7 @@ impl Arena {
     /// in use moves into a new page of their size (`oversized`, `open_page`;
     /// `Renderer::shrink_translucent`).
     pub fn translucent(device: &wgpu::Device, stride: u64, capacity: u64) -> Self {
-        let usage = wgpu::BufferUsages::VERTEX;
+        let usage = wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::STORAGE;
         Self::with_usage(device, stride, capacity, usage, LARGE_PAGE_BYTES)
     }
     /// Sorted indices of the translucent arena's quads: pages up to
