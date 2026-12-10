@@ -15962,13 +15962,31 @@ impl Game<'_> {
                 }
             }
         }
+        let (pack_rain, pack_thunder) = self.world.weather.levels(alpha as f32);
+        let (pack_min_y, pack_height, pack_logical, pack_skylight, pack_ceiling, pack_ambient) =
+            match self.dim {
+                Dim::Overworld => (-64, 384, 384, true, false, 0.0),
+                Dim::Nether => (0, 256, 128, false, true, 0.1),
+                Dim::End => (0, 256, 256, false, false, 0.0),
+            };
         let frame = Frame {
             boss_world_fog: false,
             hand_items: &[],
             pack: horizon_client_lib::gfx::pack_uniforms::PackInputs {
                 day_time: self.world.day_time,
+                rain: pack_rain,
+                thunder: pack_thunder,
                 eye_in: if underwater { 1 } else { 0 },
+                eye_light: [0, if pack_skylight { 15 } else { 0 }],
                 brightness: self.settings.gamma,
+                right_handed: true,
+                min_y: pack_min_y,
+                height: pack_height,
+                logical_height: pack_logical,
+                has_skylight: pack_skylight,
+                has_ceiling: pack_ceiling,
+                cloud_height: 192.33,
+                ambient_light: pack_ambient,
                 ..Default::default()
             },
             weather: &weather,

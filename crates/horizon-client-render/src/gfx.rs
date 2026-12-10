@@ -6440,6 +6440,14 @@ impl Renderer {
             active,
             self.own_timing.as_mut(),
         );
+        if let Some(atlas) = &self.pack_atlas {
+            atlas.copy(
+                &self.device,
+                encoder,
+                &self.sprite_textures,
+                self.animations.changed().iter().copied(),
+            );
+        }
     }
     pub fn render(&mut self, frame: &Frame) -> Result<bool> {
         // A lost device cannot accept uploads either. Leave recovery to the
@@ -9190,6 +9198,11 @@ impl Renderer {
                         }
                     }
                 };
+            post.set_lines(post.has_lines().then(|| pack_post::Lines {
+                edges: self.outline.clone(),
+                count: outline_edges as u32
+                    * if frame.outline_high_contrast { 2 } else { 1 },
+            }));
             post.set_clouds(pack_draws_clouds.then(|| pack_post::Clouds {
                 vertices: self.cloud_buffer.clone(),
                 group: self.cloud_group.clone(),
