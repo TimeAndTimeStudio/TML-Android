@@ -4537,7 +4537,12 @@ impl PackPost {
         frame: &super::Frame,
         terrain: &mut TerrainDraw<'_>,
     ) {
-        if super::sky_visible(frame) || super::end_fog_sky(frame) {
+        // The pack's sky draws wherever the native sky would: the Overworld (`sky_visible`)
+        // and, now, the End. In the End the native sky is suppressed as soon as the pack has a
+        // sky program, so gating the pack's sky out there left the black clear -- no stars, no
+        // black hole. `end_sky` covers the dragon fight too, whose world fog used to replace the
+        // whole sky with a flat fan (`pack_sky::prepare`).
+        if super::sky_visible(frame) || (frame.end_sky && super::sky_open(frame)) {
             self.draw_sky(device, queue, encoder, size, frame);
         }
         self.draw_terrain(device, queue, encoder, size, TerrainList::Solid, terrain);

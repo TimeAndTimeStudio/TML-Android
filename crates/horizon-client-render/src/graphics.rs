@@ -734,7 +734,10 @@ impl Default for Graphics {
             hdr_black_level: 0,
             hdr_ui_brightness: 100,
             hdr_key: "key.keyboard.unknown".into(),
-            shadow_cache: true,
+            // Off by default (see the field's doc): a cache hit from a stale key shows old
+            // shadows, which reads as the map "jumping" while the player moves. The shadow
+            // pass is cheap enough to redraw every `shadow_every` frames without it.
+            shadow_cache: false,
             api: GraphicsApi::Auto,
             translucent_batching: true,
         }
@@ -1100,7 +1103,7 @@ pub fn apply_mobile_defaults(tier: crate::system_stats::Tier, s: &mut crate::set
     s.render_distance = 6;
     s.simulation_distance = 6;
     s.horizon.frame_generation = FrameGeneration::Off;
-    s.horizon.shadow_cache = true;
+    s.horizon.shadow_cache = false;
 }
 
 #[cfg(test)]
