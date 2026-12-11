@@ -516,9 +516,12 @@ fn translate(
         private,
     } = varyings::assign(&v, &f, &mut errors);
 
+    // A one-pass terrain split writes its quad's part (`hz_cutout`, flat) at `locations.len()`
+    // too (below). The depth pass' uv goes past that, so the two vertex outputs never claim the
+    // same location (which would refuse the whole terrain program).
     let prepass_uv = gbuffers
         .filter(|g| g.prepass_uv)
-        .map(|_| locations.len() as u32);
+        .map(|_| locations.len() as u32 + u32::from(parts.is_some()));
 
     // Terrain's fade input is supplied without a pack declaration. Inject it only when
     // the renderer provides the actual value; other geometry and authored globals keep
@@ -2993,6 +2996,49 @@ in VertexData {{ {member} }} vIn;
         )
         .unwrap_or_else(|e| panic!("{e:?}"));
         assert_eq!(p.interface.prepass_uv, Some(16));
+    }
+
+    /// A one-pass terrain split carries `hz_cutout` (solid and cutout in one draw, past the
+    /// varyings); the depth pass' uv must follow it, not share its location, or the whole
+    /// terrain program fails to translate on a phone (the crash of v1.0.140).
+    #[test]
+    fn the_prepass_output_follows_a_split_terrains_part_output() {
+        let vsh = "#version 120\nvarying vec4 v0;\nvoid main() {\n    gl_Position = ftransform();\n    \
+                   v0 = vec4(1.0);\n}\n";
+        let fsh = "#version 120\nvarying vec4 v0;\nvoid main() { gl_FragColor = v0; }\n";
+        let pack = Pack::from_zip_bytes(
+            "P.zip",
+            zip(&[
+                ("shaders/gbuffers_terrain.vsh", vsh),
+                ("shaders/gbuffers_terrain.fsh", fsh),
+            ]),
+        )
+        .unwrap();
+        let m = Macros::standard();
+        let game = GbuffersInputs {
+            body: "    hz_Vertex = vec4(0.0, 0.0, 0.0, 1.0);\n".into(),
+            after: "    hz_prepass_uv = hz_MultiTexCoord0.xy;\n".into(),
+            prepass_uv: true,
+            // Solid terrain (no test) and cutout terrain (0.5): the parts' tests differ, so the
+            // program carries `hz_cutout`.
+            parts: Some(Parts {
+                solid: "hz_Vertex.y > 0.0".into(),
+                cutout_alpha_test: Some(AlphaTest {
+                    op: ">",
+                    reference: 0.5,
+                }),
+            }),
+            ..Default::default()
+        };
+        let p = translate_gbuffers(
+            &preprocess(&pack, "gbuffers_terrain.vsh", &m),
+            &preprocess(&pack, "gbuffers_terrain.fsh", &m),
+            Target::Buffers,
+            &game,
+        )
+        .unwrap_or_else(|e| panic!("{e:?}"));
+        // One varying: `hz_cutout` at 1, the depth pass' uv at 2.
+        assert_eq!(p.interface.prepass_uv, Some(2));
     }
 
     #[test]
