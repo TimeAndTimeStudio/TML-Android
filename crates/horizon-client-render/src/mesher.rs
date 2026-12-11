@@ -1673,7 +1673,7 @@ impl Mesher<'_> {
         self.quad(
             out,
             solid_leaves,
-            face.layer,
+            face.layer as u16,
             face.translucent,
             face.opaque,
             corners.map(|c| c.0),
@@ -1685,7 +1685,7 @@ impl Mesher<'_> {
         &self,
         out: &mut SectionMesh,
         solid_leaves: bool,
-        layer: u32,
+        layer: u16,
         translucent: bool,
         opaque: bool,
         mut v: [TerrainVertex; 4],
