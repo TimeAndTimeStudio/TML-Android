@@ -459,8 +459,8 @@ impl ChunkEncoder {
                     f |= FLUID;
                 }
             }
-            // A mod block's block entity type is named after the block
-            // (`mod_content`: registries.json), unless it is one of vanilla's.
+            // A mod block's block entity type is named after the block,
+            // unless it is one of vanilla's.
             let vanilla = sign.map(crate::blocks::SignForm::block_entity_type);
             let modded = !name.starts_with("minecraft:") && vanilla.is_none();
             let t = if modded {
@@ -661,7 +661,7 @@ impl ChunkEncoder {
             .get(state as usize)
             .is_some_and(|f| f & FLUID != 0)
     }
-    /// TML: these states (content mods' machines, kinetics.rs) keep block entities, sent as
+    /// TML: these states (content mods' machines) keep block entities, sent as
     /// [`MACHINE_ENTITY_TYPE`] with the tag the world keeps for them.
     pub fn mark_machines(&mut self, states: impl IntoIterator<Item = u32>) {
         let coder = Arc::make_mut(&mut self.coder);

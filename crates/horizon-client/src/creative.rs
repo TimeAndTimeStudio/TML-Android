@@ -122,7 +122,7 @@ impl Names {
         };
         let mut map = read("minecraft");
         // Content mods' names (docs/modpacks.md); none in a vanilla root.
-        for namespace in crate::mod_content::namespaces(root) {
+        for namespace in horizon_items::content_namespaces::namespaces(root) {
             map.extend(read(&namespace));
         }
         Self { map }

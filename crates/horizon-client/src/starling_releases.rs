@@ -1,5 +1,5 @@
 //! Where TML Client's releases come out, and what of a release is TML's: for the update prompt
-//! (game/update_offer.rs) and the native mod builds (game/native_builds.rs), on Android.
+//! (game/update_offer.rs), on Android.
 //!
 //! TML Android lives in its own repository (TimeAndTimeStudio/TML-Android), where every release is
 //! published (`android.yml`): its APKs are named `tml-<version>-<abi>.apk`, and an install follows

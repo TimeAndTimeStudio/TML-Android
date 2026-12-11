@@ -3188,11 +3188,6 @@ impl Game<'_> {
             );
             return;
         }
-        // The chat filter's mute commands (game/chat_filter.rs), on servers that filter.
-        if super::chat_filter::MUTE_COMMANDS.contains(&words[0]) && host.hub.chat_filter_on() {
-            self.guest_mute_command(host, conn, &words);
-            return;
-        }
         // A native mod's command, for every player its level allows,
         // whether the world allows commands or not (game/native_server.rs).
         let integrated = host.hub.config.integrated;

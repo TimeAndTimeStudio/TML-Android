@@ -64,8 +64,6 @@ pub(super) struct Pads {
     health: HealthWatch,
 }
 
-#[cfg(feature = "controllers")]
-mod hardware;
 pub(super) use hardware::{PadId, PadRouter};
 
 /// What a controller did since the last frame.

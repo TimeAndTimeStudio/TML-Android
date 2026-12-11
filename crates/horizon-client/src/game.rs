@@ -83,7 +83,6 @@ mod campfire_douse;
 mod cartography;
 mod cat_spawner;
 mod chat;
-mod chat_filter;
 mod chiseled_bookshelf;
 mod client_ambient;
 mod clipboard;
@@ -97,7 +96,6 @@ mod composter;
 mod consume;
 mod control;
 mod copper_golems;
-mod cosmetics;
 mod creaking;
 mod creative_hotbar;
 mod creative_shift;
@@ -201,7 +199,6 @@ mod mob_sounds;
 #[cfg(target_os = "android")]
 mod mobile_controls;
 mod mod_api_host;
-mod mod_assets;
 #[cfg(target_os = "android")]
 mod mod_catalog;
 mod mods;
@@ -210,11 +207,8 @@ mod mounts;
 mod moving_pistons;
 mod music;
 mod names;
-mod narrator;
 mod native_biome_colors;
 pub mod native_block_entity_draw;
-#[cfg(target_os = "android")]
-mod native_builds;
 mod native_claimed_items;
 mod native_components;
 mod native_criteria;
@@ -277,12 +271,12 @@ mod pumpkin;
 mod quick_actions;
 mod raids;
 mod ram_limit;
-mod random_textures;
 mod recipe_book;
 mod remote;
 mod remote_camera;
 mod remote_chat;
 mod remote_chunks;
+mod scrub;
 mod remote_mob_data;
 mod remote_mob_particles;
 mod remote_mob_use;
@@ -520,8 +514,6 @@ struct Options {
     /// `--dedicated`: run as a dedicated server; vanilla's server arguments
     /// (`--nogui`, `--port`, `--world`, `--universe`, `--initSettings`) follow.
     dedicated: Option<Vec<String>>,
-    /// `--benchmark SCENARIO`: run the benchmark, write its report and quit.
-    benchmark: Option<String>,
     /// `--dev-mod PATH` (repeatable): content mods always on.
     dev_mods: Vec<PathBuf>,
     /// What this Game executes; independent of its current server connection.
@@ -661,7 +653,6 @@ impl Options {
                 .ok()
                 .filter(|n| !n.is_empty()),
             dedicated: None,
-            benchmark: None,
             dev_mods: Vec::new(),
             execution_role: execution_role::ExecutionRole::Client,
             fullscreen: false,
@@ -674,7 +665,7 @@ impl Options {
             match arg.as_str() {
                 "--help" | "-h" => {
                     println!(
-                        "Horizon — Minecraft Java Edition {} in Rust\n\n  --resources PATH        Prepared resources (horizon-prepare)\n  --render-distance N     Chunks, 2..128 (default 12)\n  --world NAME            World folder under saves/ (default \"New World\")\n  --seed N                World seed for new worlds (default 0)\n  --width N, --height N   Window size (default 1280 x 720)\n  --creative              Creative mode (default survival)\n  --test-terrain          Simple test terrain instead of vanilla generation\n  --frames N              Exit after N frames (testing)\n  --world-frames N        Exit after N frames drawn in the world (testing)\n  --smoke-report PATH     Write a JSON report on exit\n  --benchmark SCENARIO    Run a benchmark (standard, village, forest, ocean, mountain), write its report to benchmarks/ and quit\n  --control               Accept horizon-ctl commands on a local socket\n  --control-socket PATH   Control socket path (default $XDG_RUNTIME_DIR/horizon-control.sock)\n  --server HOST[:PORT]    Join a multiplayer server (offline mode) at start\n  --quickPlaySingleplayer WORLD  Open this world of saves/ at start, only if it exists (vanilla's)\n  --quickPlayMultiplayer HOST[:PORT]  The same as --server (vanilla's name)\n  --name NAME             Player name for multiplayer (default: generated once, kept in horizon-player.txt)\n  --session-file PATH     Signed-in account from the launcher (read once, then deleted)\n  --session-stdin         The same account as JSON on standard input\n  --game-dir DIR          Game folder: saves, options.txt, packs, mods (default: the working directory)\n  --home DIR              Logs and crash reports (default $HORIZON_HOME, else the platform data folder)\n  --player-dir DIR        This player's own files when several play in one game folder: options.txt, logs, horizon-player.txt, servers.dat, screenshots\n  --fullscreen            Open the window fullscreen\n  --launch-api            Print the Launch API version and options as JSON (docs/api/launch.md)\n  --dev-mod PATH          A content mod (.hmod or folder) to develop: always on\n  --pregen                Add Horizon's /pregen command (docs/pregeneration.md)\n\nControls: mouse look, WASD move, Space jump, Left Shift sneak, Left Ctrl sprint,\nleft click break, right click place/use, 1-9/scroll hotbar, E inventory,\nQ drop, F3 debug, Esc pause.",
+                        "Horizon — Minecraft Java Edition {} in Rust\n\n  --resources PATH        Prepared resources (horizon-prepare)\n  --render-distance N     Chunks, 2..128 (default 12)\n  --world NAME            World folder under saves/ (default \"New World\")\n  --seed N                World seed for new worlds (default 0)\n  --width N, --height N   Window size (default 1280 x 720)\n  --creative              Creative mode (default survival)\n  --test-terrain          Simple test terrain instead of vanilla generation\n  --frames N              Exit after N frames (testing)\n  --world-frames N        Exit after N frames drawn in the world (testing)\n  --smoke-report PATH     Write a JSON report on exit\n  --control               Accept horizon-ctl commands on a local socket\n  --control-socket PATH   Control socket path (default $XDG_RUNTIME_DIR/horizon-control.sock)\n  --server HOST[:PORT]    Join a multiplayer server (offline mode) at start\n  --quickPlaySingleplayer WORLD  Open this world of saves/ at start, only if it exists (vanilla's)\n  --quickPlayMultiplayer HOST[:PORT]  The same as --server (vanilla's name)\n  --name NAME             Player name for multiplayer (default: generated once, kept in horizon-player.txt)\n  --session-file PATH     Signed-in account from the launcher (read once, then deleted)\n  --session-stdin         The same account as JSON on standard input\n  --game-dir DIR          Game folder: saves, options.txt, packs, mods (default: the working directory)\n  --home DIR              Logs and crash reports (default $HORIZON_HOME, else the platform data folder)\n  --player-dir DIR        This player's own files when several play in one game folder: options.txt, logs, horizon-player.txt, servers.dat, screenshots\n  --fullscreen            Open the window fullscreen\n  --launch-api            Print the Launch API version and options as JSON (docs/api/launch.md)\n  --dev-mod PATH          A content mod (.hmod or folder) to develop: always on\n  --pregen                Add Horizon's /pregen command (docs/pregeneration.md)\n\nControls: mouse look, WASD move, Space jump, Left Shift sneak, Left Ctrl sprint,\nleft click break, right click place/use, 1-9/scroll hotbar, E inventory,\nQ drop, F3 debug, Esc pause.",
                         horizon_core::VANILLA_VERSION
                     );
                     return Ok(None);
@@ -764,15 +755,6 @@ impl Options {
                             // ...and this player's own folder (logging::set_player_dir).
                             "--player-dir" => {}
                             "--dev-mod" => o.dev_mods.push(std::path::absolute(&value)?),
-                            "--benchmark" => {
-                                if horizon_client::benchmark::scenes(&value).is_none() {
-                                    return Err(format!(
-                                    "unknown benchmark {value}: standard, village, forest, ocean or mountain"
-                                )
-                                .into());
-                                }
-                                o.benchmark = Some(value);
-                            }
                             "--server" | "--quickPlayMultiplayer" => o.server = Some(value),
                             "--name" => o.player_name = Some(value),
                             "--session-file" => o.session_file = Some(value),
@@ -1920,8 +1902,6 @@ struct WorldRest {
     /// `SpinAttackEffectModel` (Riptide's spinning boxes).
     spin_attack: Option<horizon_client::mobs::Part>,
     stations: horizon_client::stations::StationData,
-    /// Content mods' kinetic parts, by state.
-    kinetics: horizon_client::kinetics::KineticTable,
 }
 
 /// The content tables a world's data packs change, loaded when the world
@@ -1955,9 +1935,6 @@ impl Resources {
     }
     fn items(&self) -> &Items {
         &self.rest().items
-    }
-    fn kinetics(&self) -> &horizon_client::kinetics::KineticTable {
-        &self.rest().kinetics
     }
     fn recipes(&self) -> &Recipes {
         &self.rest().recipes
@@ -2709,10 +2686,6 @@ struct Game<'a> {
     settings: Settings,
     tutorial: tutorial::Tutorial,
     tutorial_toasts: Vec<tutorial::HintToast>,
-    /// The `SystemToastId.NARRATOR_TOGGLE` toast, wherever the player is.
-    narrator_toast: Option<horizon_client::toasts::SystemToast>,
-    /// The open screen's narration (`Screen`'s narration state and timing).
-    narration: horizon_client::screen_narrator::ScreenNarrator,
     /// Where the options screen returns: true = title, false = pause menu.
     options_from_title: bool,
     dragging: bool,
@@ -2844,8 +2817,6 @@ struct Game<'a> {
     skin_slots: horizon_client::skins::SkinSlots,
     /// The player's own skin from Options > Skin Customization (game/own_skin.rs).
     own_skin: own_skin::OwnSkin,
-    /// Cosmetics on players (game/cosmetics.rs), off by default.
-    cosmetics: cosmetics::Cosmetics,
     /// Atlas trim slots in use: (sprite name, slot), least recently drawn first.
     trim_slots: Vec<(String, usize)>,
     cart_models: minecarts::CartModels,
@@ -2901,8 +2872,6 @@ struct Game<'a> {
     /// When an agent's last command came.
     agent_last: Option<Instant>,
     frame_stats: horizon_client::control::FrameStats,
-    /// This play session's frame and tick times, for opt-in performance statistics.
-    perf: horizon_client::telemetry::Session,
     /// Control replies waiting for a rendered frame or a benchmark deadline.
     pending_screenshot: Option<std::sync::mpsc::Sender<String>>,
     /// The pending screenshot's file, when its reply carries the image (`screenshot -`).
@@ -2919,8 +2888,6 @@ struct Game<'a> {
     files_offer: files_offer::FilesOffer,
     #[cfg(target_os = "android")]
     update_offer: update_offer::UpdateOffer,
-    #[cfg(target_os = "android")]
-    native_builds: native_builds::NativeBuilds,
     #[cfg(target_os = "android")]
     catalog: mod_catalog::Catalog,
     /// Bedrock Inventory with the pointer on its inventory window: the item tab the other window
@@ -6123,7 +6090,7 @@ impl Game<'_> {
             _ if self.entity_targeted() => None,
             _ => self.pick(),
         };
-        // A content mod's crank takes the use: held, it turns (game/kinetics.rs), and nothing is
+        // A content mod's crank takes the use: held, it turns, and nothing is
         let hands = match guest {
             Some(GuestUse::OnBlock(hand) | GuestUse::Item(hand) | GuestUse::Entity(hand, _)) => {
                 vec![hand]
@@ -8199,7 +8166,6 @@ impl Game<'_> {
         self.draw_files_offer(batch);
         self.draw_update_offer(batch);
         self.draw_catalog(batch);
-        self.draw_native_builds(batch);
     }
     #[cfg(not(target_os = "android"))]
     fn draw_phone_offers(&mut self, _batch: &mut HudBatch) {}
@@ -8226,9 +8192,6 @@ impl Game<'_> {
         self.draw_touch(&mut batch);
         self.draw_chat_bar(&mut batch);
         self.draw_command_prompt(&mut batch);
-        // The ToastManager draws over every screen, the title and the
-        // options included: the narrator's toast follows the player there.
-        self.draw_narrator_toast(&mut batch);
         // Gui.extractRenderState: the debug overlay comes after the screen
         // and the toasts, so it is over everything, menus included.
         self.draw_debug_overlay(&mut batch, size);
@@ -8284,11 +8247,6 @@ impl Game<'_> {
             }
             if let Some(sound) = title.update_toast(self.settings.notification_display_time) {
                 self.audio.play(sound, None, 1.0, 1.0);
-            }
-        }
-        if let Some(title) = &self.title {
-            for found in title.lan_found_narrations((w, h)) {
-                self.say_system_queued(&found);
             }
         }
         if self.title.is_some() {
@@ -12052,7 +12010,6 @@ impl Game<'_> {
     /// integrated-server selection. Server startup must use this entry point.
     fn load_world(&mut self, request: world_loading::WorldRequest) -> Result<()> {
         self.join_world_rest()?;
-        self.perf.world_opening();
         let prepared = request.prepare(
             &self.res,
             &self.pack,
@@ -12360,35 +12317,6 @@ impl Game<'_> {
     /// Leaving the game with a world open (window closed, Quit, `quit`):
     /// menu items go back (Player.closeContainer), then the world is saved,
     /// once.
-    /// Keeps this play session's performance summary for the launcher to send, if the player
-    /// allows performance statistics (`horizon_client::telemetry`), and starts the next one.
-    pub(super) fn finish_perf(&mut self) {
-        // One session per computer: P1's (a splitscreen player's would count it again).
-        if self.options.split_guest {
-            return;
-        }
-        let s = &self.settings;
-        let settings = horizon_telemetry::payload::Settings {
-            render_distance: s.render_distance.clamp(0, 255) as u8,
-            simulation_distance: s.simulation_distance.clamp(0, 255) as u8,
-            // 260 is the slider's "unlimited".
-            max_fps: if s.max_fps >= 260 {
-                0
-            } else {
-                s.max_fps.min(u32::from(u16::MAX)) as u16
-            },
-            vsync: s.vsync,
-            fullscreen: s.fullscreen,
-            graphics: s.graphics_preset.clone(),
-        };
-        // Again now: on Wayland the window is on a screen only once it has been shown.
-        if let Some(window) = &self.window {
-            horizon_client::telemetry::note_display(window);
-        }
-        self.perf
-            .finish(&horizon_client::logging::game_home(), settings);
-    }
-
     pub(super) fn save_for_exit(&mut self) -> Result<()> {
         // Native application termination can bypass CloseRequested. Finish any
         // save screen synchronously here, before the process can go away.
@@ -14027,12 +13955,7 @@ impl Game<'_> {
                     4,
                 )
             };
-            let cit_hand = if hand == Hand::Off {
-                horizon_client::cit::Hand::Off
-            } else {
-                horizon_client::cit::Hand::Main
-            };
-            let state = self.resolve_item_in_hand(&stack, context, Some(&owner), seed, cit_hand);
+            let state = self.resolve_item(&stack, context, Some(&owner), seed);
             let light = self.world.light(
                 eye[0].floor() as i32,
                 eye[1].floor() as i32,
@@ -17114,7 +17037,6 @@ impl ApplicationHandler for Game<'_> {
             }
         };
         drop(window_step);
-        horizon_client::telemetry::note_display(&window);
         #[cfg(target_os = "android")]
         {
             horizon_client::android_control_theme::set_android_dpi(window.scale_factor() as f32);
@@ -17375,11 +17297,6 @@ impl Game<'_> {
                 return;
             }
         }
-        // KeyboardHandler.keyPress: the narrator hotkey, on every screen and
-        // in game, before the screen takes the key.
-        if let WindowEvent::KeyboardInput { event, .. } = &event {
-            self.narrator_hotkey(event);
-        }
         if matches!(
             event,
             WindowEvent::KeyboardInput { .. }
@@ -17391,11 +17308,6 @@ impl Game<'_> {
         }
         // The real mouse takes the pointer back from the keyboard's focus.
         self.key_focus_mouse(event_loop, &event);
-        // The screen's narration hears of the input before the screen takes
-        // it; the pointer events the keyboard's focus sends aren't the mouse.
-        if !self.key_focus_quiet() {
-            narrator::narrate_input(&mut self.narration, &event, self.cursor);
-        }
         // FileFixerProgressScreen: Cancel is the only way out (`shouldCloseOnEsc`
         // is false), so it takes the pointer and Escape does nothing.
         if let Some(starting) = &self.integrated_starting
@@ -17433,7 +17345,6 @@ impl Game<'_> {
                     && event.physical_key == PhysicalKey::Code(KeyCode::Escape))
         {
             self.pending_entry = None;
-            self.perf.cancel_world_opening();
             return;
         }
         if (self.pending_entry.is_some() || self.integrated_starting.is_some())
@@ -18492,8 +18403,6 @@ impl Game<'_> {
                     let updated = Instant::now();
                     self.track_toggle_screens();
                     self.heal_hold_latches();
-                    // For the "I'm playing" ping: an atomic, sent on when it changes.
-                    horizon_client::heartbeat::set_lan(self.is_published());
                     self.update_discord_presence();
                     let steps = self.clock.advance(elapsed);
                     for _ in 0..steps {
@@ -18685,11 +18594,10 @@ impl Game<'_> {
                             // Runs that skip the loading screen show the window here.
                             self.platform_first_frame();
                         }
-                        if self.title.is_some() {
-                            self.perf.title_shown();
-                        } else if self.screen == Screen::Playing && self.player.is_some() {
-                            self.perf
-                                .frame(elapsed.as_secs_f32() * 1000.0, &frame_spans);
+                        if self.title.is_none()
+                            && self.screen == Screen::Playing
+                            && self.player.is_some()
+                        {
                             if startup::filling() {
                                 let mut fill: Vec<(&'static str, usize)> =
                                     self.streaming.stages().to_vec();
@@ -18748,7 +18656,6 @@ impl Game<'_> {
         if let Err(e) = self.save_for_exit() {
             log::warn!("Horizon: failed to save the world on exit: {e}");
         }
-        self.finish_perf();
     }
     /// winit's `about_to_wait`: what happens between frames (stop requests, the closing
     /// save, world entry, the control socket, pads), then the next frame.
@@ -18817,7 +18724,6 @@ impl Game<'_> {
         {
             self.poll_files_offer();
             self.poll_update_offer();
-            self.poll_native_builds();
             self.poll_catalog();
         }
         horizon_client::spans::time("pads", || self.poll_pads(event_loop));
@@ -19175,8 +19081,6 @@ impl<'a> Game<'a> {
             settings,
             tutorial,
             tutorial_toasts: Vec::new(),
-            narrator_toast: None,
-            narration: Default::default(),
             options_from_title: false,
             dragging: false,
             avatar: Default::default(),
@@ -19261,7 +19165,6 @@ impl<'a> Game<'a> {
             skin_profiles: RefCell::new(horizon_client::skins::Resolver::new()),
             skin_slots: horizon_client::skins::SkinSlots::new(horizon_client::hud::SKIN_SLOTS),
             own_skin: Default::default(),
-            cosmetics: Default::default(),
             trim_slots: Vec::new(),
             cart_models: prepared.cart_models,
             riding: None,
@@ -19294,7 +19197,6 @@ impl<'a> Game<'a> {
             agent_control_on: false,
             agent_last: None,
             frame_stats: Default::default(),
-            perf: Default::default(),
             pending_screenshot: None,
             inline_screenshot: None,
             pending_bench: None,
@@ -19316,8 +19218,6 @@ impl<'a> Game<'a> {
             files_offer: Default::default(),
             #[cfg(target_os = "android")]
             update_offer: Default::default(),
-            #[cfg(target_os = "android")]
-            native_builds: Default::default(),
             #[cfg(target_os = "android")]
             catalog: Default::default(),
             bedrock_items: None,
@@ -19591,7 +19491,6 @@ impl Game<'_> {
         if self.rest_loader.is_none() {
             return Ok(false);
         }
-        self.perf.world_opening();
         if self.title.is_none() {
             self.title = Some(
                 Title::new(
@@ -19985,7 +19884,6 @@ fn synchronous_startup(options: &Options) -> bool {
     options.headless
         || options.frames.is_some()
         || options.world_frames.is_some()
-        || options.benchmark.is_some()
         || options.control.is_some()
         || !options.execution_role.is_client()
         || std::env::var_os("HORIZON_DISPENSE_FIXTURE").is_some()
@@ -20345,7 +20243,6 @@ fn load_resources(
     };
     let resources = Arc::new(resources);
     if menu {
-        horizon_client::telemetry::mark_core_ready();
         log::info!(
             "Horizon: core-ready after {} ms",
             started.elapsed().as_millis()
@@ -20381,7 +20278,6 @@ fn load_resources(
                     .set(rest)
                     .map_err(|_| "world resources already loaded".to_owned())?;
                 progress.set(9);
-                horizon_client::telemetry::mark_rest_ready();
                 log::info!(
                     "Horizon: rest-ready after {} ms",
                     started.elapsed().as_millis()
@@ -20549,10 +20445,7 @@ fn load_world_rest(
             .into_iter()
             .map(|(k, v)| (k, Arc::new(v)))
             .collect();
-        let mut mob_data = horizon_client::mobs::MobData::load(root, facts);
-        mob_data.cem = std::sync::RwLock::new(Arc::new(
-            horizon_client::mobs::cem::CemModels::load(root, &mob_types),
-        ));
+        let mob_data = horizon_client::mobs::MobData::load(root, facts);
         horizon_client::mobs::trial_spawner::load_registry(root);
         Ok((mob_types, mob_data))
     };
@@ -20614,14 +20507,7 @@ fn load_world_rest(
     );
     progress.set(8);
     let _tail = startup::step("rest.tail");
-    // Content mods' kinetic blocks (none without them): their networks (game/kinetics.rs).
-    let kinetics =
-        horizon_client::kinetics::KineticTable::load(root, registry).unwrap_or_else(|e| {
-            log::warn!("Horizon: kinetic parts not loaded: {e}");
-            Default::default()
-        });
     Ok(WorldRest {
-        kinetics,
         stations,
         items,
         recipes,
@@ -20736,10 +20622,6 @@ fn build_renderer(
     renderer
         .hud
         .set_text_shader(&renderer.device, atlas.text_shader.as_deref());
-    let cit_glints = pack.item_renderer.cit.as_ref().map(|c| &c.glint_textures);
-    renderer
-        .hud
-        .set_cit_glints(&renderer.device, &renderer.queue, cit_glints);
     // The pipelines it compiled, for the next start (Android's Vulkan).
     renderer.save_pipeline_cache();
     Ok(renderer)
@@ -20943,48 +20825,14 @@ fn start_game<'a>(
         game.open_options_at(true, horizon_client::options_ui::Page::Packs);
         game.ui.options.resource_error = Some(error);
     }
-    if game.options.benchmark.is_some() {
-        // The same conditions on every machine: no VSync, no frame cap, no
-        // pause or idle limit without focus. In memory only, never saved.
-        game.settings.vsync = false;
-        game.settings.max_fps = 260;
-        game.options.no_pause = true;
-    }
     game.apply_settings();
-    // Benchmarks measure the game alone.
-    if game.options.benchmark.is_none() {
-        game.mods.dev = game.options.dev_mods.clone();
-        game.start_mods();
-    }
+    game.mods.dev = game.options.dev_mods.clone();
+    game.start_mods();
     // After the mods: their templates are among the ids it lists.
     game.preload_registries();
     #[cfg(target_os = "android")]
     game.mobile_init();
     game.start_agent_control()?;
-    if let Some(scenario) = game.options.benchmark.clone() {
-        game.frame_stats.set_recording(true);
-        let control = game
-            .control
-            .get_or_insert_with(horizon_client::control::Server::local);
-        horizon_client::benchmark::start(
-            control.sender(),
-            horizon_client::benchmark::Setup {
-                scenario,
-                started,
-                app: horizon_bench::App {
-                    name: "horizon-client".into(),
-                    version: horizon_client::crash::version(),
-                    commit: option_env!("HORIZON_COMMIT").map(str::to_owned),
-                    mods: Vec::new(),
-                },
-                simulation_distance: game.settings.simulation_distance as u32,
-                vsync: false,
-                fps_cap: None,
-                offscreen: game.options.offscreen,
-                game_dir: std::env::current_dir()?,
-            },
-        );
-    }
     if let Some(directory) = std::env::var_os("HORIZON_BOAT_AUTHORITY_FIXTURE") {
         game.run_boat_authority_fixture(std::path::Path::new(&directory))?;
         return Ok(None);
@@ -21115,15 +20963,12 @@ fn run_event_loop(mut game: Game<'_>) -> Result<()> {
     if game.options.headless {
         // No display to open winit's loop on: the game's own loop.
         game.run_headless();
-        // narrator::start ran for it too (options.txt's narrator setting).
-        narrator::stop();
         write_report(&game)?;
         return game.error.take().map_or(Ok(()), Err);
     }
     let mut split = split::Split::new(game);
     let result = event_loop()?.run_app(&mut split);
     game = split.host;
-    narrator::stop();
     leave_fullscreen_after(&result, &mut game.settings);
     result?;
     horizon_client::discord_presence::stop();
@@ -21253,7 +21098,6 @@ impl Loading {
             }
         };
         drop(window_step);
-        horizon_client::telemetry::note_display(&window);
         #[cfg(target_os = "android")]
         {
             horizon_client::android_control_theme::set_android_dpi(window.scale_factor() as f32);
@@ -21615,7 +21459,6 @@ impl Loading {
         };
         if drawn && self.gui.is_some() && self.menu.pending.is_none() {
             self.title_drawn = true;
-            self.menu.perf.title_shown();
         }
         let diagnostic_spans = if horizon_client::spans::recording_here() {
             horizon_client::spans::take_raw()
@@ -22031,7 +21874,6 @@ fn run_loading(
     };
     let mut app = App::Loading(Box::new(loading));
     let result = event_loop()?.run_app(&mut app);
-    narrator::stop();
     match &mut app {
         // Ready: splitscreen around P1's game.
         App::Ready(split) => leave_fullscreen_after(&result, &mut split.host.settings),
@@ -22093,14 +21935,6 @@ pub fn run_with() -> Result<()> {
         options.spikes = Some(dedicated::SLOW_TICK_MS);
     }
     horizon_client::spans::enable(options.spikes.is_some());
-    // A player who allows performance statistics also says what their slow frames spent their
-    // time in: this thread, which draws the frames, times its steps (wall time only).
-    if options.execution_role.is_client()
-        && horizon_telemetry::Consent::load(&horizon_client::logging::game_home())
-            .allows(horizon_telemetry::Kind::Perf)
-    {
-        horizon_client::spans::record_here(true);
-    }
     let vanilla_root = options.resources.clone();
     // Android has no launcher to start from: the setup screen asks for the game files instead.
     #[cfg(not(target_os = "android"))]
@@ -22115,12 +21949,10 @@ pub fn run_with() -> Result<()> {
         }
         return Err(error.into());
     }
-    // Someone is playing: the anonymous ping behind the launcher's "N playing now", and the
-    // official server in their list (servers.dat in the game folder, the working directory). Not
-    // for a server, a benchmark, a run that quits by itself, a harness's fixture or a run that
-    // horizon-ctl drives: those start in a source checkout and wrote the list there.
+    // The official server in their list (servers.dat in the game folder, the working directory).
+    // Not for a server, a benchmark, a run that quits by itself, a harness's fixture or a run
+    // that horizon-ctl drives: those start in a source checkout and wrote the list there.
     if !options.offscreen && !synchronous_startup(&options) {
-        horizon_client::heartbeat::start();
         if let Err(e) =
             horizon_client::multiplayer::add_official_server(&horizon_client::logging::player_dir())
         {
@@ -22165,14 +21997,9 @@ pub fn run_with() -> Result<()> {
             early_settings.horizon.resolution_scale
         );
     }
-    // Minecraft's constructor opens the narrator; a server has none.
-    if options.execution_role.is_client() {
-        narrator::start(&early_settings);
-    }
     // "Playing Horizon" on Discord: never for a server; an automated run only talks to a test's fake Discord.
     if options.dedicated.is_none() {
-        let automated = options.benchmark.is_some()
-            || options.offscreen
+        let automated = options.offscreen
             || options.frames.is_some()
             || options.world_frames.is_some();
         horizon_client::discord_presence::start(early_settings.extras.discord_presence, automated);

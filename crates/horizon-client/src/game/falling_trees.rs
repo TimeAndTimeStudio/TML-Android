@@ -6,7 +6,6 @@
 use super::Game;
 use horizon_client::items::ItemStack;
 use horizon_client::mesher::Vertex;
-use horizon_core::position::BlockPos;
 use horizon_world::nbt::Tag;
 use horizon_world::registry::{BlockRegistry, BlockStateId};
 
@@ -189,49 +188,4 @@ impl Game<'_> {
     /// The trees the saws in the window are felling, turned as far as each has fallen, tinted
     /// and lit where they stood.
     pub(super) fn falling_tree_geometry(&self, _camera: glam::DVec3, _out: &mut Vec<Vertex>) {}
-    #[allow(dead_code)]
-    fn _unused_falling_tree_geometry(&self, camera: glam::DVec3, out: &mut Vec<Vertex>) {
-        let registry = self.pack.assets.registry;
-        let now = self.world.game_time as f64 + self.clock.fraction();
-        let parts: Vec<([i32; 3], ((), horizon_client::kinetics::KineticPart))> = Vec::new();
-        for (pos, (_, part)) in &parts {
-            if *part != horizon_client::kinetics::KineticPart::Saw {
-                continue;
-            }
-            let Some(tree) = super::spill::saved_entity(&self.world, *pos)
-                .and_then(|tag| FallingTree::read(tag.get("Felling")?, registry))
-            else {
-                continue;
-            };
-            let t = now - tree.since as f64;
-            // One kept past its fall (a world saved as it fell) is not drawn.
-            if t >= tree.fall().0 {
-                continue;
-            }
-            let turn = glam::DMat4::from_translation(-camera) * tree.turn(t);
-            for (at, state) in &tree.blocks {
-                let corner = glam::DVec3::from_array(at.map(f64::from));
-                let pose = (turn * glam::DMat4::from_translation(corner)).as_mat4();
-                let light = self.world.light(at[0], at[1], at[2]);
-                let packed = (u32::from(light >> 4) * 16) | ((u32::from(light & 15) * 16) << 8);
-                let seed = BlockPos::new(at[0], at[1], at[2]);
-                let tint = self.particle_sprite(*state, *at).map(|(_, tint)| tint);
-                let start = out.len();
-                self.block_model_vertices(
-                    *state,
-                    horizon_core::random::position_seed(seed),
-                    pose,
-                    packed,
-                    false,
-                    out,
-                );
-                if let Some(tint) = tint {
-                    let tint = horizon_client::mobs::render::abgr(tint);
-                    for vertex in &mut out[start..] {
-                        vertex.color = horizon_client::hud_layout::multiply(vertex.color, tint);
-                    }
-                }
-            }
-        }
-    }
 }

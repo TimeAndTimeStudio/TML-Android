@@ -480,12 +480,7 @@ impl Game<'_> {
             };
             // `updateForLiving`: seeded by the entity id plus the context ordinal.
             let seed = mob.id as i32 + ordinal;
-            let hand = if off_hand {
-                horizon_client::cit::Hand::Off
-            } else {
-                horizon_client::cit::Hand::Main
-            };
-            let state = self.resolve_item_in_hand(&stack, context, Some(&owner), seed, hand);
+            let state = self.resolve_item(&stack, context, Some(&owner), seed);
             if lit
                 && let Some(skinned) = skin.as_deref_mut()
                 && self.skin_item_into(&state, t, light, skinned)

@@ -9,9 +9,9 @@ static ALLOCATOR: horizon_threads::Allocator = horizon_threads::Allocator;
 static ALLOCATOR: horizon_threads::CensusAllocator = horizon_threads::CensusAllocator;
 
 /// The mod API level this game serves, kept in the program for the launcher
-/// to read without running it (`horizon_mods::api_level::MARK`). `main`
+/// to read without running it (`horizon-mod-api-level:0007;`). `main`
 /// reads it, so the linker keeps it.
-static MOD_API_LEVEL: [u8; 27] = horizon_mods::api_level::MARK;
+static MOD_API_LEVEL: [u8; 27] = *b"horizon-mod-api-level:0007;";
 
 fn main() {
     std::hint::black_box(&MOD_API_LEVEL);

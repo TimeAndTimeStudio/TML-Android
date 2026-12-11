@@ -218,26 +218,17 @@ pub fn list_textures(root: &Path) -> Vec<String> {
     out.sort();
     out
 }
-/// The file of a texture identifier. A Custom Item Textures id (`cit_assets`) names its
-/// resource path, wherever the folder: `directory` is not used for it. An id whose path would
-/// leave the root (a pack's model may write any) names a file that is never there.
+/// The file of a texture identifier. An id whose path would leave the root (a pack's model may
+/// write any) names a file that is never there.
 pub fn texture_path(root: &Path, texture: &str, directory: &str) -> PathBuf {
     // No file can have a NUL in its name, so this one is never there.
     const NOWHERE: &str = "assets/minecraft/textures/horizon/\0refused.png";
-    if texture.starts_with("horizon_cit:") {
-        return root.join(
-            crate::cit_assets::resource(texture, "png")
-                .as_deref()
-                .unwrap_or(NOWHERE),
-        );
-    }
     let (namespace, path) = texture.split_once(':').unwrap_or(("minecraft", texture));
     let rel = format!("assets/{namespace}/{directory}/{path}.png");
-    root.join(if horizon_optifine::paths::valid(&rel) {
-        &rel
-    } else {
-        NOWHERE
-    })
+    let escapes = rel
+        .split('/')
+        .any(|part| part.is_empty() || part == "." || part == ".." || part.contains('\0'));
+    root.join(if escapes { NOWHERE } else { &rel })
 }
 
 /// `SpriteSourceList.list`: every sprite id of the atlas and its origin.

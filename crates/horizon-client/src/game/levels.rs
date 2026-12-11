@@ -510,8 +510,7 @@ impl Game<'_> {
     }
 
     /// `tick_server_timed`, handing the tick's wall time, thread CPU time
-    /// and spans (milliseconds) to `record` while spans are on: a dedicated
-    /// server's performance report turns them on to record its ticks.
+    /// and spans (milliseconds) to `record` while spans are on.
     pub(super) fn tick_server_spans(
         &mut self,
         paused: bool,

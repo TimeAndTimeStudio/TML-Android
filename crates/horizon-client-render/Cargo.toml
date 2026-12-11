@@ -15,9 +15,6 @@ horizon-client-input = { path = "../horizon-client-input" }
 horizon-command = { path = "../horizon-command" }
 horizon-core = { path = "../horizon-core" }
 horizon-items = { path = "../horizon-items" }
-# The narrator option's status and whether the narrator is there (Options.narrator).
-# OptiFine-format pack files: random entity textures (hud.rs), connected textures
-# (connected.rs) and custom item texture rules (cit.rs).
 horizon-protocol = { path = "../horizon-protocol" }
 horizon-shaders = { path = "../horizon-shaders" }
 horizon-theme = { path = "../horizon-theme" }

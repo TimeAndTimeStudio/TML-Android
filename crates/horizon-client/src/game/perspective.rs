@@ -686,10 +686,6 @@ impl Game<'_> {
                 packed,
                 out,
             );
-            if horizon_cosmetics::enabled() {
-                let base = horizon_client::mobs::render::base_transform(m, alpha as f32, camera);
-                self.cosmetics_geometry(m, true, base, alpha as f32, packed, false, out);
-            }
             self.player_elytra_geometry(m, chest, camera, alpha as f32, packed, out);
             self.spin_attack_geometry(m, camera, alpha as f32, packed, out);
             self.shoulder_parrots_geometry(m, camera, alpha as f32, packed, out);
@@ -810,23 +806,20 @@ impl Game<'_> {
         } else {
             horizon_client::mobs::render::render_layers
         };
-        // A screen preview: custom entity model animations see is_in_gui = 1.
-        horizon_client::mobs::cem_anim::in_gui(|| {
-            render(
-                &m,
-                1.0,
-                camera,
-                &lookup,
-                240 | 240 << 8,
-                data,
-                &if in_world {
-                    self.player_armor_layers()
-                } else {
-                    Vec::new()
-                },
-                &mut verts,
-            );
-        });
+        render(
+            &m,
+            1.0,
+            camera,
+            &lookup,
+            240 | 240 << 8,
+            data,
+            &if in_world {
+                self.player_armor_layers()
+            } else {
+                Vec::new()
+            },
+            &mut verts,
+        );
         let chest = self.armor[1]
             .as_ref()
             .filter(|_| in_world)
@@ -842,10 +835,6 @@ impl Game<'_> {
             240 | 240 << 8,
             &mut verts,
         );
-        if horizon_cosmetics::enabled() {
-            let base = horizon_client::mobs::render::base_transform(&m, 1.0, camera);
-            self.cosmetics_geometry(&m, true, base, 1.0, 240 | 240 << 8, false, &mut verts);
-        }
         // `WingsLayer` draws through `RenderTypes.armorCutoutNoCull`: the
         // wings' faces show from both sides (the elytra texture is empty on
         // the face that looks at the body).
@@ -936,8 +925,7 @@ impl Game<'_> {
     /// asset on `base` (the wearer's model transform), `baby` for the baby
     /// elytra model. `cape` is a player's own cape texture, which has its
     /// elytra (`WingsLayer.getPlayerElytraTexture`). `stack` is the worn
-    /// stack when known: an OptiFine CIT elytra rule for it replaces the
-    /// texture, the cape's too, as OptiFine's `LayerElytra` does.
+    /// stack when known, for its own equipment asset.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn wings_geometry(
         &self,
@@ -972,8 +960,7 @@ impl Game<'_> {
             return;
         };
         let sprites = &self.gui.atlas.sprites;
-        let rule = stack.and_then(|s| self.cit_worn_rule(horizon_client::cit::Kind::Elytra, s));
-        let rect = horizon_client::cit_armor::wings(rule, cape, |s| sprites.get(s));
+        let rect = cape.and_then(|c| sprites.get(c));
         let (Some(model), Some(rect)) = (
             assets
                 .player
@@ -1003,34 +990,6 @@ impl Game<'_> {
             overlay,
             out,
         );
-        // The elytra texture's OptiFine emissive overlay (not a cape's), full bright.
-        let glow = cape
-            .and_then(|c| sprites.get(c))
-            .is_none()
-            .then(|| {
-                let emissive = self
-                    .res
-                    .mob_data()
-                    .emissive
-                    .read()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner);
-                emissive
-                    .overlay(texture)
-                    .and_then(|e| sprites.get(e))
-                    .copied()
-            })
-            .flatten();
-        if let Some(g) = glow {
-            horizon_client::mobs::render_model(
-                model,
-                base,
-                &pose,
-                [g.u0, g.v0, g.u1, g.v1],
-                horizon_client::mobs::render::FULL_BRIGHT,
-                0,
-                out,
-            );
-        }
     }
     /// `CapeLayer` for a player wearing `chest`: no cape under an elytra's
     /// wings, and moved out over a chestplate.
@@ -1588,10 +1547,6 @@ mod preview_tests {
             biome_tags: Default::default(),
             entity_tags: Default::default(),
             villager_hats: Default::default(),
-            cem: Default::default(),
-            random_textures: Default::default(),
-            emissive: Default::default(),
-            blinks: Default::default(),
             pois: Default::default(),
             species_placements: Default::default(),
             armor_atlases: Default::default(),

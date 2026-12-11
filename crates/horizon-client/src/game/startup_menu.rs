@@ -32,11 +32,6 @@ pub(super) struct StartupMenu {
     dragging: bool,
     clipboard: SystemClipboard,
     selection: AppendSelection,
-    /// The narrator's `NARRATOR_TOGGLE` toast, handed to the game with the title.
-    narrator_toast: Option<horizon_client::toasts::SystemToast>,
-    /// The screens' narration, handed to the game with the title (which
-    /// stays the screen already opened).
-    narration: horizon_client::screen_narrator::ScreenNarrator,
     /// Frames drawn, for `widgets::end_frame`.
     frames: u64,
     /// The keyboard's focus (`key_focus`: Tab, the arrows, Enter); the
@@ -54,7 +49,6 @@ pub(super) struct StartupMenu {
     key_screen: u64,
     pub pending: Option<PendingWorldEntry>,
     pub reload_packs: bool,
-    pub perf: horizon_client::telemetry::Session,
     pub(super) diagnostic_frame: Option<Instant>,
 }
 
@@ -92,9 +86,6 @@ impl StartupMenu {
             menu.options.resource_error = Some(error.to_owned());
             menu.options_open = true;
         }
-        if menu.pending.is_some() {
-            menu.perf.world_opening();
-        }
         Ok(menu)
     }
 
@@ -131,9 +122,6 @@ impl StartupMenu {
         game.physical_keys = std::mem::take(&mut self.physical_keys);
         game.clipboard = std::mem::take(&mut self.clipboard);
         game.text_selection = std::mem::take(&mut self.selection);
-        game.perf = std::mem::take(&mut self.perf);
-        game.narrator_toast = self.narrator_toast.take();
-        game.narration = std::mem::take(&mut self.narration);
         // Preserve an existing resource-error screen opened by start_game.
         if self.options_open {
             let resource_error = game.ui.options.resource_error.take();
@@ -178,8 +166,6 @@ impl StartupMenu {
                 self.key_nudge = None;
             }
         }
-        self.narration
-            .frame(gui, self.cursor, self.key_focus.map(|t| t.rect));
     }
 
     /// Which screen is open, as far as the keyboard's focus cares.
@@ -234,7 +220,6 @@ impl StartupMenu {
             _ => return,
         };
         self.pending = Some(entry);
-        self.perf.world_opening();
     }
 
     fn shortcut(&mut self, event: &KeyEvent) -> Option<clipboard::EditShortcut> {
@@ -650,7 +635,6 @@ impl Loading {
             );
         }
         horizon_client::hud::GUI_SCALE.store(self.settings.gui_scale, Ordering::Relaxed);
-        super::narrator::sync(&self.settings);
         if let Some(gui) = &mut self.gui {
             gui.atlas.font.uniform = self.settings.force_unicode;
             gui.atlas.font.japanese = self.settings.japanese_glyphs;
@@ -832,10 +816,6 @@ impl Loading {
                         self.menu.win = Some((screen, Instant::now()));
                     }
                 }
-                Event::Narrator => super::narrator::update_status(
-                    self.settings.narrator(),
-                    &mut self.menu.narrator_toast,
-                ),
                 // Mods' settings pages open only in a running game.
                 Event::NativeSettings(_)
                 | Event::NativeButton(..)
@@ -859,46 +839,6 @@ impl Loading {
                 | Event::PlayMusicTrack(..) => {}
             }
         }
-    }
-
-    /// `Game::narrator_hotkey` on the startup menu's screens.
-    fn menu_narrator_hotkey(&mut self, event: &KeyEvent) {
-        let letter = clipboard::shortcut_letter(&event.logical_key, event.physical_key);
-        if letter != Some('b') {
-            return;
-        }
-        let menu = &mut self.menu;
-        let control_with_quirk = if cfg!(target_os = "macos") {
-            menu.modifiers.super_key()
-        } else {
-            menu.modifiers.control_key()
-        };
-        let edit_box_focused = if menu.options_open {
-            menu.options.typing()
-        } else if menu.win.is_some() || menu.pending.is_some() {
-            false
-        } else {
-            menu.title
-                .as_mut()
-                .is_some_and(|t| t.has_caret_field() || t.focused_field().is_some())
-        };
-        let hotkey = super::narrator::is_hotkey(
-            event.state == ElementState::Pressed,
-            control_with_quirk,
-            letter,
-            edit_box_focused,
-            horizon_narrator::is_active(),
-            self.settings.file.bool("narratorHotkey"),
-        );
-        if !hotkey {
-            return;
-        }
-        let was_disabled = super::narrator::cycle_status(&mut self.settings);
-        super::narrator::update_status(self.settings.narrator(), &mut self.menu.narrator_toast);
-        self.save_menu_settings();
-        self.menu
-            .narration
-            .status_changed(was_disabled, horizon_narrator::screen::Trigger::Keyboard);
     }
 
     fn menu_options_click(&mut self, drag: bool, right: bool) {
@@ -1085,18 +1025,6 @@ impl Loading {
             }
             _ => {}
         }
-        if let Some(Target {
-            kind: Kind::Slider { .. },
-            ..
-        }) = self.menu.key_focus
-        {
-            use horizon_client::screen_narrator::InputType;
-            self.menu.narration.set_input(if self.menu.key_slider_edit {
-                InputType::KeyboardTab
-            } else {
-                InputType::KeyboardArrow
-            });
-        }
         true
     }
 
@@ -1166,20 +1094,10 @@ impl Loading {
                     horizon_client::input_mode::held_modifiers(&self.menu.physical_keys);
             }
         }
-        if let WindowEvent::KeyboardInput { event, .. } = &event {
-            self.menu_narrator_hotkey(event);
-        }
         // The real mouse takes the pointer back from the keyboard's focus.
         let synthetic = self.menu.key_synthetic;
         if !synthetic {
             self.menu_key_focus_mouse(&event);
-        }
-        // Fullscreen (F11) is the window's: not the screen's input; the
-        // keyboard's own clicks aren't the mouse.
-        let f11 = matches!(&event, WindowEvent::KeyboardInput { event, .. }
-            if event.physical_key == PhysicalKey::Code(KeyCode::F11));
-        if !f11 && !synthetic {
-            super::narrator::narrate_input(&mut self.menu.narration, &event, self.menu.cursor);
         }
         // Screen.keyPressed: Tab, the arrows and Enter move and press the
         // focus, unless the focused widget or the screen keeps them.
@@ -1236,7 +1154,6 @@ impl Loading {
             {
                 if event.physical_key == PhysicalKey::Code(KeyCode::Escape) {
                     self.menu.pending = None;
-                    self.menu.perf.cancel_world_opening();
                 }
             }
             _ if self.gui.is_none() || self.menu.pending.is_some() => {}
@@ -1467,9 +1384,6 @@ impl Loading {
                 self.settings.save(&Game::options_path());
             }
             let _ = title.update_toast(self.settings.notification_display_time);
-            for found in title.lan_found_narrations((batch.width, batch.height)) {
-                horizon_narrator::say_system_queued(&found.plain());
-            }
             let items = match &self.loaded {
                 Some(Ok(loaded)) => Some(&*loaded.pack.item_renderer),
                 _ => None,
@@ -1489,16 +1403,6 @@ impl Loading {
         {
             key_focus::draw_outline(&gui.atlas, batch, focus);
         }
-        // Over every screen, as the game's; no sound before the sound engine.
-        let title_toast = self.menu.title.as_ref().is_some_and(|t| t.has_toast());
-        super::narrator::draw_toast(
-            &mut self.menu.narrator_toast,
-            u32::from(title_toast),
-            f64::from(self.settings.notification_display_time),
-            &gui.atlas,
-            batch,
-            false,
-        );
     }
 
     pub(super) fn restart_menu_resources(&mut self) -> Result<()> {

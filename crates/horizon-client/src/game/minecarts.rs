@@ -2233,8 +2233,7 @@ impl Game<'_> {
         let models = models.into_iter().map(|(_, model)| model);
         self.baked_model_vertices(models, m, light, diffuse, tint, out);
     }
-    /// One baked model's faces at one light, untinted: what the Create parts' draws
-    /// (game/kinetics.rs) use.
+    /// One baked model's faces at one light, untinted: what the Create parts' draws use.
     pub(super) fn baked_model_lit(
         &self,
         model: &horizon_client::models::catalog::BakedModel,

@@ -24,13 +24,9 @@ horizon-core = { path = "../horizon-core" }
 horizon-threads = { path = "../horizon-threads" }
 horizon-world = { path = "../horizon-world" }
 horizon-protocol = { path = "../horizon-protocol" }
-# server.properties, eula.txt and the user lists, shared with horizon-server.
-# The dedicated server's chat filter: [chat_filter], the slur list, mutes (docs/chat-filter.md).
+# server.properties, eula.txt and the user lists (server/), read by `--dedicated`.
 # Shader packs: reading them and turning their GLSL into naga modules.
 horizon-shaders = { path = "../horizon-shaders" }
-# The narrator (GameNarrator): text-to-speech of chat, system messages and screens.
-# Horizon mods: sandboxed WebAssembly components, off unless installed and turned on (docs/mods.md).
-# Their runtime is the `mods` feature.
 wgpu = { version = "30.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "wgsl", "naga-ir"] }
 winit = "0.30.13"
 pollster = "0.4"
@@ -40,6 +36,7 @@ png = "0.18"
 sha2 = "0.10.9"
 # Server resource packs are checked and cached by their SHA-1, as vanilla does.
 sha1 = "0.10"
+base64 = "0.22"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1.0.151", features = ["raw_value"] }
 # hlsl-out: the gfx.rs tests translate every shader as wgpu's DirectX 12 backend does. A normal feature,
@@ -51,8 +48,6 @@ log = "0.4"
 chrono = { version = "0.4.42", default-features = false, features = ["clock", "std"] }
 flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs", "runtime_detection"] }
 horizon-theme = { path = "../horizon-theme" }
-# Opt-in data collection: the game keeps, the launcher sends (docs/telemetry.md); `live` is
-# the anonymous "I'm playing" ping the game sends itself (`heartbeat.rs`).
 # Starling's Microsoft sign-in inside the game (`accounts.rs`): a phone has no launcher.
 starling-account = { path = "../starling-account" }
 # The game files prepared on a phone (`preparer.rs`), where no computer prepares them.
@@ -133,10 +128,6 @@ name = "json_load_bench"
 path = "../horizon-client/examples/json_load_bench.rs"
 
 [[example]]
-name = "mod_port_probe"
-path = "../horizon-client/examples/mod_port_probe.rs"
-
-[[example]]
 name = "model_library_bench"
 path = "../horizon-client/examples/model_library_bench.rs"
 
@@ -175,10 +166,6 @@ path = "../horizon-client/examples/sprite_cache_parity.rs"
 [[example]]
 name = "client_probe"
 path = "../horizon-client/examples/probe/main.rs"
-
-[[test]]
-name = "custom_component_api"
-path = "../horizon-client/tests/custom_component_api.rs"
 
 [[test]]
 name = "custom_component_unregistered"

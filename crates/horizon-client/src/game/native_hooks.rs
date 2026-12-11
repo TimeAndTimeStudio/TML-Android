@@ -442,8 +442,6 @@
 //!
 //! API 146 adds entities ticking, which a mod can stop (`native_entity_tick_pre`, `native_entity_tick_post`, told while a mod sets `native_entity_tick_listened`).
 //!
-//! API 145 adds blocks and items declared in code (`native_blocks`, `native_items`).
-//!
 //! API 144 adds a player's or mob's breathing each tick (`native_living_breathe`, a free function in `horizon_client::breathing`).
 //!
 //! API 143 adds data map types a native mod registers (`native_data_map_types`), merged from the data packs' and mods' files each time the server's tables are built, read with `native_data_map` and `native_data_map_entries` (`native_data_maps.rs`).
@@ -2668,35 +2666,6 @@ impl Game<'_> {
     /// Register namespaced NBT component types before content loads.
     pub(super) fn native_component_types(types: &mut Vec<String>) {
         mod_api::dispatch_component_types(mod_api::mods(), types);
-    }
-    /// Blocks this mod adds, declared in code rather than one file each
-    /// (NeoForge's `DeferredRegister.Blocks` drained by `RegisterEvent`):
-    /// push a `horizon_mods::content::Block` per block, the same declaration
-    /// a content mod's `data/<id>/horizon/block/<path>.json` holds (a
-    /// vanilla `template`, `properties`, `state_properties`, `shapes`...),
-    /// with its id in your mod's namespace. `item: true` gives it a block
-    /// item, as a file does unless told not to (`..Default::default()`
-    /// leaves it false). They join the content mods' blocks: the one whose
-    /// id is that namespace when it is on (your models, textures, loot and
-    /// recipes are its files), else one of their own, with the template's
-    /// look. Ids, saves and the check that a joining client has the same
-    /// blocks are the files' (docs/mods.md). Asked once at start, on every
-    /// side, before any resource loads: push the same ones every time, from
-    /// nothing but your code. Declarations that don't pass the files' checks
-    /// are logged and that namespace's are left out. API
-    /// 145.
-    pub(super) fn native_blocks(blocks: &mut Vec<horizon_mods::content::Block>) {
-        mod_api::dispatch_blocks(mod_api::mods(), blocks);
-    }
-    /// Items this mod adds, declared in code (NeoForge's
-    /// `DeferredRegister.Items`), as `native_blocks` declares blocks: a
-    /// `horizon_mods::content::Item` per item, a content mod's
-    /// `data/<id>/horizon/item/<path>.json` (a vanilla `template`,
-    /// `max_stack_size`, `rarity`, `components`, `crafting_remainder`). A
-    /// block's item comes with its block (`item: true`), not from here.
-    /// Asked once at start, on every side. API 145.
-    pub(super) fn native_items(items: &mut Vec<horizon_mods::content::Item>) {
-        mod_api::dispatch_items(mod_api::mods(), items);
     }
     /// Models no blockstate names that this client bakes beside the block
     /// models (NeoForge's `ModelEvent.RegisterStandalone`): push their ids
@@ -9634,109 +9603,6 @@ mod tests {
             super::observed_overlay_id(&[(true, "sign"), (true, "book")]),
             Some("sign")
         );
-    }
-
-    /// Exercise the gameplay constructor, where name-based entities compete
-    /// with a mod block's sign template.
-    #[test]
-    #[ignore = "needs prepared resources in HORIZON_TEST_RESOURCES"]
-    fn mod_sign_constructor_prioritizes_templates_over_suffixes() {
-        use super::super::{Audio, Game, Options, Progress, Settings, load_resources};
-        use horizon_client::mod_content::{ContentMod, build};
-        use horizon_mods::content::{Block, Content};
-
-        let base = std::path::PathBuf::from(
-            std::env::var_os("HORIZON_TEST_RESOURCES")
-                .expect("set HORIZON_TEST_RESOURCES to prepared resources"),
-        );
-        let root = std::env::temp_dir().join(format!(
-            "horizon-sign-constructor-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
-        let cases = [
-            ("ruby:notice_banner", "minecraft:oak_sign", false),
-            ("ruby:board_shelf", "minecraft:oak_wall_sign", false),
-            ("ruby:lantern_head", "minecraft:oak_hanging_sign", true),
-            (
-                "ruby:bracket_skull",
-                "minecraft:oak_wall_hanging_sign",
-                true,
-            ),
-        ];
-        let mut content = Content::declared("ruby");
-        let blocks: Vec<_> = cases
-            .iter()
-            .map(|&(id, template, _)| (id, template))
-            .chain([("ruby:road_sign", "minecraft:stone")])
-            .map(|(id, template)| Block {
-                id: id.into(),
-                template: template.into(),
-                item: false,
-                ..Default::default()
-            })
-            .collect();
-        content.declare(&blocks, &[]).unwrap();
-        build(
-            &base,
-            &[ContentMod {
-                id: "ruby".into(),
-                content,
-            }],
-            &root,
-        )
-        .unwrap();
-        let settings = Settings::default();
-        let loaded = load_resources(
-            root.clone(),
-            None,
-            &root,
-            &settings,
-            std::time::Instant::now(),
-            false,
-            true,
-            &Progress::new(),
-            &mut |_, _| unreachable!("no menu handoff"),
-        )
-        .unwrap();
-        let mut options = Options::parse(std::iter::empty()).unwrap().unwrap();
-        options.resources = root.clone();
-        options.execution_role = super::ExecutionRole::IntegratedServer;
-        let mut game = Game::new(
-            &loaded.resources,
-            loaded.pack,
-            loaded.gui.unwrap(),
-            options,
-            settings,
-            Audio::silent(&root),
-            None,
-        )
-        .unwrap();
-
-        for (name, hanging) in cases
-            .map(|(name, _, hanging)| (name, hanging))
-            .into_iter()
-            .chain([
-                ("minecraft:oak_sign", false),
-                ("minecraft:oak_hanging_sign", true),
-            ])
-        {
-            match game.new_block_entity(name) {
-                Some(super::BlockEntity::Sign(sign)) => {
-                    assert_eq!(sign.hanging, hanging, "{name}")
-                }
-                entity => panic!("{name}: expected a sign, got {entity:?}"),
-            }
-        }
-        assert!(game.new_block_entity("ruby:road_sign").is_none());
-        assert!(matches!(
-            game.new_block_entity("minecraft:white_banner"),
-            Some(super::BlockEntity::Banner(_))
-        ));
-        let _ = std::fs::remove_dir_all(&root);
     }
 
     /// A mod's own screen opens only over the world, never over another

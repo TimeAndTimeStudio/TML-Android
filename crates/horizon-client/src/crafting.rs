@@ -1429,7 +1429,7 @@ impl Recipes {
         for file in &crate::json_folder::read(&root.join("data/minecraft/recipe"))?.files {
             sources.push((file.name.clone(), file.bytes()?.to_vec()));
         }
-        for namespace in crate::mod_content::namespaces(root) {
+        for namespace in horizon_items::content_namespaces::namespaces(root) {
             let dir = root.join(format!("data/{namespace}/recipe"));
             if dir.is_dir() {
                 for file in &crate::json_folder::read(&dir)?.files {

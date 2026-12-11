@@ -253,7 +253,14 @@ pub fn last_labelled() -> Vec<Widget> {
 // frame is done. Nothing is recorded (nor built: the record calls take
 // closures) unless the narrator asked for it with `set_narrating`.
 
-pub use horizon_narrator::screen::ElementType;
+/// What a screen element is narrated as.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ElementType {
+    /// A screen's title.
+    Title,
+    /// How a screen is used.
+    Usage,
+}
 
 /// The screen a frame drew, as `Screen` narrates it.
 #[derive(Clone, Debug, PartialEq)]

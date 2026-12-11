@@ -301,7 +301,6 @@ impl Game<'_> {
             gui,
             pack,
             textures,
-            cem,
             block_entity_shapes,
             sounds,
             ui_metadata,
@@ -387,38 +386,9 @@ impl Game<'_> {
             .villager_hats
             .write()
             .unwrap_or_else(std::sync::PoisonError::into_inner) = villager_hats;
-        *self
-            .res
-            .mob_data()
-            .cem
-            .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = cem;
         self.res
             .block_entity_render()
             .set_shapes(block_entity_shapes);
-        // The random entity textures and emissive overlays the new atlas packs. A new scan is
-        // a new generation:
-        // every mob (every splitscreen player's too) chooses again on its next tick.
-        *self
-            .res
-            .mob_data()
-            .random_textures
-            .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) =
-            std::mem::take(&mut self.gui.atlas.random_textures);
-        *self
-            .res
-            .mob_data()
-            .emissive
-            .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) = self.gui.atlas.emissive.clone();
-        *self
-            .res
-            .mob_data()
-            .blinks
-            .write()
-            .unwrap_or_else(std::sync::PoisonError::into_inner) =
-            std::mem::take(&mut self.gui.atlas.blinks);
         horizon_client::ui::set_metadata(ui_metadata);
         // Read with the language in use when the reload started: one picked since then wins.
         let code = lang::code();
@@ -523,10 +493,6 @@ pub(super) fn stage_pack(
         context.light.clone(),
     )?;
     let textures = prepare_renderer_textures(&pack);
-    let cem = Arc::new(horizon_client::mobs::cem::CemModels::load(
-        &root,
-        res.mob_types(),
-    ));
     let block_entity_shapes = res.block_entity_render().shapes_for(&root);
     let armor = super::armor_stands::ArmorStandAssets::load(&root, None);
     let villager_hats = horizon_client::mobs::villager_hats::VillagerHats::load(&root);
@@ -537,7 +503,6 @@ pub(super) fn stage_pack(
         gui,
         pack,
         textures,
-        cem,
         block_entity_shapes,
         sounds,
         ui_metadata,
@@ -555,8 +520,6 @@ pub(super) struct StagedPack {
     pub gui: UiResources,
     pub pack: PackResources,
     pub textures: PreparedTextures,
-    /// The packs' custom entity models (OptiFine CEM).
-    pub cem: Arc<horizon_client::mobs::cem::CemModels>,
     /// The block entities' models, the packs' custom entity models over vanilla's.
     pub block_entity_shapes: Arc<horizon_client::block_entity_render::BlockEntityShapes>,
     /// The root's sound events, GUI sprite metadata and current language.

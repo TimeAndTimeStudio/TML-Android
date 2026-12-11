@@ -19,7 +19,6 @@ pub fn start(mods: crate::mod_api::Mods, after_log: impl FnOnce()) {
         log::warn!("Trait mods already installed; ignoring the second list");
     }
     horizon_threads::configure_allocator();
-    horizon_client::telemetry::mark_start();
     horizon_client::spans::startup::init(std::time::Instant::now());
     #[cfg(not(target_os = "android"))]
     let args: Vec<String> = std::env::args().skip(1).collect();

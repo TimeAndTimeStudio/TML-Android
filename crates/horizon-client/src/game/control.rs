@@ -57,7 +57,6 @@ const HELP: &[&str] = &[
     "chat-log [N]                   the newest N chat messages (default 10)",
     "options [PAGE]                 open the options (video sound controls keybinds mouse chat accessibility language font packs mods graphics graphics-advanced graphics-hdr)",
     "stats [reset] [raw]            frame-time summary since the last reset (raw: every frame time too)",
-    "narration                      the narrator's status and the last messages it was asked to say",
     "bench SECONDS                  reset stats, wait, then reply with the summary",
     "fly X1 Y1 Z1 X2 Y2 Z2 SECONDS [PITCH [raw]]  fly the camera along a line at constant speed, then reply with the frame summary (raw: every frame time too)",
     "open WORLD [SEED] [creative]   open or create a world from the title screen",
@@ -513,8 +512,6 @@ impl Game<'_> {
                     return ok();
                 }
                 self.require_world()?;
-                // KeyboardHandler.keyPress: the open screen's narration hears it.
-                super::narrator::narrate_key(&mut self.narration, key, arg(2)? != "up");
                 // The sign editor takes raw presses (Enter, arrows, Backspace, Escape).
                 if self.sign_edit.is_some() {
                     if arg(2)? != "up" {
@@ -890,8 +887,6 @@ impl Game<'_> {
                     return ok();
                 }
                 self.require_world()?;
-                // Typed keys: the open screen's narration hears them.
-                self.narration.keyboard_action();
                 // ScreenEvent.CharacterTyped.Pre: the open screen hears of
                 // each character before a text box takes it, as the window's
                 // key event fires it. A cancelled character is dropped, so
@@ -948,15 +943,6 @@ impl Game<'_> {
                     .remote_chat(n)
                     .unwrap_or_else(|| self.ui.chat.recent_lines(n));
                 Ok(Some(json!({ "chat": lines })))
-            }
-            "narration" => {
-                // NarratorStatus's options.txt names: off, all, chat, system.
-                let status = horizon_narrator::status().key().rsplit('.').next();
-                Ok(Some(json!({
-                    "status": status,
-                    "active": horizon_narrator::is_active(),
-                    "recent": horizon_narrator::recent(),
-                })))
             }
             "stats" => {
                 let mut summary = self.summary_with_passes();
@@ -1363,7 +1349,7 @@ impl Game<'_> {
             "streaming": self.streaming.stages().into_iter().map(|(k, v)| (k.to_string(), v.into())).collect::<serde_json::Map<_, _>>(),
             "dirty_light": self.world.dirty_light.len(),
             "renderer": renderer,
-            "display": self.window.as_deref().and_then(horizon_client::telemetry::monitor).map(|m| json!({
+            "display": self.window.as_deref().and_then(|w| w.current_monitor()).map(|m| json!({
                 "width": m.size().width,
                 "height": m.size().height,
                 "scale": m.scale_factor(),

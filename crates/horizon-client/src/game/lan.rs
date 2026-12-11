@@ -1304,7 +1304,6 @@ impl Game<'_> {
                 .clone(),
         );
         // Content mods' machines: their block entities go to the players too.
-        encoder.mark_machines(self.res.kinetics().entity_states().map(|s| s.0));
         encoder.mod_update_tag = Some(|pos, entity| {
             let mut tag = None;
             Game::native_block_entity_update_tag(pos, entity, &mut tag);
@@ -1794,14 +1793,6 @@ impl Game<'_> {
                 event @ (HostEvent::Chat { .. } | HostEvent::Warn(_) | HostEvent::Error(_)) => {
                     self.lan_log_event(event);
                 }
-                HostEvent::ChatFiltered {
-                    sender,
-                    name,
-                    place,
-                    text,
-                    count,
-                    action,
-                } => self.chat_filtered(&mut host, sender, &name, place, &text, count, action),
                 HostEvent::PlayerChat { sender, text } => {
                     if let Some(g) = host.hub.guests.iter().find(|g| g.uuid == sender) {
                         if self.options.dedicated.is_some() {
