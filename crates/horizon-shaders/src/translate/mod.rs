@@ -78,6 +78,11 @@ pub struct Interface {
     pub buffers: Vec<u32>,
     /// Where the vertex stage writes `hz_prepass_uv`, when `GbuffersInputs::prepass_uv` asked.
     pub prepass_uv: Option<u32>,
+    /// The fragment stage writes `gl_FragDepth`: a pack that recomputes its own depth (a
+    /// deferred or ray-traced terrain, Photon and Bliss), so the game cannot draw a depth
+    /// prepass of the geometry first without the program's own draw failing the test and
+    /// dropping its terrain (`pack_post`'s terrain depth pass).
+    pub writes_depth: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -326,6 +331,11 @@ fn translate(
     } else {
         GBUFFERS_MATRICES.to_owned()
     };
+    // The pack's own depth, before our `main` is appended (the one `far_depth` may set): a pack
+    // that writes `gl_FragDepth` cannot be followed by the game's depth prepass (`writes_depth`).
+    // `gl_FragDepthEXT` (the `GL_EXT_frag_depth` spelling) is a distinct identifier to the scan.
+    let writes_depth = uses_name(&fragment.code, "gl_FragDepth")
+        || uses_name(&fragment.code, "gl_FragDepthEXT");
     let (vertex_flat, fragment_flat) = (
         reachability::prepare(vertex),
         reachability::prepare(fragment),
@@ -806,6 +816,7 @@ fn translate(
             images,
             buffers: v.buffers.union(&f.buffers).copied().collect(),
             prepass_uv,
+            writes_depth,
         },
         vertex,
         fragment,
@@ -1052,6 +1063,7 @@ pub fn translate_compute(compute: &Preprocessed) -> Result<ComputeProgram, Vec<E
         images,
         buffers: c.buffers.iter().copied().collect(),
         prepass_uv: None,
+        writes_depth: false,
     };
     mark_atomic(&module, &mut interface.images);
     Ok(ComputeProgram {
@@ -1868,6 +1880,33 @@ mod tests {
                 .iter()
                 .any(|u| u.name == "textureMatrix" && u.ty == "mat4")
         );
+    }
+
+    #[test]
+    fn a_program_that_writes_frag_depth_is_flagged_for_the_prepass() {
+        let vertex =
+            "#version 330 compatibility\nvoid main() { gl_Position = ftransform(); }\n";
+        let written = "#version 330 compatibility\nout vec4 color;\n\
+                       void main() { gl_FragDepth = 0.5; color = vec4(1.0); }";
+        let plain = "#version 330 compatibility\nout vec4 color;\n\
+                     void main() { color = vec4(1.0); }";
+        let program = |fragment: &str, tag: &str| {
+            let files = [
+                ("shaders/gbuffers_terrain.vsh", vertex),
+                ("shaders/gbuffers_terrain.fsh", fragment),
+            ];
+            let pack = Pack::from_zip_bytes(&format!("{tag}.zip"), zip(&files)).unwrap();
+            let macros = Macros::standard();
+            translate_gbuffers(
+                &preprocess(&pack, "gbuffers_terrain.vsh", &macros),
+                &preprocess(&pack, "gbuffers_terrain.fsh", &macros),
+                Target::Buffers,
+                &GbuffersInputs::default(),
+            )
+            .unwrap()
+        };
+        assert!(program(written, "depth").interface.writes_depth);
+        assert!(!program(plain, "plain").interface.writes_depth);
     }
 
     #[test]
