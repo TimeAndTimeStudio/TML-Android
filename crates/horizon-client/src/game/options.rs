@@ -84,15 +84,8 @@ impl Game<'_> {
                     .map(str::trim)
                     .filter(|v| !v.is_empty())
                     .ok_or("options-set KEY VALUE: missing the value")?;
-                let narrator = self.settings.narrator();
                 self.settings = self.settings.with_option(key, value)?;
-                // As the options screen applies a change (OptionInstance.set
-                // runs the narrator's onValueUpdate for a new value only).
-                let mut events = vec![Event::Changed];
-                if self.settings.narrator() != narrator {
-                    events.push(Event::Narrator);
-                }
-                self.handle_option_events(events)?;
+                self.handle_option_events(vec![Event::Changed])?;
                 match *key {
                     "lang" => self.load_language(&self.settings.language.clone()),
                     "resourcePacks" | "incompatibleResourcePacks" => self.reload_packs(),
@@ -494,16 +487,7 @@ impl Game<'_> {
                     self.save_custom_buttons();
                 }
                 Event::ImportButtonImage(id) => self.pick_button_image(id),
-                Event::NativeButton(i, b) => {
-                    // Android: the Native mods row's button opens its card (native_builds.rs).
-                    #[cfg(target_os = "android")]
-                    let card = self.native_builds_button(i);
-                    #[cfg(not(target_os = "android"))]
-                    let card = false;
-                    if !card {
-                        self.native_settings_event(i, b);
-                    }
-                }
+                Event::NativeButton(i, b) => self.native_settings_event(i, b),
                 Event::NativeSettings(i) => self.native_settings_refresh(i),
                 Event::Credits => self.open_win_screen(false, super::win::Finish::Options),
                 Event::SetShaderPack(pack) => self.apply_shader_pack(pack),
@@ -512,7 +496,6 @@ impl Game<'_> {
                         r.realtime_shadows = on;
                     }
                 }
-                Event::Narrator => self.narrator_status_changed(),
             }
         }
         for action in self.ui.options.take_skin_actions() {
@@ -620,7 +603,6 @@ impl Game<'_> {
         if !self.options.split_guest {
             horizon_client::settings::set_source_volumes(volumes);
         }
-        super::narrator::sync(s);
         let chat = s.chat_options();
         let rescale = {
             let o = &self.ui.chat.options;

@@ -72,7 +72,6 @@ const MODEL_PART_KEYS: [&str; 7] = [
 /// The Accessibility Settings page:
 /// `AccessibilityOptionsScreen.options`, with the Controls link inserted separately.
 pub(crate) const ACCESSIBILITY_OPTIONS: &[Opt] = &[
-    Opt::Narrator,
     Opt::ShowSubtitles,
     Opt::HighContrast,
     Opt::MenuBlur,
@@ -93,7 +92,6 @@ pub(crate) const ACCESSIBILITY_OPTIONS: &[Opt] = &[
     Opt::MonochromeLogo,
     Opt::PanoramaSpeed,
     Opt::HideSplashTexts,
-    Opt::NarratorHotkey,
     Opt::RotateWithMinecarts,
     Opt::HighContrastBlockOutlines,
 ];
@@ -157,7 +155,6 @@ impl Opt {
     }
     fn file_key(self) -> Option<&'static str> {
         Some(match self {
-            Opt::Narrator => "narrator",
             Opt::TextBackground => "backgroundForChatOnly",
             Opt::ChatDelay => "chatDelay",
             Opt::HideMatchedNames => "hideMatchedNames",
@@ -173,7 +170,6 @@ impl Opt {
             Opt::MonochromeLogo => "darkMojangStudiosBackground",
             Opt::PanoramaSpeed => "panoramaScrollSpeed",
             Opt::HideSplashTexts => "hideSplashTexts",
-            Opt::NarratorHotkey => "narratorHotkey",
             Opt::RotateWithMinecarts => "rotateWithMinecart",
             Opt::HighContrastBlockOutlines => "highContrastBlockOutline",
             Opt::MusicFrequency => "musicFrequency",
@@ -297,7 +293,6 @@ impl Opt {
             Opt::ShowSubtitles => "options.showSubtitles",
             Opt::MusicFrequency => "options.music_frequency",
             Opt::NotificationDisplayTime => "options.notifications.display_time",
-            Opt::Narrator => "options.narrator",
             Opt::TextBackground => "options.accessibility.text_background",
             Opt::ChatDelay => "horizon.options.chat_delay",
             Opt::DistortionEffects => "options.screenEffectScale",
@@ -310,7 +305,6 @@ impl Opt {
             Opt::MonochromeLogo => "options.darkMojangStudiosBackgroundColor",
             Opt::PanoramaSpeed => "options.accessibility.panorama_speed",
             Opt::HideSplashTexts => "options.hideSplashTexts",
-            Opt::NarratorHotkey => "options.accessibility.narrator_hotkey",
             Opt::RotateWithMinecarts => "options.rotateWithMinecart",
             Opt::HighContrastBlockOutlines => "options.accessibility.high_contrast_block_outline",
             Opt::ForceUnicode => "options.forceUnicodeFont",
@@ -442,10 +436,6 @@ impl Opt {
                 "options.textureFiltering.rgss",
                 "options.textureFiltering.anisotropic",
             ][s.file.int("textureFiltering").clamp(0, 2) as usize],
-            // InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY: Cmd+B on macOS.
-            Opt::NarratorHotkey if cfg!(target_os = "macos") => {
-                "options.accessibility.narrator_hotkey.mac"
-            }
             _ => self.caption(),
         };
         format!("{key}.tooltip")
@@ -827,13 +817,6 @@ impl Opt {
             } else {
                 "options.accessibility.text_background.everywhere"
             }),
-            // Options.narrator's caption: the status while the narrator is
-            // there, "Not Available" otherwise.
-            Opt::Narrator => tr(if horizon_narrator::is_active() {
-                s.narrator().key()
-            } else {
-                "options.narrator.notavailable"
-            }),
             Opt::ChatDelay => tr("options.chat.delay_none"),
             Opt::HideLightningFlashes => on_off(s.file.bool("hideLightningFlashes")),
             Opt::MonochromeLogo => on_off(s.file.bool("darkMojangStudiosBackground")),
@@ -861,7 +844,6 @@ impl Opt {
                 "options.musicToast.pauseMenu",
                 "options.musicToast.pauseMenuAndToast",
             ][s.file.int("musicToast").clamp(0, 2) as usize]),
-            Opt::NarratorHotkey => on_off(s.file.bool("narratorHotkey")),
             Opt::RotateWithMinecarts => on_off(s.file.bool("rotateWithMinecart")),
             Opt::HighContrastBlockOutlines => on_off(s.file.bool("highContrastBlockOutline")),
             Opt::InvertX => on_off(s.invert_x),
@@ -1177,16 +1159,10 @@ impl Opt {
             | Opt::RealmsNotifications
             | Opt::InGameNotification
             | Opt::DirectionalAudio
-            | Opt::RotateWithMinecarts
-            | Opt::NarratorHotkey => {
+            | Opt::RotateWithMinecarts => {
                 let key = self.file_key().unwrap();
                 s.file
                     .set(key, crate::options_file::V::Bool(!s.file.bool(key)));
-            }
-            // OptionInstance.Enum over NarratorStatus.values().
-            Opt::Narrator => {
-                let n = next(s.narrator().id() as u8, 4);
-                s.set_narrator(horizon_narrator::Status::by_id(i32::from(n)));
             }
             Opt::InvertX => s.invert_x = !s.invert_x,
             Opt::InvertY => s.invert_y = !s.invert_y,
@@ -1901,8 +1877,8 @@ fn matches_focus(id: &FocusId, i: usize, wd: &Widget) -> bool {
         _ => false,
     }
 }
-/// The catalog's shelf a page's Catalog button opens. This crate can't depend on
-/// `starling-catalog`, so the game maps it to the catalog's own (game/options.rs).
+/// The catalog's shelf a page's Catalog button opens. This crate has no catalog
+/// dependency, so the game maps it to the catalog's own (game/options.rs).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CatalogShelf {
     Mods,
@@ -1973,9 +1949,6 @@ pub enum Event {
     ToggleRecording,
     /// The AI Agent page's export button.
     ExportRepro,
-    /// The narrator option changed (after its `Changed`): the option's
-    /// `onValueUpdate`, `GameNarrator.updateNarratorStatus`.
-    Narrator,
     /// The Music page opened: fill `music_groups` from the sound registry
     /// (the game owns it).
     ListMusicTracks,
@@ -2493,9 +2466,7 @@ fn inactive(mut w: Widget) -> Widget {
     w
 }
 fn option_widget(s: &Settings, opt: Opt, x: f32, y: f32, w: f32) -> Widget {
-    // OptionsSubScreen.addContents: the narrator button is active only while
-    // the narrator is (`narratorButton.active = narrator.isActive()`).
-    if !opt.available() || opt == Opt::Narrator && !horizon_narrator::is_active() {
+    if !opt.available() {
         return inactive(button(x, y, w, opt.label(s), Act::Cycle(opt)));
     }
     // VideoSettingsScreen.tick: Max Anisotropy only works with Anisotropic filtering.
@@ -4143,7 +4114,6 @@ impl OptionsUi {
                 Opt::ChatWidth,
                 Opt::ChatHeightFocused,
                 Opt::ChatHeightUnfocused,
-                Opt::Narrator,
                 Opt::AutoSuggestions,
                 Opt::HideMatchedNames,
                 Opt::ReducedDebugInfo,
@@ -4152,16 +4122,16 @@ impl OptionsUi {
             ]),
             Page::Accessibility => {
                 let mut rows = vec![Row::Buttons(
-                    option_widget(s, Opt::Narrator, 0.0, 0.0, 150.0),
-                    Some(button(
+                    button(
                         0.0,
                         0.0,
-                        150.0,
+                        310.0,
                         tr("options.controls"),
                         Act::Push(Page::Controls),
-                    )),
+                    ),
+                    None,
                 )];
-                rows.extend(pairs(&ACCESSIBILITY_OPTIONS[1..]));
+                rows.extend(pairs(ACCESSIBILITY_OPTIONS));
                 rows
             }
             Page::Font => pairs(&[Opt::ForceUnicode, Opt::JapaneseGlyphs]),
@@ -6311,9 +6281,6 @@ impl OptionsUi {
             }
         }
         events.push(Event::Changed);
-        if opt == Opt::Narrator {
-            events.push(Event::Narrator);
-        }
         events
     }
     /// The mouse wheel at the cursor. Vanilla scrolls the list
@@ -7526,60 +7493,6 @@ mod tests {
                 ..
             }
         )));
-    }
-
-    #[test]
-    fn the_narrator_option_cycles_its_four_statuses_and_announces_them() {
-        use horizon_narrator::Status;
-        let mut s = Settings::default();
-        for want in [Status::All, Status::Chat, Status::System, Status::Off] {
-            Opt::Narrator.cycle(&mut s, false, [854, 480]);
-            assert_eq!(s.narrator(), want);
-        }
-        Opt::Narrator.cycle(&mut s, true, [854, 480]);
-        assert_eq!(s.narrator(), Status::System);
-        let mut ui = OptionsUi::default();
-        assert_eq!(
-            ui.cycle_option(&mut s, Opt::Narrator, false, [854, 480]),
-            [Event::Changed, Event::Narrator]
-        );
-        assert_eq!(
-            ui.cycle_option(&mut s, Opt::NarratorHotkey, false, [854, 480]),
-            [Event::Changed]
-        );
-        assert!(!s.file.bool("narratorHotkey"));
-    }
-
-    #[test]
-    fn without_speech_the_narrator_button_is_inactive_and_not_available() {
-        // Tests never open the narrator: text2speech's Narrator.EMPTY.
-        let s = Settings::default();
-        let widget = option_widget(&s, Opt::Narrator, 0.0, 0.0, 150.0);
-        assert!(matches!(widget.kind, WKind::Button { active: false, .. }));
-        assert_eq!(
-            Opt::Narrator.value_text(&s).plain(),
-            tr("options.narrator.notavailable").plain()
-        );
-        let hotkey = option_widget(&s, Opt::NarratorHotkey, 0.0, 0.0, 150.0);
-        assert!(matches!(hotkey.kind, WKind::Button { active: true, .. }));
-    }
-
-    #[test]
-    fn chat_settings_show_the_narrator_where_vanilla_does() {
-        let mut ui = OptionsUi::default();
-        ui.show(Page::Chat);
-        let options: Vec<Opt> = ui
-            .list_rows(&Settings::default())
-            .into_iter()
-            .flat_map(|row| match row {
-                Row::Big(opt) => vec![opt],
-                Row::Pair(a, b) => std::iter::once(a).chain(b).collect(),
-                _ => Vec::new(),
-            })
-            .collect();
-        let at = options.iter().position(|o| *o == Opt::Narrator).unwrap();
-        assert_eq!(options[at - 1], Opt::ChatHeightUnfocused);
-        assert_eq!(options[at + 1], Opt::AutoSuggestions);
     }
 
     #[test]

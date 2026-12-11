@@ -799,8 +799,6 @@ pub struct Scene<'a> {
     pub max_y: i32,
     pub world: &'a World,
     pub sprites: &'a HashMap<String, Rect>,
-    /// The packs' OptiFine emissive overlays of the sprites.
-    pub emissive: &'a horizon_optifine::emissive::Emissive,
     /// Atlas sprites that contain a texel with fractional alpha. Static
     /// geometry stays on the cutout pipeline; these models keep the blended
     /// entity path so resource packs retain their alpha behavior.
@@ -873,8 +871,7 @@ impl CacheOptions {
             || self.copper_golem_statues
     }
 }
-/// The block-entity models and what is baked from them: vanilla's, or the packs' custom entity
-/// models over them ([`crate::block_entity_cem`]).
+/// The block-entity models and what is baked from them: vanilla's.
 #[derive(Default)]
 pub struct BlockEntityShapes {
     models: HashMap<&'static str, ModelPart>,
@@ -1300,7 +1297,8 @@ impl BlockEntityRenderer {
             .collect();
         let mut renderer = Self::new(models, registry);
         renderer.visibility = Some(Mutex::new(visibility));
-        // The packs' custom entity models (`.jem` files), before anything draws.
+        // The custom entity models the packs carry are the game's (`mobs::cem`);
+        // the shapes here are vanilla's.
         renderer.set_shapes(renderer.shapes_for(root));
         // Sherd items: provides_pottery_pattern -> decorated_pot_pattern asset id.
         let items = match horizon_world::item_defaults::read(root) {
@@ -1351,13 +1349,9 @@ impl BlockEntityRenderer {
             sign_cache_enabled: AtomicBool::new(false),
         }
     }
-    /// The models the packs under `root` give, their `.jem` files over vanilla's, for
-    /// [`Self::set_shapes`] (a pack reload): vanilla's own, shared, without any.
-    pub fn shapes_for(&self, root: &Path) -> Arc<BlockEntityShapes> {
-        match crate::block_entity_cem::reshape(root, &self.vanilla.models) {
-            Some((models, textures)) => Arc::new(BlockEntityShapes::new(models, textures)),
-            None => self.vanilla.clone(),
-        }
+    /// The block-entity models for [`Self::set_shapes`] (a pack reload): vanilla's own, shared.
+    pub fn shapes_for(&self, _root: &Path) -> Arc<BlockEntityShapes> {
+        self.vanilla.clone()
     }
     pub fn set_shapes(&self, shapes: Arc<BlockEntityShapes>) {
         let changed = {
@@ -2330,9 +2324,7 @@ impl BlockEntityRenderer {
                 tint,
                 light: vertex_light(packed),
                 lights,
-                glow: (!crumbling)
-                    .then(|| scene.emissive.overlay(name).and_then(sprite))
-                    .flatten(),
+                glow: None,
             })
         };
         let none = |_: &str, _: &mut [f32; 9]| {};
@@ -2931,10 +2923,7 @@ impl BlockEntityRenderer {
             tint: 0xFFFFFF,
             light: vertex_light(packed),
             lights,
-            glow: scene
-                .emissive
-                .overlay(texture)
-                .and_then(|name| scene.sprites.get(name).copied()),
+            glow: None,
         };
         let none = |_: &str, _: &mut [f32; 9]| {};
         draw_part(main, "root", transform, &none, paint, out);
@@ -2990,14 +2979,7 @@ impl BlockEntityRenderer {
                 tint,
                 light: vertex_light(packed),
                 lights,
-                glow: (!crumbling)
-                    .then(|| {
-                        scene
-                            .emissive
-                            .overlay(texture)
-                            .and_then(|name| scene.sprites.get(name).copied())
-                    })
-                    .flatten(),
+                glow: None,
             })
         };
         let banner_base = "entity/banner/banner_base";
@@ -3334,7 +3316,6 @@ mod tests {
             max_y: 320,
             world: &world,
             sprites: &base_sprites,
-            emissive: &Default::default(),
             translucent_sprites: &HashSet::new(),
             atlas_revision: 1,
             nether: false,
@@ -3622,7 +3603,6 @@ mod tests {
             max_y: 320,
             world: &world,
             sprites: &sprites,
-            emissive: &Default::default(),
             translucent_sprites: &HashSet::new(),
             atlas_revision: 1,
             nether: false,
@@ -3731,7 +3711,6 @@ mod tests {
             max_y: 320,
             world: &world,
             sprites: &sprites,
-            emissive: &Default::default(),
             translucent_sprites: &HashSet::new(),
             atlas_revision: 1,
             nether: false,
@@ -3871,7 +3850,6 @@ mod tests {
             max_y: 320,
             world: &world,
             sprites: &sprites,
-            emissive: &Default::default(),
             translucent_sprites: &HashSet::new(),
             atlas_revision: 1,
             nether: false,
@@ -3896,138 +3874,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn a_chest_jem_reshapes_the_closed_chest_and_paints_its_texture() {
-        use crate::block_entity_cem::tests::{BOX, chest, pack};
-        let vanilla = Arc::new(BlockEntityShapes::new(
-            HashMap::from([("chest", chest())]),
-            HashMap::new(),
-        ));
-        let renderer = BlockEntityRenderer {
-            shapes: RwLock::new(vanilla.clone()),
-            vanilla,
-            kinds: Vec::new(),
-            pot_patterns: HashMap::new(),
-            visibility: None,
-            sign_texts: Mutex::default(),
-            static_geometry: Mutex::default(),
-            sign_cache_enabled: AtomicBool::new(false),
-        };
-        // No block entity's `.jem` (a mob's only): vanilla's shapes, not a copy.
-        let empty = pack("render-none", &[("optifine/cem/zombie.jem", "{}".into())]);
-        assert!(Arc::ptr_eq(&renderer.shapes_for(&empty), &renderer.vanilla));
-        let root = pack(
-            "render-chest",
-            &[(
-                "optifine/cem/chest.jem",
-                format!(
-                    r#"{{"texture": "textures/entity/chest/fancy.png",
-                        "models": [{{"part": "lid", {BOX}}}]}}"#
-                ),
-            )],
-        );
-        renderer.set_shapes(renderer.shapes_for(&root));
-        let _ = std::fs::remove_dir_all(&root);
-        let _ = std::fs::remove_dir_all(&empty);
-        let rect = |u0: f32| Rect {
-            u0,
-            v0: 0.0,
-            u1: u0 + 0.2,
-            v1: 0.2,
-            w: 16,
-            h: 16,
-        };
-        let sprites: HashMap<String, Rect> = [
-            ("entity/chest/normal", rect(0.0)),
-            ("entity/chest/ender", rect(0.2)),
-            ("entity/chest/fancy", rect(0.4)),
-            ("entity/chest/copper", rect(0.6)),
-        ]
-        .map(|(name, r)| (name.to_owned(), r))
-        .into();
-        let world = World::new(BlockStateId(0), 1);
-        let scene = Scene {
-            camera: DVec3::ZERO,
-            orientation: Quat::IDENTITY,
-            anim: &|_| BlockAnim::default(),
-            texts: None,
-            partial: 0.0,
-            game_time: 0,
-            max_y: 320,
-            world: &world,
-            sprites: &sprites,
-            emissive: &Default::default(),
-            translucent_sprites: &HashSet::new(),
-            atlas_revision: 1,
-            nether: false,
-            lid: &|_| 0.0,
-            sign: &|_| None,
-            banner: &|_| Vec::new(),
-            skull: &|_| None,
-            glyph: &|_| (None, 0.0),
-            glyphs: 0,
-        };
-        // A closed single chest of `block` drawn by `renderer`: positions and UVs.
-        let draw = |renderer: &BlockEntityRenderer, block: &str, texture: &'static str| {
-            let kind = Kind::Chest {
-                block: block.into(),
-                texture,
-                part: ChestPart::Single,
-                y_rot: 0.0,
-                double_with: None,
-            };
-            let mut out = Vec::new();
-            renderer.render_one(
-                &scene,
-                [0; 3],
-                &kind,
-                Mat4::IDENTITY,
-                0xF0,
-                diffuse_lights(false),
-                false,
-                true,
-                &mut out,
-            );
-            out.iter().map(|v| (v.pos, v.uv)).collect::<Vec<_>>()
-        };
-        // The chest's three faces become the bottom's, the lock's and the custom lid's six, in
-        // the `.jem`'s texture. Ender and copper chests have no file of their own: vanilla's
-        // three faces in their own textures. (Trapped chests: `block_entity_cem`'s tests; their
-        // texture turns festive in late December.)
-        for (block, texture, u0, faces) in [
-            ("chest", "entity/chest/normal", 0.4, 8),
-            ("ender_chest", "entity/chest/ender", 0.2, 3),
-            ("copper_chest", "entity/chest/copper", 0.6, 3),
-        ] {
-            let out = draw(&renderer, block, texture);
-            assert_eq!(out.len(), faces * 4, "{block}");
-            assert!(
-                out.iter().all(|(_, uv)| (u0..=u0 + 0.2).contains(&uv[0])),
-                "{block}"
-            );
-        }
-        // A copper chest draws exactly what it draws without any pack.
-        let plain = BlockEntityRenderer {
-            shapes: RwLock::new(renderer.vanilla.clone()),
-            vanilla: renderer.vanilla.clone(),
-            kinds: Vec::new(),
-            pot_patterns: HashMap::new(),
-            visibility: None,
-            sign_texts: Mutex::default(),
-            static_geometry: Mutex::default(),
-            sign_cache_enabled: AtomicBool::new(false),
-        };
-        assert_eq!(
-            draw(&renderer, "copper_chest", "entity/chest/copper"),
-            draw(&plain, "copper_chest", "entity/chest/copper")
-        );
-        // The atlas has no such texture: vanilla's.
-        let shapes = renderer.shapes();
-        assert_eq!(
-            shapes.texture("chest", "entity/chest/normal", &HashMap::new()),
-            "entity/chest/normal"
-        );
-    }
 }
 
 #[cfg(test)]

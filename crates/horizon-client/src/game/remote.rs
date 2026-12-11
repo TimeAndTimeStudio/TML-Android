@@ -990,7 +990,6 @@ impl Game<'_> {
         lan: bool,
     ) -> Result<()> {
         self.reset_tutorial();
-        self.perf.world_opening();
         // A server's own biomes come over the connection; the last local
         // world's packed table must not name its ids. The window's own
         // server thread keeps the one it just set.
@@ -1136,7 +1135,7 @@ impl Game<'_> {
         let _ = std::thread::Builder::new()
             .name("Services keys".into())
             .spawn(move || {
-                use horizon_server_files::profiles;
+                use horizon_client::server::profiles;
                 let keys = profiles::fetch_profile_key_keys(&profiles::discovery_url());
                 *slot.lock().unwrap_or_else(|e| e.into_inner()) = match keys {
                     Ok(keys) if !keys.is_empty() => ServicesKeys::Ready(keys),
@@ -1299,7 +1298,6 @@ impl Game<'_> {
         if reason.is_none() && self.integrated.as_ref().is_some_and(|s| !s.stopped()) {
             return self.begin_closing_save(false);
         }
-        self.finish_perf();
         if reason.is_none() {
             // Leaving on purpose: nothing for auto-reconnect to retry.
             self.extras_left();
@@ -1313,7 +1311,6 @@ impl Game<'_> {
         self.item_activation.reset();
         // Kept mod block entity geometry belongs to the world leaving.
         self.kept_block_entities.get_mut().clear();
-        self.clear_narrator();
         // A world is leaving either way: its icon attempt goes with it.
         self.world_icon = None;
         // Minecraft.disconnect: the client level goes.
@@ -2313,7 +2310,6 @@ impl Game<'_> {
                     // server never untracks the last one's), and its new
                     // ClientSuggestionProvider with no custom chat completions.
                     // clearClientLevel clears the narrator.
-                    self.clear_narrator();
                     self.hud_disconnected();
                     self.score.board = Default::default();
                     self.clear_waypoints();
@@ -2706,7 +2702,7 @@ impl Game<'_> {
     /// packet's type, loads the tag (`loadWithComponents`); an empty tag
     /// changes nothing.
     pub(super) fn remote_block_entity_data(&mut self, pos: [i32; 3], kind: i32, tag: &Tag) {
-        // Starling: a content mod's machine (kinetics.rs). Its tag is kept as the chunk keeps the
+        // Starling: a content mod's machine. Its tag is kept as the chunk keeps the
         // block entities it does not model, for the window to draw what the machine holds.
         if kind == horizon_client::lan::chunks::MACHINE_ENTITY_TYPE {
             if let Tag::Compound(fields) = tag
@@ -2748,7 +2744,7 @@ impl Game<'_> {
         let Tag::Compound(fields) = tag else {
             return;
         };
-        // A mod block entity's type is named after its block (`mod_content`):
+        // A mod block entity's type is named after its block:
         // its update tag merges into what the client keeps of it (`handleUpdateTag`).
         // Nothing is drawn from it yet, so its section stays as it is.
         let block = self.world.block(pos[0], pos[1], pos[2]);
@@ -6390,7 +6386,6 @@ impl Game<'_> {
         self.border.tick();
         self.player_border();
         self.tick_remote_entities(running);
-        self.tick_random_textures();
         // Breeze.tick's block dust: drawn by each client for the breezes it sees.
         if running {
             self.tick_breeze_effects();

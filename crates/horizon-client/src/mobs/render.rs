@@ -1864,77 +1864,6 @@ pub fn render_posed(
     let base = base_transform_at(m, alpha, origin);
     render_visible(m, alpha, base, atlas, light, data, &[], true, out, None);
 }
-/// The custom model's key of a body model: `main` is the wide player model, `kind.model`.
-fn cem_key(model_key: &str) -> &str {
-    if model_key == "main" {
-        "player#main"
-    } else {
-        model_key
-    }
-}
-/// Every texture [`render_visible`] may look up for `m` now (keep the two in step: a texture
-/// drawn but not listed here never gets a random pick): the body's and each layer's, a
-/// custom model's own texture beside them (`cem_texture` falls back to the vanilla one when
-/// the atlas lacks it, and only the layer a `.jem` was made for takes it, `paints_with_jem`),
-/// and the warden's glowing layers (whether they glow this frame or not). Random textures
-/// choose a variant for each.
-pub fn drawn_textures(m: &Mob, data: &MobData) -> Vec<String> {
-    fn push(names: &mut Vec<String>, custom: Option<&super::cem::CemLayer>, vanilla: String) {
-        if let Some(texture) = custom.and_then(|c| c.texture.clone()) {
-            names.push(texture);
-        }
-        names.push(vanilla);
-    }
-    let cem = data
-        .cem
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    let (model_key, texture) = body(m);
-    let cem_key = cem_key(&model_key);
-    let mut names = Vec::new();
-    push(&mut names, cem.layer(cem_key), texture.into_owned());
-    let mut all_layers = layers(m, m.age as f32);
-    if m.species() == Species::Warden {
-        for (model, texture, _) in super::warden::emissive_layers(m, 0.0) {
-            all_layers.push(Layer {
-                model: model.into(),
-                texture: texture.into(),
-                color: 0,
-                full_bright: true,
-                scroll: 0.0,
-            });
-        }
-    }
-    let body_keys = [&*model_key, cem_key];
-    for (i, layer) in all_layers.iter().enumerate() {
-        let custom = cem
-            .layer(&layer.model)
-            .filter(|_| paints_with_jem(&all_layers, i, body_keys));
-        push(&mut names, custom, layer.texture.to_string());
-    }
-    names
-}
-/// The texture a model drawn as `custom` takes: the `.jem`'s when the atlas has it, else
-/// `vanilla` (a texture the atlas lacks would hide the model).
-fn cem_texture<'a>(
-    custom: Option<&'a super::cem::CemLayer>,
-    vanilla: &'a str,
-    atlas: Atlas<'_>,
-) -> &'a str {
-    custom
-        .and_then(|c| c.texture.as_deref())
-        .filter(|t| atlas(t).is_some())
-        .unwrap_or(vanilla)
-}
-/// Whether `layers[i]` is the layer its model's `.jem` was made for, so the `.jem`'s texture
-/// paints it: the first drawn with that model (`sheep#wool`, a wolf's armour). Later layers
-/// on the same model are overlays (the armour's cracks), like those on the body's model
-/// (`body`: eyes, collars, a villager's type and profession), and keep their own textures
-/// over the new geometry.
-fn paints_with_jem(layers: &[Layer], i: usize, body: [&str; 2]) -> bool {
-    let key = &*layers[i].model;
-    !body.contains(&key) && layers[..i].iter().all(|l| l.model != key)
-}
 #[allow(clippy::too_many_arguments)]
 fn render_visible(
     m: &Mob,
@@ -1953,72 +1882,14 @@ fn render_visible(
     let overlay = u32::from(red_overlay(m));
     let s = anim::state(m, alpha);
     let (model_key, texture) = body(m);
-    // The packs' custom entity models replace a layer's parts and maybe its texture. The read
-    // guard, not a clone of the Arc: one uncontended lock per mob, nothing else without a pack.
-    let cem = data
-        .cem
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    let cem_key = cem_key(&model_key);
-    let custom_body = cem.layer(cem_key);
-    let body_animation = custom_body.and_then(|c| c.animation.as_ref());
-    let model = match custom_body {
-        Some(custom) => custom.model.clone(),
-        None => m
-            .kind
-            .layer(&model_key)
-            .cloned()
-            .unwrap_or_else(|| m.kind.model.clone()),
-    };
-    let texture = cem_texture(custom_body, &texture, atlas);
-    // OptiFine random textures and ETF blinking: the sprite a texture draws with instead, when
-    // the atlas has it: the variant the mob wears, then its blink frame while it blinks (or
-    // sleeps). The texture keeps its name for everything else.
-    let random = data
-        .random_textures
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    let blinks = data
-        .blinks
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    let sprite = |texture: &str| {
-        let variant = (!random.is_empty())
-            .then(|| super::random_textures::texture(m, &random, texture))
-            .flatten()
-            .filter(|v| atlas(v).is_some());
-        let frame = (!blinks.is_empty())
-            .then(|| blinks.get(variant.unwrap_or(texture)))
-            .flatten()
-            .and_then(|b| {
-                if super::villager::sleeping(m) {
-                    Some(b.shut.as_str())
-                } else {
-                    b.frame(s.age as u32, m.id.wrapping_mul(0x9E37_79B1))
-                }
-            })
-            .filter(|f| atlas(f).is_some());
-        let name = frame.or(variant)?;
-        Some((name, atlas(name)?))
-    };
-    // OptiFine emissive overlays: the drawn sprite's `_e`, at full brightness with the model's
-    // shading, as OptiFine draws them.
-    let emissive = data
-        .emissive
-        .read()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    let emissive_uv = |drawn: &str| {
-        if emissive.is_empty() {
-            return None;
-        }
-        atlas(emissive.overlay(drawn)?)
-    };
+    let model = m
+        .kind
+        .layer(&model_key)
+        .cloned()
+        .unwrap_or_else(|| m.kind.model.clone());
     let mut poses = Poses::pooled();
     poses.reset(&model);
     anim::setup(m, &s, &mut poses, &data.animations);
-    if let Some(animation) = body_animation {
-        animation.run(m, &s, &mut poses);
-    }
     let mut all_layers = layers(m, s.age);
     // WardenRenderer: the translucent emissive layers fade with the animations.
     if m.species() == Species::Warden {
@@ -2055,8 +1926,7 @@ fn render_visible(
     let mut skin = skin;
     let posable = match skin.as_deref_mut() {
         Some(skin) => {
-            custom_body.is_none()
-                && extra.is_empty()
+            extra.is_empty()
                 && m.species() != Species::SulfurCube
                 && !translucent_body(m)
                 && energy_swirl(m, s.age).is_none()
@@ -2066,7 +1936,6 @@ fn render_visible(
                     // is the only difference from a plain draw.
                     (skin.models.tagged && (eyes_layer(m, layer) || !layer.full_bright)
                         || !layer.full_bright && !translucent_layer(m, layer))
-                        && cem.layer(&layer.model).is_none()
                         && m.kind
                             .layer(&layer.model)
                             .is_none_or(|part| skin.supports(part))
@@ -2080,8 +1949,7 @@ fn render_visible(
     let draw_body = |out: &mut Vec<Vertex>, skin: &mut Option<&mut super::skin::Skin>| {
         // A player or mannequin whose skin has no atlas sprite (an evicted or
         // never stored download) draws with its default skin, not invisibly.
-        let drawn = sprite(texture).or_else(|| Some((texture, atlas(texture)?)));
-        let uv = drawn.map(|(_, uv)| uv).or_else(|| {
+        let uv = atlas(texture).or_else(|| {
             if avatar(m) {
                 atlas(&m.kind.texture)
             } else {
@@ -2102,20 +1970,6 @@ fn render_visible(
                 body_overlay(m, alpha),
                 out,
             );
-            if let Some(glow) = drawn.and_then(|(name, _)| emissive_uv(name)) {
-                put(
-                    skin,
-                    &model,
-                    base,
-                    &poses,
-                    glow,
-                    0.0,
-                    body_color(m, alpha),
-                    FULL_BRIGHT,
-                    0,
-                    out,
-                );
-            }
             if translucent_body(m) {
                 mark_oit(&mut out[start..]);
             }
@@ -2134,26 +1988,15 @@ fn render_visible(
     // One Poses refilled for every layer (armour draws up to seven): it keeps
     // its maps' capacity.
     let mut layer_poses = Poses::pooled();
-    let body_keys = [&*model_key, cem_key];
-    for (i, layer) in all_layers.iter().enumerate() {
-        let custom = cem.layer(&layer.model);
-        // `layer.texture` stays the vanilla name (the villager hats below look for its
-        // `/type/` folder).
-        let texture = cem_texture(
-            custom.filter(|_| paints_with_jem(&all_layers, i, body_keys)),
-            &layer.texture,
-            atlas,
-        );
-        let part = match custom {
-            Some(custom) => custom.model.clone(),
-            None => match m.kind.layer(&layer.model) {
-                Some(part) => part.clone(),
-                None => continue,
-            },
+    for layer in &all_layers {
+        let texture: &str = &layer.texture;
+        let part = match m.kind.layer(&layer.model) {
+            Some(part) => part.clone(),
+            None => continue,
         };
-        let Some((drawn, mut uv)) = sprite(texture).or_else(|| Some((texture, atlas(texture)?)))
-        else {
-            continue;
+        let mut uv = match atlas(texture) {
+            Some(uv) => uv,
+            None => continue,
         };
         // A pack's custom armour in the leather texture (`custom_armor`), picked by the dye
         // colour the layer carries; its animation runs on the mob's age.
@@ -2166,16 +2009,13 @@ fn render_visible(
             let day = (m.age as f32 + alpha).rem_euclid(24000.0) / 24000.0;
             (uv, color) = crate::custom_armor::layer_look(Some(armor), Some(rgb), uv, day);
         }
-        if custom.is_none() && custom_body.is_none() && std::sync::Arc::ptr_eq(&part, &model) {
+        if std::sync::Arc::ptr_eq(&part, &model) {
             // A layer over the body's own model (a villager's type, profession
             // and level, a spider's eyes): `setupAnim` gives the body's poses.
             layer_poses.copy_from(&poses);
         } else {
             layer_poses.reset(&part);
             anim::setup(m, &s, &mut layer_poses, &data.animations);
-            if let Some(animation) = custom.and_then(|c| c.animation.as_ref()) {
-                animation.run(m, &s, &mut layer_poses);
-            }
         }
         if matches!(m.species(), Species::Villager | Species::ZombieVillager)
             && let Some((folder, variant)) = layer
@@ -2215,20 +2055,6 @@ fn render_visible(
             overlay,
             out,
         );
-        if let Some(glow) = emissive_uv(drawn) {
-            put(
-                &mut skin,
-                &part,
-                base,
-                &layer_poses,
-                glow,
-                layer.scroll,
-                color,
-                FULL_BRIGHT,
-                0,
-                out,
-            );
-        }
         if translucent_layer(m, layer) {
             mark_oit(&mut out[start..]);
         }
@@ -2919,10 +2745,6 @@ mod tests {
             villager_hats: Default::default(),
             armor_atlases: Default::default(),
             equipment: Default::default(),
-            cem: Default::default(),
-            random_textures: Default::default(),
-            emissive: Default::default(),
-            blinks: Default::default(),
             pois: Default::default(),
             species_placements: Default::default(),
         };
@@ -3012,10 +2834,6 @@ mod tests {
             biome_tags: Default::default(),
             entity_tags: Default::default(),
             villager_hats: Default::default(),
-            cem: Default::default(),
-            random_textures: Default::default(),
-            emissive: Default::default(),
-            blinks: Default::default(),
             pois: Default::default(),
             species_placements: Default::default(),
             armor_atlases: Default::default(),
@@ -3071,10 +2889,6 @@ mod tests {
             biome_tags: Default::default(),
             entity_tags: Default::default(),
             villager_hats: Default::default(),
-            cem: Default::default(),
-            random_textures: Default::default(),
-            emissive: Default::default(),
-            blinks: Default::default(),
             pois: Default::default(),
             armor_atlases: Default::default(),
             equipment: Default::default(),
@@ -3186,10 +3000,6 @@ mod tests {
             biome_tags: Default::default(),
             entity_tags: Default::default(),
             villager_hats: Default::default(),
-            cem: Default::default(),
-            random_textures: Default::default(),
-            emissive: Default::default(),
-            blinks: Default::default(),
             pois: Default::default(),
             species_placements: Default::default(),
             armor_atlases: Default::default(),
@@ -3497,10 +3307,6 @@ mod scroll_tests {
             biome_tags: Default::default(),
             entity_tags: Default::default(),
             villager_hats: Default::default(),
-            cem: Default::default(),
-            random_textures: Default::default(),
-            emissive: Default::default(),
-            blinks: Default::default(),
             pois: Default::default(),
             species_placements: Default::default(),
             armor_atlases: Default::default(),
@@ -3588,397 +3394,5 @@ mod scroll_tests {
             "  body poses only {poses_ms:.3} ms; body vertices only {draw_ms:.3} ms ({} vertices)",
             body.len()
         );
-    }
-}
-
-#[cfg(test)]
-mod emissive_tests {
-    use super::*;
-    use crate::mobs::{Polygon, Species};
-    use horizon_optifine::{blink::Blinks, emissive::Emissive, random_textures::RandomTextures};
-    use std::sync::{Arc, RwLock};
-
-    /// A silverfish (drawn with its type's texture) whose model is one quad.
-    fn silverfish() -> Mob {
-        let mut kind = crate::mobs::sensor_scan_tests::kind();
-        let k = Arc::make_mut(&mut kind);
-        k.species = Species::Silverfish;
-        k.texture = "entity/silverfish".into();
-        k.model = Arc::new(Part {
-            name: "root".into(),
-            pose: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
-            polygons: vec![Polygon {
-                normal: [0.0, 0.0, -1.0],
-                cull_back: false,
-                vertices: [
-                    [0.0, 0.0, 0.0, 0.0, 0.0],
-                    [1.0, 0.0, 0.0, 1.0, 0.0],
-                    [1.0, 1.0, 0.0, 1.0, 1.0],
-                    [0.0, 1.0, 0.0, 0.0, 1.0],
-                ],
-            }],
-            children: Vec::new(),
-        });
-        Mob::new(1, kind, horizon_core::geometry::Vec3::ZERO, 0.0)
-    }
-
-    fn data(files: &[&str]) -> MobData {
-        static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-        let root = std::env::temp_dir().join(format!(
-            "horizon-render-emissive-{}-{}",
-            std::process::id(),
-            N.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-        ));
-        let _ = std::fs::remove_dir_all(&root);
-        for file in files {
-            let path = root.join(file);
-            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-            // Rules files pick variant 2; images are only their names.
-            let text = if file.ends_with(".properties") {
-                "textures.1=2"
-            } else {
-                ""
-            };
-            std::fs::write(path, text).unwrap();
-        }
-        let random = RandomTextures::scan(&root);
-        let blinks = Blinks::scan(&root, &random);
-        let mut emissive = Emissive::scan(&root, &random);
-        emissive.pair_beside(&root, blinks.files());
-        let _ = std::fs::remove_dir_all(&root);
-        MobData {
-            states: Vec::new(),
-            placements: Default::default(),
-            heightmaps: Default::default(),
-            animations: Default::default(),
-            biome_tags: Default::default(),
-            entity_tags: Default::default(),
-            villager_hats: Default::default(),
-            cem: Default::default(),
-            random_textures: RwLock::new(random),
-            emissive: RwLock::new(Arc::new(emissive)),
-            blinks: RwLock::new(blinks),
-            pois: Default::default(),
-            species_placements: Default::default(),
-            armor_atlases: Default::default(),
-            equipment: Default::default(),
-        }
-    }
-
-    /// Every sprite the test atlas has, each at its own rect.
-    fn atlas(name: &str) -> Option<[f32; 4]> {
-        match name {
-            "entity/silverfish" => Some([0.0, 0.0, 0.5, 0.5]),
-            "entity/silverfish_e" => Some([0.5, 0.5, 1.0, 1.0]),
-            "entity/silverfish_blink" => Some([0.0, 0.5, 0.5, 1.0]),
-            _ => None,
-        }
-    }
-
-    #[test]
-    fn an_emissive_overlay_draws_the_body_again_at_full_brightness() {
-        let lit = (3 * 16) | ((5 * 16) << 8);
-        let m = silverfish();
-        let draw = |data: &MobData| {
-            let mut out = Vec::new();
-            render_with(&m, 0.0, glam::DVec3::ZERO, &atlas, lit, data, &[], &mut out);
-            out
-        };
-        // No `_e` file: one quad, as vanilla.
-        let plain = draw(&data(&["assets/minecraft/textures/entity/silverfish.png"]));
-        assert_eq!(plain.len(), 4);
-        assert!(plain.iter().all(|v| v.light == lit));
-        let glowing = draw(&data(&[
-            "assets/minecraft/textures/entity/silverfish.png",
-            "assets/minecraft/textures/entity/silverfish_e.png",
-        ]));
-        assert_eq!(glowing.len(), 8);
-        let (body, glow) = glowing.split_at(4);
-        assert!(body.iter().all(|v| v.light == lit));
-        assert!(glow.iter().all(|v| v.light == FULL_BRIGHT));
-        // The overlay samples its own sprite, and keeps the body's shading normals.
-        assert!(glow.iter().all(|v| v.uv[0] >= 0.5 && v.uv[1] >= 0.5));
-        assert!(body.iter().all(|v| v.uv[0] <= 0.5 && v.uv[1] <= 0.5));
-        assert_eq!(
-            glow.iter().map(|v| v.normal).collect::<Vec<_>>(),
-            body.iter().map(|v| v.normal).collect::<Vec<_>>()
-        );
-    }
-
-    #[test]
-    fn a_blink_frame_replaces_the_texture_for_a_few_ticks() {
-        let data = data(&[
-            "assets/minecraft/textures/entity/silverfish.png",
-            "assets/minecraft/textures/entity/silverfish_blink.png",
-        ]);
-        let uvs = |age: u32| {
-            let mut m = silverfish();
-            m.age = age;
-            let mut out = Vec::new();
-            render_with(&m, 0.0, glam::DVec3::ZERO, &atlas, 0, &data, &[], &mut out);
-            out.iter().map(|v| v.uv).collect::<Vec<_>>()
-        };
-        // Entity 1's phase is 0x9E3779B1 % 150 = 61: of every 150 ticks, it blinks for the
-        // default 5 from age 89 (89 + 61 = 150).
-        let shut = |uv: &Vec<[f32; 2]>| uv.iter().all(|uv| uv[0] <= 0.5 && uv[1] >= 0.5);
-        let open = |uv: &Vec<[f32; 2]>| uv.iter().all(|uv| uv[0] <= 0.5 && uv[1] <= 0.5);
-        assert!(open(&uvs(88)));
-        assert!(shut(&uvs(89)));
-        assert!(shut(&uvs(93)));
-        assert!(open(&uvs(94)));
-        assert!(shut(&uvs(89 + 150)));
-    }
-
-    #[test]
-    fn a_blink_shows_its_own_glow_or_none() {
-        let atlas = |name: &str| {
-            let u = match name {
-                "entity/silverfish" => 0.0,
-                "entity/silverfish_e" => 0.25,
-                "entity/silverfish_blink" => 0.5,
-                "entity/silverfish_blink_e" => 0.75,
-                _ => return None,
-            };
-            Some([u, 0.0, u + 0.25, 1.0])
-        };
-        let base = [
-            "assets/minecraft/textures/entity/silverfish.png",
-            "assets/minecraft/textures/entity/silverfish_e.png",
-            "assets/minecraft/textures/entity/silverfish_blink.png",
-        ];
-        let at = |data: &MobData, age: u32| {
-            let mut m = silverfish();
-            m.age = age;
-            drawn(&m, data, &atlas)
-        };
-        // Age 89 is shut (see above), 0 open.
-        let plain = data(&base);
-        let open = at(&plain, 0);
-        assert_eq!(open.len(), 8);
-        assert!(inside(&open[4..], 0.25), "the texture's glow");
-        let shut = at(&plain, 89);
-        assert_eq!(shut.len(), 4, "no glowing open eyes over the shut ones");
-        assert!(inside(&shut, 0.5));
-        let mut own = base.to_vec();
-        own.push("assets/minecraft/textures/entity/silverfish_blink_e.png");
-        let shut = at(&data(&own), 89);
-        assert_eq!(shut.len(), 8);
-        assert!(inside(&shut[4..], 0.75), "the frame's own glow");
-    }
-
-    /// Draws `m` and returns each vertex's (uv, light).
-    fn drawn(m: &Mob, data: &MobData, atlas: Atlas) -> Vec<([f32; 2], u32)> {
-        let mut out = Vec::new();
-        render_with(m, 0.0, glam::DVec3::ZERO, atlas, 7, data, &[], &mut out);
-        out.iter().map(|v| (v.uv, v.light)).collect()
-    }
-
-    /// Whether every vertex samples inside the rect starting at `at` (each rect is 0.25 wide).
-    fn inside(vertices: &[([f32; 2], u32)], at: f32) -> bool {
-        vertices
-            .iter()
-            .all(|(uv, _)| (at..=at + 0.25).contains(&uv[0]))
-    }
-
-    #[test]
-    fn a_layer_glows_with_its_own_overlay() {
-        let mut m = silverfish();
-        let k = Arc::make_mut(&mut m.kind);
-        k.species = Species::Sheep;
-        k.layers.insert("sheep#wool".into(), k.model.clone());
-        let data = data(&[
-            "assets/minecraft/textures/entity/sheep/sheep.png",
-            "assets/minecraft/textures/entity/sheep/sheep_wool.png",
-            "assets/minecraft/textures/entity/sheep/sheep_wool_e.png",
-        ]);
-        let atlas = |name: &str| {
-            let u = match name {
-                "entity/sheep/sheep" => 0.0,
-                "entity/sheep/sheep_wool" => 0.25,
-                "entity/sheep/sheep_wool_e" => 0.5,
-                _ => return None,
-            };
-            Some([u, 0.0, u + 0.25, 1.0])
-        };
-        let v = drawn(&m, &data, &atlas);
-        assert_eq!(v.len(), 12, "body, wool, wool's glow");
-        assert!(inside(&v[..4], 0.0) && inside(&v[4..8], 0.25) && inside(&v[8..], 0.5));
-        assert!(v[..8].iter().all(|(_, light)| *light == 7));
-        assert!(v[8..].iter().all(|(_, light)| *light == FULL_BRIGHT));
-    }
-
-    #[test]
-    fn a_random_variant_glows_with_its_own_overlay_only() {
-        const RANDOM: &str = "assets/minecraft/optifine/random/entity";
-        let atlas = |name: &str| {
-            let u = match name {
-                "entity/silverfish" => 0.0,
-                "entity/silverfish_e" => 0.25,
-                "minecraft:optifine/random/entity/silverfish2" => 0.5,
-                "minecraft:optifine/random/entity/silverfish2_e" => 0.75,
-                _ => return None,
-            };
-            Some([u, 0.0, u + 0.25, 1.0])
-        };
-        let seen = || crate::mobs::random_textures::Seen {
-            biome: None,
-            y: 64,
-            blocks: Vec::new(),
-            moon_phase: 0,
-            day_time: 0,
-            weather: horizon_optifine::random::Weather::Clear,
-        };
-        let props = format!("{RANDOM}/silverfish.properties");
-        let variant = format!("{RANDOM}/silverfish2.png");
-        let variant_e = format!("{RANDOM}/silverfish2_e.png");
-        let base = [
-            "assets/minecraft/textures/entity/silverfish.png",
-            "assets/minecraft/textures/entity/silverfish_e.png",
-        ];
-        for own_overlay in [true, false] {
-            let mut files = vec![base[0], base[1], props.as_str(), variant.as_str()];
-            if own_overlay {
-                files.push(variant_e.as_str());
-            }
-            let data = data(&files);
-            let mut m = silverfish();
-            {
-                let textures = data.random_textures.read().unwrap();
-                crate::mobs::random_textures::choose(&mut m, &textures, &data, Some(seen()), 0);
-            }
-            let v = drawn(&m, &data, &atlas);
-            assert!(inside(&v[..4], 0.5), "the variant");
-            if own_overlay {
-                assert_eq!(v.len(), 8);
-                assert!(inside(&v[4..], 0.75), "its own overlay, not silverfish_e");
-            } else {
-                assert_eq!(v.len(), 4, "silverfish_e doesn't glow over silverfish2");
-            }
-        }
-    }
-
-    #[test]
-    fn worn_armour_glows_when_its_extra_layer_says_so() {
-        let m = silverfish();
-        let data = data(&[]);
-        let atlas = |_: &str| Some([0.0, 0.0, 0.5, 0.5]);
-        let part = m.kind.model.clone();
-        let extra = [
-            (part.as_ref(), [0.5, 0.0, 1.0, 0.5], 0xFFFF_FFFF, 0, false),
-            (part.as_ref(), [0.5, 0.5, 1.0, 1.0], 0xFFFF_FFFF, 0, true),
-        ];
-        let mut out = Vec::new();
-        render_with(
-            &m,
-            0.0,
-            glam::DVec3::ZERO,
-            &atlas,
-            7,
-            &data,
-            &extra,
-            &mut out,
-        );
-        assert_eq!(out.len(), 12, "body, armour, armour's glow");
-        assert!(out[..8].iter().all(|v| v.light == 7));
-        assert!(out[8..].iter().all(|v| v.light == FULL_BRIGHT));
-    }
-}
-
-#[cfg(test)]
-mod random_texture_tests {
-    use super::*;
-    use crate::mobs::{Polygon, Species};
-    use horizon_optifine::random_textures::RandomTextures;
-    use std::sync::{Arc, RwLock};
-
-    /// A silverfish (drawn with its type's texture) whose model is one quad.
-    fn silverfish() -> Mob {
-        let mut kind = crate::mobs::sensor_scan_tests::kind();
-        let k = Arc::make_mut(&mut kind);
-        k.species = Species::Silverfish;
-        k.texture = "entity/silverfish".into();
-        k.model = Arc::new(Part {
-            name: "root".into(),
-            pose: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
-            polygons: vec![Polygon {
-                normal: [0.0, 0.0, -1.0],
-                cull_back: false,
-                vertices: [
-                    [0.0, 0.0, 0.0, 0.0, 0.0],
-                    [1.0, 0.0, 0.0, 1.0, 0.0],
-                    [1.0, 1.0, 0.0, 1.0, 1.0],
-                    [0.0, 1.0, 0.0, 0.0, 1.0],
-                ],
-            }],
-            children: Vec::new(),
-        });
-        Mob::new(1, kind, horizon_core::geometry::Vec3::ZERO, 0.0)
-    }
-
-    /// A pack whose silverfish has a second variant, every silverfish wearing it.
-    fn data() -> MobData {
-        let root =
-            std::env::temp_dir().join(format!("horizon-render-random-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        let dir = root.join("assets/minecraft/optifine/random/entity");
-        std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("silverfish.properties"), "textures.1=2").unwrap();
-        std::fs::write(dir.join("silverfish2.png"), "").unwrap();
-        let random = RandomTextures::scan(&root);
-        let _ = std::fs::remove_dir_all(&root);
-        MobData {
-            states: Vec::new(),
-            placements: Default::default(),
-            heightmaps: Default::default(),
-            animations: Default::default(),
-            villager_hats: Default::default(),
-            cem: Default::default(),
-            random_textures: RwLock::new(random),
-            emissive: Default::default(),
-            blinks: Default::default(),
-            biome_tags: Default::default(),
-            entity_tags: Default::default(),
-            pois: Default::default(),
-            species_placements: Default::default(),
-            armor_atlases: Default::default(),
-            equipment: Default::default(),
-        }
-    }
-
-    fn uvs(m: &Mob, data: &MobData, atlas: Atlas) -> Vec<[f32; 2]> {
-        let mut out = Vec::new();
-        render_with(m, 0.0, glam::DVec3::ZERO, atlas, 0, data, &[], &mut out);
-        out.iter().map(|v| v.uv).collect()
-    }
-
-    #[test]
-    fn a_mob_draws_its_variant_and_the_texture_when_the_atlas_lacks_it() {
-        let data = data();
-        let mut m = silverfish();
-        {
-            let textures = data.random_textures.read().unwrap();
-            let seen = crate::mobs::random_textures::Seen {
-                biome: None,
-                y: 64,
-                blocks: Vec::new(),
-                moon_phase: 0,
-                day_time: 0,
-                weather: horizon_optifine::random::Weather::Clear,
-            };
-            crate::mobs::random_textures::choose(&mut m, &textures, &data, Some(seen), 0);
-        }
-        let both = |name: &str| match name {
-            "entity/silverfish" => Some([0.0, 0.0, 0.5, 0.5]),
-            "minecraft:optifine/random/entity/silverfish2" => Some([0.5, 0.5, 1.0, 1.0]),
-            _ => None,
-        };
-        let drawn = uvs(&m, &data, &both);
-        assert_eq!(drawn.len(), 4);
-        assert!(drawn.iter().all(|uv| uv[0] >= 0.5 && uv[1] >= 0.5));
-        let vanilla_only =
-            |name: &str| (name == "entity/silverfish").then_some([0.0, 0.0, 0.5, 0.5]);
-        let drawn = uvs(&m, &data, &vanilla_only);
-        assert_eq!(drawn.len(), 4, "still drawn");
-        assert!(drawn.iter().all(|uv| uv[0] <= 0.5 && uv[1] <= 0.5));
     }
 }

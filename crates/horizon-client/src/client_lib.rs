@@ -11,7 +11,7 @@ pub mod block_contact;
 pub use horizon_client_render::{
     assets, atlas_sources, audio, auth, ban_notice, bidi, biome, block_edit, block_entities,
     block_entity_anim, block_entity_render, bluemap, bluemap_detect, border_render, breaking,
-    brewing, camera, chat, chunk, chunk_map, cit, cit_armor, cit_assets, cit_glint, clouds,
+    brewing, camera, chat, chunk, chunk_map, clouds,
     collisions, command_block, containers, crash, datapack, dynamic_light, effects, elyby,
     environment, extras, fast_hash, fog, font, gfx, graphics, graphics_style, graphics_ui,
     hdr_calibration, hud, hud_layout, hud_overlays, inventory_effects, java_text, jigsaw_block,
@@ -21,7 +21,7 @@ pub use horizon_client_render::{
     poi_sections, post_chain, potent_sulfur, preedit, providers, screen_draw, screen_effects,
     sculk, section_mask, server_terrain, settings, signs, skins,
     sound_engine, sound_events, sound_preview, spans, split_layout, split_map, split_profiles,
-    sprites, streaming, structure_block, system_stats, tab_list, telemetry, test_block,
+    sprites, streaming, structure_block, system_stats, tab_list, test_block,
     test_instance_block, testgen, title_edition, trims, ui, vault, weather, widgets, world,
     worldborder, zip,
 };
@@ -37,7 +37,6 @@ pub mod android_control_text;
 pub mod android_control_theme;
 pub mod android_control_ui;
 pub mod beehive;
-pub mod benchmark;
 pub mod block_entity_item;
 pub mod block_pattern;
 pub mod block_predictions;
@@ -83,7 +82,6 @@ pub mod game_rules_screen;
 pub mod gizmos;
 pub mod gossip;
 pub mod health;
-pub mod heartbeat;
 pub mod hotbar;
 pub mod hunger;
 pub mod import;
@@ -92,7 +90,6 @@ pub mod item_activation;
 pub mod item_render;
 pub mod item_sync;
 pub mod item_tooltip;
-pub mod kinetics;
 pub mod lan;
 pub mod landing;
 pub mod locator_bar;
@@ -100,7 +97,6 @@ pub mod lod_net;
 pub mod menu;
 pub mod merchant;
 pub mod mobs;
-pub mod mod_content;
 pub mod motion;
 pub mod multiplayer;
 pub mod music;
@@ -133,7 +129,7 @@ pub mod screen_layout;
 pub mod screen_narrator;
 pub mod social_screen;
 pub mod starling_releases;
-pub use horizon_server_files as server;
+pub mod server;
 pub mod server_packs;
 pub mod shadows;
 pub mod spear;

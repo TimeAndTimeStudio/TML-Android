@@ -2211,39 +2211,6 @@ pub trait Hooks: Send + Sync {
     fn living_breathe(&self, event: &mut LivingBreatheEvent<'_>) {
         let _ = event;
     }
-    /// Blocks this mod adds, declared in code rather than one file each
-    /// (NeoForge's `DeferredRegister.Blocks` drained by `RegisterEvent`):
-    /// push a `horizon_mods::content::Block` per block, the same declaration
-    /// a content mod's `data/<id>/horizon/block/<path>.json` holds (a
-    /// vanilla `template`, `properties`, `state_properties`, `shapes`...),
-    /// with its id in your mod's namespace. `item: true` gives it a block
-    /// item, as a file does unless told not to (`..Default::default()`
-    /// leaves it false). They join the content mods' blocks: the one whose
-    /// id is that namespace when it is on (your models, textures, loot and
-    /// recipes are its files), else one of their own, with the template's
-    /// look. Ids, saves and the check that a joining client has the same
-    /// blocks are the files' (docs/mods.md). Asked once at start, on every
-    /// side, before any resource loads: push the same ones every time, from
-    /// nothing but your code. Declarations that don't pass the files' checks
-    /// are logged and that namespace's are left out. API
-    /// 145.
-    ///
-    /// Every mod gets `event.blocks` in order and may add, change or remove blocks.
-    fn blocks(&self, event: &mut BlocksEvent<'_>) {
-        let _ = event;
-    }
-    /// Items this mod adds, declared in code (NeoForge's
-    /// `DeferredRegister.Items`), as `native_blocks` declares blocks: a
-    /// `horizon_mods::content::Item` per item, a content mod's
-    /// `data/<id>/horizon/item/<path>.json` (a vanilla `template`,
-    /// `max_stack_size`, `rarity`, `components`, `crafting_remainder`). A
-    /// block's item comes with its block (`item: true`), not from here.
-    /// Asked once at start, on every side. API 145.
-    ///
-    /// Every mod gets `event.items` in order and may add, change or remove items.
-    fn items(&self, event: &mut ItemsEvent<'_>) {
-        let _ = event;
-    }
     /// An entity of type `kind` (`minecraft:zombie`, `minecraft:item`) with ID `entity` is
     /// about to tick in the server level `dimension` (NeoForge's `EntityTickEvent.Pre`, posted
     /// around `Entity.commonTick` and `tick` in `ServerLevel.tickNonPassenger`). Set `canceled`
@@ -8597,28 +8564,6 @@ pub fn dispatch_living_breathe(
     *can_breathe = event.can_breathe;
     *consume = event.consume;
     *refill = event.refill;
-}
-/// What [`Hooks::blocks`] is told. Fields may be added: the struct is `#[non_exhaustive]`.
-#[non_exhaustive]
-pub struct BlocksEvent<'a> {
-    pub blocks: &'a mut Vec<horizon_mods::content::Block>,
-}
-pub fn dispatch_blocks(mods: &[Box<dyn Hooks>], blocks: &mut Vec<horizon_mods::content::Block>) {
-    let mut event = BlocksEvent { blocks };
-    for mod_hook in super::entered(mods, "blocks") {
-        mod_hook.blocks(&mut event);
-    }
-}
-/// What [`Hooks::items`] is told. Fields may be added: the struct is `#[non_exhaustive]`.
-#[non_exhaustive]
-pub struct ItemsEvent<'a> {
-    pub items: &'a mut Vec<horizon_mods::content::Item>,
-}
-pub fn dispatch_items(mods: &[Box<dyn Hooks>], items: &mut Vec<horizon_mods::content::Item>) {
-    let mut event = ItemsEvent { items };
-    for mod_hook in super::entered(mods, "items") {
-        mod_hook.items(&mut event);
-    }
 }
 /// What [`Hooks::entity_tick_pre`] is told. Fields may be added: the struct is `#[non_exhaustive]`.
 #[non_exhaustive]

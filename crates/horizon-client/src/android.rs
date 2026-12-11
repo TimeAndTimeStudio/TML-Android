@@ -305,7 +305,7 @@ pub fn first_frame_shown() {
 }
 
 /// The dialog that chooses another build server for native mods, with its warning; it writes the
-/// choice itself (StarlingActivity.askBuildServer, game/native_builds.rs reads it).
+/// choice itself (StarlingActivity.askBuildServer).
 pub fn ask_build_server(current: &str) {
     with_activity(|env, activity| {
         let current = env.new_string(current)?;
@@ -1374,7 +1374,6 @@ pub fn main(app: AndroidApp) {
         // SAFETY: ends the process at once, as the end of the first run does.
         unsafe { _exit(0) }
     }
-    crate::telemetry::mark_start();
     // The app's own files: resources, caches, the import inbox, test arguments.
     let private: PathBuf = app
         .internal_data_path()

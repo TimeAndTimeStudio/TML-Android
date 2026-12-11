@@ -27,7 +27,6 @@ use horizon_client::{
     hud::{HudBatch, rgba},
     options_ui::{Event, Page},
     osk::{self, Keyboard},
-    screen_narrator::InputType,
     widgets::{self, Kind, Target},
 };
 use std::time::Instant;
@@ -684,9 +683,6 @@ impl Game<'_> {
             self.key_focus_landed(event_loop, left, target);
             return;
         }
-        // The screen's narration hears it as an arrow key moving the focus.
-        self.narration.set_input(InputType::KeyboardArrow);
-        self.narration.keyboard_action();
     }
 
     /// The controller's focus ring in focus mode, for the screen's narration:
@@ -1133,20 +1129,6 @@ impl Game<'_> {
             (Act::ToggleSlider, _) => self.pad.menu.slider_edit = !slider_edit,
             (Act::Nudge(sign), Some(focus)) => self.pad_nudge(event_loop, focus, sign),
             _ => {}
-        }
-        // The narration reads a focused slider's `canChangeValue` from the
-        // input type (Tab: it can, an arrow: it can't); keep them in step
-        // after Enter flipped it or a click let it.
-        if let Some(Target {
-            kind: Kind::Slider { .. },
-            ..
-        }) = self.pad.menu.focus
-        {
-            self.narration.set_input(if self.pad.menu.slider_edit {
-                InputType::KeyboardTab
-            } else {
-                InputType::KeyboardArrow
-            });
         }
         let container =
             self.title.is_none() && matches!(self.screen, Screen::Inventory | Screen::Creative);

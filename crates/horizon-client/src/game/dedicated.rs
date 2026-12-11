@@ -36,7 +36,6 @@ use std::{
 
 pub(super) mod events;
 mod management;
-mod report;
 mod status;
 
 /// What the tick loop tells `ServerWatchdog`: when the tick in progress was
@@ -165,37 +164,6 @@ pub(super) fn player_joined(id: u128, name: &str) {
             name: name.to_owned(),
         });
     }
-}
-
-/// `server.toml`'s `[chat_filter]` (docs/chat-filter.md): on by default, off (with an
-/// error logged) when the section is wrong. The mutes are kept beside server.properties.
-fn load_chat_filter() -> Option<horizon_chat_filter::Guard> {
-    let text = std::fs::read_to_string("server.toml").unwrap_or_default();
-    let config = match horizon_chat_filter::Config::from_server_toml(&text) {
-        Ok(config) => config,
-        Err(e) => {
-            log(
-                "ERROR",
-                &format!("server.toml: {e}; the chat filter stays off"),
-            );
-            return None;
-        }
-    };
-    if !config.enabled {
-        return None;
-    }
-    let (guard, problem) = horizon_chat_filter::Guard::load(config, std::path::Path::new("."));
-    if let Some(problem) = problem {
-        log("WARN", &problem);
-    }
-    log(
-        "INFO",
-        &format!(
-            "Chat filter on: {} words (server.toml [chat_filter]; enabled = false turns it off)",
-            guard.filter.len()
-        ),
-    );
-    Some(guard)
 }
 
 /// The secret for Velocity's player information forwarding, from `forwarding.secret` beside server.properties.
@@ -638,10 +606,6 @@ struct ServerState {
     broadcast_rcon: bool,
     /// `op-permission-level`: what `/op` grants (operatorUserPermissions).
     op_level: i32,
-    /// `horizon-report`: the ticks being recorded.
-    report: Option<report::Recording>,
-    /// View and simulation distance, and the player limit, for the report.
-    view: (u32, u32),
     max_players: usize,
     /// The mutable `gamemode` server property (`DedicatedServer.gameMode`).
     game_mode: i32,
@@ -973,7 +937,6 @@ impl Game<'_> {
             return Ok(());
         }
         self.sync_ops(&lists);
-        let chat_filter = load_chat_filter();
         // Horizon's far ring (docs/hosting.md): server.toml's `max_view_distance`.
         let far = props
             .raw
@@ -990,7 +953,6 @@ impl Game<'_> {
                     &format!("Sending saved chunks up to {far} chunks away (max_view_distance)"),
                 );
             }
-            host.hub.set_chat_filter(chat_filter);
             host.hub.spawn_protection = props.spawn_protection;
             host.hub.chat_spam_threshold = props.chat_spam_threshold_seconds.wrapping_mul(20);
             host.hub.command_spam_threshold = props.command_spam_threshold_seconds.wrapping_mul(20);
@@ -1028,11 +990,6 @@ impl Game<'_> {
             op_level: props.op_permission_level,
             game_mode: props.game_mode,
             force_game_mode: props.force_game_mode,
-            report: None,
-            view: (
-                props.view_distance.clamp(2, 32) as u32,
-                props.simulation_distance.clamp(2, 32) as u32,
-            ),
             max_players: props.max_players.max(0) as usize,
         };
         let pause_after = props.pause_when_empty_seconds * 20;
@@ -1096,12 +1053,7 @@ impl Game<'_> {
             // report and still stops the server (saves). A panic here does the same.
             let ticked =
                 std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    match &mut state.report {
-                        Some(recording) => self.tick_server_spans(paused, |wall, cpu, spans| {
-                            recording.add(wall, cpu, spans)
-                        }),
-                        None => self.tick_server_timed(paused),
-                    }
+                    self.tick_server_timed(paused)
                 }));
             match ticked {
                 Ok(result) => result?,
@@ -1109,11 +1061,6 @@ impl Game<'_> {
                     crashed = Some(panic_message(payload.as_ref()));
                     break;
                 }
-            }
-            if state.report.as_ref().is_some_and(report::Recording::done)
-                && let Some(recording) = state.report.take()
-            {
-                self.finish_report(recording, state.view, state.max_players);
             }
             // DedicatedServer.sendLowDiskSpaceWarning: the operators hear of it
             // (no window drains the toasts here).
@@ -1362,33 +1309,6 @@ impl Game<'_> {
                 self.console_reply(Text::translate("commands.stop.stopping", &[]));
                 state.stop = true;
             }
-            // Horizon's own, on the console only: a performance report (report.rs).
-            "horizon-report" => {
-                let seconds = match rest.first().map(|s| s.parse::<u32>()) {
-                    None => Ok(60),
-                    Some(Ok(s)) if (1..=report::MAX_SECONDS).contains(&s) => Ok(s),
-                    Some(_) => Err(()),
-                };
-                match (seconds, &state.report) {
-                    (Err(()), _) => log(
-                        "INFO",
-                        &format!(
-                            "horizon-report [SECONDS]: 1 to {} seconds, 60 by default",
-                            report::MAX_SECONDS
-                        ),
-                    ),
-                    (Ok(_), Some(_)) => {
-                        log("INFO", "A performance report is already being recorded")
-                    }
-                    (Ok(seconds), None) => {
-                        state.report = Some(report::Recording::start(seconds));
-                        log(
-                            "INFO",
-                            &format!("Recording a performance report for {seconds} s (reports/)"),
-                        );
-                    }
-                }
-            }
             "save-all" => {
                 self.console_reply(Text::translate("commands.save.saving", &[]));
                 match self.save_game() {
@@ -1481,20 +1401,6 @@ impl Game<'_> {
                 }
             }
             "whitelist" => self.console_whitelist(state, &rest),
-            // The chat filter's (game/chat_filter.rs), on servers that filter.
-            command
-                if super::chat_filter::MUTE_COMMANDS.contains(&command)
-                    && self.lan.as_ref().is_some_and(|h| h.hub.chat_filter_on()) =>
-            {
-                if let Some(mut host) = self.lan.take() {
-                    let words: Vec<&str> = [command].into_iter().chain(rest).collect();
-                    let replies = self.mute_command(&mut host, &words, "Server");
-                    self.lan = Some(host);
-                    for reply in replies {
-                        self.console_reply(lit(&reply));
-                    }
-                }
-            }
             "ban" if !rest.is_empty() => {
                 let Some(user) = self.resolve(rest[0]) else {
                     return;
