@@ -1315,19 +1315,19 @@ pub(super) fn set_prepass(on: bool) {
 /// Whether solid terrain draws its depth first with the program's own vertex stage and only the
 /// atlas' alpha test, then shades with depth writes off, so the GPU can drop what is hidden
 /// before running the pack's fragment stage (grass and leaves stacked in front of each other
-/// otherwise run it once per layer).
-///
-/// Off by default: on by default on a phone (v1.0.140) it left terrain unrendered for packs that
-/// reach it (Bliss, Photon), while packs with custom storage buffers (Complementary) skip it and
-/// were fine. The Auto profile or `HORIZON_SHADER_PACK_PREPASS=1` turns it on anywhere, and
-/// `HORIZON_SHADER_PACK_PREPASS=0` keeps it off.
+/// otherwise run it once per layer). On by default on a phone, where it is much of what keeps the
+/// frame rate playable; the Auto profile or `HORIZON_SHADER_PACK_PREPASS=1` turns it on
+/// elsewhere, and `HORIZON_SHADER_PACK_PREPASS=0` turns it off anywhere (a device it upsets). A
+/// program that writes `gl_FragDepth` (a deferred or ray-traced terrain, Photon and Bliss) never
+/// draws the depth pass, whatever this says: its own depth would not match it
+/// (`Interface::writes_depth`).
 pub(super) fn prepass_wanted() -> bool {
     if PREPASS.load(std::sync::atomic::Ordering::Relaxed) {
         return true;
     }
     match std::env::var("HORIZON_SHADER_PACK_PREPASS") {
         Ok(v) => !matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "off"),
-        Err(_) => false,
+        Err(_) => cfg!(target_os = "android"),
     }
 }
 
@@ -2081,6 +2081,7 @@ fn build_pass(
                     && p.geometry_triangles == 0
                     && interface.buffers.is_empty()
                     && images.is_empty()
+                    && !interface.writes_depth
             })
             .zip(atlas)
             .zip(interface.prepass_uv)
@@ -6117,6 +6118,7 @@ mod tests {
         let interface = horizon_shaders::Interface {
             alpha_cut: None,
             prepass_uv: None,
+            writes_depth: false,
             uniform_size: 48,
             initial_values: vec![0; 48],
             uniforms: Vec::new(),
@@ -6207,6 +6209,7 @@ mod tests {
         let interface = horizon_shaders::Interface {
             alpha_cut: None,
             prepass_uv: None,
+            writes_depth: false,
             uniform_size: 48,
             uniforms: Vec::new(),
             samplers: names
@@ -6304,6 +6307,7 @@ mod tests {
             ],
             buffers: Vec::new(),
             prepass_uv: None,
+            writes_depth: false,
         };
         let buffers = pack_images::Buffers::new(
             &device,
