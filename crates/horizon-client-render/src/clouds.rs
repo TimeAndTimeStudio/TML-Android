@@ -159,6 +159,11 @@ struct MeshKey {
     // faces are drawn. Only read while the camera is inside the layer.
     sub_x: i32,
     sub_z: i32,
+    /// Whether the camera is inside the cloud layer: only then do the 3x3 cells around it draw
+    /// their inward faces. Outside it those faces are back-facing, and drawing them around the
+    /// snapped origin (where `sub_x`/`sub_z` are 0) showed as extra, half-lit cloud near the
+    /// camera (`face_mask` had this guard, the mesh builder did not).
+    inside: bool,
 }
 
 #[repr(C)]
@@ -215,6 +220,7 @@ impl Input<'_> {
             bottom: bottom_face,
             sub_x,
             sub_z,
+            inside: top && bottom_face,
         };
         let colors = [1.0, 0.7, 0.8, 0.9].map(|shade| {
             let [r, g, b, a] = self.color;
@@ -399,6 +405,7 @@ fn emit_fancy_cell(
     vertices: &mut Vec<crate::mesher::Vertex>,
     vert_mask: u8,
     side_bits: u8,
+    inside: bool,
     rel: [i32; 2],
     pos: [f32; 2],
     uv: [f32; 2],
@@ -470,7 +477,7 @@ fn emit_fancy_cell(
             );
         }
     }
-    if rel_x.abs() <= 1 && rel_z.abs() <= 1 {
+    if inside && rel_x.abs() <= 1 && rel_z.abs() <= 1 {
         emit_inward_faces(vertices, x0, z0, uv);
     }
 }
@@ -585,6 +592,7 @@ impl Mesh {
                         &mut self.vertices,
                         vert_mask,
                         bits,
+                        key.inside,
                         [dx - sub_x, dz - sub_z],
                         [dx as f32 * 12.0, dz as f32 * 12.0],
                         uv,
@@ -637,6 +645,7 @@ impl Mesh {
                         &mut self.vertices,
                         vert_mask,
                         bits,
+                        key.inside,
                         [dx - sub_x, dz - sub_z],
                         [dx as f32 * 12.0, dz as f32 * 12.0],
                         uv,
@@ -880,6 +889,17 @@ mod tests {
     #[test]
     fn nearby_cells_keep_inward_faces_for_camera_inside_clouds() {
         assert_eq!(face_mask(0, 0, 0.0, [false; 4]), 3 | (63 << 6));
+    }
+
+    #[test]
+    fn inward_faces_are_not_emitted_outside_the_layer() {
+        let mut outside = Vec::new();
+        emit_fancy_cell(&mut outside, 0b11, 0, false, [0, 0], [0.0, 0.0], [0.0, 0.0]);
+        let mut inside = Vec::new();
+        emit_fancy_cell(&mut inside, 0b11, 0, true, [0, 0], [0.0, 0.0], [0.0, 0.0]);
+        // Two quads (top and bottom) alone; the six inward faces make the box seen from inside.
+        assert_eq!(outside.len(), 8);
+        assert_eq!(inside.len(), outside.len() + 24);
     }
 
     #[test]
