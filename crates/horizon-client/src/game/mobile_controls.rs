@@ -227,6 +227,12 @@ impl Game<'_> {
         } else {
             0.
         };
+        // The SMP hub sits at y=42 to clear the top-right FPS overlay. When nothing draws up
+        // there, raise it (and the rows below) to y=6 so the corner is not wasted.
+        let fps_shown = self.settings.horizon.overlay != horizon_client::graphics::Overlay::Off
+            || (self.settings.extras.fps
+                && self.settings.extras.fps_corner == horizon_client::extras::Corner::TopRight);
+        self.mobile.ui.smp_y = if fps_shown { 42.0 } else { 6.0 };
         self.android_poll_keyboard();
         let now = Instant::now();
         let dt = self
