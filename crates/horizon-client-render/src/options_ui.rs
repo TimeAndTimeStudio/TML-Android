@@ -2028,7 +2028,8 @@ struct ShaderPackCache {
 
 impl ShaderPackCache {
     fn load(pack_name: &str) -> Option<Self> {
-        let sp_dir = crate::logging::game_home().join("shaderpacks");
+        crate::logging::bundled_shader_pack()?;
+        let sp_dir = crate::logging::shader_home();
         let pack = horizon_shaders::Pack::open(&sp_dir.join(pack_name)).ok()?;
         let options = horizon_shaders::options(&pack);
         // Same macros the game loads the pack's programs with (the standard set), so the
@@ -2267,8 +2268,6 @@ pub struct OptionsUi {
     shader_screen_stack: Vec<String>,
     /// Cached parsed Iris options/screens/lang so UI never re-opens the .zip 60x/sec.
     shader_cache: std::cell::RefCell<Option<ShaderPackCache>>,
-    /// Cached list of discovered shader packs so Page::Shaders doesn't hit disk every frame.
-    shader_packs_cache: std::cell::RefCell<Option<Vec<String>>>,
     skin: SkinPage,
 }
 /// The Skin Customization page: the name being typed and the skins to choose from, read from
@@ -2366,23 +2365,13 @@ impl Default for OptionsUi {
             profile_key: None,
             skin_cloud: Default::default(),
             catalog_buttons: false,
-            shaders_enabled: std::fs::read_to_string(
-                crate::logging::game_home().join("shaderpacks/selected.txt"),
-            )
-            .ok()
-            .is_some_and(|s| !s.trim().is_empty()),
+            shaders_enabled: true,
             turn_off_heavy_packs: true,
-            realtime_shadows: false,
-            selected_shader_pack: std::fs::read_to_string(
-                crate::logging::game_home().join("shaderpacks/selected.txt"),
-            )
-            .ok()
-            .map(|s| s.trim().to_owned())
-            .filter(|s| !s.is_empty()),
+            realtime_shadows: crate::logging::realtime_shadows(),
+            selected_shader_pack: Some(crate::logging::BUNDLED_SHADER_PACK.to_owned()),
             shader_status: None,
             shader_screen_stack: Vec::new(),
             shader_cache: std::cell::RefCell::new(None),
-            shader_packs_cache: std::cell::RefCell::new(None),
             skin: SkinPage::default(),
         }
     }
@@ -3427,18 +3416,17 @@ impl OptionsUi {
                             Act::ToggleHeavyPacks,
                         )),
                     ),
-                    Row::Header("Shader Packs (shaderpacks/)"),
+                    Row::Header("Shader Pack (bundled)"),
                     Row::Buttons(
                         button(
                             0.0,
                             0.0,
                             150.0,
-                            if self.selected_shader_pack.is_none() {
-                                "[Active] OFF (Vanilla)".into()
-                            } else {
-                                "OFF (Vanilla)".into()
-                            },
-                            Act::SelectShaderPack(None),
+                            self.selected_shader_pack
+                                .as_deref()
+                                .unwrap_or("OFF (Vanilla)")
+                                .into(),
+                            Act::None,
                         ),
                         Some(button(
                             0.0,
@@ -3454,48 +3442,6 @@ impl OptionsUi {
                         button(0.0, 0.0, 308.0, status.clone().into(), Act::None),
                         None,
                     ));
-                }
-                let packs: Vec<String> = {
-                    let mut cached = self.shader_packs_cache.borrow_mut();
-                    if cached.is_none() {
-                        let sp_dir = crate::logging::game_home().join("shaderpacks");
-                        let bliss_path = sp_dir.join("TML-Bliss-Light.zip");
-                        let bundled = include_bytes!("../assets/TML-Bliss-Light.zip");
-                        if std::fs::read(&bliss_path).ok().as_deref() != Some(bundled.as_slice()) {
-                            let _ = std::fs::create_dir_all(&sp_dir);
-                            let _ = std::fs::write(&bliss_path, bundled);
-                        }
-                        let mut found: Vec<String> =
-                            horizon_shaders::discover::candidates(&sp_dir)
-                                .into_iter()
-                                .map(|f| f.name)
-                                .collect();
-                        if !found.iter().any(|p| p == "TML-Bliss-Light.zip") {
-                            found.insert(0, "TML-Bliss-Light.zip".to_owned());
-                        }
-                        *cached = Some(found);
-                    }
-                    cached.clone().unwrap_or_default()
-                };
-                for pair in packs.chunks(2) {
-                    let mk = |name: &String| {
-                        let active = self.selected_shader_pack.as_deref() == Some(name.as_str());
-                        let label = if active {
-                            format!("[Active] {name}")
-                        } else {
-                            name.clone()
-                        };
-                        button(
-                            0.0,
-                            0.0,
-                            150.0,
-                            label.into(),
-                            Act::SelectShaderPack(Some(name.clone())),
-                        )
-                    };
-                    let left = mk(&pair[0]);
-                    let right = pair.get(1).map(mk);
-                    rows.push(Row::Buttons(left, right));
                 }
                 rows
             }
@@ -6079,26 +6025,23 @@ impl OptionsUi {
                         Act::ToggleShaders => {
                             self.shaders_enabled = !self.shaders_enabled;
                             let next = if self.shaders_enabled {
-                                self.selected_shader_pack.clone()
+                                Some(crate::logging::BUNDLED_SHADER_PACK.to_owned())
                             } else {
                                 None
                             };
-                            let sel_path = crate::logging::game_home().join("shaderpacks/selected.txt");
-                            let _ = std::fs::create_dir_all(sel_path.parent().unwrap());
-                            let _ = std::fs::write(&sel_path, next.as_deref().unwrap_or(""));
+                            self.selected_shader_pack = next.clone();
                             events.push(Event::SetShaderPack(next));
                         }
                         Act::ToggleHeavyPacks => {
                             self.turn_off_heavy_packs = !self.turn_off_heavy_packs;
                         }
                         Act::SelectShaderPack(pack) => {
+                            // Only the bundled TML pack is selectable; anything else is OFF.
+                            let pack = pack.filter(|p| p == crate::logging::BUNDLED_SHADER_PACK);
                             self.shaders_enabled = pack.is_some();
                             self.selected_shader_pack = pack.clone();
                             self.shader_screen_stack.clear();
                             *self.shader_cache.borrow_mut() = None;
-                            let sel_path = crate::logging::game_home().join("shaderpacks/selected.txt");
-                            let _ = std::fs::create_dir_all(sel_path.parent().unwrap());
-                            let _ = std::fs::write(&sel_path, pack.as_deref().unwrap_or(""));
                             events.push(Event::SetShaderPack(pack));
                         }
                         Act::PushShaderScreen(screen) => {
@@ -6111,6 +6054,7 @@ impl OptionsUi {
                         }
                         Act::ToggleRealtimeShadows => {
                             self.realtime_shadows = !self.realtime_shadows;
+                            crate::logging::set_realtime_shadows(self.realtime_shadows);
                             events.push(Event::SetRealtimeShadows(self.realtime_shadows));
                         }
                         Act::CycleShaderProfile => {
@@ -6123,8 +6067,7 @@ impl OptionsUi {
                                         .current_profile_idx()
                                         .map_or(0, |i| (i + 1) % cache.profiles.len());
                                     let kvs = cache.profiles[next_idx].1.clone();
-                                    let chosen_path = crate::logging::game_home()
-                                        .join("shaderpacks")
+                                    let chosen_path = crate::logging::shader_home()
                                         .join(horizon_shaders::chosen_file(pack_name));
                                     let mut chosen = std::fs::read_to_string(&chosen_path)
                                         .map(|t| horizon_shaders::parse_chosen(&t))
@@ -6145,8 +6088,7 @@ impl OptionsUi {
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
-                                let chosen_path = crate::logging::game_home()
-                                    .join("shaderpacks")
+                                let chosen_path = crate::logging::shader_home()
                                     .join(horizon_shaders::chosen_file(pack_name));
                                 let mut chosen = std::fs::read_to_string(&chosen_path)
                                     .map(|t| horizon_shaders::parse_chosen(&t))
@@ -7214,26 +7156,23 @@ impl OptionsUi {
                         Act::ToggleShaders => {
                             self.shaders_enabled = !self.shaders_enabled;
                             let next = if self.shaders_enabled {
-                                self.selected_shader_pack.clone()
+                                Some(crate::logging::BUNDLED_SHADER_PACK.to_owned())
                             } else {
                                 None
                             };
-                            let sel_path = crate::logging::game_home().join("shaderpacks/selected.txt");
-                            let _ = std::fs::create_dir_all(sel_path.parent().unwrap());
-                            let _ = std::fs::write(&sel_path, next.as_deref().unwrap_or(""));
+                            self.selected_shader_pack = next.clone();
                             events.push(Event::SetShaderPack(next));
                         }
                         Act::ToggleHeavyPacks => {
                             self.turn_off_heavy_packs = !self.turn_off_heavy_packs;
                         }
                         Act::SelectShaderPack(pack) => {
+                            // Only the bundled TML pack is selectable; anything else is OFF.
+                            let pack = pack.filter(|p| p == crate::logging::BUNDLED_SHADER_PACK);
                             self.shaders_enabled = pack.is_some();
                             self.selected_shader_pack = pack.clone();
                             self.shader_screen_stack.clear();
                             *self.shader_cache.borrow_mut() = None;
-                            let sel_path = crate::logging::game_home().join("shaderpacks/selected.txt");
-                            let _ = std::fs::create_dir_all(sel_path.parent().unwrap());
-                            let _ = std::fs::write(&sel_path, pack.as_deref().unwrap_or(""));
                             events.push(Event::SetShaderPack(pack));
                         }
                         Act::PushShaderScreen(screen) => {
@@ -7246,6 +7185,7 @@ impl OptionsUi {
                         }
                         Act::ToggleRealtimeShadows => {
                             self.realtime_shadows = !self.realtime_shadows;
+                            crate::logging::set_realtime_shadows(self.realtime_shadows);
                             events.push(Event::SetRealtimeShadows(self.realtime_shadows));
                         }
                         Act::CycleShaderProfile => {
@@ -7258,8 +7198,7 @@ impl OptionsUi {
                                         .current_profile_idx()
                                         .map_or(0, |i| (i + 1) % cache.profiles.len());
                                     let kvs = cache.profiles[next_idx].1.clone();
-                                    let chosen_path = crate::logging::game_home()
-                                        .join("shaderpacks")
+                                    let chosen_path = crate::logging::shader_home()
                                         .join(horizon_shaders::chosen_file(pack_name));
                                     let mut chosen = std::fs::read_to_string(&chosen_path)
                                         .map(|t| horizon_shaders::parse_chosen(&t))
@@ -7280,8 +7219,7 @@ impl OptionsUi {
                         }
                         Act::CycleShaderOption(name, next_val) => {
                             if let Some(pack_name) = &self.selected_shader_pack {
-                                let chosen_path = crate::logging::game_home()
-                                    .join("shaderpacks")
+                                let chosen_path = crate::logging::shader_home()
                                     .join(horizon_shaders::chosen_file(pack_name));
                                 let mut chosen = std::fs::read_to_string(&chosen_path)
                                     .map(|t| horizon_shaders::parse_chosen(&t))

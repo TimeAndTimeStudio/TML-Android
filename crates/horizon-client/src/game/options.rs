@@ -734,12 +734,26 @@ impl Game<'_> {
             log::info!("shader pack cleared");
             return;
         };
+        // Only the bundled TML pack is used; the player cannot add packs (`shaderpacks/` is gone).
+        if name != horizon_client_render::logging::BUNDLED_SHADER_PACK {
+            r.clear_shader_pack();
+            self.ui.options.shader_status = Some(format!("Unsupported shader pack: {name}"));
+            log::warn!("shader pack {name} is not the bundled TML pack; ignoring");
+            return;
+        }
+        if horizon_client_render::logging::bundled_shader_pack().is_none() {
+            r.clear_shader_pack();
+            self.ui.options.shader_status =
+                Some("Could not prepare the bundled shader pack".to_owned());
+            return;
+        }
         let dim = match self.dim {
             super::Dim::Overworld => 0,
             super::Dim::Nether => -1,
             super::Dim::End => 1,
         };
-        match r.load_shader_pack_by_name(&Self::game_dir().join("shaderpacks"), &name, dim) {
+        let dir = horizon_client_render::logging::shader_home();
+        match r.load_shader_pack_by_name(&dir, &name, dim) {
             Ok(msg) => self.ui.options.shader_status = Some(format!("Status: {msg}")),
             Err(e) => self.ui.options.shader_status = Some(format!("Error: {e}")),
         }

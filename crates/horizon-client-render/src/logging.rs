@@ -147,6 +147,43 @@ pub fn cache_dir() -> PathBuf {
     }
 }
 
+/// The bundled TML shader pack: the only pack the app loads.
+pub const BUNDLED_SHADER_PACK: &str = "TML-Bliss-Light.zip";
+
+/// The bundled shader pack and its chosen options (`cache_dir()/shaderpacks`): a derived cache, so
+/// the player's shared folder never shows or needs a `shaderpacks/` directory.
+pub fn shader_home() -> PathBuf {
+    cache_dir().join("shaderpacks")
+}
+
+/// Write the embedded TML pack into `shader_home()` when it is missing or stale, and return its
+/// path. It is the only pack the loader accepts.
+pub fn bundled_shader_pack() -> Option<PathBuf> {
+    let dir = shader_home();
+    std::fs::create_dir_all(&dir).ok()?;
+    let path = dir.join(BUNDLED_SHADER_PACK);
+    let bytes = include_bytes!("../assets/TML-Bliss-Light.zip");
+    if std::fs::read(&path).ok().as_deref() != Some(bytes.as_slice()) {
+        std::fs::write(&path, bytes).ok()?;
+    }
+    Some(path)
+}
+
+/// Whether real-time shadows are left on. The bundled pack's default is on, so its shadows show on
+/// first start; the toggle is remembered in `shader_home()/realtime.txt`.
+pub fn realtime_shadows() -> bool {
+    std::fs::read_to_string(shader_home().join("realtime.txt"))
+        .map(|s| s.trim() != "false")
+        .unwrap_or(true)
+}
+
+/// Remember the real-time-shadows toggle across restarts.
+pub fn set_realtime_shadows(on: bool) {
+    let dir = shader_home();
+    let _ = std::fs::create_dir_all(&dir);
+    let _ = std::fs::write(dir.join("realtime.txt"), if on { "true" } else { "false" });
+}
+
 /// `logs/` and `crash-reports/` of a game folder.
 pub fn logs_dir(home: &Path) -> PathBuf {
     home.join("logs")
