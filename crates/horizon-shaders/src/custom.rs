@@ -134,7 +134,7 @@ const INT_NAMES: [&str; 21] = [
 
 /// The `bool` built-ins (the same probes: Iris kept these only in `bool`). Every other built-in
 /// is a float there, kept only in `float`.
-const BOOL_NAMES: [&str; 16] = [
+const BOOL_NAMES: [&str; 17] = [
     "feetInWater",
     "firstPersonCamera",
     "hasCeiling",
@@ -145,6 +145,7 @@ const BOOL_NAMES: [&str; 16] = [
     "isRiding",
     "isRightHanded",
     "isSpectator",
+    "is_alive",
     "is_burning",
     "is_hurt",
     "is_invisible",
