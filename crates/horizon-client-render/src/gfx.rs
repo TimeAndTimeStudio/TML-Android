@@ -4969,6 +4969,7 @@ impl Renderer {
         let terrain = self.pack_atlas.is_some();
         let clouds = self.cloud_bindings.clone();
         let chosen_path = dir.join(horizon_shaders::chosen_file(name));
+        let mipmap_levels = self.mipmaps;
         let name_owned = name.to_owned();
         let handle = std::thread::Builder::new()
             .name("Shader pack".into())
@@ -4981,9 +4982,16 @@ impl Renderer {
                         .map(|t| horizon_shaders::parse_chosen(&t))
                         .unwrap_or_default();
                     let pack = pack.with_chosen(chosen);
-                    let macros = horizon_shaders::Macros::default();
-                    let props_text = pack.read_text("shaders.properties").unwrap_or_default();
-                    let props = horizon_shaders::Properties::parse(&props_text, &macros);
+                    // The macros the game reads a pack's programs with: the standard set
+                    // (`MC_VERSION`, `MC_HAND_DEPTH`, `MC_RENDER_QUALITY`, `MC_NORMAL_MAP`, the
+                    // render stages) and the renderer's own (the Mipmap Levels option). An empty
+                    // set makes naga reject `MC_HAND_DEPTH` and the packs that guard
+                    // `FlatNormals` behind `#ifdef MC_NORMAL_MAP` fail to translate, so the
+                    // terrain and composite passes are skipped and the frame stays dark.
+                    let mut macros = horizon_shaders::Macros::standard();
+                    macros.define_renderer(mipmap_levels);
+                    let (props, feature_notes) =
+                        horizon_shaders::read_properties(&pack, &mut macros);
                     let dim_folder = match dimension {
                         -1 => "world-1",
                         1 => "world1",
@@ -4994,8 +5002,10 @@ impl Renderer {
                     } else {
                         ""
                     };
-                    let post =
+                    let mut post =
                         horizon_shaders::load_post(&pack, folder, &props, &macros, &inputs);
+                    // A required feature Horizon lacks does not stop the pack; it is noted.
+                    post.notes.splice(0..0, feature_notes);
                     let instance = wgpu::vertex_attr_array![5=>Float32x4];
                     let vertex = wgpu::VertexBufferLayout {
                         array_stride: std::mem::size_of::<TerrainVertex>() as u64,
