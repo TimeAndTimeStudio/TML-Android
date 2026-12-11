@@ -8012,9 +8012,18 @@ impl Renderer {
         {
             match thread.join() {
                 Ok(Ok(post)) => {
-                    let count = post.as_ref().map_or(0, |p| p.report().0.len());
+                    let (programs, notes) = post
+                        .as_ref()
+                        .map_or((Vec::new(), Vec::new()), |p| p.report());
+                    let count = programs.len();
                     let msg = format!("Loaded ({count} passes)");
                     log::info!("shader pack {name} (dim {dim}): {msg}");
+                    // Surface the loader's diagnostic notes (skipped passes and why).
+                    // They used to be thrown away, which made dark-pack reports
+                    // impossible to explain from the log alone.
+                    for note in &notes {
+                        log::info!("shader pack note [{name}]: {note}");
+                    }
                     self.pack_status = Some(msg);
                     self.pack_post = Some((dim, post));
                 }
