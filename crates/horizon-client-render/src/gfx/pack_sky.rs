@@ -385,15 +385,17 @@ impl PackSky {
                 }),
         );
         queue.write_buffer(&self.celestial, 0, bytemuck::cast_slice(&triangles));
-        let [sky, sunset, stars, void, fan] = self.ranges.clone();
+        // The End's fan (`self.ranges[4]`) is unused: while the dragon fight's world fog leaves
+        // out vanilla's sky, the pack's `gbuffers_skybasic` still draws its own End sky, which
+        // reads `worldDir` per fragment and so needs the full sky (the horizon enclosure and the
+        // disc), not a wedge in the fog colour. The fan replaced the sky and hid the pack's stars
+        // and black hole; the fog still tints the world through `fogColor`.
+        let [sky, sunset, stars, void, _fan] = self.ranges.clone();
         let part = |stage, textured, range| Part {
             stage,
             textured,
             range,
         };
-        if end_fan {
-            return vec![part("SKY", false, fan)];
-        }
         let mut parts = vec![part("SKY", false, sky)];
         if frame.sky.sunrise_color[3] > 0.001 {
             parts.push(part("SUNSET", false, sunset));
