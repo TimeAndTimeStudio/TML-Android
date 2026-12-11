@@ -15977,6 +15977,48 @@ impl Game<'_> {
                 Dim::Nether => (0, 256, 128, false, true, 0.1),
                 Dim::End => (0, 256, 256, false, false, 0.0),
             };
+        // The player's status for the pack's `currentPlayerHealth` and the `is_*` built-ins
+        // (Iris's "Status"): the vitals and flags a pack's damage, low-health and death effects
+        // read. Gathered before the frame's other borrows, since `attribute` needs `&mut`.
+        let spectator = self.spectator();
+        let creative = self.creative;
+        let riding = self.riding.is_some();
+        let invisible = self.potions.effects.get("invisibility").is_some();
+        let (status, on_ground) = match self.player.as_mut() {
+            Some(p) => (
+                horizon_client_lib::gfx::pack_uniforms::PlayerStatus {
+                    survival: !creative && !spectator,
+                    health: p.health.health(),
+                    max_health: p.attribute("minecraft:max_health").unwrap_or(20.0) as f32,
+                    food: p.health.food.food as f32,
+                    air: p.air as f32,
+                    armor: p
+                        .attribute("minecraft:armor")
+                        .or_else(|_| p.attribute("armor"))
+                        .unwrap_or(0.0) as f32,
+                    spectator,
+                    riding,
+                    feet_in_water: p.fluids.was_touching_water,
+                    swimming: p.swimming,
+                    burning: p.fire_ticks > 0,
+                    hurt: p.health.hurt.cooldown > 0,
+                    invisible,
+                    sneaking: p.local_crouching,
+                    sprinting: p.sprinting,
+                    dead: p.health.dead_or_dying(),
+                },
+                p.ground.on_ground,
+            ),
+            None => (
+                horizon_client_lib::gfx::pack_uniforms::PlayerStatus {
+                    spectator,
+                    riding,
+                    invisible,
+                    ..Default::default()
+                },
+                false,
+            ),
+        };
         let frame = Frame {
             boss_world_fog: false,
             hand_items: &[],
@@ -15995,6 +16037,8 @@ impl Game<'_> {
                 has_ceiling: pack_ceiling,
                 cloud_height: 192.33,
                 ambient_light: pack_ambient,
+                status,
+                on_ground,
                 ..Default::default()
             },
             weather: &weather,

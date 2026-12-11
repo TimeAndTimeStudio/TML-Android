@@ -151,6 +151,9 @@ pub struct PlayerStatus {
     pub invisible: bool,
     pub sneaking: bool,
     pub sprinting: bool,
+    /// `LivingEntity.isDeadOrDying`: the `is_alive` built-in, which the pack's
+    /// `isDead = !is_alive` negates.
+    pub dead: bool,
 }
 
 /// `maxPlayerHunger`, `maxPlayerAir` and `maxPlayerArmor`: Minecraft's own maximums.
@@ -329,6 +332,7 @@ pub const NAMES: &[&str] = &[
     "isRiding",
     "feetInWater",
     "inSwimmingAnimation",
+    "is_alive",
     "is_burning",
     "is_hurt",
     "is_invisible",
@@ -1140,6 +1144,7 @@ fn status_value(name: &str, inputs: &PackInputs) -> Option<Value> {
         "is_invisible" => flag(status.invisible || status.spectator),
         "is_sneaking" => flag(status.sneaking),
         "is_sprinting" => flag(status.sprinting),
+        "is_alive" => flag(!status.dead),
         "endFlashIntensity" => Value::f(&[inputs.end_flash]),
         _ => return None,
     })
@@ -1343,6 +1348,7 @@ mod tests {
             "currentPlayerHealth",
             "isSpectator",
             "is_sprinting",
+            "is_alive",
             "bedrockLevel",
         ] {
             assert!(index(name).is_some(), "{name} is not provided");
@@ -1352,7 +1358,7 @@ mod tests {
                 .iter()
                 .filter(|n| status_value(n, &inputs).is_some())
                 .count()
-                == 18
+                == 19
         );
     }
 
