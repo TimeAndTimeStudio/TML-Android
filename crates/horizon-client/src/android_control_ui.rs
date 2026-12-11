@@ -83,6 +83,9 @@ pub struct TouchUi {
     held_keys: BTreeMap<u64, KeyCode>,
     pub f3_latched: bool,
     pub smp_allowed: bool,
+    /// Top edge of the SMP hub button (and the rows below it). Raised from 42 to 6 when nothing
+    /// draws in the top-right corner, so the button reuses the space the FPS overlay would take.
+    pub smp_y: f32,
     pub smp_open: bool,
     pub sell_pad_open: bool,
     pub sell_pad_ah: bool,
@@ -138,6 +141,7 @@ impl Default for TouchUi {
             held_keys: BTreeMap::new(),
             f3_latched: false,
             smp_allowed: false,
+            smp_y: 42.0,
             smp_open: false,
             sell_pad_open: false,
             sell_pad_ah: false,
@@ -927,19 +931,19 @@ impl TouchUi {
         if self.smp_allowed && !menu && self.utility_offset_y == 0.0 {
             let raw_x = p[0] + if self.hub_visible { 0. } else { 36. };
             let smp_btn_x = w - 54.0;
-            if (smp_btn_x..smp_btn_x + 48.0).contains(&raw_x) && (42.0..63.0).contains(&p[1]) {
+            if (smp_btn_x..smp_btn_x + 48.0).contains(&raw_x) && (self.smp_y..self.smp_y + 21.0).contains(&p[1]) {
                 return Some(Action::SellPad(SellPadOp::ToggleHub));
             }
             let smp_x = w - 156.0;
-            if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (66.0..138.0).contains(&p[1]) {
+            if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (self.smp_y + 24.0..self.smp_y + 96.0).contains(&p[1]) {
                 const SMP_CMDS: [&str; 9] = ["sell", "buy", "ah", "mail", "home", "wo", "sb", "pay", "img"];
                 let col = ((raw_x - smp_x) / 50.0) as usize;
-                let row = ((p[1] - 66.0) / 24.0) as usize;
+                let row = ((p[1] - (self.smp_y + 24.0)) / 24.0) as usize;
                 if let Some(&cmd) = SMP_CMDS.get(row * 3 + col) {
                     return Some(Action::RunCommand(cmd.to_string()));
                 }
             }
-            if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (138.0..162.0).contains(&p[1]) {
+            if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (self.smp_y + 96.0..self.smp_y + 120.0).contains(&p[1]) {
                 let col = ((raw_x - smp_x) / 50.0) as usize;
                 return match col {
                     0 => Some(Action::RunCommand("price".to_string())),
@@ -947,11 +951,12 @@ impl TouchUi {
                     _ => Some(Action::SellPad(SellPadOp::Open(true))),
                 };
             }
-            if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (162.0..182.0).contains(&p[1]) {
-                return Some(Action::RunCommand("map".to_string()));
+            if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (self.smp_y + 120.0..self.smp_y + 140.0).contains(&p[1]) {
+                let cmd = if raw_x < smp_x + 74.0 { "order" } else { "map" };
+                return Some(Action::RunCommand(cmd.to_string()));
             }
-            if self.smp_open && self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (66.0..210.0).contains(&p[1]) {
-                let row = ((p[1] - 66.0) / 24.0) as usize;
+            if self.smp_open && self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (self.smp_y + 24.0..self.smp_y + 168.0).contains(&p[1]) {
+                let row = ((p[1] - (self.smp_y + 24.0)) / 24.0) as usize;
                 let col = ((raw_x - smp_x) / 50.0) as usize;
                 return match (row, col) {
                     (0, _) => Some(Action::SellPad(SellPadOp::ToggleMode)),
@@ -1015,7 +1020,7 @@ impl TouchUi {
                 a,
                 if self.smp_open { "SMP*" } else { "SMP" },
                 smp_btn_x,
-                42.0,
+                self.smp_y,
                 48.0,
             );
             if self.smp_open {
@@ -1026,13 +1031,14 @@ impl TouchUi {
                         .enumerate()
                     {
                         let bx = smp_x + (i % 3) as f32 * 50.0;
-                        let by = 66.0 + (i / 3) as f32 * 24.0;
+                        let by = self.smp_y + 24.0 + (i / 3) as f32 * 24.0;
                         button(b, a, label, bx, by, 47.0);
                     }
-                    button(b, a, "Price", smp_x, 138.0, 47.0);
-                    button(b, a, "List $", smp_x + 50.0, 138.0, 47.0);
-                    button(b, a, "AH $", smp_x + 100.0, 138.0, 47.0);
-                    button(b, a, "Map", smp_x, 162.0, 147.0);
+                    button(b, a, "Price", smp_x, self.smp_y + 96.0, 47.0);
+                    button(b, a, "List $", smp_x + 50.0, self.smp_y + 96.0, 47.0);
+                    button(b, a, "AH $", smp_x + 100.0, self.smp_y + 96.0, 47.0);
+                    button(b, a, "Order", smp_x, self.smp_y + 120.0, 72.0);
+                    button(b, a, "Map", smp_x + 76.0, self.smp_y + 120.0, 71.0);
                 } else {
                     let mode = if self.sell_pad_ah { "AH" } else { "MKT" };
                     let display = if self.sell_pad_price.is_empty() {
@@ -1040,13 +1046,13 @@ impl TouchUi {
                     } else {
                         format!("{mode}: {}", self.sell_pad_price)
                     };
-                    button(b, a, &display, smp_x, 66.0, 147.0);
+                    button(b, a, &display, smp_x, self.smp_y + 24.0, 147.0);
                     const PAD_LABELS: [&str; 15] = [
                         "1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "<-", "+100", "+1k", "OK!",
                     ];
                     for (i, lbl) in PAD_LABELS.into_iter().enumerate() {
                         let bx = smp_x + (i % 3) as f32 * 50.0;
-                        let by = 90.0 + (i / 3) as f32 * 24.0;
+                        let by = self.smp_y + 48.0 + (i / 3) as f32 * 24.0;
                         button(b, a, lbl, bx, by, 47.0);
                     }
                 }
