@@ -2058,9 +2058,10 @@ impl ShaderPackCache {
         let sp_dir = crate::logging::game_home().join("shaderpacks");
         let pack = horizon_shaders::Pack::open(&sp_dir.join(pack_name)).ok()?;
         let options = horizon_shaders::options(&pack);
-        let macros = horizon_shaders::Macros::default();
-        let props_text = pack.read_text("shaders.properties").unwrap_or_default();
-        let props = horizon_shaders::Properties::parse(&props_text, &macros);
+        // Same macros the game loads the pack's programs with (the standard set), so the
+        // `#if`-guarded screens and profiles match what is drawn.
+        let mut macros = horizon_shaders::Macros::standard();
+        let (props, _notes) = horizon_shaders::read_properties(&pack, &mut macros);
         let mut screens: std::collections::BTreeMap<String, Vec<String>> =
             std::collections::BTreeMap::new();
         let mut profiles: Vec<(String, Vec<(String, String)>)> = Vec::new();
