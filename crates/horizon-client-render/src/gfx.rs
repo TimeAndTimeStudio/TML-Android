@@ -4523,7 +4523,7 @@ impl Renderer {
             pack_post: None,
             pack_loading: None,
             pack_status: None,
-            realtime_shadows: false,
+            realtime_shadows: crate::logging::realtime_shadows(),
             pack_weather: None,
             pack_atlas: None,
             pack_material_atlases: None,
@@ -4877,6 +4877,12 @@ impl Renderer {
         name: &str,
         dimension: i32,
     ) -> std::result::Result<String, String> {
+        if name != crate::logging::BUNDLED_SHADER_PACK {
+            let msg = format!("unsupported shader pack: {name}");
+            log::warn!("shader pack {name}: {msg}");
+            self.clear_shader_pack();
+            return Err(msg);
+        }
         let path = dir.join(name);
         if !path.exists() {
             let msg = format!("pack not found: {}", path.display());

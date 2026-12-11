@@ -1949,7 +1949,7 @@ fn render_visible(
     let draw_body = |out: &mut Vec<Vertex>, skin: &mut Option<&mut super::skin::Skin>| {
         // A player or mannequin whose skin has no atlas sprite (an evicted or
         // never stored download) draws with its default skin, not invisibly.
-        let uv = atlas(texture).or_else(|| {
+        let uv = atlas(&texture).or_else(|| {
             if avatar(m) {
                 atlas(&m.kind.texture)
             } else {
