@@ -8047,8 +8047,13 @@ impl Renderer {
                 .and_then(|p| p.1.as_ref())
                 .is_some_and(pack_post::PackPost::has_terrain)
             && flat_frame == self.pack_terrain_flat;
+        // The pack's shadow terrain draws the same arena pages the terrain pass does, and its
+        // program reads the block-id source tables (bind group 3): without the terrain pass
+        // there are no pages to bind, so a refused terrain program must take the shadow pass
+        // with it rather than panic the render thread on a missing bind group.
         let pack_draws_shadow = pack_post
             && self.realtime_shadows
+            && pack_draws_terrain
             && self
                 .pack_post
                 .as_ref()
