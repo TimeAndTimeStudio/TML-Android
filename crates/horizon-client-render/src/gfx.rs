@@ -7087,13 +7087,20 @@ impl Renderer {
         if let Some(sv) = &shadow_view {
             let shadow_radius = ((sv.distance.unwrap_or(96.0) / 16.0).ceil() as i32)
                 .clamp(2, ((frame.detail_distance / 16.0) as i32).max(2));
-            let all_around = Frustum {
-                planes: [glam::Vec4::W; 6],
-            };
+            // Cull the shadow casters to the shadow camera's own frustum: a section outside it
+            // falls off the map whatever it holds. `light_frustum` keeps what lies toward the
+            // light past the near plane when the shadow pipelines clamp depth (they do on a
+            // device that has the feature), so a caster over a cave still shadows the ground.
+            let light = light_frustum(
+                sv.cull,
+                self.device
+                    .features()
+                    .contains(wgpu::Features::DEPTH_CLIP_CONTROL),
+            );
             self.sections.visible(
                 camera,
                 shadow_radius,
-                &all_around,
+                &light,
                 |_| true,
                 |_, _| false,
                 &mut shadow_visible,
