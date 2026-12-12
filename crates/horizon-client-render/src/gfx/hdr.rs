@@ -1,4 +1,4 @@
-//! HDR output (Horizon setting, off by default): the frame renders exactly as
+//! HDR output (TML setting, off by default): the frame renders exactly as
 //! without it, into an 8-bit target in vanilla's gamma space, and one pass
 //! (`hdr.wgsl`) writes it to an HDR10 or scRGB swapchain at the player's paper
 //! white, expanding the world's highlights towards their peak brightness. The
@@ -119,7 +119,7 @@ pub struct Calibration {
 
 pub struct Hdr {
     layout: wgpu::BindGroupLayout,
-    /// Horizon's logo as a 1-bit mask, for calibration's test pictures.
+    /// TML's logo as a 1-bit mask, for calibration's test pictures.
     logo: wgpu::TextureView,
     pipeline: wgpu::RenderPipeline,
     /// Zeroes the frame's alpha once the world is kept (`keep_world`): what draws after,
@@ -164,7 +164,7 @@ impl Hdr {
         output: Output,
     ) -> Self {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon HDR"),
+            label: Some("TML HDR"),
             source: wgpu::ShaderSource::Wgsl(include_str!("../hdr.wgsl").into()),
         });
         let texture = |binding| wgpu::BindGroupLayoutEntry {
@@ -178,7 +178,7 @@ impl Hdr {
             count: None,
         };
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Horizon HDR bindings"),
+            label: Some("TML HDR bindings"),
             entries: &[
                 texture(0),
                 texture(1),
@@ -196,13 +196,13 @@ impl Hdr {
             ],
         });
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("Horizon HDR"),
+            label: Some("TML HDR"),
             bind_group_layouts: &[Some(&layout)],
             ..Default::default()
         });
         let pipeline_for = |format| {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("Horizon HDR"),
+                label: Some("TML HDR"),
                 layout: Some(&pipeline_layout),
                 vertex: wgpu::VertexState {
                     module: &shader,
@@ -254,7 +254,7 @@ impl Hdr {
                 cache: None,
             })
         };
-        let clear_alpha = alpha_pass("Horizon HDR UI mask", None);
+        let clear_alpha = alpha_pass("TML HDR UI mask", None);
         // Alpha times the blend constant (1/255): the hand's 1 becomes 1/255, the world's 0
         // stays 0.
         let scale_alpha = wgpu::BlendComponent {
@@ -263,7 +263,7 @@ impl Hdr {
             operation: wgpu::BlendOperation::Add,
         };
         let hand_mark = alpha_pass(
-            "Horizon HDR hand mark",
+            "TML HDR hand mark",
             Some(wgpu::BlendState {
                 color: scale_alpha,
                 alpha: scale_alpha,
@@ -271,7 +271,7 @@ impl Hdr {
         );
         let params = || {
             device.create_buffer(&wgpu::BufferDescriptor {
-                label: Some("Horizon HDR parameters"),
+                label: Some("TML HDR parameters"),
                 size: 64,
                 usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
                 mapped_at_creation: false,
@@ -321,16 +321,16 @@ impl Hdr {
                 })
             };
             let frame = texture(
-                "Horizon HDR frame",
+                "TML HDR frame",
                 wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
             );
             let world = texture(
-                "Horizon HDR world",
+                "TML HDR world",
                 wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::RENDER_ATTACHMENT,
             );
             let view = |t: &wgpu::Texture| t.create_view(&Default::default());
             let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-                label: Some("Horizon HDR bindings"),
+                label: Some("TML HDR bindings"),
                 layout: &self.layout,
                 entries: &[
                     wgpu::BindGroupEntry {
@@ -398,7 +398,7 @@ impl Hdr {
             },
         })];
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("Horizon HDR UI mask"),
+            label: Some("TML HDR UI mask"),
             timestamp_writes: timing.and_then(|t| t.writes("HDR UI mask")),
             color_attachments: &attachments,
             ..Default::default()
@@ -429,7 +429,7 @@ impl Hdr {
             },
         })];
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("Horizon HDR hand mark"),
+            label: Some("TML HDR hand mark"),
             timestamp_writes: timing.and_then(|t| t.writes("HDR hand mark")),
             color_attachments: &attachments,
             ..Default::default()
@@ -488,7 +488,7 @@ impl Hdr {
     ) -> Option<wgpu::Texture> {
         let t = self.targets.as_ref()?;
         let texture = device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("Horizon HDR screenshot"),
+            label: Some("TML HDR screenshot"),
             size: t.frame.size(),
             mip_level_count: 1,
             sample_count: 1,
@@ -499,7 +499,7 @@ impl Hdr {
         });
         let view = |t: &wgpu::Texture| t.create_view(&Default::default());
         let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("Horizon HDR screenshot bindings"),
+            label: Some("TML HDR screenshot bindings"),
             layout: &self.layout,
             entries: &[
                 wgpu::BindGroupEntry {
@@ -575,7 +575,7 @@ impl Hdr {
             },
         })];
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("Horizon HDR"),
+            label: Some("TML HDR"),
             timestamp_writes: timing.and_then(|t| t.writes("HDR output")),
             color_attachments: &attachments,
             ..Default::default()
@@ -586,7 +586,7 @@ impl Hdr {
     }
 }
 
-/// Horizon's icon (horizon-theme) as a 1-bit mask: its white strokes, one colour with hard
+/// TML's icon (horizon-theme) as a 1-bit mask: its white strokes, one colour with hard
 /// edges, are the logo; everything else is not.
 fn logo_mask(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::TextureView {
     use wgpu::util::DeviceExt;
@@ -608,7 +608,7 @@ fn logo_mask(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::TextureView {
         .create_texture_with_data(
             queue,
             &wgpu::TextureDescriptor {
-                label: Some("Horizon HDR calibration logo"),
+                label: Some("TML HDR calibration logo"),
                 size: wgpu::Extent3d {
                     width: w,
                     height: h,

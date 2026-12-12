@@ -1094,7 +1094,7 @@ impl Hub {
         // PlayerList.placeNewPlayer: ClientboundUpdateRecipesPacket.
         g.send(&raw(ids::UPDATE_RECIPES, self.sync.recipes.clone()));
         // OnDatapackSyncEvent.sendRecipes: the recipes the native mods asked
-        // for, to a Horizon client only.
+        // for, to a TML client only.
         if g.brand == "horizon" {
             send_recipe_content(g);
         }
@@ -1519,7 +1519,7 @@ impl Hub {
         }));
     }
 
-    /// ServerClockManager.createFullSyncPacket: every clock. Horizon keeps the
+    /// ServerClockManager.createFullSyncPacket: every clock. TML keeps the
     /// overworld clock (the day time); the End's clock runs with the game
     /// time. Clocks do not advance without the advance_time rule.
     fn time_packet(&self, world: &World, rate: f32) -> C {
@@ -3358,7 +3358,7 @@ impl Hub {
             return;
         }
         // TickRateManager.runsNormally: not frozen (a frozen game's steps
-        // are not counted either; Horizon's hub does not see them).
+        // are not counted either; TML's hub does not see them).
         if !frozen {
             g.received_moves += 1;
             let mut packets = g.received_moves - g.known_moves;
@@ -3940,7 +3940,7 @@ impl Hub {
     }
 }
 
-/// A packet Horizon sends as raw bytes (no fields worth a type).
+/// A packet TML sends as raw bytes (no fields worth a type).
 /// multiplayer.disconnect.invalid_player_movement.
 /// Mth.wrapDegrees.
 fn wrap_degrees(degrees: f32) -> f32 {
@@ -3995,7 +3995,7 @@ fn invalid_movement() -> Tag {
 }
 
 /// The recipe content the native mods asked for (`lan::recipes::content`),
-/// to one Horizon client: none when no mod asked.
+/// to one TML client: none when no mod asked.
 fn send_recipe_content(g: &Guest) {
     for data in super::recipes::content().iter() {
         g.send(&C::CustomPayload(

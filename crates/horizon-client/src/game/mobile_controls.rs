@@ -1850,7 +1850,7 @@ impl Game<'_> {
         };
         let p = [t.location.x as f32 / b.scale, t.location.y as f32 / b.scale];
         if t.phase == TouchPhase::Started && self.screen == Screen::Options {
-            // Starling tracks list and slider presses through its window events.
+            // TML tracks list and slider presses through its window events.
         }
         let track = self.on_scrollbar([t.location.x as f32, t.location.y as f32]);
         let direct = self.mobile.ui.direct_pointer(t.id, p, t.phase, track);

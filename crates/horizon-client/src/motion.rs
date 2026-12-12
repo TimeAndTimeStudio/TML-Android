@@ -1467,7 +1467,7 @@ impl MotionWorld<'_, '_, '_> {
         self.player.hurt(&self.resources.health, rules, id, 1.0)?;
         Ok(())
     }
-    /// `Entity.applyEffectsFromBlocks` for the blocks Horizon's player reacts
+    /// `Entity.applyEffectsFromBlocks` for the blocks TML's player reacts
     /// to inside its movement path: powder snow (`PowderSnowBlock.entityInside`
     /// and the FREEZE / EXTINGUISH effects), cobwebs, sweet berry bushes,
     /// cactus and lit campfires, and the magma and slime blocks it stands on
@@ -1720,7 +1720,7 @@ impl MotionWorld<'_, '_, '_> {
             };
             // getEntityInsideCollisionShape is the whole block but for powder
             // snow (its collision shape, the whole block when it is empty),
-            // filled cauldrons, end portals and tripwires; Horizon doesn't
+            // filled cauldrons, end portals and tripwires; TML doesn't
             // follow the player into those last two.
             if matches!(name, "minecraft:end_portal" | "minecraft:tripwire") {
                 continue;

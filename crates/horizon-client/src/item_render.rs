@@ -648,7 +648,7 @@ fn load_definitions(root: &Path) -> BTreeMap<String, ClientItem> {
                     out.insert(format!("{namespace}:{}", file.name), item);
                 }
                 Err(e) => log::warn!(
-                    "Horizon: item definition {namespace}:{} not loaded: {e}",
+                    "TML: item definition {namespace}:{} not loaded: {e}",
                     file.name
                 ),
             }

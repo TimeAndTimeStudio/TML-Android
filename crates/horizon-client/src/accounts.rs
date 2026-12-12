@@ -244,7 +244,7 @@ pub fn files_lost() -> bool {
     let mut s = shared();
     s.files_seen = true;
     s.files = Files::Missing;
-    log::warn!("Horizon: the fetched game files are not all there; fetching them again");
+    log::warn!("TML: the fetched game files are not all there; fetching them again");
     true
 }
 
@@ -256,7 +256,7 @@ pub fn recheck_files() -> bool {
     if s.files != Files::Ready || fetched_are_there() {
         return false;
     }
-    log::warn!("Horizon: the fetched game files are not all there; fetching them again");
+    log::warn!("TML: the fetched game files are not all there; fetching them again");
     s.files = Files::Missing;
     true
 }
@@ -641,7 +641,7 @@ pub fn download_files() {
             Ok(()) => Files::Ready,
             Err(_) if cancel.load(Ordering::Relaxed) => Files::Missing,
             Err(e) => {
-                log::warn!("Horizon: the game files were not fetched: {e}");
+                log::warn!("TML: the game files were not fetched: {e}");
                 Files::Failed(e)
             }
         };

@@ -1008,7 +1008,7 @@ pub fn slug(label: &str) -> String {
 /// The labelled widgets and the focus targets of a frame as one list with
 /// ids: a target drawn at a labelled widget's rectangle is that widget
 /// (its kind wins, a slider's value, unless the label says it's a tab:
-/// Horizon's segments); other targets follow, unlabelled. With the GUI
+/// TML's segments); other targets follow, unlabelled. With the GUI
 /// size, what lies off screen (layout probes) is left out before naming.
 pub fn tree(widgets: &[Widget], targets: &[Target], screen: Option<[f32; 2]>) -> Vec<Node> {
     let same = |a: [f32; 4], b: [f32; 4]| a.iter().zip(b).all(|(p, q)| (p - q).abs() < 0.5);

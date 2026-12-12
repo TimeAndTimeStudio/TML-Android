@@ -4,7 +4,7 @@ pub trait Hooks: Send + Sync {
     fn render(&self) -> Option<&dyn RenderHooks> {
         None
     }
-    /// Once a frame, in a world or not, after Horizon's extras.
+    /// Once a frame, in a world or not, after TML's extras.
     fn frame(&self, host: &mut dyn Host, event: &mut FrameEvent) {
         let _ = host;
         let _ = event;
@@ -16,7 +16,7 @@ pub trait Hooks: Send + Sync {
         let _ = host;
         let _ = event;
     }
-    /// The world frame's local visual sources. Push requests; Horizon validates
+    /// The world frame's local visual sources. Push requests; TML validates
     /// and limits them before rendering. Called only while a world is visible.
     fn visuals(&self, host: &dyn Host, event: &mut VisualsEvent<'_>) {
         let _ = host;
@@ -169,7 +169,7 @@ pub trait Hooks: Send + Sync {
         Flow::Continue
     }
     /// A command typed or clicked in chat, without its slash, before the
-    /// server and Horizon's commands see it: set `ran` when the mod ran it.
+    /// server and TML's commands see it: set `ran` when the mod ran it.
     ///
     /// Return `Flow::Cancel` to take it: this sets `ran`, and later mods are skipped.
     fn command(&self, host: &mut dyn Host, event: &mut CommandEvent<'_>) -> Flow {
@@ -297,7 +297,7 @@ pub trait Hooks: Send + Sync {
     /// (`data/<id>/horizon/menu/`, API 85) with as many
     /// slots, opens when the block is used (its template must open a menu, as
     /// a chest or a furnace does); another is left out. A mod menu type shows
-    /// on Horizon clients through the mod's `native_screen` only. API 17.
+    /// on TML clients through the mod's `native_screen` only. API 17.
     ///
     /// Return `Some` to set `container`; the first mod returning `Some` wins.
     fn block_entity_container(
@@ -334,7 +334,7 @@ pub trait Hooks: Send + Sync {
     /// A left or right (`right`) press at `at` (GUI pixels from the screen's
     /// top left, so outside it too) on block `block`'s screen, a mod's, over
     /// no slot: set `button` to a menu button id when it is on one of yours.
-    /// Horizon sends it to the server (`ContainerButtonClick`,
+    /// TML sends it to the server (`ContainerButtonClick`,
     /// `native_menu_button` there) and the press goes no further. API 20.
     ///
     /// Return `Some` to set `button`; the first mod returning `Some` wins.
@@ -654,7 +654,7 @@ pub trait Hooks: Send + Sync {
     /// GUI size. A mod that sets `draws` replaces every row — armour,
     /// hearts, food, air and the heights (`left_height`/`right_height`)
     /// above the hotbar are the answer's to give; `bubble_pop_sound` too.
-    /// Nothing set draws Horizon's own.
+    /// Nothing set draws TML's own.
     ///
     /// Return `Some` to set `draws`; the first mod returning `Some` wins.
     fn health_hud(
@@ -720,7 +720,7 @@ pub trait Hooks: Send + Sync {
     /// other spawn between the tick's phases (it is checked after the blocks,
     /// the vehicles, the projectiles, the items and the mobs, and at the
     /// tick's end). A mod that cancels one of the others sees it removed
-    /// before it ticks again. Not told: the entities Horizon keeps without
+    /// before it ticks again. Not told: the entities TML keeps without
     /// simulating (displays, markers, interactions). Server-side.
     ///
     /// Return `Flow::Cancel` to take it: this sets `canceled`, and later mods are skipped.
@@ -1021,7 +1021,7 @@ pub trait Hooks: Send + Sync {
         let _ = host;
         let _ = event;
     }
-    /// A block nothing in Horizon knows a `BonemealableBlock` for is about to
+    /// A block nothing in TML knows a `BonemealableBlock` for is about to
     /// take bone meal: vanilla's `BonemealableBlock.isValidBonemealTarget`,
     /// `state` the block's own state at `pos`. Answer `valid` for your own
     /// blocks: the meal is used up on one as vanilla uses it up (the growth
@@ -1279,7 +1279,7 @@ pub trait Hooks: Send + Sync {
     /// past the last tick (0 to 1): add your pitch, yaw and roll in degrees
     /// and your offset in blocks, along the camera's right, up and back, to
     /// `shake`, so several mods' shakes add up. Read while playing only;
-    /// Horizon scales the sum by Distortion Effects and bounds it
+    /// TML scales the sum by Distortion Effects and bounds it
     /// (`native_shake_matrix`). API 82.
     fn camera_shake(&self, host: &dyn Host, event: &mut CameraShakeEvent<'_>) {
         let _ = host;
@@ -1488,7 +1488,7 @@ pub trait Hooks: Send + Sync {
     /// vanilla's `Screen.keyPressed`): `screen` is the screen it is, `key`
     /// vanilla's name for the key (`key.keyboard.e`, the name `native_key`
     /// hands over) — a key with no name fires nothing — `repeat` whether it is
-    /// the keyboard's auto-repeat of a held press (Horizon's extra; NeoForge
+    /// the keyboard's auto-repeat of a held press (TML's extra; NeoForge
     /// folds repeats into the event), and `modifiers` GLFW's bits (shift 1,
     /// control 2, alt 4, super 8). Set `canceled` and the press goes no
     /// further: no focus move, no Escape-close, no inventory or hotbar key, no
@@ -1661,7 +1661,7 @@ pub trait Hooks: Send + Sync {
         let _ = host;
         let _ = event;
     }
-    /// Final world fog, after the computed color hook, ordinary calculations and Horizon's fog
+    /// Final world fog, after the computed color hook, ordinary calculations and TML's fog
     /// option, before upload. Title panoramas skip it. Invalid color or distance values retain the
     /// original whole fog.
     fn render_fog(&self, host: &dyn Host, event: &mut RenderFogEvent<'_>) {
@@ -1711,8 +1711,8 @@ pub trait Hooks: Send + Sync {
     /// The server is about to send its data to the players (NeoForge's
     /// `OnDatapackSyncEvent`, its `sendRecipes`): push the recipe types
     /// (`minecraft:smelting`, `mymod:crusher`) whose recipes your client half
-    /// needs. Horizon sends their final recipes — the world's data packs
-    /// merged, load conditions held — to every Horizon client when it joins
+    /// needs. TML sends their final recipes — the world's data packs
+    /// merged, load conditions held — to every TML client when it joins
     /// and again after each `/reload`; a vanilla client is sent nothing new.
     /// Asked once per load, when the server's data tables are built, and the
     /// same types go to every player: unlike NeoForge, which asks again for
@@ -1804,7 +1804,7 @@ pub trait Hooks: Send + Sync {
     /// block that a hit with a causing entity knocks back (`SulfurCube.knockback` does not call
     /// `super` there), for the pushes vanilla doesn't make with `LivingEntity.knockback` (the
     /// ender dragon's wings, Punch arrows, explosions, wind charges, a mace smash's area, a
-    /// hoglin's throw), nor yet for the ones Horizon makes another way: a mob's melee push from
+    /// hoglin's throw), nor yet for the ones TML makes another way: a mob's melee push from
     /// its attack knockback or a Knockback weapon, an armor stand's, the ender dragon's. It runs
     /// on the thread that ticks the world (the server thread): state
     /// shared with render thread hooks needs synchronising. No `self`: the game is in the middle
@@ -2051,7 +2051,7 @@ pub trait Hooks: Send + Sync {
     /// canceled keeps riding. Told for a player boarding a boat, minecart, cushion or a mount (pig,
     /// strider, horse and its kin, llama, nautilus, happy ghast) and getting off one by their
     /// own input, `/ride`, a stab, a buck, a teleport or spectator mode; and for the mobs
-    /// Horizon seats on a vehicle (jockeys, raiders on a ravager, `/ride`) and lets off one
+    /// TML seats on a vehicle (jockeys, raiders on a ravager, `/ride`) and lets off one
     /// (`/ride`, a stab). It is not told for a rider whose vehicle was removed from the
     /// level (a boat or minecart destroyed, a broken cushion), nor for riders loaded with a
     /// save. The acting player is the one whose action runs, a guest on a server. Server-side.
@@ -2083,7 +2083,7 @@ pub trait Hooks: Send + Sync {
     }
     /// Before one of vanilla's HUD layers is drawn (`RenderGuiLayerEvent.Pre`):
     /// draw here to put something below the layer, or set `canceled` to hide
-    /// it. `layer` is the layer's id, in the order Horizon draws them:
+    /// it. `layer` is the layer's id, in the order TML draws them:
     /// `minecraft:crosshair`, `hotbar`, `effects`, `boss_overlay`,
     /// `vehicle_health` (only riding a mount), `contextual_info_bar` (the
     /// mount's jump bar, the locator bar or the experience bar, with the level
@@ -2202,7 +2202,7 @@ pub trait Hooks: Send + Sync {
     /// `LivingEntity.baseTick` every tick for a living entity with the generic
     /// air logic): `entity` is its ID and `kind` its type (`minecraft:player`,
     /// `minecraft:zombie`). `can_breathe`, `consume` and `refill` come in as
-    /// Horizon does it today (a mod-free game changes nothing); set them to
+    /// TML does it today (a mod-free game changes nothing); set them to
     /// change this tick. With `can_breathe` the air rises by `refill`, up to its
     /// maximum (300); without, it falls by `consume`, and at -20 it is set to 0
     /// and the entity takes 2 drowning damage. Negative amounts count as 0.
@@ -2216,7 +2216,7 @@ pub trait Hooks: Send + Sync {
     /// around `Entity.commonTick` and `tick` in `ServerLevel.tickNonPassenger`). Set `canceled`
     /// and it does not tick this tick: a mob has no AI, physics or effects, an item no movement,
     /// ageing or merging, a minecart or boat no motion, and `native_entity_tick_post` is not told.
-    /// Horizon ticks a family of entities together, so mobs and items hear every Pre before the
+    /// TML ticks a family of entities together, so mobs and items hear every Pre before the
     /// first of them ticks; minecarts and boats hear theirs one by one. Told for the mobs, item
     /// entities, minecarts and boats that tick: those in an entity-ticking chunk, not a player's
     /// boat or cart (it ticks with the player). Later APIs add other kinds, so check `kind`. It
@@ -2395,7 +2395,7 @@ pub trait Hooks: Send + Sync {
     /// `ServerPlayer.doCloseContainer` after the menu's `removed`): they
     /// closed it, walked out of reach, died, changed level, or another menu
     /// opened. A player who leaves closes it before `native_player_logged_out`
-    /// (vanilla posts nothing for a disconnect; Horizon does, so each open has
+    /// (vanilla posts nothing for a disconnect; TML does, so each open has
     /// its close). Once for each open; not told when the server stops. The
     /// menu's items are where it left them: the block's, and the cursor stack
     /// back in the inventory. State swapped in, when the player has a body.
@@ -2807,7 +2807,7 @@ pub trait Hooks: Send + Sync {
     /// A server entity was moved by a same-level teleport command, after its
     /// position changed. `entity` is its network id; `from` and `to` are
     /// coordinates in `dimension`. This hook reports command teleports that
-    /// use Horizon's same-level target path; it does not change vanilla's
+    /// use TML's same-level target path; it does not change vanilla's
     /// movement. 221.
     fn entity_teleport(&self, host: &mut dyn Host, event: &mut EntityTeleportEvent<'_>) {
         let _ = host;
@@ -2936,7 +2936,7 @@ pub trait Hooks: Send + Sync {
     /// unlimited). `focused` is whether the
     /// window has focus, `minimized` whether it is minimised and `in_world` whether a world
     /// is open. A mod may lower `limit`, as Dynamic FPS does for a window in the background:
-    /// Horizon keeps the lower of its own limit and the mod's, and ignores values below 1.
+    /// TML keeps the lower of its own limit and the mod's, and ignores values below 1.
     /// API 167.
     fn framerate_limit(&self, host: &dyn Host, event: &mut FramerateLimitEvent) {
         let _ = host;
@@ -4501,7 +4501,7 @@ pub trait Hooks: Send + Sync {
     /// `ServerExplosion.hurtEntities`, after the knockback is calculated. Change `knockback_velocity` to change
     /// what is added to the entity's velocity; a player's client is sent the
     /// same. Wind bursts too, except dragons and end crystals. End crystals
-    /// are also omitted from ordinary blasts: Horizon removes them without a
+    /// are also omitted from ordinary blasts: TML removes them without a
     /// velocity to change. Server-side. @API:explosion_knockback@.
     ///
     /// Every mod gets `event.knockback_velocity` in order and may add, change or remove knockback_velocity.

@@ -375,7 +375,7 @@ impl Game<'_> {
     }
     /// `OnDatapackSyncEvent.sendRecipes`: the recipe types the native mods
     /// want their clients to have, from this load's tables, become what the
-    /// server sends its Horizon clients at a join and after `/reload`. Called
+    /// server sends its TML clients at a join and after `/reload`. Called
     /// once a load's tables are built, before any player hears of them.
     pub(super) fn sync_recipe_content(&mut self) {
         use horizon_client::lan::recipes;
@@ -388,7 +388,7 @@ impl Game<'_> {
         } else {
             horizon_client::crafting::Recipes::sources(&self.options.resources, &self.pack_files())
                 .unwrap_or_else(|e| {
-                    log::warn!("Horizon: the recipes for the clients were not read: {e}");
+                    log::warn!("TML: the recipes for the clients were not read: {e}");
                     Vec::new()
                 })
         };
@@ -405,7 +405,7 @@ impl Game<'_> {
         let part: horizon_client::lan::recipes::ContentPart = match serde_json::from_slice(data) {
             Ok(part) => part,
             Err(e) => {
-                log::warn!("Horizon: bad recipe content from the server: {e}");
+                log::warn!("TML: bad recipe content from the server: {e}");
                 return;
             }
         };
@@ -413,7 +413,7 @@ impl Game<'_> {
         // The server is trusted to end its parts; one that never does is
         // dropped, not kept growing.
         if self.recipe_tables.incoming.len() > MAX_SYNCED_RECIPES {
-            log::warn!("Horizon: the server sent more than {MAX_SYNCED_RECIPES} recipes; dropped");
+            log::warn!("TML: the server sent more than {MAX_SYNCED_RECIPES} recipes; dropped");
             self.recipe_tables.incoming = Vec::new();
             return;
         }
@@ -448,7 +448,7 @@ impl Game<'_> {
                 self.recipe_tables.received = Some(types);
                 self.recipes_received_now();
             }
-            Err(e) => log::warn!("Horizon: the server's recipes were not taken: {e}"),
+            Err(e) => log::warn!("TML: the server's recipes were not taken: {e}"),
         }
     }
 }

@@ -77,7 +77,7 @@ fn one_of(v: &Value, names: &[&str]) -> Result<String> {
 }
 
 impl SpecialModel {
-    /// A special model type of another namespace, which Horizon has no renderer for.
+    /// A special model type of another namespace, which TML has no renderer for.
     pub fn is_foreign(v: &Value) -> bool {
         v.get("type")
             .and_then(Value::as_str)

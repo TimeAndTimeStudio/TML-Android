@@ -180,7 +180,7 @@ pub struct NativeColoredLight {
     pub intensity: f32,
 }
 
-/// The minimap a native mod shows (`native_minimap`), drawn by Horizon's
+/// The minimap a native mod shows (`native_minimap`), drawn by TML's
 /// minimap: its corner, its side in GUI pixels, blocks per map pixel,
 /// turning with the player or north up, round or square.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -208,9 +208,9 @@ pub struct NativeScreen {
     /// The inventory's left column (vanilla's is 8).
     pub inventory_x: f32,
     /// The mod draws the title and the "Inventory" label itself
-    /// (`native_screen_draw`); Horizon leaves them out.
+    /// (`native_screen_draw`); TML leaves them out.
     pub own_labels: bool,
-    /// The mod draws its own background (`native_screen_draw`), so Horizon
+    /// The mod draws its own background (`native_screen_draw`), so TML
     /// leaves out the plain panel and the slot frames.
     pub own_background: bool,
 }

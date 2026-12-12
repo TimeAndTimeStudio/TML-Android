@@ -58,7 +58,7 @@ pub fn mod_menu_type(id: &str) -> Option<&'static ModMenuType> {
 /// whether a client of `brand` can be sent menu type `menu`: a vanilla
 /// client reads the type through `ByteBufCodecs.registry(Registries.MENU)`,
 /// and an id it lacks (`IdMap.byIdOrThrow`) disconnects it, so it is sent
-/// vanilla's only. A Horizon client has the server's (the content identity).
+/// vanilla's only. A TML client has the server's (the content identity).
 pub fn menu_reaches(brand: &str, menu: &str) -> bool {
     brand == "horizon" || menu.starts_with("minecraft:")
 }
@@ -84,7 +84,7 @@ impl FurnaceKind {
     }
 }
 /// The key `recipes_used` keeps a recipe under: its full id, as vanilla's `ResourceKey<Recipe>`
-/// writes it in `RecipesUsed`. Horizon's own recipe ids are file names without the namespace, so
+/// writes it in `RecipesUsed`. TML's own recipe ids are file names without the namespace, so
 /// keeping both forms would write a key twice, and vanilla refuses such a furnace
 /// ("Duplicate entry for key").
 pub fn recipe_used_key(id: &str) -> String {
@@ -163,7 +163,7 @@ pub fn vehicle_menu(entity_type: &str) -> Option<(&'static str, usize)> {
 }
 
 /// `MenuProvider.getDisplayName` for a container vehicle: `Entity.getDisplayName`
-/// is its custom name, else `getName`, the entity type's name key. Horizon's
+/// is its custom name, else `getName`, the entity type's name key. TML's
 /// vehicles keep no custom name, so this is the type's name key.
 pub fn vehicle_menu_name(entity_type: &str) -> String {
     format!("entity.{}", entity_type.replacen(':', ".", 1))
@@ -668,7 +668,7 @@ mod tests {
     use super::*;
     use horizon_core::random::{LegacyRandom, RandomSource};
 
-    /// a client that isn't Horizon's is sent vanilla's menu types only.
+    /// a client that isn't TML's is sent vanilla's menu types only.
     #[test]
     fn a_mod_menu_type_reaches_horizon_clients_only() {
         assert!(menu_reaches("horizon", "ruby:press"));

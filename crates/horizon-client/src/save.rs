@@ -1,4 +1,4 @@
-//! World persistence in the vanilla 26.3 layout, readable by both Horizon and
+//! World persistence in the vanilla 26.3 layout, readable by both TML and
 //! the vanilla game:
 //! - `level.dat` (`Data`: name, game type, time, spawn, difficulty, version)
 //!   plus the saved-data files `data/minecraft/{weather,world_clocks,
@@ -8,10 +8,10 @@
 //!   paletted sections with light, heightmaps, block entities, scheduled
 //!   block/fluid ticks) and `entities/r.X.Z.mca` (entities, `entity_nbt`).
 //!
-//! Data Horizon does not simulate (structure references, unknown block
+//! Data TML does not simulate (structure references, unknown block
 //! entities and entities, player fields such as the ender chest or effects,
 //! game rules) is kept from the loaded files and written back unchanged.
-//! Worlds saved by older Horizon builds (`region/`, `DIM-1/`, `Player` in
+//! Worlds saved by older TML builds (`region/`, `DIM-1/`, `Player` in
 //! `level.dat`) are migrated on open.
 use crate::{
     Result,
@@ -161,7 +161,7 @@ impl SessionLock {
             // A filesystem without file locks (Android's shared storage): the world opens
             // unlocked, as vanilla's DirectoryLock does where locking is unsupported.
             Err(fs::TryLockError::Error(e)) => log::warn!(
-                "Horizon: {} cannot be locked ({e}); opening it unlocked",
+                "TML: {} cannot be locked ({e}); opening it unlocked",
                 world.display()
             ),
         }
@@ -196,7 +196,7 @@ impl SessionLock {
 /// 26.3 does when it opens one: the file fixes and level.dat first
 /// (`FileFixerUpper`), then the DataFixers upgrades of every chunk, entity chunk,
 /// POI chunk, player, saved data, advancements and statistics file. Vanilla runs
-/// the latter as it reads each file; Horizon runs them all on opening, which reads
+/// the latter as it reads each file; TML runs them all on opening, which reads
 /// the same data, and region records still older in a world whose level.dat is
 /// current are upgraded as they are read (`upgrade_record`).
 pub fn upgrade_older_world(world: &Path) -> Result<()> {
@@ -406,7 +406,7 @@ pub fn world_gen_unstable(world: &Path) -> bool {
             .iter()
             .any(|(key, dimension)| !dimension_is_vanilla_like(key, dimension))
 }
-/// Move a world saved by an older Horizon build (pre-26.3 layout with a
+/// Move a world saved by an older TML build (pre-26.3 layout with a
 /// DataVersion that keeps vanilla from upgrading it) into the 26.3 layout.
 pub fn migrate_legacy(world: &Path) -> Result<()> {
     for (old, dimension) in [
@@ -809,7 +809,7 @@ fn merge_block_entity(original: &Tag, loaded: &Tag, current: &Tag) -> Tag {
 }
 /// `BlockDataAccessor.getData` (`BlockEntity.saveWithFullMetadata`): the tag
 /// `data get block` shows and `data merge block` changes, without the
-/// chunk-only `keepPacked`, and with the fields Horizon keeps outside its
+/// chunk-only `keepPacked`, and with the fields TML keeps outside its
 /// model: a container's `lock` (`LockCode`), from the tag it was loaded or set
 /// with.
 pub fn block_entity_data(
@@ -839,7 +839,7 @@ pub fn decode_banner(tag: &Tag) -> crate::containers::Banner {
     }
 }
 /// A loaded container with a loot table and no items yet, rolled as
-/// generation rolls it (Horizon does not unpack on first open).
+/// generation rolls it (TML does not unpack on first open).
 fn roll_loaded_loot(
     chunk: &Chunk,
     biomes: &Biomes,
@@ -1548,7 +1548,7 @@ pub fn encode_with(
                 Some(tag) => Some((start.name.as_str().into(), tag)),
                 None => {
                     log::warn!(
-                        "Horizon: structure start {} not saved: one of its pieces cannot be",
+                        "TML: structure start {} not saved: one of its pieces cannot be",
                         start.name
                     );
                     None
@@ -2218,7 +2218,7 @@ fn resolve_poi(
             .transpose()
         })
         .unwrap_or_else(|e| {
-            log::warn!("Horizon: could not read the poi record of chunk {x} {z}: {e}");
+            log::warn!("TML: could not read the poi record of chunk {x} {z}: {e}");
             None
         });
     let tag = match (encode_poi(chunk, tables), old) {
@@ -2407,7 +2407,7 @@ struct LodRegion {
 /// it was read show in the far view this long after.
 const LOD_REGION_TTL: std::time::Duration = std::time::Duration::from_secs(10);
 impl SaveDir {
-    /// This dimension's server-owned mod attachments: `data/horizon/attachments.dat`, Horizon's
+    /// This dimension's server-owned mod attachments: `data/horizon/attachments.dat`, TML's
     /// own namespace. A file that doesn't read is moved aside to `attachments.dat.corrupt`, with
     /// a warning, and the level opens without them (as vanilla's `SavedDataStorage` starts a
     /// saved data over when its file is broken), so the next save can't overwrite it.
@@ -2501,7 +2501,7 @@ impl SaveDir {
             return Ok(());
         }
         let mut data = compound_or_empty(read_saved_data(&self.root, "chunk_tickets"));
-        // Preserve persistent tickets Horizon does not simulate.
+        // Preserve persistent tickets TML does not simulate.
         let mut tickets = match data.get("tickets") {
             Some(Tag::List(tickets)) => tickets
                 .iter()
@@ -2825,7 +2825,7 @@ impl SaveDir {
                     let result = write_region_records(&root, cache, folder, &records);
                     if let Err(e) = &result {
                         let message = format!("failed to write {folder} files: {e}");
-                        log::warn!("Horizon: {message}");
+                        log::warn!("TML: {message}");
                         *outstanding.error.lock().unwrap() = Some(message);
                         // `reportChunkSaveFailure` for each chunk of the batch.
                         for (k, _, _) in &batch {
@@ -3248,7 +3248,7 @@ pub mod later {
                             Job::Bytes(bytes) => super::write_file_now(&path, &bytes),
                         };
                         if let Err(e) = written {
-                            log::warn!("Horizon: could not save {}: {e}", path.display());
+                            log::warn!("TML: could not save {}: {e}", path.display());
                         }
                         let q = queue_state();
                         if let Ok(mut pending) = q.pending.lock()
@@ -3848,7 +3848,7 @@ pub struct Level {
     /// The vehicle the player rides, by UUID (`ServerPlayer.saveParentVehicle`'s
     /// "RootVehicle"), so the ride comes back on the next login.
     pub root_vehicle: Option<[i32; 4]>,
-    /// The player compound as loaded, for fields Horizon does not model
+    /// The player compound as loaded, for fields TML does not model
     /// (ender chest, effects, abilities, recipe book, attributes, ...).
     pub player_extra: Option<Tag>,
     /// The player was read from the file level.dat names (`singleplayer_uuid`,
@@ -4190,7 +4190,7 @@ impl Level {
             .get("RootVehicle")
             .and_then(|r| uuid_from_tag(r.get("Attach")));
     }
-    /// The player compound: the loaded one with Horizon's state written over it.
+    /// The player compound: the loaded one with TML's state written over it.
     pub fn player_tag(&self) -> Tag {
         let mut p = compound_or_empty(self.player_extra.clone());
         // Keys rewritten from scratch.
@@ -4408,7 +4408,7 @@ impl Level {
         }
         // ServerPlayer.saveParentVehicle: the savers put the whole
         // RootVehicle in the compound; a mount known by UUID alone (older
-        // Horizon files) is still named.
+        // TML files) is still named.
         if let Some(vehicle) = self.root_vehicle
             && p.get("RootVehicle").is_none()
         {
@@ -4451,7 +4451,7 @@ impl Level {
             .is_some_and(|d| d.get("Player").is_some() || d.get("WorldGenSettings").is_some());
         let mut data = compound_or_empty(existing);
         if let Tag::Compound(map) = &mut data {
-            // Pre-26.3 keys now stored elsewhere (a legacy Horizon level.dat).
+            // Pre-26.3 keys now stored elsewhere (a legacy TML level.dat).
             for key in [
                 "Player",
                 "WorldGenSettings",
@@ -5212,7 +5212,7 @@ impl<G: ChunkGenerator> ChunkGenerator for Persistent<G> {
             .save
             .save_protos(&saved, self.registry.registry, &self.biomes)
         {
-            log::warn!("Horizon: failed to save proto chunks: {e}");
+            log::warn!("TML: failed to save proto chunks: {e}");
         }
     }
     fn save_finished(&self, mut chunk: Chunk) {
@@ -5226,7 +5226,7 @@ impl<G: ChunkGenerator> ChunkGenerator for Persistent<G> {
             .save_later(&[Arc::new(chunk)], self.registry.registry, &self.biomes)
             .and_then(|_| self.save.save_entities_later(vec![(key, entities)]));
         if let Err(e) = saved {
-            log::warn!("Horizon: failed to save chunk {} {}: {e}", key.0, key.1);
+            log::warn!("TML: failed to save chunk {} {}: {e}", key.0, key.1);
         }
     }
     fn decorates(&self) -> bool {
@@ -6372,7 +6372,7 @@ mod tests {
                 .expect("update tag");
         assert!(update.get("Items").is_some() && update.get("CookingTimes").is_none());
     }
-    /// `LockCode`: a chest's `lock` is not in Horizon's model, so `data get`
+    /// `LockCode`: a chest's `lock` is not in TML's model, so `data get`
     /// takes it from the tag the block entity was loaded (or set) with.
     #[test]
     fn a_locked_chest_keeps_its_lock_through_decode_and_encode() {

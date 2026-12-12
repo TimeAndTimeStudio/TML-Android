@@ -60,7 +60,7 @@ fn integer_vector(ty: &str) -> Option<(&'static str, usize)> {
         .map(|n| (scalar, n))
 }
 
-/// A member type's std430 base alignment and size in bytes (the rules Horizon's naga applies in
+/// A member type's std430 base alignment and size in bytes (the rules TML's naga applies in
 /// `front/glsl/offset.rs`), for the scalars, vectors and float matrices; `None` for any other
 /// type.
 fn std430(ty: &str) -> Option<(u32, u32)> {

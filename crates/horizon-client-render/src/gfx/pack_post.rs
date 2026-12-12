@@ -1,8 +1,8 @@
-//! A shader pack's post-processing over Horizon's own world (spec 2.1 rows 4, 6, 8, 9; 6.1; 6.2;
+//! A shader pack's post-processing over TML's own world (spec 2.1 rows 4, 6, 8, 9; 6.1; 6.2;
 //! 6.4): the world renders into its own target as with a resolution scale, its colour becomes
 //! colortex0 and its depth `depthtex0`, then the pack's `prepare`, `deferred`, `composite` and
 //! `final` programs run in order, and `final` draws onto the screen under the hand and HUD.
-//! Gbuffers programs come later; until then the pack's composites read Horizon's picture.
+//! Gbuffers programs come later; until then the pack's composites read TML's picture.
 //!
 //! Every colortex buffer a program reads or writes has two textures, A and B. Programs read
 //! "main" and write "alt", and each buffer a program wrote flips afterwards (6.1.6). Every
@@ -249,7 +249,7 @@ fn share_samplers(module: &mut naga::Module, slot: &HashMap<u32, u32>) {
 
 /// The sky's geometry and the programs that draw it: `gbuffers_skybasic` (disc, sunset, stars,
 /// void) and `gbuffers_skytextured` (sun, moon), each with its fallbacks. A part without a
-/// program is Horizon's own.
+/// program is TML's own.
 struct Sky {
     geometry: PackSky,
     basic: Option<Pass>,
@@ -257,7 +257,7 @@ struct Sky {
 }
 
 /// Entities, block entities, translucent entity parts and particles a pack draws
-/// (`pack_entities::ENTITY`... order), after terrain or, `late`, after deferred; Horizon draws
+/// (`pack_entities::ENTITY`... order), after terrain or, `late`, after deferred; TML draws
 /// the others.
 struct Entities {
     geometry: PackEntities,
@@ -1826,7 +1826,7 @@ fn bindings(
         // An `R11F_G11F_B10F` image or buffer this device makes `RGBA16F` (a float stand-in
         // that neither clamps nor drops NaN) takes `layout(r11f_g11f_b10f)` as `rgba16f`
         // (`storage_formats_of`): Iris 1.11.7 stored into and read back such an image with a
-        // probe pack of ours (#10490), where Horizon refused the program.
+        // probe pack of ours (#10490), where TML refused the program.
         let stand_in = format == wgpu::TextureFormat::Rg11b10Ufloat
             && actual == wgpu::TextureFormat::Rgba16Float;
         if actual != format && !stand_in {
@@ -3065,7 +3065,7 @@ impl PackPost {
             .filter(|p| !skip.split(',').any(|s| s == p.name))
             .filter_map(|p| build(p, None))
             .collect();
-        // The screen gets colortex0 through `final`, or else through Horizon's copy, which reads
+        // The screen gets colortex0 through `final`, or else through TML's copy, which reads
         // floats: an integer colortex0 (`RGBA32UI`...) with no `final` left to draw can't reach
         // it (#9165).
         let shows = passes
@@ -4450,8 +4450,8 @@ impl PackPost {
         self.entities = Some(entities);
     }
 
-    /// Splits `entities` (`Frame::entities`) between the pack and Horizon by its runs
-    /// (`spans`): the pack's part is uploaded for this frame's draw, Horizon's goes to `rest`.
+    /// Splits `entities` (`Frame::entities`) between the pack and TML by its runs
+    /// (`spans`): the pack's part is uploaded for this frame's draw, TML's goes to `rest`.
     pub fn prepare_entities(
         &mut self,
         device: &wgpu::Device,

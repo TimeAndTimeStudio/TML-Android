@@ -1,5 +1,5 @@
 //! The block atlas of shader packs (spec 5.1, `atlasSize` in 5.2): packs sample one 2D atlas
-//! with atlas coordinates, Horizon keeps block sprites in texture arrays. With a pack, every
+//! with atlas coordinates, TML keeps block sprites in texture arrays. With a pack, every
 //! layer is copied into the atlas, and an animated layer again whenever its frame changes.
 //!
 //! Flat draws, which read a table per sprite layer, get the game's own layout
@@ -787,7 +787,7 @@ impl PackAtlas {
         // not Iris's code. Whole and half blocks, and every 1/16, are on that grid already. A place
         // up to 1/32 of a 32768th (one float step below 16) under a grid line is on it: plants whose
         // random offset is 9/15 of a block read exactly on a half block in Iris, and a 32768th
-        // under it in Horizon (our guess, not tested: Horizon's float sum lands just under the
+        // under it in TML (our guess, not tested: TML's float sum lands just under the
         // line) (#8464). Also a fit.
         let body = format!(
             "    vec4 hz_origin = {origin};\n    \
@@ -854,7 +854,7 @@ impl PackAtlas {
             ),
             ("mc_Entity", entity),
             ("at_midBlock", mid_block),
-            // Horizon's own: the face's HDR tier (`mesher::emitting`'s code in the colour's low
+            // TML's own: the face's HDR tier (`mesher::emitting`'s code in the colour's low
             // alpha nibble): 0 for none, 1 to 4 for low to very bright, plus 4 when the whole
             // face shines (`mesher::WHOLE`).
             (

@@ -128,7 +128,7 @@ pub fn vsync_present_mode(supported: &[PresentMode], vsync: bool) -> Option<Pres
     preferred.iter().copied().find(|m| supported.contains(m))
 }
 
-/// The present mode for the VSync option and Horizon's present-mode setting
+/// The present mode for the VSync option and TML's present-mode setting
 /// (`None` for Auto). VSync on always means Fifo, in a window and in
 /// fullscreen alike, as in vanilla; the setting chooses only while VSync is
 /// off, when the surface supports it, and otherwise vanilla's choice applies.
@@ -244,7 +244,7 @@ pub fn end_frame(
 }
 
 /// [`end_frame`] on a fixed grid of frame slots ([`FramerateLimiter::limit_on_grid`]):
-/// Horizon's Efficient pacing.
+/// TML's Efficient pacing.
 pub fn end_frame_on_grid(
     limiter: &mut FramerateLimiter,
     framerate_limit: i32,
@@ -288,7 +288,7 @@ impl FramerateLimiter {
         self.wait_until(target_time_ns, clock);
         self.last_frame_time = clock.nanos();
     }
-    /// Horizon's Efficient pacing: [`Self::limit_display_fps`]'s wait, but each frame's
+    /// TML's Efficient pacing: [`Self::limit_display_fps`]'s wait, but each frame's
     /// slot starts where the last one's ended (its deadline), not when the thread woke
     /// up. Vanilla's way adds every late wake-up to the frame (on the Mac, 50 us sleeps
     /// running 0.2 ms late made a 144 FPS cap 139); on a fixed grid the cap holds on
@@ -612,7 +612,7 @@ pub fn fullscreen_request(
     }
 }
 
-/// Horizon's icon for the window's title bar and the task bar (X11 and Windows; Wayland takes
+/// TML's icon for the window's title bar and the task bar (X11 and Windows; Wayland takes
 /// it from the `horizon.desktop` entry, macOS from the app bundle). `None` if it can't be read.
 pub fn icon() -> Option<winit::window::Icon> {
     let mut decoder = png::Decoder::new(std::io::Cursor::new(horizon_theme::ICON_PNG));

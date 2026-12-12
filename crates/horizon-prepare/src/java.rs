@@ -14,7 +14,7 @@ pub struct Jdk {
 
 const TIMEOUT: Duration = Duration::from_secs(3600);
 
-/// A Java runtime the program running the preparer supplies (Starling on Android, where no Java
+/// A Java runtime the program running the preparer supplies (TML on Android, where no Java
 /// is installed and programs run only from the app's own library folder): its `java` and
 /// `javac`, tried before any other, and the environment every Java command gets.
 pub struct Supplied {

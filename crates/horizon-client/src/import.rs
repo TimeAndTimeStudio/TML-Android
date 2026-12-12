@@ -225,7 +225,7 @@ pub fn install(path: &Path, name: &str, places: &Places) -> Result<Installed, St
     })
 }
 
-/// Unpack prepared resources beside the current ones, check they are for this Horizon, then
+/// Unpack prepared resources beside the current ones, check they are for this TML, then
 /// swap them in: a failed import leaves the old ones as they were.
 fn install_resources(path: &Path, prefix: &str, resources: &Path) -> Result<(), String> {
     let staged = sibling(resources, ".new");
@@ -240,7 +240,7 @@ fn install_resources(path: &Path, prefix: &str, resources: &Path) -> Result<(), 
     if manifest["data_version"].as_i64() != Some(wanted) {
         let _ = fs::remove_dir_all(&staged);
         return Err(format!(
-            "these resources are for another Minecraft version (data version {}, Horizon needs {wanted})",
+            "these resources are for another Minecraft version (data version {}, TML needs {wanted})",
             manifest["data_version"]
         ));
     }

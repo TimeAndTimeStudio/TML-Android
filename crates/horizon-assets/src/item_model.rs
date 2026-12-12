@@ -463,7 +463,7 @@ impl ItemModelNode {
                 on_false: Box::new(Self::decode(required(m, "on_false")?)?),
             },
             "minecraft:select" if foreign::property_is_foreign(m)? => {
-                // No case can match a property Horizon cannot read.
+                // No case can match a property TML cannot read.
                 let fallback = get(m, "fallback").map(Self::decode).transpose()?;
                 foreign::wrap(fallback.unwrap_or(Self::Empty), optional_transformation(m)?)
             }
@@ -508,7 +508,7 @@ impl ItemModelNode {
                 // `Comparator.comparingDouble`: Double.compare, a total order.
                 entries.sort_by(|a, b| f64::from(a.0).total_cmp(&f64::from(b.0)));
                 if foreign_property {
-                    // A property Horizon cannot read is 0.
+                    // A property TML cannot read is 0.
                     let fallback = get(m, "fallback").map(Self::decode).transpose()?;
                     let chosen = last_index_less_or_equal(&entries, 0.0)
                         .map(|i| entries.swap_remove(i).1)

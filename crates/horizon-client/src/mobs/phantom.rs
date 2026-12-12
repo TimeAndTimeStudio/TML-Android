@@ -458,7 +458,7 @@ mod tests {
     /// A window-height (three-block) pane wall blocks the eye-ray, so
     /// `PhantomAttackPlayerTargetGoal` never takes the player pressed behind
     /// it (`TargetingConditions` line of sight) — that gate is what protects
-    /// the player, in Horizon as in vanilla 26.3; the bite's box check alone
+    /// the player, in TML as in vanilla 26.3; the bite's box check alone
     /// would reach through the 0.125-thick pane.
     #[test]
     fn a_phantom_cannot_target_a_player_behind_a_window_of_panes() {

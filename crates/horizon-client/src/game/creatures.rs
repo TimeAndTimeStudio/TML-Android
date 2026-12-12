@@ -7018,7 +7018,7 @@ pub(super) fn melee(kind: horizon_client::mobs::DamageKind) -> bool {
             | K::Thorns
     )
 }
-/// The damage type id of a Horizon damage kind. `caused`: the source has a
+/// The damage type id of a TML damage kind. `caused`: the source has a
 /// causing entity (only a blast asks).
 pub(super) fn damage_type(kind: horizon_client::mobs::DamageKind, caused: bool) -> &'static str {
     use horizon_client::mobs::DamageKind as K;
@@ -7068,7 +7068,7 @@ pub(super) fn damage_type(kind: horizon_client::mobs::DamageKind, caused: bool) 
         K::WitherSkull => "minecraft:wither_skull",
     }
 }
-/// A Horizon item stack as a loot stack (id, count, damage, enchantments).
+/// A TML item stack as a loot stack (id, count, damage, enchantments).
 fn to_loot(stack: &ItemStack) -> horizon_world::loot::LootStack {
     horizon_world::loot::LootStack {
         item: stack.item.to_string(),
@@ -7088,7 +7088,7 @@ fn to_loot(stack: &ItemStack) -> horizon_world::loot::LootStack {
         components: Vec::new(),
     }
 }
-/// A generated loot stack as a Horizon item stack.
+/// A generated loot stack as a TML item stack.
 fn from_loot(stack: &horizon_world::loot::LootStack) -> ItemStack {
     let mut item = ItemStack {
         item: Arc::from(stack.item.as_str()),

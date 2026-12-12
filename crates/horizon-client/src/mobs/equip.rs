@@ -29,7 +29,7 @@ impl Slot {
 
 /// `LivingEntity.getEquipmentSlotForItem`: the item's own `equippable` slot,
 /// else the main hand. `None` for `body` and `saddle`: those name the wearer
-/// they belong to (`Equippable.canBeEquippedBy`), which Horizon does not
+/// they belong to (`Equippable.canBeEquippedBy`), which TML does not
 /// model, so no mob of this pass puts them on.
 pub fn slot_for(equip_slot: Option<&str>) -> Option<Slot> {
     match equip_slot {
@@ -212,7 +212,7 @@ pub struct ItemTags {
 /// `equipItemIfPossible`; a piglin brute takes only a golden axe). A villager, piglin, allay, panda, sulfur cube,
 /// fox, dolphin or pillager overrides the pickup itself and has its own loop
 /// elsewhere; an illager's `Raider.pickUpItem` puts the ominous banner on the
-/// head, which Horizon does not model, so they answer `false` here too.
+/// head, which TML does not model, so they answer `false` here too.
 pub fn wants_to_pick_up(
     species: Species,
     baby: bool,

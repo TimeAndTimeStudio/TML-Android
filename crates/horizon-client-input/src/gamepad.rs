@@ -1,4 +1,4 @@
-//! Controllers: Horizon's own feature (vanilla 26.3 has no gamepad input).
+//! Controllers: TML's own feature (vanilla 26.3 has no gamepad input).
 //! The default layout is Bedrock Edition's; see docs/controllers.md.
 //!
 //! This module is the backend-free part: positional buttons, the action
@@ -222,12 +222,12 @@ impl Edges {
     }
 }
 
-/// Horizon's pad-only actions (no vanilla key mapping).
+/// TML's pad-only actions (no vanilla key mapping).
 pub const HOTBAR_PREVIOUS: &str = "pad.hotbarPrevious";
 pub const HOTBAR_NEXT: &str = "pad.hotbarNext";
 
 /// Bindable actions and their default buttons: vanilla key mappings (the
-/// game acts as their default key) and Horizon's pad-only actions. Start is
+/// game acts as their default key) and TML's pad-only actions. Start is
 /// always pause / back and isn't listed.
 pub const ACTIONS: &[(&str, Option<Button>)] = &[
     ("key.jump", Some(Button::South)),
@@ -252,7 +252,7 @@ pub const ACTIONS: &[(&str, Option<Button>)] = &[
 ];
 
 /// An action's name in the binds list: vanilla's translation key, or
-/// Horizon's own English for the pad-only actions.
+/// TML's own English for the pad-only actions.
 pub fn action_caption(action: &str) -> &str {
     match action {
         HOTBAR_PREVIOUS => "Hotbar: Previous Slot",
@@ -344,7 +344,7 @@ impl MenuNav {
 /// The on-screen keyboard A opens on a text field in focus mode.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum TextKeyboard {
-    /// Steam's on a Steam Deck under Steam, else Horizon's.
+    /// Steam's on a Steam Deck under Steam, else TML's.
     #[default]
     Auto,
     Horizon,
@@ -373,7 +373,7 @@ impl TextKeyboard {
 }
 
 /// Whether A on a text field asks Steam for its keyboard
-/// (`steam://open/keyboard`) instead of opening Horizon's: chosen, or `Auto`
+/// (`steam://open/keyboard`) instead of opening TML's: chosen, or `Auto`
 /// on a Steam Deck (Steam sets `SteamDeck=1` for the games it starts).
 pub fn steam_keyboard(choice: TextKeyboard) -> bool {
     match choice {
@@ -383,7 +383,7 @@ pub fn steam_keyboard(choice: TextKeyboard) -> bool {
     }
 }
 
-/// How the stick moves on a server (Starling's). Java moves only by its keys, eight directions
+/// How the stick moves on a server (TML's). Java moves only by its keys, eight directions
 /// at full speed, and a server's anticheat may refuse any other move; single player and a LAN
 /// host always take the stick as it is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -426,7 +426,7 @@ impl ServerStick {
 pub struct PadSettings {
     pub enabled: bool,
     pub vibration: bool,
-    /// A DualSense's triggers push back (Horizon's; docs/controllers.md).
+    /// A DualSense's triggers push back (TML's; docs/controllers.md).
     pub adaptive_triggers: bool,
     pub lightbar: Lightbar,
     /// 0..1; 0.5 is the default speed, 1 twice that.
@@ -439,10 +439,10 @@ pub struct PadSettings {
     /// The sneak button flips sneaking (Bedrock's default) instead of
     /// holding it, unless vanilla's toggle crouch is on already.
     pub toggle_sneak: bool,
-    /// Starling's: how the stick moves on a server (`game/remote.rs`); a server may also have
+    /// TML's: how the stick moves on a server (`game/remote.rs`); a server may also have
     /// one of its own (`stick_memory`).
     pub server_stick: ServerStick,
-    /// Starling's: ask which [`ServerStick`] to use when a server keeps pulling the player
+    /// TML's: ask which [`ServerStick`] to use when a server keeps pulling the player
     /// back while the stick moves it.
     pub stick_prompt: bool,
     pub glyphs: GlyphStyle,

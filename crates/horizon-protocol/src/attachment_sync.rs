@@ -1,5 +1,5 @@
 //! Attachment sync: the values of a native mod's synced attachments, sent by a
-//! Horizon server to the Horizon clients that see their holder
+//! TML server to the TML clients that see their holder
 //! (docs/native-mods.md, "Server attachments").
 //!
 //! A payload is the holder (a varint kind and its fields), whether the

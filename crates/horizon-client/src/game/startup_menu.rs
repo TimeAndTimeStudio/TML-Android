@@ -433,7 +433,7 @@ impl Loading {
         }
         match horizon_client::import::take_picture() {
             Some(Ok((w, h, pixels))) => self.menu.options.import_button_image(w, h, &pixels),
-            Some(Err(e)) => log::warn!("Horizon: {e}"),
+            Some(Err(e)) => log::warn!("TML: {e}"),
             None => {}
         }
     }
@@ -456,7 +456,7 @@ impl Loading {
             return;
         };
         if let Err(e) = std::fs::write(Self::touch_layout_path(), config.to_json()) {
-            log::warn!("Horizon: the touch layout was not saved: {e}");
+            log::warn!("TML: the touch layout was not saved: {e}");
         }
         self.menu.options_open = true;
     }
@@ -530,7 +530,7 @@ impl Loading {
             }
             horizon_client::touch::Target::Stick => (String::new(), None),
         };
-        // Starling's own buttons (packaging/touch), which every atlas carries.
+        // TML's own buttons (packaging/touch), which every atlas carries.
         let sprite = |name: &str| {
             let key = format!("starling:gui/sprites/touch/{name}");
             gui.atlas.sprites.contains_key(&key).then_some(key)
@@ -716,22 +716,6 @@ impl Loading {
     fn menu_option_events(&mut self, events: Vec<Event>) {
         for event in events {
             match event {
-                Event::DiagnosticsExport => super::diagnostics::export_diagnostics(),
-                Event::DiagnosticsOpen => super::diagnostics::open_diagnostics(),
-                Event::DiagnosticsRecord => {
-                    if crate::performance::active() {
-                        crate::performance::stop();
-                    } else if let Err(error) = crate::performance::start(
-                        &horizon_client::logging::private_home(),
-                        serde_json::json!({"phase":"setup"}),
-                    ) {
-                        log::warn!("Cannot start performance recording: {error}");
-                    }
-                }
-                Event::DiagnosticsGpu => crate::performance::configure_gpu_profile(
-                    !crate::performance::gpu_profile(),
-                    &horizon_client::logging::private_home(),
-                ),
                 Event::Changed => {
                     self.save_menu_settings();
                     self.apply_menu_settings();
@@ -792,7 +776,7 @@ impl Loading {
                 }
                 Event::CustomImage(id, pixels) => {
                     if let Err(e) = horizon_client::own_buttons::save(id, &pixels) {
-                        log::warn!("Horizon: the button image was not saved: {e}");
+                        log::warn!("TML: the button image was not saved: {e}");
                     }
                     super::touch::save_custom_buttons(self.settings.custom_buttons.clone());
                 }
@@ -1068,7 +1052,7 @@ impl Loading {
                 button: MouseButton::Left,
             };
             if let Err(e) = self.menu_event(event_loop, click) {
-                log::warn!("Horizon: keyboard focus click: {e}");
+                log::warn!("TML: keyboard focus click: {e}");
             }
         }
         self.menu.key_synthetic = was;
@@ -1325,16 +1309,6 @@ impl Loading {
     }
 
     pub(super) fn draw_menu(&mut self, batch: &mut HudBatch) {
-        self.menu.options.diagnostics_status = super::diagnostics::status();
-        if let Some(r) = &self.renderer {
-            self.menu
-                .options
-                .diagnostics_status
-                .push(horizon_client::lang::tr(
-                    "starling.diagnostics.hardware",
-                    &[&r.info.name, &format!("{:?}", r.info.backend)],
-                ));
-        }
         self.menu_button_image();
         let logs = horizon_client::logging::recent_lines();
         let Some(gui) = &self.gui else {
@@ -1418,7 +1392,7 @@ impl Loading {
             if let Some(loader) = loaded.rest_loader.take()
                 && let Err(error) = loader.finish()
             {
-                log::warn!("Horizon: replaced resource generation failed: {error}");
+                log::warn!("TML: replaced resource generation failed: {error}");
             }
         }
         self.loaded = None;

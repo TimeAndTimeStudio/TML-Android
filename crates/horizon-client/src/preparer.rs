@@ -27,7 +27,7 @@ pub enum Stage {
 /// A stage line from wherever the setup is waiting: the copy into shared storage reports its
 /// own progress (`preparer_install.rs`).
 pub fn report(line: String) {
-    log::info!("Horizon: preparing: {line}");
+    log::info!("TML: preparing: {line}");
     *shared() = Stage::Preparing(line);
 }
 
@@ -90,13 +90,13 @@ pub fn start(resources: PathBuf) {
             *shared() = match result {
                 Ok(()) => {
                     log::info!(
-                        "Horizon: the game files were prepared in {} s",
+                        "TML: the game files were prepared in {} s",
                         started.elapsed().as_secs()
                     );
                     Stage::Done
                 }
                 Err(e) => {
-                    log::warn!("Horizon: the game files were not prepared: {e}");
+                    log::warn!("TML: the game files were not prepared: {e}");
                     // The preparation may have found what the fetch lost — the marker alone
                     // said the files were there. The download then repairs them and the
                     // preparing starts again by itself, instead of the same preparation
@@ -164,7 +164,7 @@ fn run(resources: &Path) -> Result<(), String> {
         ],
     });
     if let Some(limit) = horizon_prepare::java::max_heap_mib() {
-        log::info!("Horizon: 32-bit preparation Java heap limit: {limit} MiB");
+        log::info!("TML: 32-bit preparation Java heap limit: {limit} MiB");
     }
     *shared() = Stage::Preparing("Starting Java".into());
     let made = horizon_prepare::prepare(
@@ -178,7 +178,7 @@ fn run(resources: &Path) -> Result<(), String> {
             output: None,
         },
         &|line| {
-            log::info!("Horizon: preparing: {line}");
+            log::info!("TML: preparing: {line}");
             *shared() = Stage::Preparing(line.to_owned());
         },
     )?;
@@ -214,7 +214,7 @@ fn run(resources: &Path) -> Result<(), String> {
 /// The fetched files' sounds into `kit`'s prepared folder (horizon-prepare's `sounds`).
 fn copy_sounds(kit: &Path) -> Result<(), String> {
     horizon_prepare::sounds(kit, Some(&crate::accounts::files_root()), &|line| {
-        log::info!("Horizon: preparing: {line}");
+        log::info!("TML: preparing: {line}");
         *shared() = Stage::Preparing(line.to_owned());
     })
     .map(drop)
@@ -232,10 +232,10 @@ pub fn complete_sounds(resources: &Path) {
     }
     match add_sounds(resources) {
         Ok(()) => log::info!(
-            "Horizon: the game's sounds were added to {}",
+            "TML: the game's sounds were added to {}",
             resources.display()
         ),
-        Err(e) => log::warn!("Horizon: the game's sounds were not added: {e}"),
+        Err(e) => log::warn!("TML: the game's sounds were not added: {e}"),
     }
 }
 
@@ -256,7 +256,7 @@ fn add_sounds(resources: &Path) -> Result<(), String> {
     std::os::unix::fs::symlink(resources, &target)
         .map_err(|e| format!("{}: {e}", target.display()))?;
     let copied = horizon_prepare::sounds(&kit, Some(&crate::accounts::files_root()), &|line| {
-        log::info!("Horizon: adding the sounds: {line}")
+        log::info!("TML: adding the sounds: {line}")
     });
     let _ = std::fs::remove_file(&target);
     copied.map(drop)
@@ -284,7 +284,7 @@ pub fn skin() -> Option<PathBuf> {
     {
         Ok(()) => Some(dir),
         Err(e) => {
-            log::warn!("Horizon: the setup's skin did not unpack: {e}");
+            log::warn!("TML: the setup's skin did not unpack: {e}");
             None
         }
     }

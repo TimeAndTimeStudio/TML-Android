@@ -138,7 +138,7 @@ impl Opt {
                 | Opt::HideMatchedNames
                 | Opt::OnlySecureChat
                 | Opt::SaveChatDrafts
-                // Saved, but no Horizon system reads them yet: no Realms, no
+                // Saved, but no TML system reads them yet: no Realms, no
                 // friends list, no directional audio, no now-playing toast.
                 | Opt::RealmsNotifications
                 | Opt::InGameNotification
@@ -309,7 +309,7 @@ impl Opt {
             Opt::HighContrastBlockOutlines => "options.accessibility.high_contrast_block_outline",
             Opt::ForceUnicode => "options.forceUnicodeFont",
             Opt::JapaneseGlyphs => "options.japaneseGlyphVariants",
-            // Horizon's own options: vanilla has no keys for them, so they read
+            // TML's own options: vanilla has no keys for them, so they read
             // the namespace the client bundles (assets/horizon/lang).
             Opt::PadEnabled => "horizon.options.controller",
             Opt::PadVibration => "horizon.options.vibration",
@@ -1418,18 +1418,6 @@ fn set_filtering(s: &mut Settings, anisotropy_bit: i32, filtering: i32) {
 /// a function it hooks.
 const ON_A_PHONE: bool = cfg!(target_os = "android");
 
-/// The Options page's entries, with Diagnostics on a phone. Apart from `OptionsUi::layout`:
-/// horizon-mixins refuses to hook a function with a `#[cfg]` in it (E_UNSUPPORTED_CFG).
-fn with_diagnostics<const N: usize>(
-    entries: [(&'static str, Option<Page>); N],
-) -> Vec<(&'static str, Option<Page>)> {
-    let mut all = Vec::from(entries);
-    if ON_A_PHONE {
-        all.push(("starling.diagnostics.title", Some(Page::Diagnostics)));
-    }
-    all
-}
-
 /// The catalog's shelf for a page with a footer that has a Catalog button. The Resource Packs page
 /// draws its own (`pack_screen`).
 fn catalog_shelf(_page: Page) -> Option<CatalogShelf> {
@@ -1663,7 +1651,6 @@ impl Painter {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
-    Diagnostics,
     Main,
     Video,
     Sound,
@@ -1685,19 +1672,19 @@ pub enum Page {
     CustomPick(u32, CustomPick),
     /// Drawing a custom button's own image.
     CustomDraw(u32),
-    /// Horizon's graphics settings (`graphics_ui`).
+    /// TML's graphics settings (`graphics_ui`).
     Graphics,
     GraphicsAdvanced,
     GraphicsHdr,
     /// HDR calibration, full screen (`calibration`).
     HdrCalibration,
-    /// Horizon's controller settings and button binds.
+    /// TML's controller settings and button binds.
     Controller,
     PadBinds,
     Extras,
     /// CreditsAndAttributionScreen.
     Credits,
-    /// Horizon Settings: every page Horizon adds, as a mod's settings
+    /// TML Settings: every page TML adds, as a mod's settings
     /// screen hangs off vanilla's Options.
     Horizon,
     /// AI Agent: agent control on or off, whether an agent is connected, the connection details.
@@ -1721,10 +1708,6 @@ pub enum Page {
 }
 #[derive(Clone, Debug, PartialEq)]
 enum Act {
-    DiagnosticsExport,
-    DiagnosticsOpen,
-    DiagnosticsRecord,
-    DiagnosticsGpu,
     ToggleShaders,
     ToggleHeavyPacks,
     SelectShaderPack(Option<String>),
@@ -1888,10 +1871,6 @@ pub enum CatalogShelf {
 /// What the game must do after an interaction.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
-    DiagnosticsExport,
-    DiagnosticsOpen,
-    DiagnosticsRecord,
-    DiagnosticsGpu,
     /// An accepted button press or the release of a slider.
     ButtonClick,
     /// Close the options screens (back to the pause menu or title).
@@ -1979,7 +1958,7 @@ pub enum SkinAction {
     Name(String),
     /// The skin or model changed: keep it and put it on.
     Choice(crate::own_skin::SkinChoice),
-    /// The skins folder (on a phone without the Starling folder, its offer).
+    /// The skins folder (on a phone without the TML folder, its offer).
     OpenFolder,
     /// Ask the system for a skin file; it arrives through the import inbox.
     PickFile,
@@ -2223,7 +2202,6 @@ pub struct OptionsUi {
     pub split_setup: crate::split_ui::SplitUi,
     /// The AI Agent page's status lines (set by the game while it shows).
     pub agent_status: Vec<String>,
-    pub diagnostics_status: Vec<String>,
     /// A repro recording is running: the AI Agent page's button says stop.
     pub agent_recording: bool,
     /// The Music page's groups (set by the game when it opens the page).
@@ -2350,7 +2328,6 @@ impl Default for OptionsUi {
             calibration_fullscreen: None,
             split_setup: Default::default(),
             agent_status: Vec::new(),
-            diagnostics_status: Vec::new(),
             agent_recording: false,
             music_groups: Vec::new(),
             focus: None,
@@ -2479,7 +2456,7 @@ fn option_widget(s: &Settings, opt: Opt, x: f32, y: f32, w: f32) -> Widget {
         Kind::Cycle => button(x, y, w, opt.label(s), Act::Cycle(opt)),
     }
 }
-/// What a button opening one of Horizon's pages says on hover.
+/// What a button opening one of TML's pages says on hover.
 fn horizon_page_tooltip(page: Page) -> Option<&'static str> {
     Some(match page {
         Page::Horizon => "horizon.pages.settings.tooltip",
@@ -3176,7 +3153,6 @@ impl OptionsUi {
     }
     fn title(page: Page) -> &'static str {
         match page {
-            Page::Diagnostics => "starling.diagnostics.title",
             Page::Main => "options.title",
             Page::Video => "options.videoTitle",
             Page::Sound => "options.sounds.title",
@@ -3300,54 +3276,6 @@ impl OptionsUi {
 
     fn list_rows(&self, s: &Settings) -> Vec<Row> {
         match self.page() {
-            Page::Diagnostics => {
-                let mut rows = vec![
-                    Row::Note(lang::get("starling.diagnostics.notice")),
-                    Row::Note(lang::get("starling.diagnostics.overhead")),
-                    Row::Buttons(
-                        button(
-                            0.0,
-                            0.0,
-                            310.0,
-                            tr("starling.diagnostics.export"),
-                            Act::DiagnosticsExport,
-                        ),
-                        None,
-                    ),
-                    Row::Buttons(
-                        button(
-                            0.0,
-                            0.0,
-                            310.0,
-                            tr("starling.diagnostics.record"),
-                            Act::DiagnosticsRecord,
-                        ),
-                        None,
-                    ),
-                    Row::Buttons(
-                        button(
-                            0.0,
-                            0.0,
-                            310.0,
-                            tr("starling.diagnostics.gpu"),
-                            Act::DiagnosticsGpu,
-                        ),
-                        None,
-                    ),
-                    Row::Buttons(
-                        button(
-                            0.0,
-                            0.0,
-                            310.0,
-                            tr("starling.diagnostics.open"),
-                            Act::DiagnosticsOpen,
-                        ),
-                        None,
-                    ),
-                ];
-                rows.extend(self.diagnostics_status.iter().cloned().map(Row::Note));
-                rows
-            }
             Page::SplitSetup => Vec::new(),
             Page::Extras => {
                 // Each section's switches two to a row, as vanilla's
@@ -3787,7 +3715,7 @@ impl OptionsUi {
                 self.filter_option_rows(rows)
             }
             Page::Sound => {
-                // SoundOptionsScreen, without Audio Device: Horizon opens the
+                // SoundOptionsScreen, without Audio Device: TML opens the
                 // output device itself and cannot switch it.
                 let mut rows = vec![Row::Big(Opt::Volume(0))];
                 let others: Vec<Opt> = (1..SOUND_SOURCES.len()).map(Opt::Volume).collect();
@@ -3795,8 +3723,8 @@ impl OptionsUi {
                 rows.extend(pairs(&[Opt::ShowSubtitles, Opt::DirectionalAudio]));
                 rows.extend(pairs(&[Opt::MusicFrequency, Opt::MusicToast]));
                 rows.push(Row::Big(Opt::SoundDevice));
-                // Horizon's music page (an extra): the built-in tracks, by
-                // situation, once it is on in Horizon Extras.
+                // TML's music page (an extra): the built-in tracks, by
+                // situation, once it is on in TML Extras.
                 if s.extras.music_page {
                     rows.push(Row::Buttons(
                         button(
@@ -4432,7 +4360,6 @@ impl OptionsUi {
                     // Credits & Attribution (WinScreen's credits).
                     ("options.credits_and_attribution", Some(Page::Credits)),
                 ];
-                let entries = with_diagnostics(entries);
                 let rows = entries.len().div_ceil(2) as f32;
                 let gy = (61.0 + 30.0f32).min(h - 33.0 - rows * 24.0);
                 for (i, (key, page)) in entries.iter().enumerate() {
@@ -4465,7 +4392,7 @@ impl OptionsUi {
                 let y = (33.0 + 30.0f32).min(h - 33.0 - 76.0);
                 let x = cx - 105.0;
                 if ON_A_PHONE {
-                    // Starling's founders, then the game it is built on (THIRD_PARTY_NOTICES.md).
+                    // TML's founders, then the game it is built on (THIRD_PARTY_NOTICES.md).
                     for (i, key) in ["starling.credits.founders", "starling.credits.horizon"]
                         .into_iter()
                         .enumerate()
@@ -4492,7 +4419,7 @@ impl OptionsUi {
                     tr("credits_and_attribution.button.credits"),
                     Act::Credits,
                 ));
-                // ConfirmLinkScreen to minecraft.net: Horizon opens no links.
+                // ConfirmLinkScreen to minecraft.net: TML opens no links.
                 for (i, key) in [
                     "credits_and_attribution.button.attribution",
                     "credits_and_attribution.button.licenses",
@@ -5535,7 +5462,7 @@ impl OptionsUi {
                 search.focused = true;
             }
             search.draw(batch, atlas, None);
-            // Horizon's search box sits in the header, before the list.
+            // TML's search box sits in the header, before the list.
             crate::widgets::last_narratable(|n| {
                 n.order = -1;
                 if let crate::widgets::What::EditBox { message, .. } = &mut n.what {
@@ -6132,10 +6059,6 @@ impl OptionsUi {
                         }
                         Act::ElySkinSite => self.skin.actions.push(SkinAction::ElySite),
                         Act::ToggleRecording => events.push(Event::ToggleRecording),
-                        Act::DiagnosticsExport => events.push(Event::DiagnosticsExport),
-                        Act::DiagnosticsOpen => events.push(Event::DiagnosticsOpen),
-                        Act::DiagnosticsRecord => events.push(Event::DiagnosticsRecord),
-                        Act::DiagnosticsGpu => events.push(Event::DiagnosticsGpu),
                         Act::ExportRepro => events.push(Event::ExportRepro),
                         Act::None => {}
                     }
@@ -6231,7 +6154,7 @@ impl OptionsUi {
     /// back); `AbstractSliderButton` does not override it, so a slider under the
     /// cursor lets the list scroll.
     ///
-    /// **Horizon improvement (diverges from Vanilla 26.3):** a slider or cycle
+    /// **TML improvement (diverges from Vanilla 26.3):** a slider or cycle
     /// button focused by the keyboard (Tab, the arrows, a pad) steps or cycles on
     /// the wheel wherever the cursor is. Vanilla 26.3 does not intercept the wheel
     /// for sliders at all; this makes keyboard navigation far more usable. Focus
@@ -6260,7 +6183,7 @@ impl OptionsUi {
             self.scroll_at(s, size, cursor, amount);
             return Vec::new();
         }
-        // Horizon improvement: a keyboard-focused slider or cycle button
+        // TML improvement: a keyboard-focused slider or cycle button
         // intercepts the wheel before hover detection (see doc-comment above).
         // A click focuses its widget for the highlight too, and vanilla's wheel
         // must not act on that: it would toggle the clicked option from anywhere
@@ -7238,12 +7161,8 @@ impl OptionsUi {
                             }
                         }
                         Act::ToggleRecording => events.push(Event::ToggleRecording),
-                        Act::DiagnosticsExport => events.push(Event::DiagnosticsExport),
-                        Act::DiagnosticsOpen => events.push(Event::DiagnosticsOpen),
-                        Act::DiagnosticsRecord => events.push(Event::DiagnosticsRecord),
-                        Act::DiagnosticsGpu => events.push(Event::DiagnosticsGpu),
                         Act::ExportRepro => events.push(Event::ExportRepro),
-                        // Starling's pages answer taps only.
+                        // TML's pages answer taps only.
                         Act::CustomButtons
                         | Act::CustomAdd
                         | Act::CustomEdit(_)
@@ -7585,7 +7504,7 @@ mod tests {
         })
     }
 
-    /// Horizon's own options pages said "Splitscreen...", "Hide block-break particles" and
+    /// TML's own options pages said "Splitscreen...", "Hide block-break particles" and
     /// "Hotbar: Previous Slot" in every language (#1927).
     #[test]
     fn horizon_option_pages_follow_the_language() {
@@ -7839,8 +7758,8 @@ mod tests {
         let mut s = Settings::default();
         let mut ui = OptionsUi::default();
         let size = (480.0, 400.0);
-        let now = "Now: Starling 0.8.0 from the APK, without native mods.";
-        let old = "The build with Wrench was made for an earlier install of Starling, so it no \
+        let now = "Now: TML 0.8.0 from the APK, without native mods.";
+        let old = "The build with Wrench was made for an earlier install of TML, so it no \
                    longer loads. Compile again.";
         s.mods.native_game = Some(NativeGame {
             lines: vec![(now.into(), false), (old.into(), true)],
@@ -8153,7 +8072,7 @@ mod tests {
             Opt::GraphicsBackend.cycle(&mut s, false, [854, 480]);
             seen.push(s.horizon.api);
         }
-        // Dx12 is Horizon's own Graphics page's; this option has the three of vanilla.
+        // Dx12 is TML's own Graphics page's; this option has the three of vanilla.
         assert!(!seen.contains(&GraphicsApi::Dx12));
         assert_eq!(seen[0], GraphicsApi::Auto);
         if offered.len() == 3 {
@@ -9253,7 +9172,7 @@ mod tests {
             .collect();
         assert!(acts.contains(&&Act::Extra(crate::extras::Item::AgentControl)));
         assert!(acts.contains(&&Act::CopyAgentDetails));
-        // Vanilla's own pages keep the Horizon pages they had.
+        // Vanilla's own pages keep the TML pages they had.
         ui.stack = vec![Page::Main, Page::Video];
         let video = pushes(&mut ui);
         for page in [Page::Graphics, Page::GraphicsAdvanced] {
@@ -9833,7 +9752,7 @@ mod tests {
         ui.wheel(&mut s, size, cursor, [854, 480], 1.0);
         assert!(!s.extras.sort);
 
-        // 2. Horizon Graphics page through OptionsUi:
+        // 2. TML Graphics page through OptionsUi:
         // Tab onto ChunkUpdates slider, ArrowRight adjusts value, Space toggles can_change_value
         ui.show(Page::Graphics);
         ui.graphics.open(crate::graphics_ui::Page::Performance);

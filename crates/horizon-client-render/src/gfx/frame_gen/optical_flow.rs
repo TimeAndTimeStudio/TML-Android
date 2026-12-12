@@ -325,7 +325,7 @@ impl OpticalFlow {
     }
 
     /// The flow from the previous call's `color` to this one's. `color`: `display` size,
-    /// a float texture holding Horizon's frame (gamma-encoded RGB, the swapchain's
+    /// a float texture holding TML's frame (gamma-encoded RGB, the swapchain's
     /// values: AMD's SDR back buffer). `reset`: the previous frame is unrelated (first
     /// frame, resize, teleport).
     pub fn dispatch(

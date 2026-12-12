@@ -1,4 +1,4 @@
-//! Android hooks of the game (Starling): what `game` reaches through `crate::android::`, and the
+//! Android hooks of the game (TML): what `game` reaches through `crate::android::`, and the
 //! process's start-up on a NativeActivity.
 //!
 //! The cdylib (horizon-android, `android_lib.rs`) is only the entry points Android and the JVM look
@@ -7,7 +7,7 @@
 //! game folder as the current directory and `HORIZON_HOME`, the command line) and then starts the
 //! game as `entry::main` does.
 //!
-//! The game folder is `Starling` in shared storage once the player allows it (StarlingActivity
+//! The game folder is `TML` in shared storage once the player allows it (StarlingActivity
 //! says so before this starts), else the app's own files. The prepared resources, the caches,
 //! the import inbox and the test arguments always stay in the app's own files
 //! (`HORIZON_PRIVATE`).
@@ -18,7 +18,7 @@ use winit::platform::android::activity::AndroidApp;
 
 static APP: OnceLock<AndroidApp> = OnceLock::new();
 static ARGS: OnceLock<Vec<String>> = OnceLock::new();
-/// Shared storage's Starling folder, when the player allowed the app to use it.
+/// Shared storage's TML folder, when the player allowed the app to use it.
 static SHARED_FOLDER: OnceLock<PathBuf> = OnceLock::new();
 
 /// `StarlingActivity.onStorage`, called on the UI thread before the game's thread starts.
@@ -257,7 +257,7 @@ fn open_link(url: &str) -> bool {
     .unwrap_or(false)
 }
 
-/// Whether the player has allowed the Starling folder in shared storage (now: they may have just
+/// Whether the player has allowed the TML folder in shared storage (now: they may have just
 /// come back from the setting).
 pub fn file_access_allowed() -> bool {
     with_activity(|env, activity| {
@@ -410,16 +410,16 @@ fn game_folder(private: &Path, notes: &mut Vec<String>) -> PathBuf {
         free_dead_space(private, private, notes);
         return private.to_path_buf();
     };
-    let earlier = shared.with_file_name("Horizon");
+    let earlier = shared.with_file_name("TML");
     if !shared.exists() && earlier.join("options.txt").exists() {
         match std::fs::rename(&earlier, shared) {
             Ok(()) => notes.push(format!(
-                "Horizon: renamed {} to {}",
+                "TML: renamed {} to {}",
                 earlier.display(),
                 shared.display()
             )),
             Err(e) => notes.push(format!(
-                "Horizon: could not rename {} to {}: {e}",
+                "TML: could not rename {} to {}: {e}",
                 earlier.display(),
                 shared.display()
             )),
@@ -427,19 +427,19 @@ fn game_folder(private: &Path, notes: &mut Vec<String>) -> PathBuf {
     }
     let probe = shared.join(".horizon-probe");
     if let Err(e) = std::fs::create_dir_all(shared).and_then(|()| std::fs::write(&probe, b"")) {
-        notes.push(format!("Horizon: cannot use {}: {e}", shared.display()));
+        notes.push(format!("TML: cannot use {}: {e}", shared.display()));
         return private.to_path_buf();
     }
     let _ = std::fs::remove_file(&probe);
     if !shared.join("options.txt").exists() && private.join("options.txt").exists() {
         match move_player_files(private, shared) {
             Ok(n) => notes.push(format!(
-                "Horizon: moved {n} files and folders to {} and freed the old copies",
+                "TML: moved {n} files and folders to {} and freed the old copies",
                 shared.display()
             )),
             Err(e) => {
                 notes.push(format!(
-                    "Horizon: could not move the game folder to {}: {e}; staying in {}",
+                    "TML: could not move the game folder to {}: {e}; staying in {}",
                     shared.display(),
                     private.display()
                 ));
@@ -1392,7 +1392,7 @@ pub fn main(app: AndroidApp) {
         for (name, value) in &env {
             std::env::set_var(name, value);
         }
-        // Starling is not Horizon: no live count ping to Horizon's telemetry server (and no
+        // TML is not TML: no live count ping to TML's telemetry server (and no
         // other sending) unless the test arguments ask; a phone has no Discord to show to.
         for (name, value) in [
             ("HORIZON_TELEMETRY_URL", "off"),
@@ -1406,7 +1406,7 @@ pub fn main(app: AndroidApp) {
     if let Err(e) = std::env::set_current_dir(&home) {
         logcat(
             log::Level::Error,
-            &format!("Horizon: cannot enter {}: {e}", home.display()),
+            &format!("TML: cannot enter {}: {e}", home.display()),
         );
     }
     logging::set_console(logcat);
@@ -1440,7 +1440,7 @@ pub fn main(app: AndroidApp) {
     crate::diagnostics::collect_exits(&private);
     crate::entry::start(Default::default(), || {
         log::info!(
-            "Horizon: Android, game folder {}, private files {}, arguments {args:?}, environment {env:?}",
+            "TML: Android, game folder {}, private files {}, arguments {args:?}, environment {env:?}",
             home.display(),
             private.display()
         );
@@ -1470,21 +1470,6 @@ pub fn finish_and_exit() -> ! {
     // that the app's Java threads (hwui) still use, and the process would abort instead.
     // SAFETY: ends the process at once; the log was flushed before.
     unsafe { _exit(0) }
-}
-
-/// Shares only a finished diagnostic ZIP through the existing read-only provider.
-pub fn share_diagnostic(name: &str) -> bool {
-    with_activity(|env, activity| {
-        let value = env.new_string(name)?;
-        env.call_method(
-            activity,
-            "shareDiagnostic",
-            "(Ljava/lang/String;)V",
-            &[jni::objects::JValue::Object(&value)],
-        )
-        .map(drop)
-    })
-    .is_some()
 }
 
 /// Independent recovery process: only filesystem/JNI diagnostics, never a renderer.
@@ -1526,11 +1511,4 @@ pub fn recovery_report(
             .map(|data| crate::diagnostics::redact(&String::from_utf8_lossy(&data)))
             .map_err(|e| e.to_string())
     }
-}
-
-pub fn open_recovery() {
-    with_activity(|env, activity| {
-        env.call_method(activity, "openDiagnostics", "()V", &[])
-            .map(drop)
-    });
 }

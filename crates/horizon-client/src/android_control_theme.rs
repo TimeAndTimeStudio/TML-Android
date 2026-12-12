@@ -4,7 +4,7 @@
 //! The design system's widgets drawn in the game (`crates/horizon-theme`:
 //! palette, type scale, radii, control sizes, motion and the bundled fonts;
 //! `docs/design-system.md`). Every menu is vanilla's (`ui`); what is left
-//! here draws Horizon's own overlays that vanilla has no screen for: the
+//! here draws TML's own overlays that vanilla has no screen for: the
 //! on-screen keyboard a controller types with (`osk`), plus the
 //! `horizon.txt` preferences.
 //!
@@ -16,7 +16,7 @@ use crate::hud::{HudAtlas, HudBatch, Rect};
 use ab_glyph::{Font as _, FontRef, PxScale, ScaleFont as _};
 use std::{cell::RefCell, collections::HashMap, path::Path};
 
-/// A Horizon-only preference from `horizon.txt` beside `options.txt`
+/// A TML-only preference from `horizon.txt` beside `options.txt`
 /// (`key:value` lines), so vanilla's options file stays exactly as vanilla
 /// writes it.
 pub fn preference(dir: &Path, key: &str) -> Option<String> {
@@ -237,7 +237,7 @@ fn seg_dist(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
 fn icon_hit(icon: Icon, u: f32, v: f32) -> bool {
     match icon {
         Icon::HorizonLogo => {
-            // Horizon app icon (.svg tile: 16x16 with rounded corners):
+            // TML app icon (.svg tile: 16x16 with rounded corners):
             // Outer squircle boundary, horizontal accent bar at v ~ 0.44-0.50,
             // and top/bottom pillar brackets at u ~ 0.25-0.375 and 0.625-0.75
             let in_tile = u >= 0.12 && u <= 0.88 && v >= 0.12 && v <= 0.88;
@@ -1089,7 +1089,7 @@ impl<'a> Ui<'a> {
         self.fill(x, mid_bar_y, stem_w, s - (mid_bar_y - y), orange);
     }
 
-    /// Draw the stylized two-tone Horizon `H` mark at `(x, y)` in `size x size` dp.
+    /// Draw the stylized two-tone TML `H` mark at `(x, y)` in `size x size` dp.
     pub fn horizon_logo(&mut self, x: f32, y: f32, size: f32) {
         self.tml_app_icon(x, y, size);
     }
@@ -1726,9 +1726,9 @@ impl<'a> Ui<'a> {
         }
     }
 
-    // ---- the launcher's components & animated Horizon intro ----
+    // ---- the launcher's components & animated TML intro ----
 
-    /// Draws the procedural crisp vector Horizon `H` mark centered at `(cx, cy)` in `size x size` dp:
+    /// Draws the procedural crisp vector TML `H` mark centered at `(cx, cy)` in `size x size` dp:
     /// left pillar sliding up, right pillar sliding down, and tilted horizon bridge sweeping across
     /// with a subtle accent glow ring.
     pub fn draw_animated_horizon_mark(
@@ -1821,8 +1821,8 @@ impl<'a> Ui<'a> {
         }
     }
 
-    /// Renders a clean, modern, minimal animated Horizon intro screen centered on the
-    /// procedural Horizon `H` logo with real initialization progress and smooth cross-dissolve.
+    /// Renders a clean, modern, minimal animated TML intro screen centered on the
+    /// procedural TML `H` logo with real initialization progress and smooth cross-dissolve.
     pub fn draw_horizon_intro(&mut self, elapsed: f32, loading_progress: f32, status_text: &str) {
         let real_prog = loading_progress.clamp(0.0, 1.0);
         let dissolve = if real_prog >= 0.999 && elapsed > 1.15 {
@@ -2745,7 +2745,7 @@ mod tests {
         );
         assert!(((min + max) / 2.0 - batch.width / 2.0).abs() < 1.0);
 
-        let long = "[12:34:56] [Render thread/INFO]: Horizon: resources loaded in 1.0s; 1240 block states, 1500 items, 62 biomes; 8 worker threads".to_owned();
+        let long = "[12:34:56] [Render thread/INFO]: TML: resources loaded in 1.0s; 1240 block states, 1500 items, 62 biomes; 8 worker threads".to_owned();
         let mut batch = HudBatch::new([1280, 720]);
         draw_boot_log(&atlas, &mut batch, &[long]);
         let (min, max) = batch

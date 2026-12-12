@@ -271,7 +271,7 @@ const TAGGED: [(&str, &[&str]); 11] = [
 /// `DESERT`, `SWAMP`, `MUSHROOM` and `ICY` for desert, swamp and mangrove swamp, mushroom
 /// fields and snowy plains, `NONE` for the void, and `PLAINS` for every other one (the cave
 /// biomes, ice spikes, stony shore among them). That rule is a fit of the 67 values, not a
-/// rule Iris states. Other biomes go by words of their name (Horizon's choice; not measured).
+/// rule Iris states. Other biomes go by words of their name (TML's choice; not measured).
 pub fn category(name: &str) -> i32 {
     let index = |cat: &str| CATEGORIES.iter().position(|c| *c == cat).unwrap_or(0) as i32;
     let Some(vanilla) = name
@@ -475,7 +475,7 @@ mod tests {
 
     /// Iris 1.11.7's `biome`, read back with a probe pack where the scene world is forest,
     /// ocean, soul sand valley and the End: 8, 46, 60 and 62. A biome vanilla doesn't have
-    /// comes after vanilla's (Horizon's choice; not measured in Iris).
+    /// comes after vanilla's (TML's choice; not measured in Iris).
     #[test]
     fn biomes_are_numbered_as_iris_numbers_them() {
         let registry = [

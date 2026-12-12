@@ -75,7 +75,7 @@ impl Game<'_> {
         }
         out
     }
-    /// Horizon's own name tag extra (`ownNameTag`): the player's own model and
+    /// TML's own name tag extra (`ownNameTag`): the player's own model and
     /// name, while that model shows in third person. Vanilla never names the
     /// camera entity (`LivingEntityRenderer.shouldShowName`).
     fn own_name_tag(&self) -> Option<(&Mob, String)> {

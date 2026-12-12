@@ -98,7 +98,7 @@ impl Game<'_> {
             height.max(1) as f32,
         )
     }
-    /// `FogRenderer.setupFog` for the frame's camera, and Horizon's Fog option.
+    /// `FogRenderer.setupFog` for the frame's camera, and TML's Fog option.
     pub(super) fn frame_fog(
         &self,
         camera: glam::DVec3,
@@ -493,7 +493,7 @@ impl Game<'_> {
                 e[2].floor() as i32,
             ];
             animate_tick(self.res.animate(), &mut self.particles, &ctx, block);
-            // The Horizon Weather option off means no rain visuals or sounds at all.
+            // The TML Weather option off means no rain visuals or sounds at all.
             if rain > 0.0 && self.settings.horizon.weather {
                 // ClientLevel.tickWeatherEffects: rain splashes within the weather
                 // radius, and the rain sound.

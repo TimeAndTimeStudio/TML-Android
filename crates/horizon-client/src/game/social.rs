@@ -1,8 +1,8 @@
-//! `SocialInteractionsScreen` and `PlayerSocialManager` on the game side: the players Horizon
+//! `SocialInteractionsScreen` and `PlayerSocialManager` on the game side: the players TML
 //! knows (the tab list's), the ones whose chat the player hid, the screen's page, search and
 //! scroll, and what hiding does to chat (`Minecraft.isBlocked`). The screen is
 //! `social_screen`. Blocking is Mojang's service (`UserApiService.isBlockedPlayer`), which
-//! Horizon does not offer: nobody is blocked, as in vanilla's offline mode.
+//! TML does not offer: nobody is blocked, as in vanilla's offline mode.
 use super::{Game, Screen};
 use horizon_client::{
     social_screen::{self, Action, Entry, Page, SocialView},

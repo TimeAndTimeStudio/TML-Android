@@ -1,6 +1,6 @@
 //! Entities for native server mods (docs/native-mods.md, "Entities"): spawn
 //! any entity from its compound as `/summon` does, and move, show or remove
-//! the entities Horizon keeps without simulating them (displays, markers,
+//! the entities TML keeps without simulating them (displays, markers,
 //! interactions), which is what a mod needs for models that move: an
 //! `item_display` showing an item model from the mod's assets. They act where
 //! the world is simulated, in the level in place, which each names by its
@@ -133,7 +133,7 @@ impl Game<'_> {
     /// level in place, `dimension`, from `nbt` (its compound, as `/summon
     /// <kind> <pos> <nbt>` takes it; passengers included): its id. None on a
     /// client's copy of the world, for another dimension, a position outside
-    /// `/summon`'s bounds, a chunk that isn't loaded, a kind Horizon can't
+    /// `/summon`'s bounds, a chunk that isn't loaded, a kind TML can't
     /// load, or one a mod kept out (`native_entity_join_level`). API
     /// 59.
     pub(super) fn native_summon(
@@ -182,7 +182,7 @@ impl Game<'_> {
             })
         })
     }
-    /// Moves entity `id`, one Horizon keeps without simulating (a display, a
+    /// Moves entity `id`, one TML keeps without simulating (a display, a
     /// marker, an interaction), to `pos` facing `yaw` and `pitch` in degrees;
     /// a display eases there over its `teleport` ticks. False for no such
     /// entity, another dimension or a position outside `/summon`'s bounds.
@@ -245,7 +245,7 @@ impl Game<'_> {
         display.write(c);
         true
     }
-    /// Removes entity `id`, one Horizon keeps without simulating, as `/kill`
+    /// Removes entity `id`, one TML keeps without simulating, as `/kill`
     /// does (it drops nothing and isn't saved). False for no such entity or
     /// another dimension. Mobs go with `native_remove_mob`. API
     /// 59.
@@ -259,7 +259,7 @@ impl Game<'_> {
     }
 }
 
-/// The entities the walk does not hold: Horizon keeps these in lists of their own.
+/// The entities the walk does not hold: TML keeps these in lists of their own.
 #[derive(Clone, Copy)]
 enum Apart {
     Crystal(usize),

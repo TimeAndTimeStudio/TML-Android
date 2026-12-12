@@ -1,4 +1,4 @@
-//! Which of the installed Horizon mods are on (`docs/mods.md`), kept in
+//! Which of the installed TML mods are on (`docs/mods.md`), kept in
 //! `horizon-mods.txt` beside `options.txt` as `mod.<id>:true` lines. Every
 //! mod is off until the player turns it on in Options > Mods. A native mod is
 //! built in, so on until turned off (`mod.<id>:false`); the launcher builds
@@ -19,7 +19,7 @@ pub const NATIVE_DIR: &str = "horizon-native-mods";
 pub const NOT_BUILT: &str = "Installed, not built into this game: build the game with it in the launcher (Settings > Native mods), then play the instance that build is in.";
 #[cfg(target_os = "android")]
 pub const NOT_BUILT: &str =
-    "Installed, not in this game yet: Compile builds the game with it on Starling's build server.";
+    "Installed, not in this game yet: Compile builds the game with it on TML's build server.";
 /// [`NOT_BUILT`] in the player's language, as the Mods page's tooltip says it.
 #[cfg(not(target_os = "android"))]
 pub const NOT_BUILT_TIP: &str = "horizon.mods.not_built_tip";

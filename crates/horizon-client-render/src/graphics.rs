@@ -1,4 +1,4 @@
-//! Horizon's own graphics settings, beyond vanilla's options: kept in
+//! TML's own graphics settings, beyond vanilla's options: kept in
 //! `horizon-graphics.txt` next to `options.txt` so that file stays exactly
 //! vanilla's. Every default reproduces vanilla's rendering; only choices the
 //! player makes here depart from it.
@@ -560,7 +560,7 @@ impl Graphics {
         lod_distance_capped(self.lod_distance, info, self.far_detail)
     }
     /// Whether the selected packs leave vanilla's block models in place.
-    /// Horizon's occlusion assumptions (entity and leaf culling) hold only
+    /// TML's occlusion assumptions (entity and leaf culling) hold only
     /// for those: a pack can replace an opaque cube's model or a leaf's.
     pub fn vanilla_models(&self, resource_packs: &[String]) -> bool {
         resource_packs.iter().all(|id| id == "vanilla")
@@ -637,7 +637,7 @@ pub struct Graphics {
     /// Section mesh bytes uploaded per frame, in KiB; 0 is unlimited.
     pub upload_budget_kib: u32,
     /// The block textures' video memory (their top mip level), in MiB; 0 leaves it to
-    /// Horizon (`sprites::DEFAULT_TEXTURE_BUDGET`). Applies when resources next load.
+    /// TML (`sprites::DEFAULT_TEXTURE_BUDGET`). Applies when resources next load.
     pub texture_budget_mib: u32,
     pub sky: bool,
     pub fog: bool,
@@ -661,7 +661,7 @@ pub struct Graphics {
     pub upscaling: Upscaling,
     /// F2 screenshots at this many times the game's resolution: 1, 2, 4 or 8.
     pub screenshot_quality: u32,
-    /// Frame generation (Horizon setting), off by default.
+    /// Frame generation (TML setting), off by default.
     pub frame_generation: FrameGeneration,
     /// HDR output (HDR10, or scRGB), where the display path offers it.
     pub hdr: bool,
@@ -963,7 +963,7 @@ impl Graphics {
         text += &self.blue_map.serialize();
         text
     }
-    /// Binds Horizon's graphics key `name` (`HDR_KEY`); false for another name.
+    /// Binds TML's graphics key `name` (`HDR_KEY`); false for another name.
     pub fn set_key(&mut self, name: &str, value: String) -> bool {
         match name {
             HDR_KEY => self.hdr_key = value,
@@ -1012,14 +1012,14 @@ impl Graphics {
         // and render threads are raised above four cores, where vanilla
         // raises its server thread). Leaving two idled a core of a 4-thread
         // laptop while a world loaded: a teleport there took ~15% longer.
-        // A phone leaves two, as Starling was measured with: half its cores are small ones, and
+        // A phone leaves two, as TML was measured with: half its cores are small ones, and
         // a hot phone slows every core down.
         let spare = if cfg!(target_os = "android") { 2 } else { 1 };
         horizon_threads::worker_count().saturating_sub(spare).max(1)
     }
 }
 
-/// A preset's values for vanilla's options and Horizon's own.
+/// A preset's values for vanilla's options and TML's own.
 pub fn apply_preset(preset: Preset, s: &mut crate::settings::Settings) {
     let (rd, sim, clouds, particles, shadows, blend, mipmaps, entity, leaves, weather_r) =
         match preset {

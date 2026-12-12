@@ -24,7 +24,7 @@ pub(super) struct Ammo {
     pub(super) slot: Option<usize>,
 }
 
-/// `ProjectileWeaponItem.ARROW_ONLY`, for the arrows Horizon shoots.
+/// `ProjectileWeaponItem.ARROW_ONLY`, for the arrows TML shoots.
 fn is_arrow(stack: &ItemStack) -> bool {
     matches!(
         &*stack.item,

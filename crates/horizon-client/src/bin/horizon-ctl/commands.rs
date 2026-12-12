@@ -179,8 +179,8 @@ macro_rules! cmd {
 pub const COMMANDS: &[Cmd] = &[
     // Session
     cmd!("launch", Session, "launch [--world NAME] [--seed N] [--creative] [--version TAG] [--game PATH] [--wait] [GAME ARGS...]",
-        "start Horizon with the control socket and wait until it answers",
-        "Finds the game in this order: --game PATH; a horizon-client next to horizon-ctl (a build folder, a release folder or a launcher install); the newest version installed by the Horizon launcher (--version TAG picks one). Launcher installs run with their prepared resources and keep saves in the game home ($HORIZON_HOME, else ~/.local/share/horizon). --wait also waits until the player has spawned and chunks are loaded. Other arguments go to the game (horizon-client --help lists them). The game's output goes to a .log file beside the socket.",
+        "start TML with the control socket and wait until it answers",
+        "Finds the game in this order: --game PATH; a horizon-client next to horizon-ctl (a build folder, a release folder or a launcher install); the newest version installed by the TML launcher (--version TAG picks one). Launcher installs run with their prepared resources and keep saves in the game home ($HORIZON_HOME, else ~/.local/share/horizon). --wait also waits until the player has spawned and chunks are loaded. Other arguments go to the game (horizon-client --help lists them). The game's output goes to a .log file beside the socket.",
         ["horizon-ctl launch --world Survival --seed 42 --wait", "horizon-ctl launch --world Flat --creative --render-distance 8"],
         &[flag("world", Ty::Str, "world folder to open or create"), flag("seed", Ty::Str, "seed for a new world"), flag("creative", Ty::Bool, "creative mode for a new world"),
           flag("version", Ty::Str, "an installed launcher version tag such as v2026.10.13"), flag("game", Ty::Str, "path to a horizon-client binary"),
@@ -360,10 +360,10 @@ pub const COMMANDS: &[Cmd] = &[
         "A value the option refuses is an error saying what it accepts. Lists are JSON: options-set resourcePacks [\"vanilla\"].",
         ["horizon-ctl options-set fov 90", "horizon-ctl options-set renderClouds fast", "horizon-ctl options-set key_key.jump key.keyboard.j"],
         &[p("key", Ty::Str, "option key from options-get"), p("value", Ty::Rest, "the new value")], local: false),
-    cmd!("graphics-get", Screens, "graphics-get [KEY...]", "Horizon's own graphics settings (graphics.txt) by key",
+    cmd!("graphics-get", Screens, "graphics-get [KEY...]", "TML's own graphics settings (graphics.txt) by key",
         "Keys: preset, lodDistance, caveCulling, cullLeaves, entityCulling, chunkUpdates, uploadBudgetKiB, sky, fog, weather, animatedTextures, presentMode, framePacing, workers, overlay, resolutionScale, fxaa, level, shaderPack, graphicsApi.",
         ["horizon-ctl graphics-get", "horizon-ctl graphics-get resolutionScale presentMode"], &[opt("keys", Ty::Rest, "setting keys (default: all)")], local: false),
-    cmd!("graphics-set", Screens, "graphics-set KEY VALUE", "set one of Horizon's graphics settings, apply it at once and save graphics.txt",
+    cmd!("graphics-set", Screens, "graphics-set KEY VALUE", "set one of TML's graphics settings, apply it at once and save graphics.txt",
         "Numbers are clamped to the setting's range (resolutionScale 25..200); a value the setting ignores is an error. restart: true in the reply means it applies at the next start (workers, graphicsApi).",
         ["horizon-ctl graphics-set resolutionScale 75", "horizon-ctl graphics-set presentMode mailbox", "horizon-ctl graphics-set framePacing precise"],
         &[p("key", Ty::Str, "setting key from graphics-get"), p("value", Ty::Rest, "the new value")], local: false),
@@ -391,7 +391,7 @@ pub const COMMANDS: &[Cmd] = &[
     cmd!("respawn", Screens, "respawn", "respawn from the death screen", "", ["horizon-ctl respawn"], &[], local: false),
     cmd!("pause", Screens, "pause", "open the pause menu", "", ["horizon-ctl pause"], &[], local: false),
     cmd!("resume", Screens, "resume", "leave the pause menu", "", ["horizon-ctl resume"], &[], local: false),
-    cmd!("options", Screens, "options [PAGE]", "open the options screen, or one of its pages (Horizon's too)",
+    cmd!("options", Screens, "options [PAGE]", "open the options screen, or one of its pages (TML's too)",
         "Then ui lists its widgets and click, set and type change them, as with the mouse. options-set changes an options.txt value without the screen.",
         ["horizon-ctl options video", "horizon-ctl options horizon"], &[opt("page", PAGES, "the page (default: the main options)")], local: false),
     cmd!("book", Screens, "book [next|back|take|done]", "the open book or lectern: its page text, or press one of its buttons",
@@ -413,7 +413,7 @@ pub const COMMANDS: &[Cmd] = &[
         "PORT 0 or none picks one; commands lets guests use cheats; force forces the game mode. Only when the player asks.",
         ["horizon-ctl lan open", "horizon-ctl lan status", "horizon-ctl lan close"],
         &[p("action", Ty::Enum(&["open", "close", "status"]), "what to do"), opt("port", Ty::Int, "port for open"), opt("commands", Ty::Bool, "allow cheats"), opt("force", Ty::Bool, "force the game mode")], local: false),
-    cmd!("account", Multiplayer, "account status|sign-in|cancel|sign-out|files|stop-files", "Starling's Microsoft account: sign in by device code, sign out, fetch the official game files",
+    cmd!("account", Multiplayer, "account status|sign-in|cancel|sign-out|files|stop-files", "TML's Microsoft account: sign in by device code, sign out, fetch the official game files",
         "sign-in gives a code the player types at the link (only the player signs in); files needs a signed-in owner of the game. The status never shows a token.",
         ["horizon-ctl account status", "horizon-ctl account sign-in", "horizon-ctl account files"],
         &[p("action", Ty::Enum(&["status", "sign-in", "cancel", "sign-out", "files", "stop-files"]), "what to do")], local: false),
@@ -450,7 +450,7 @@ pub const COMMANDS: &[Cmd] = &[
     cmd!("sleep", Scripting, "sleep SECONDS", "wait (in scripts)", "", ["sleep 0.5"], &[], local: true),
     cmd!("bench", Scripting, "bench SECONDS", "reset frame stats, wait, reply with the summary", "", ["horizon-ctl bench 10"], &[p("seconds", Ty::Num, "how long to measure")], local: false),
     cmd!("stats", Scripting, "stats [reset] [raw]", "frame-time summary since the last reset", "", ["horizon-ctl stats"], &[opt("reset", Ty::Bool, "start counting again"), opt("raw", Ty::Bool, "every frame time too (frame_ms, cpu_ms, gpu_ms)")], local: false),
-    cmd!("gpu-passes", Scripting, "gpu-passes [on|off]", "time Horizon's own render passes on the GPU, shown in F3 and in stats and bench", "", ["horizon-ctl gpu-passes on"], &[opt("mode", Ty::Enum(&["on", "off"]), "on or off; without it, only reports")], local: false),
+    cmd!("gpu-passes", Scripting, "gpu-passes [on|off]", "time TML's own render passes on the GPU, shown in F3 and in stats and bench", "", ["horizon-ctl gpu-passes on"], &[opt("mode", Ty::Enum(&["on", "off"]), "on or off; without it, only reports")], local: false),
     cmd!("perf", Scripting, "perf", "the Stats overlay's numbers: fps with the 1% low, CPU and GPU time, memory, chunks, meshing, draws, temperatures, throttling",
         "Memory is the process's (rss, pss), the native heap's and the GPU allocator's; temperatures and throttling are what the device lets the game read (null where it does not).",
         ["horizon-ctl perf"], &[], local: false),
@@ -488,7 +488,7 @@ pub fn find(name: &str) -> Option<&'static Cmd> {
 /// `horizon-ctl help`.
 pub fn overview() -> String {
     let mut out = String::from(
-        "horizon-ctl: play and script a running Horizon from the command line.\n\n\
+        "horizon-ctl: play and script a running TML from the command line.\n\n\
          usage: horizon-ctl [--socket PATH] [--timeout SECONDS] [--pretty] COMMAND [ARGS...]\n\
          \x20      horizon-ctl COMMAND --help      (or: horizon-ctl help COMMAND)\n",
     );

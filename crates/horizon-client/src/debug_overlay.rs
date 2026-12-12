@@ -83,7 +83,7 @@ impl Displayer {
     }
 }
 
-/// Horizon's own lines: the shader pack's GPU time, then its costliest passes (`passes`: each
+/// TML's own lines: the shader pack's GPU time, then its costliest passes (`passes`: each
 /// pass's median milliseconds, in the order they run).
 pub fn shader_pass_lines(passes: &[(String, f32)]) -> Vec<String> {
     labelled_pass_lines("Shader pack GPU", passes)
@@ -410,7 +410,7 @@ pub fn light_line(sky: u8, block: u8) -> String {
     )
 }
 
-/// What the process holds, for `DebugEntryMemory` (Horizon has no JVM heap):
+/// What the process holds, for `DebugEntryMemory` (TML has no JVM heap):
 /// anonymous resident memory for the heap's used part, all resident memory
 /// for its committed part, the machine's memory for its maximum.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

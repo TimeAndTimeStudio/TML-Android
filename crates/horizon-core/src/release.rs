@@ -1,4 +1,4 @@
-//! Which Horizon release this build is (docs/versioning.md). Not Minecraft's version: that is
+//! Which TML release this build is (docs/versioning.md). Not Minecraft's version: that is
 //! [`crate::version`], generated from the game's own files.
 
 /// The release's version (`0.2.3`, no `v`): release.yml builds every release with `HORIZON_VERSION`

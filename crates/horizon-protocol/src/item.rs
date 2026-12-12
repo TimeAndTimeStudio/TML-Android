@@ -162,7 +162,7 @@ pub struct WrittenBook {
     pub resolved: bool,
 }
 
-/// The value of one patched data component. Components Horizon does not model
+/// The value of one patched data component. Components TML does not model
 /// are kept as `Raw` bytes; only an unknown component type makes the stack
 /// (and packet) undecodable.
 #[derive(Clone, Debug, PartialEq)]
@@ -235,7 +235,7 @@ pub enum Component {
     /// `painting/variant` naming its `painting_variant` by registry id; a
     /// direct variant stays [`Component::Raw`].
     PaintingVariant(i32),
-    /// A component Horizon reads past without interpreting it: its encoded
+    /// A component TML reads past without interpreting it: its encoded
     /// bytes, written back as they came.
     Raw(Vec<u8>),
 }

@@ -1,4 +1,4 @@
-//! The "No AI" switch: one setting that hides and turns off every AI feature of Horizon (the
+//! The "No AI" switch: one setting that hides and turns off every AI feature of TML (the
 //! companion, agent control through the control socket, `horizon-ctl`, its MCP server and the
 //! launcher's). The launcher and the game both read and write it here, so they always agree.
 //!

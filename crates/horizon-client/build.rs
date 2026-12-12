@@ -1,4 +1,4 @@
-//! Embeds Horizon's icon (`packaging/icons/horizon.ico`) in the Windows executables, as icon
+//! Embeds TML's icon (`packaging/icons/horizon.ico`) in the Windows executables, as icon
 //! resource 1: Explorer and the task bar show it, and the window takes it as its icon.
 //! The optional Segment Heap manifest is embedded in the same resource compilation.
 fn main() {
@@ -31,7 +31,7 @@ fn main() {
                 panic!("embedding Windows resources: {e}");
             }
             println!(
-                "cargo:warning=building without Horizon's icon: embedding Windows resources failed: {e}"
+                "cargo:warning=building without TML's icon: embedding Windows resources failed: {e}"
             );
         }
     }

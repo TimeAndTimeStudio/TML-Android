@@ -75,7 +75,7 @@ impl ChunkFormat {
                 continue;
             }
             // A global section is as wide as the server's registry: 16 bits
-            // from a vanilla server, wider from a Horizon host with the same
+            // from a vanilla server, wider from a TML host with the same
             // content mods. Read it at that width, then widen it to ours.
             let ours = block_strategy();
             let strategy = if ours.wire_has_palette(s.states.bits) {
@@ -223,7 +223,7 @@ impl ChunkDecoder {
                 }
             });
         if let Err(e) = spawned {
-            log::warn!("Horizon: no chunk decoder thread ({e}); chunks decode in the frame");
+            log::warn!("TML: no chunk decoder thread ({e}); chunks decode in the frame");
         }
         Self { jobs, done }
     }
@@ -281,7 +281,7 @@ impl Game<'_> {
         let chunk = match column {
             Ok(chunk) => chunk,
             Err(e) => {
-                log::warn!("Horizon: chunk {} {}: {e}", p.x, p.z);
+                log::warn!("TML: chunk {} {}: {e}", p.x, p.z);
                 return;
             }
         };
@@ -338,7 +338,7 @@ impl Game<'_> {
                 continue;
             };
             if let Err(e) = format.replace_biomes(Arc::make_mut(chunk), data) {
-                log::warn!("Horizon: biomes of chunk {x} {z}: {e}");
+                log::warn!("TML: biomes of chunk {x} {z}: {e}");
             }
         }
         for data in &p.chunks {

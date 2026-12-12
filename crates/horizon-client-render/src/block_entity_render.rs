@@ -780,7 +780,7 @@ pub struct TextCall {
     pub color: u32,
     /// ARGB outline colour, 0 for none.
     pub outline: u32,
-    /// Horizon packed light (sky*16 | block*16 << 8).
+    /// TML packed light (sky*16 | block*16 << 8).
     pub light: u32,
 }
 

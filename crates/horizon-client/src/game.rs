@@ -583,7 +583,7 @@ impl Options {
                 horizon_client::auth::prepare_chat_keys(true);
             }
             Ok(None) => {}
-            Err(e) => eprintln!("Horizon: not signed in: {e}"),
+            Err(e) => eprintln!("TML: not signed in: {e}"),
         }
         if let Some(dir) = o.game_dir.take() {
             // Paths given on the command line stay relative to where the game was started.
@@ -666,7 +666,7 @@ impl Options {
             match arg.as_str() {
                 "--help" | "-h" => {
                     println!(
-                        "Horizon — Minecraft Java Edition {} in Rust\n\n  --resources PATH        Prepared resources (horizon-prepare)\n  --render-distance N     Chunks, 2..128 (default 12)\n  --world NAME            World folder under saves/ (default \"New World\")\n  --seed N                World seed for new worlds (default 0)\n  --width N, --height N   Window size (default 1280 x 720)\n  --creative              Creative mode (default survival)\n  --test-terrain          Simple test terrain instead of vanilla generation\n  --frames N              Exit after N frames (testing)\n  --world-frames N        Exit after N frames drawn in the world (testing)\n  --smoke-report PATH     Write a JSON report on exit\n  --control               Accept horizon-ctl commands on a local socket\n  --control-socket PATH   Control socket path (default $XDG_RUNTIME_DIR/horizon-control.sock)\n  --server HOST[:PORT]    Join a multiplayer server (offline mode) at start\n  --quickPlaySingleplayer WORLD  Open this world of saves/ at start, only if it exists (vanilla's)\n  --quickPlayMultiplayer HOST[:PORT]  The same as --server (vanilla's name)\n  --name NAME             Player name for multiplayer (default: generated once, kept in horizon-player.txt)\n  --session-file PATH     Signed-in account from the launcher (read once, then deleted)\n  --session-stdin         The same account as JSON on standard input\n  --game-dir DIR          Game folder: saves, options.txt, packs, mods (default: the working directory)\n  --home DIR              Logs and crash reports (default $HORIZON_HOME, else the platform data folder)\n  --player-dir DIR        This player's own files when several play in one game folder: options.txt, logs, horizon-player.txt, servers.dat, screenshots\n  --fullscreen            Open the window fullscreen\n  --launch-api            Print the Launch API version and options as JSON (docs/api/launch.md)\n  --dev-mod PATH          A content mod (.hmod or folder) to develop: always on\n  --pregen                Add Horizon's /pregen command (docs/pregeneration.md)\n\nControls: mouse look, WASD move, Space jump, Left Shift sneak, Left Ctrl sprint,\nleft click break, right click place/use, 1-9/scroll hotbar, E inventory,\nQ drop, F3 debug, Esc pause.",
+                        "TML — Minecraft Java Edition {} in Rust\n\n  --resources PATH        Prepared resources (horizon-prepare)\n  --render-distance N     Chunks, 2..128 (default 12)\n  --world NAME            World folder under saves/ (default \"New World\")\n  --seed N                World seed for new worlds (default 0)\n  --width N, --height N   Window size (default 1280 x 720)\n  --creative              Creative mode (default survival)\n  --test-terrain          Simple test terrain instead of vanilla generation\n  --frames N              Exit after N frames (testing)\n  --world-frames N        Exit after N frames drawn in the world (testing)\n  --smoke-report PATH     Write a JSON report on exit\n  --control               Accept horizon-ctl commands on a local socket\n  --control-socket PATH   Control socket path (default $XDG_RUNTIME_DIR/horizon-control.sock)\n  --server HOST[:PORT]    Join a multiplayer server (offline mode) at start\n  --quickPlaySingleplayer WORLD  Open this world of saves/ at start, only if it exists (vanilla's)\n  --quickPlayMultiplayer HOST[:PORT]  The same as --server (vanilla's name)\n  --name NAME             Player name for multiplayer (default: generated once, kept in horizon-player.txt)\n  --session-file PATH     Signed-in account from the launcher (read once, then deleted)\n  --session-stdin         The same account as JSON on standard input\n  --game-dir DIR          Game folder: saves, options.txt, packs, mods (default: the working directory)\n  --home DIR              Logs and crash reports (default $HORIZON_HOME, else the platform data folder)\n  --player-dir DIR        This player's own files when several play in one game folder: options.txt, logs, horizon-player.txt, servers.dat, screenshots\n  --fullscreen            Open the window fullscreen\n  --launch-api            Print the Launch API version and options as JSON (docs/api/launch.md)\n  --dev-mod PATH          A content mod (.hmod or folder) to develop: always on\n  --pregen                Add TML's /pregen command (docs/pregeneration.md)\n\nControls: mouse look, WASD move, Space jump, Left Shift sneak, Left Ctrl sprint,\nleft click break, right click place/use, 1-9/scroll hotbar, E inventory,\nQ drop, F3 debug, Esc pause.",
                         horizon_core::VANILLA_VERSION
                     );
                     return Ok(None);
@@ -695,9 +695,9 @@ impl Options {
                 // may still name the old switches.
                 "--server-thread" => {}
                 "--in-frame" | "--no-server-thread" => eprintln!(
-                    "Horizon: {arg} was removed: single player runs on its server thread."
+                    "TML: {arg} was removed: single player runs on its server thread."
                 ),
-                // Horizon's own commands (/pregen), off by default as on vanilla.
+                // TML's own commands (/pregen), off by default as on vanilla.
                 "--pregen" => horizon_client::command::vanilla::set_horizon_commands(true),
                 _ => {
                     let value = args
@@ -2448,7 +2448,7 @@ struct Game<'a> {
     /// Minecraft.pause: a single-player screen that pauses the game is open.
     pause: bool,
     debug: bool,
-    /// `horizon-ctl gpu-passes`: time Horizon's own passes on the GPU with F3 shut.
+    /// `horizon-ctl gpu-passes`: time TML's own passes on the GPU with F3 shut.
     gpu_passes: bool,
     screen: Screen,
     observed_screen: Option<native_hooks::ObservedScreen>,
@@ -2458,7 +2458,7 @@ struct Game<'a> {
     last_device_recovery: Option<Instant>,
     /// CPU geometry storage retained across frames, including empty/title frames.
     entity_vertices: Vec<Vertex>,
-    /// Horizon Extras' dynamic lights this frame (`dynamic_lights.rs`), and how brightly each
+    /// TML Extras' dynamic lights this frame (`dynamic_lights.rs`), and how brightly each
     /// item glows (built the first time the extra is on).
     dynamic_lights: Vec<[f32; 4]>,
     luminance: std::cell::OnceCell<horizon_client::dynamic_light::Luminance>,
@@ -2488,7 +2488,7 @@ struct Game<'a> {
     frame_end: Instant,
     /// FramerateLimitTracker.latestInputTime.
     last_input: Instant,
-    /// Controllers (Horizon's own).
+    /// Controllers (TML's own).
     pad: pad::Pads,
     /// The touch controls (game/touch.rs).
     touch: touch::Touch,
@@ -2757,7 +2757,7 @@ struct Game<'a> {
     armor_stands: Vec<horizon_client::entities::ArmorStand>,
     /// `Cushion` decoration entities (game/cushions.rs).
     cushions: Vec<horizon_client::entities::Cushion>,
-    /// Entities of types Horizon does not simulate.
+    /// Entities of types TML does not simulate.
     others: Vec<commands::OtherEntity>,
     armor_stand_assets: armor_stands::ArmorStandAssets,
     /// `WaypointStyleManager`.
@@ -2884,7 +2884,7 @@ struct Game<'a> {
     stats_overlay: perf::Perf,
     /// Files handed to the game from outside (game/imports.rs).
     imports: imports::Imports,
-    /// The offer of the Starling folder in shared storage (game/files_offer.rs).
+    /// The offer of the TML folder in shared storage (game/files_offer.rs).
     #[cfg(target_os = "android")]
     files_offer: files_offer::FilesOffer,
     #[cfg(target_os = "android")]
@@ -2903,9 +2903,9 @@ struct Game<'a> {
     /// A new world's folder, until its level.dat is there to keep its content mods beside
     /// (world_content.rs).
     content_record: Option<String>,
-    /// Horizon's extras (minimap, auto-reconnect; mods' counters): `game/extras.rs`.
+    /// TML's extras (minimap, auto-reconnect; mods' counters): `game/extras.rs`.
     extras: extras::ExtrasState,
-    /// Horizon mods (`game/mods.rs`), none running unless turned on.
+    /// TML mods (`game/mods.rs`), none running unless turned on.
     mods: mods::ModsState,
     /// Every item and recipe, for mods (`game/native_recipes.rs`), made once.
     recipe_tables: native_recipes::RecipeTables,
@@ -2919,7 +2919,7 @@ struct Game<'a> {
     native_net: native_net::NativeNet,
     /// The mod whose own screen is open (`Screen::Mod`).
     native_mod_screen: Option<String>,
-    /// Meshed sections waiting for an upload budget (Horizon settings).
+    /// Meshed sections waiting for an upload budget (TML settings).
     pending_uploads: Vec<((i32, i32, i32), horizon_client::mesher::SectionMesh)>,
     /// This frame's view frustum, for culling entities and block entities.
     view_frustum: Option<horizon_client::gfx::Frustum>,
@@ -3926,7 +3926,7 @@ impl Game<'_> {
         }
     }
     /// The block entity at `pos` saved with its id and position
-    /// (`saveWithFullMetadata`), or the saved one Horizon keeps as loaded:
+    /// (`saveWithFullMetadata`), or the saved one TML keeps as loaded:
     /// what a broken block's loot sees as `LootContextParams.BLOCK_ENTITY`.
     fn loot_block_entity(&self, pos: [i32; 3], block: &str) -> Option<horizon_world::nbt::Tag> {
         let key = (pos[0], pos[1], pos[2]);
@@ -9181,7 +9181,7 @@ impl Game<'_> {
         }
     }
     /// `AbstractContainerScreen` keeps `isQuickCrafting` and the drag it
-    /// belongs to on the screen. Horizon keeps both on `Game` (`inv_clicks`,
+    /// belongs to on the screen. TML keeps both on `Game` (`inv_clicks`,
     /// `inv_drag`, `last_inv_click`), so they are dropped when the pointer
     /// changes hands: a screen that opens or closes starts with its own
     /// state, and a press whose release never reached the screen -- the
@@ -10059,7 +10059,7 @@ impl Game<'_> {
                 last == slot && was_right == right && now.duration_since(at).as_millis() < 250
             });
             self.last_inv_click = Some((now, slot, right));
-            // mouseClicked's QUICK_MOVE (and Horizon's at-press QUICK_MOVE
+            // mouseClicked's QUICK_MOVE (and TML's at-press QUICK_MOVE
             // of a carried stack, mouseReleased's in vanilla) remember the
             // stack it moves.
             if input == Some(Input::QuickMove) || (self.carried.is_some() && !double) {
@@ -11875,7 +11875,7 @@ impl Game<'_> {
                 world_content::Entry::Open => world_content::remember_running(),
                 world_content::Entry::Restart(set) => {
                     log::info!(
-                        "Horizon: {folder} plays with mods {set:?}, not the {:?} running: starting again",
+                        "TML: {folder} plays with mods {set:?}, not the {:?} running: starting again",
                         world_content::running()
                     );
                     world_content::request_restart(folder, &set)?;
@@ -11889,7 +11889,7 @@ impl Game<'_> {
                          folder or turn it on in Options > Mods, then open the world again.",
                         world_content::names(&missing)
                     );
-                    log::warn!("Horizon: {folder}: {message}");
+                    log::warn!("TML: {folder}: {message}");
                     let saves = std::env::current_dir()?.join("saves");
                     let title = self
                         .title
@@ -11918,7 +11918,7 @@ impl Game<'_> {
             {
                 if !again {
                     log::info!(
-                        "Horizon: {folder} is made with mods {chosen:?}, not the {running:?} \
+                        "TML: {folder} is made with mods {chosen:?}, not the {running:?} \
                          running: starting again"
                     );
                     let created = world_content::Created {
@@ -11936,7 +11936,7 @@ impl Game<'_> {
                      Options > Mods, then create the world again.",
                     world_content::names(&missing)
                 );
-                log::warn!("Horizon: {folder}: {message}");
+                log::warn!("TML: {folder}: {message}");
                 let saves = std::env::current_dir()?.join("saves");
                 let title = self
                     .title
@@ -11967,7 +11967,7 @@ impl Game<'_> {
             let world = std::env::current_dir()?.join("saves").join(folder);
             let packs = create.map_or(&[][..], |o| &o.data_packs[..]);
             if let Err(e) = horizon_client::datapack::install(dir, &world, packs) {
-                log::warn!("Horizon: data packs for {folder}: {e}");
+                log::warn!("TML: data packs for {folder}: {e}");
             }
             let _ = std::fs::remove_dir_all(dir);
         }
@@ -11978,7 +11978,7 @@ impl Game<'_> {
         if let Some(o) = create.filter(|o| o.pack_dir.is_none()) {
             let world = std::env::current_dir()?.join("saves").join(folder);
             if let Err(e) = std::fs::create_dir_all(&world) {
-                log::warn!("Horizon: data packs for {folder}: {}: {e}", world.display());
+                log::warn!("TML: data packs for {folder}: {}: {e}", world.display());
             } else {
                 let disabled: Vec<String> =
                     horizon_client::datapack::feature_packs(&self.vanilla_root())
@@ -11989,7 +11989,7 @@ impl Game<'_> {
                 let json = serde_json::json!({"enabled": o.data_packs, "disabled": disabled});
                 let file = world.join("datapacks.json");
                 if let Err(e) = std::fs::write(&file, json.to_string()) {
-                    log::warn!("Horizon: data packs for {folder}: {}: {e}", file.display());
+                    log::warn!("TML: data packs for {folder}: {}: {e}", file.display());
                 }
             }
         }
@@ -14003,7 +14003,7 @@ impl Game<'_> {
             .window
             .clone()
             .ok_or("no window for graphics recovery")?;
-        log::warn!("Horizon: rebuilding the renderer after graphics device loss");
+        log::warn!("TML: rebuilding the renderer after graphics device loss");
         // Drop the old surface and device before opening another on this window.
         let mut old = self
             .renderer
@@ -14037,7 +14037,7 @@ impl Game<'_> {
         let context = self.worker_context();
         self.streaming.reload_resources(&mut self.world, context);
         self.apply_ui_settings();
-        log::info!("Horizon: graphics device recovered; rebuilding world meshes");
+        log::info!("TML: graphics device recovered; rebuilding world meshes");
         Ok(())
     }
     fn renderer_for(
@@ -15642,7 +15642,7 @@ impl Game<'_> {
         let mut outline_after_terrain = false;
         // GameRenderer.shouldRenderBlockOutline: not with the HUD hidden (F1), and only for a
         // player who may build. Adventure players only get one with a CAN_BREAK or
-        // CAN_PLACE_ON item matching the block, and spectators with a menu block; Horizon
+        // CAN_PLACE_ON item matching the block, and spectators with a menu block; TML
         // does not open menus for spectators, so those never show it. An open
         // screen does not hide it: vanilla checks the HUD and the game mode, not the screen.
         let adventure = self.mode == horizon_client::command::args::GameMode::Adventure;
@@ -15847,7 +15847,7 @@ impl Game<'_> {
         if !title {
             // End crystals and thrown eyes of ender are made outside `entity_geometry` too:
             // without their spans a shader pack never draws them, and its deferred pass paints
-            // over the geometry Horizon drew itself (the eyes were invisible with Solas).
+            // over the geometry TML drew itself (the eyes were invisible with Solas).
             let start = entities.len();
             let (crystals, eyes) = self.end_geometry(camera, &mut entities);
             if crystals > 0 {}
@@ -16678,7 +16678,7 @@ impl Game<'_> {
                 let dir = terrain::level_dir(&root, address, remote.hashed_seed, &remote.level);
                 self.lod_level = Some(remote.level.clone());
                 // Past them, the server's BlueMap, if the player named it or
-                // lets Horizon look for it (on the BlueMap worker).
+                // lets TML look for it (on the BlueMap worker).
                 let maps = root.join(terrain::server_folder(address)).join("BlueMap");
                 let settings = &self.settings.horizon.blue_map;
                 let blue_map = horizon_client::bluemap_detect::source(
@@ -16690,9 +16690,9 @@ impl Game<'_> {
                 .map(|source| {
                     use horizon_client::{bluemap, bluemap_detect::Source};
                     // The map's address only at debug: logs land in crash reports.
-                    log::info!("Horizon: far terrain also draws {}'s BlueMap", remote.level);
+                    log::info!("TML: far terrain also draws {}'s BlueMap", remote.level);
                     if let Source::Url { url, .. } = &source {
-                        log::debug!("Horizon: BlueMap at {url}");
+                        log::debug!("TML: BlueMap at {url}");
                     }
                     let map = Arc::new(bluemap::BlueMap::from_source(
                         source,
@@ -16714,7 +16714,7 @@ impl Game<'_> {
                 )
                 .map(|bobby| {
                     log::info!(
-                        "Horizon: far terrain also reads Bobby's chunks of {}",
+                        "TML: far terrain also reads Bobby's chunks of {}",
                         remote.level
                     );
                     let registry = self.pack.assets.registry;
@@ -16744,7 +16744,7 @@ impl Game<'_> {
     }
     fn update_world(&mut self) {
         if let Err(e) = horizon_client::spans::time("poll_remote", || self.poll_remote()) {
-            log::warn!("Horizon: {e}");
+            log::warn!("TML: {e}");
         }
         // The renderer laid translucent quads out again (a shader pack's flat terrain came
         // or went) and dropped every section and far tile: meshed again, as for a new one.
@@ -16837,7 +16837,7 @@ impl Game<'_> {
                     .save_later(&modified, self.pack.assets.registry, world_biomes!(self))
             })
         {
-            log::warn!("Horizon: failed to save unloaded chunks: {e}");
+            log::warn!("TML: failed to save unloaded chunks: {e}");
         }
         let (far_distance, far_coarseness) = self.far_terrain_choice();
         // Terrain still on its way from the server (single player's integrated one
@@ -16864,7 +16864,7 @@ impl Game<'_> {
                 });
                 self.streaming.free(uploads);
             } else {
-                // Horizon's chunk-update and upload budgets: the nearest
+                // TML's chunk-update and upload budgets: the nearest
                 // sections go first, the rest wait for later frames; a newer
                 // mesh of a waiting section replaces it, and sections of
                 // chunks no longer loaded are dropped.
@@ -17008,7 +17008,7 @@ impl ApplicationHandler for Game<'_> {
             if let Some(r) = &mut self.renderer
                 && let Err(e) = r.resume(size.width, size.height)
             {
-                log::warn!("Horizon: the window's surface did not come back: {e}");
+                log::warn!("TML: the window's surface did not come back: {e}");
             }
             self.audio.resume_output();
             window.request_redraw();
@@ -17021,7 +17021,7 @@ impl ApplicationHandler for Game<'_> {
         let size = self.options.window_size.map(f64::from);
         self.fullscreen = horizon_client::window::FullscreenState::new(fullscreen);
         let attributes = Window::default_attributes()
-            .with_title("Horizon")
+            .with_title("TML")
             .with_window_icon(horizon_client::window::icon());
         // Wayland names the window by its app id, which the horizon.desktop entry matches.
         #[cfg(target_os = "linux")]
@@ -18473,7 +18473,7 @@ impl Game<'_> {
                                 String::new()
                             };
                             log::info!(
-                                "Horizon: slow frame {cpu:.1} ms{worked}{gap} ({steps} ticks): {}",
+                                "TML: slow frame {cpu:.1} ms{worked}{gap} ({steps} ticks): {}",
                                 horizon_client::spans::describe(&spans)
                             );
                         }
@@ -18587,7 +18587,7 @@ impl Game<'_> {
                     // (`tick_world_icon`): a failure tries again a second
                     // later, as `tryTakeScreenshotIfNeeded` does.
                     if !consumed && let Some(Err(error)) = finished {
-                        log::warn!("Horizon: couldn't save the world icon: {error}");
+                        log::warn!("TML: couldn't save the world icon: {error}");
                     }
                     if rendered {
                         self.frame_stats.record(elapsed.as_secs_f32() * 1000.0);
@@ -18595,7 +18595,7 @@ impl Game<'_> {
                         if self.frames == 0 {
                             // The launcher times Play to this line (launcher/src/perf.rs).
                             log::info!(
-                                "Horizon: first frame after {} ms",
+                                "TML: first frame after {} ms",
                                 self.started.elapsed().as_millis()
                             );
                             // Runs that skip the loading screen show the window here.
@@ -18661,7 +18661,7 @@ impl Game<'_> {
     pub(super) fn shut_down(&mut self) {
         self.pad_close_output();
         if let Err(e) = self.save_for_exit() {
-            log::warn!("Horizon: failed to save the world on exit: {e}");
+            log::warn!("TML: failed to save the world on exit: {e}");
         }
     }
     /// winit's `about_to_wait`: what happens between frames (stop requests, the closing
@@ -19508,7 +19508,7 @@ impl Game<'_> {
             );
         }
         self.pending_entry = Some(entry);
-        log::info!("Horizon: world entry waiting for world resources");
+        log::info!("TML: world entry waiting for world resources");
         Ok(true)
     }
 
@@ -19609,7 +19609,7 @@ impl Game<'_> {
                     let e = outcome
                         .and_then(|r| r.err())
                         .unwrap_or_else(|| "the read never ran".to_owned());
-                    log::warn!("Horizon: preparing world creation failed: {e}");
+                    log::warn!("TML: preparing world creation failed: {e}");
                     // Clear the flag first: `failed` sets the error screen
                     // with Create as its back target, which
                     // `finish_preparing` would replace with a fresh world.
@@ -19705,7 +19705,7 @@ impl Game<'_> {
         let items = match Items::load(root, self.pack.assets.registry, self.res.facts(), &overlay) {
             Ok(items) => items,
             Err(e) => {
-                log::warn!("Horizon: the world's data packs are not applied: {e}");
+                log::warn!("TML: the world's data packs are not applied: {e}");
                 return None;
             }
         };
@@ -19715,7 +19715,7 @@ impl Game<'_> {
         let recipes = match Recipes::load(root, &items, &overlay) {
             Ok(recipes) => recipes,
             Err(e) => {
-                log::warn!("Horizon: the world's data packs are not applied: {e}");
+                log::warn!("TML: the world's data packs are not applied: {e}");
                 return None;
             }
         };
@@ -19761,7 +19761,7 @@ impl Game<'_> {
                         self.run_native_advancement_grants();
                     }
                     Err(e) => {
-                        log::warn!("Horizon: the players are not sent the reloaded data: {e}")
+                        log::warn!("TML: the players are not sent the reloaded data: {e}")
                     }
                 }
             }
@@ -19779,7 +19779,7 @@ impl Game<'_> {
     fn join_world_rest(&mut self) -> Result<()> {
         if self.rest_loader.is_some() {
             let waited = Instant::now();
-            log::info!("Horizon: waiting for world resources");
+            log::info!("TML: waiting for world resources");
             while self.rest_loader.is_some() {
                 self.poll_world_rest()?;
                 if self.rest_loader.is_some() {
@@ -19787,7 +19787,7 @@ impl Game<'_> {
                 }
             }
             log::info!(
-                "Horizon: world resources joined after {} ms",
+                "TML: world resources joined after {} ms",
                 waited.elapsed().as_millis()
             );
         }
@@ -20147,7 +20147,7 @@ fn load_resources(
     let mut offer = |ui: UiResources, root: &std::path::Path| {
         if menu {
             log::info!(
-                "Horizon: UI bundle ready after {} ms",
+                "TML: UI bundle ready after {} ms",
                 started.elapsed().as_millis()
             );
             publish(ui, root);
@@ -20185,7 +20185,7 @@ fn load_resources(
             (Err(e), Ok(Ok(_))) => return Err(e),
         };
         log::warn!(
-            "Horizon: resource packs failed to load ({failure}); using the default resources"
+            "TML: resource packs failed to load ({failure}); using the default resources"
         );
         pack_error = Some(failure);
         root = vanilla_root.to_path_buf();
@@ -20251,7 +20251,7 @@ fn load_resources(
     let resources = Arc::new(resources);
     if menu {
         log::info!(
-            "Horizon: core-ready after {} ms",
+            "TML: core-ready after {} ms",
             started.elapsed().as_millis()
         );
     }
@@ -20286,7 +20286,7 @@ fn load_resources(
                     .map_err(|_| "world resources already loaded".to_owned())?;
                 progress.set(9);
                 log::info!(
-                    "Horizon: rest-ready after {} ms",
+                    "TML: rest-ready after {} ms",
                     started.elapsed().as_millis()
                 );
                 write_prepared_files(vanilla_root);
@@ -20338,7 +20338,7 @@ fn load_resources(
             }
         };
         log::info!(
-            "Horizon: handoff CPU resources prepared on worker in {} ms",
+            "TML: handoff CPU resources prepared on worker in {} ms",
             prepared_at.elapsed().as_millis()
         );
         (Some(game_cpu), Some(renderer_cpu))
@@ -20373,16 +20373,16 @@ fn write_prepared_files(root: PathBuf) {
             let started = Instant::now();
             match prepared_files::write(&root) {
                 Ok(()) => log::info!(
-                    "Horizon: wrote {} in {} ms",
+                    "TML: wrote {} in {} ms",
                     prepared_files::FILE_NAME,
                     started.elapsed().as_millis()
                 ),
-                Err(e) => log::info!("Horizon: {} not written: {e}", prepared_files::FILE_NAME),
+                Err(e) => log::info!("TML: {} not written: {e}", prepared_files::FILE_NAME),
             }
         });
     if let Err(e) = spawned {
         log::info!(
-            "Horizon: {} not written: {e}",
+            "TML: {} not written: {e}",
             horizon_core::prepared_files::FILE_NAME
         );
     }
@@ -20505,7 +20505,7 @@ fn load_world_rest(
     let (mob_types, mob_data) = mobs?;
     let (transformers, (player_type, player_arm, player_arm_slim, spin_attack)) = transformers?;
     log::info!(
-        "Horizon: resources loaded in {:.1}s; {} block states, {} items, {} biomes; {} worker threads",
+        "TML: resources loaded in {:.1}s; {} block states, {} items, {} biomes; {} worker threads",
         started.elapsed().as_secs_f32(),
         facts.states.len(),
         items.items.len(),
@@ -21067,7 +21067,7 @@ impl Loading {
             if let Some(r) = &mut self.renderer
                 && let Err(e) = r.resume(size.width, size.height)
             {
-                log::warn!("Horizon: the window's surface did not come back: {e}");
+                log::warn!("TML: the window's surface did not come back: {e}");
             }
             window.request_redraw();
             return;
@@ -21082,7 +21082,7 @@ impl Loading {
             .map(f64::from);
         self.fullscreen = horizon_client::window::FullscreenState::new(fullscreen);
         let attributes = Window::default_attributes()
-            .with_title("Horizon")
+            .with_title("TML")
             .with_window_icon(horizon_client::window::icon());
         // Wayland names the window by its app id, which the horizon.desktop entry matches.
         #[cfg(target_os = "linux")]
@@ -21227,7 +21227,7 @@ impl Loading {
             } else if touch.phase == winit::event::TouchPhase::Ended
                 && !horizon_client::platform::pick_file()
             {
-                log::warn!("Horizon: no file picker to import resources with");
+                log::warn!("TML: no file picker to import resources with");
             }
             return;
         }
@@ -21272,7 +21272,7 @@ impl Loading {
     /// and title panorama.
     fn set_ui(&mut self, gui: UiResources, root: PathBuf) {
         log::info!(
-            "Horizon: loading the title artwork after {} ms",
+            "TML: loading the title artwork after {} ms",
             self.started.elapsed().as_millis()
         );
         self.menu.set_root(root, &self.settings);
@@ -21457,7 +21457,7 @@ impl Loading {
             match renderer.render(&frame) {
                 Ok(drawn) => drawn,
                 Err(e) => {
-                    log::warn!("Horizon: loading screen frame failed: {e}");
+                    log::warn!("TML: loading screen frame failed: {e}");
                     false
                 }
             }
@@ -21513,7 +21513,7 @@ impl Loading {
             self.shown = true;
             startup::mark("loading_screen.shown");
             log::info!(
-                "Horizon: loading screen shown after {} ms{}",
+                "TML: loading screen shown after {} ms{}",
                 self.started.elapsed().as_millis(),
                 horizon_client::system_stats::memory_note()
                     .map_or_else(String::new, |m| format!("; memory: {m}"))
@@ -21554,10 +21554,10 @@ impl Loading {
         // Follow the new generation after the failed startup's result was delivered.
         self.follow_loader(receiver, handle);
         self.failure = None;
-        log::info!("Horizon: resources imported, loading again");
+        log::info!("TML: resources imported, loading again");
         Ok(())
     }
-    /// The loading failure and where the resources were looked for, in the embedded Horizon
+    /// The loading failure and where the resources were looked for, in the embedded TML
     /// font: the vanilla one is part of the resources that did not load.
     fn draw_failure(&self, batch: &mut HudBatch, failure: &str) {
         use horizon_client::ui_theme::{Face, Ui, color};
@@ -21573,14 +21573,14 @@ impl Loading {
             left,
             y,
             color::TEXT,
-            "Horizon could not start",
+            "TML could not start",
         );
         y += 40.0;
         let detail = if horizon_client::platform::registered() {
             // Android: the prepared folder, zipped, comes in through "Open with" or the picker.
             format!(
                 "{failure}\n\nStarling needs the Minecraft resources horizon-prepare makes from your \
-                 own copy of the game. Zip that folder, then open the zip with Starling from your \
+                 own copy of the game. Zip that folder, then open the zip with TML from your \
                  file manager, or tap anywhere here to pick it."
             )
         } else {
@@ -21638,7 +21638,7 @@ impl Loading {
             )
         })?;
         log::info!(
-            "Horizon: world renderer ready after {} ms",
+            "TML: world renderer ready after {} ms",
             self.started.elapsed().as_millis()
         );
         let renderer_ms = renderer_at.elapsed().as_millis();
@@ -21695,7 +21695,7 @@ impl Loading {
         }
         game.previous = Instant::now();
         log::info!(
-            "Horizon: startup handoff {} ms (renderer {} ms, start_game {} ms)",
+            "TML: startup handoff {} ms (renderer {} ms, start_game {} ms)",
             handoff_at.elapsed().as_millis(),
             renderer_ms,
             game_ms
@@ -21785,7 +21785,7 @@ impl ApplicationHandler for App {
             Step::Failed(e) => {
                 if let App::Loading(loading) = self {
                     if cfg!(target_os = "android") {
-                        log::error!("Horizon: {e}");
+                        log::error!("TML: {e}");
                         loading.failure = Some(e.to_string());
                         return;
                     }
@@ -21818,8 +21818,8 @@ fn missing_resources(root: &std::path::Path) -> Option<String> {
     }
     let shown = std::path::absolute(root).unwrap_or_else(|_| root.to_path_buf());
     Some(format!(
-        "Horizon's prepared game files are missing: no horizon-resources.json in {}\n\
-         Horizon is started from its launcher: download it at {} (Download). It needs your \
+        "TML's prepared game files are missing: no horizon-resources.json in {}\n\
+         TML is started from its launcher: download it at {} (Download). It needs your \
          own Minecraft: Java Edition; the launcher signs you in and prepares the game files.\n\
          Developers: horizon-prepare --prepare, or pass --resources <folder>",
         shown.display(),
@@ -21843,7 +21843,7 @@ fn run_loading(
     let sound_registry = options.dedicated.is_none().then(|| {
         let root = vanilla_root.clone();
         std::thread::spawn(move || {
-            // Starling: a phone's setup before 0.1.6 left the sounds out.
+            // TML: a phone's setup before 0.1.6 left the sounds out.
             horizon_client::preparer::complete_sounds(&root);
             horizon_client::sound_events::SoundRegistry::load(&root)
         })
@@ -21950,13 +21950,13 @@ pub fn run_with() -> Result<()> {
         // launcher: a window says where to get it. Scripts and servers get
         // the error.
         if !options.offscreen && !synchronous_startup(&options) {
-            log::error!("Horizon: {error}");
+            log::error!("TML: {error}");
             let settings = Settings::load(&Game::options_path());
             return no_resources::show(&vanilla_root, &settings);
         }
         return Err(error.into());
     }
-    // Take the Horizon official server a previous version added out of their list (servers.dat
+    // Take the TML official server a previous version added out of their list (servers.dat
     // in the game folder, the working directory), once. Not for a server, a benchmark, a run
     // that quits by itself, a harness's fixture or a run that horizon-ctl drives: those start in
     // a source checkout and wrote the list there.
@@ -21999,13 +21999,13 @@ pub fn run_with() -> Result<()> {
         horizon_client::graphics::apply_mobile_defaults(tier, &mut early_settings);
         early_settings.save(&options_txt);
         log::info!(
-            "Horizon: first start on a {} tier device: render distance {}, resolution {}%",
+            "TML: first start on a {} tier device: render distance {}, resolution {}%",
             tier.name(),
             early_settings.render_distance,
             early_settings.horizon.resolution_scale
         );
     }
-    // "Playing Horizon" on Discord: never for a server; an automated run only talks to a test's fake Discord.
+    // "Playing TML" on Discord: never for a server; an automated run only talks to a test's fake Discord.
     if options.dedicated.is_none() {
         let automated = options.offscreen
             || options.frames.is_some()
@@ -22027,7 +22027,7 @@ pub fn run_with() -> Result<()> {
     let mut pack_error = None;
     options.resources = packs::startup_root(&vanilla_root, &early_settings.resource_packs, &[])
         .unwrap_or_else(|e| {
-            log::warn!("Horizon: resource packs not applied: {e}");
+            log::warn!("TML: resource packs not applied: {e}");
             pack_error = Some(e.to_string());
             vanilla_root.clone()
         });
@@ -22051,7 +22051,7 @@ pub fn run_with() -> Result<()> {
     )?;
     let gui = loaded.gui.ok_or("missing menu bundle")?;
     options.resources = loaded.root.clone();
-    // Starling: a phone's setup before 0.1.6 left the sounds out.
+    // TML: a phone's setup before 0.1.6 left the sounds out.
     horizon_client::preparer::complete_sounds(&vanilla_root);
     let audio = if !options.execution_role.is_client() || options.headless {
         Audio::silent(&options.resources)
@@ -22609,7 +22609,7 @@ mod tests {
 
     /// `FallingBlockRenderer.shouldRender` emits nothing for a falling block whose
     /// own state is the state of the cell it is in (a `NoGravity` block, or one
-    /// that has just landed), where Horizon drew a z-fighting copy; the same block
+    /// that has just landed), where TML drew a z-fighting copy; the same block
     /// draws its model again once that cell is cleared.
     #[test]
     fn a_falling_block_in_its_own_state_emits_nothing() {

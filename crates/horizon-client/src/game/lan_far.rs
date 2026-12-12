@@ -1,4 +1,4 @@
-//! Far terrain for a server's Horizon clients (`horizon_client::lod_net`): a
+//! Far terrain for a server's TML clients (`horizon_client::lod_net`): a
 //! `horizon:lod` request is checked against the player's limits and position,
 //! then sampled from the level the player is in on the far terrain thread.
 //! The replies come back here and leave with the tick's other packets. A

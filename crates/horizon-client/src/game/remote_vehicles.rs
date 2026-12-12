@@ -49,7 +49,7 @@ impl Game<'_> {
     }
 
     /// Whether a use starts on an entity: the crosshair's `EntityHitResult`, or a fence knot.
-    /// Only a use: Horizon's attacks still go to the fence behind a knot.
+    /// Only a use: TML's attacks still go to the fence behind a knot.
     pub(super) fn remote_use_targets_entity(&self) -> bool {
         self.entity_targeted()
             || self

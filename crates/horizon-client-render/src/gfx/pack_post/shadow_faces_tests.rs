@@ -1,6 +1,6 @@
 //! The shadow pass draws terrain faces from both sides, as Iris 1.11.7 does (#9033: a probe pack
 //! of ours writing `gl_FrontFacing` into `shadowcolor0` found back faces in Iris's shadow map and
-//! none in Horizon's). The programs here are original.
+//! none in TML's). The programs here are original.
 use super::destination_tests::Fixture;
 use super::*;
 use std::io::{Cursor, Write};

@@ -99,7 +99,7 @@ pub struct HudAtlas {
 }
 /// Atlas rows reserved for glyphs rasterized at run time.
 pub const GLYPH_ROWS: u32 = 512;
-/// The largest atlas side: the 2D texture limit of the GPUs Horizon runs on
+/// The largest atlas side: the 2D texture limit of the GPUs TML runs on
 /// (Apple silicon, RADV and Intel allow 16384; NVIDIA 32768).
 pub const MAX_ATLAS_SIZE: u32 = 16384;
 /// Below this a texture at half size stops being worth what it costs to look at.
@@ -469,7 +469,7 @@ fn atlas_sprites(root: &Path, packed: &[PackedImage]) -> (Vec<PackedImage>, Vec<
         animated,
     )
 }
-/// Starling's own touch controls (packaging/touch/make.py draws them): a button's sprite and its
+/// TML's own touch controls (packaging/touch/make.py draws them): a button's sprite and its
 /// `_pressed`, the D-pad's cells and the stick's, as `starling:touch/<name>`.
 const TOUCH_SPRITES: &[(&str, &[u8])] = &[
     (
@@ -835,7 +835,7 @@ fn galactic_widths(
 /// `TextureAtlas.dumpContents` (`F3 + S`, vanilla's "dynamic textures"): the atlas
 /// written as `name.png` beside `name.txt`, every sprite in name order with its
 /// rect in texels (`dumpSpriteNames`). Vanilla names each file after its atlas
-/// with `/` and `:` as `_` (`Identifier.toDebugFileName`); Horizon packs the GUI,
+/// with `/` and `:` as `_` (`Identifier.toDebugFileName`); TML packs the GUI,
 /// font, particle, map and skin sprites into one atlas, so one file stands in for
 /// the atlases vanilla dumps apart.
 pub fn dump_atlas(
@@ -2700,7 +2700,7 @@ impl HudRenderer {
         glint_sampler: &wgpu::Sampler,
     ) -> Result<Self> {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon HUD"),
+            label: Some("TML HUD"),
             source: wgpu::ShaderSource::Wgsl(include_str!("hud.wgsl").into()),
         });
 

@@ -1,4 +1,4 @@
-//! Splitscreen's profile page (Horizon's Splitscreen setting): a joining player picks a profile,
+//! Splitscreen's profile page (TML's Splitscreen setting): a joining player picks a profile,
 //! or makes one, before entering P1's world, and a player in it switches to another from its
 //! pause menu (Splitscreen Settings), playing on until the new one can join. A profile is a name
 //! (kept in the game folder), with its own options. The

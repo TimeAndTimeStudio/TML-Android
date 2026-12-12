@@ -10,7 +10,7 @@ pub struct KeyState {
     released_by_screen_when_down: bool,
     toggle: Option<bool>,
     keyboard: bool,
-    /// Held down by a controller's toggle (Horizon's pad toggle-sneak, which
+    /// Held down by a controller's toggle (TML's pad toggle-sneak, which
     /// vanilla has no option for): until it lets go, the mapping toggles as
     /// if its vanilla option were on, so a screen releases and restores it.
     pad_toggled: bool,

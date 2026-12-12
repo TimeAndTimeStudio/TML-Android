@@ -72,7 +72,7 @@ pub fn clientbound(state: State) -> &'static [Option<u8>] {
         State::Play => PLAY_CLIENTBOUND,
     }
 }
-/// For each pinned-version id Horizon sends in `state`, the id a 26.2 server knows it by.
+/// For each pinned-version id TML sends in `state`, the id a 26.2 server knows it by.
 pub fn serverbound(state: State) -> &'static [Option<u8>] {
     match state {
         State::Handshake => HANDSHAKE_SERVERBOUND,

@@ -7,7 +7,7 @@ use super::Damage;
 pub struct Entry {
     pub source: Damage,
     pub damage: f32,
-    /// `FallLocation.getCurrentFallLocation` is `WATER`. Horizon keeps no
+    /// `FallLocation.getCurrentFallLocation` is `WATER`. TML keeps no
     /// `lastClimbablePos` for mobs, so the climbable locations are not known.
     pub in_water: bool,
     pub fall_distance: f32,
@@ -38,7 +38,7 @@ impl Tracker {
     }
     /// `CombatTracker.recheckStatus`: 100 ticks without a hit (300 in a
     /// fight) forget them all. Vanilla also forgets them once the mob is
-    /// dead, after `die` has read them; Horizon's `die` runs after the tick,
+    /// dead, after `die` has read them; TML's `die` runs after the tick,
     /// so a dead mob's hits stay for it.
     pub fn recheck(&mut self, alive: bool, tick: u32) {
         let reset = if self.in_combat { 300 } else { 100 };

@@ -270,7 +270,7 @@ pub struct SectionMesh {
     /// `SectionCompiler.Results.blockEntities`.
     pub block_entities: Vec<([i32; 3], u32)>,
     /// Blocks that give off light (world position, state id), for the colour of block light
-    /// Horizon's shader packs read (`gfx::block_light`).
+    /// TML's shader packs read (`gfx::block_light`).
     pub lights: Vec<([i32; 3], u32)>,
     /// Sprite layers emitted while building this mesh. Kept distinct before
     /// upload so the renderer does not rescan every terrain vertex.
@@ -1071,7 +1071,7 @@ pub fn emitting(color: u32, tier: u8) -> u32 {
 }
 /// The high nibble of `TerrainVertex::color`'s alpha byte: 8 plus the face (`Direction`
 /// as usize) on a fluid quad, 0xF on every other. `terrain.wgsl` reads only the low nibble
-/// (the emission), so only the material stage of Horizon's own packs reads it
+/// (the emission), so only the material stage of TML's own packs reads it
 /// (`gfx/native_material.rs`); whether the fluid is water or lava follows from the pass
 /// that draws it.
 pub const FLUID_FACE_BITS: u32 = 0xF000_0000;

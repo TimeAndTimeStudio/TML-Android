@@ -1,4 +1,4 @@
-//! Frame generation (a Horizon setting, off by default): FSR 3.1's frame interpolation
+//! Frame generation (a TML setting, off by default): FSR 3.1's frame interpolation
 //! makes a frame halfway between each two real ones. The world, without the hand and
 //! HUD, is kept at the screen's size each frame; optical flow and the interpolation run
 //! on it, the hand and HUD are drawn over the made frame as over the real one, and a

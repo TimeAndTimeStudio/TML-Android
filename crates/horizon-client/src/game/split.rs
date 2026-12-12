@@ -21,7 +21,7 @@
 //! controller that disconnects leaves its player waiting, its view dimmed, until it comes back
 //! or another takes over (`pads`).
 //!
-//! Horizon Settings > Splitscreen... enables joining (off by default).
+//! TML Settings > Splitscreen... enables joining (off by default).
 //! `HORIZON_SPLIT=N` (testing) enables it too, and
 //! N-1 players without one join once P1 is in its world, as P2, P3... (`HORIZON_SPLIT=1`: only
 //! the controllers). The player in seat N takes `horizon-ctl` on P1's socket path + "N".
@@ -289,7 +289,7 @@ impl<'a> Split<'a> {
                 }
                 for key in std::mem::take(&mut game.keys) {
                     if let Err(e) = game.mapped_key(key, false, false) {
-                        log::warn!("Horizon: splitscreen: releasing input: {e}");
+                        log::warn!("TML: splitscreen: releasing input: {e}");
                     }
                 }
                 for button in std::mem::take(&mut game.physical_buttons) {
@@ -355,7 +355,7 @@ impl<'a> Split<'a> {
                 .ok()
                 .and_then(|k| self.screens.get(k.checked_sub(1)?));
             let Some(name) = monitor.map(|(name, _)| name.clone()) else {
-                log::warn!("Horizon: splitscreen: no monitor {k}");
+                log::warn!("TML: splitscreen: no monitor {k}");
                 return;
             };
             let number = (2..=u8::MAX)
@@ -516,7 +516,7 @@ impl<'a> Split<'a> {
                 Ok(()) => changed = true,
                 Err(e) => {
                     self.restore_given_up_pad(pad);
-                    log::warn!("Horizon: splitscreen: a player could not join: {e}");
+                    log::warn!("TML: splitscreen: a player could not join: {e}");
                 }
             }
         }
@@ -532,7 +532,7 @@ impl<'a> Split<'a> {
                 }
                 Err(e) => {
                     // One player failing doesn't stop the others: P1 keeps playing.
-                    log::warn!("Horizon: splitscreen player couldn't join: {e}");
+                    log::warn!("TML: splitscreen player couldn't join: {e}");
                     self.test_players = 0;
                 }
             }
@@ -605,7 +605,7 @@ impl ApplicationHandler for Split<'_> {
             }
             WindowEvent::CloseRequested => {
                 if let Err(e) = self.close_window(surface) {
-                    log::warn!("Horizon: splitscreen: {e}");
+                    log::warn!("TML: splitscreen: {e}");
                 }
             }
             // Players' pads count while any of the windows has focus.
@@ -725,7 +725,7 @@ impl ApplicationHandler for Split<'_> {
             && (!on || self.guests.is_empty())
             && let Err(e) = self.disable(event_loop, on)
         {
-            log::warn!("Horizon: splitscreen could not switch back: {e}");
+            log::warn!("TML: splitscreen could not switch back: {e}");
         }
         if self.surfaces.is_empty() {
             self.sync_setup();
@@ -782,7 +782,7 @@ impl ApplicationHandler for Split<'_> {
             self.guests[i].game.about_to_wait(event_loop);
             // A player's game stops the event loop on an error, as P1's does: say why.
             if let Some(e) = &self.guests[i].game.error {
-                log::error!("Horizon: splitscreen: P{}: {e}", self.guests[i].seat);
+                log::error!("TML: splitscreen: P{}: {e}", self.guests[i].seat);
             }
             // Choosing its profile, the bumpers move its view (its pad as its game read it: the
             // controller, or `horizon-ctl pad`).

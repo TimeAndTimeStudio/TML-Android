@@ -1,4 +1,4 @@
-//! horizon-ctl: play and script a running Horizon client through its control
+//! horizon-ctl: play and script a running TML client through its control
 //! socket, from a shell, a script or an AI agent.
 #![forbid(unsafe_code)]
 extern crate horizon_client_lib as horizon_client;

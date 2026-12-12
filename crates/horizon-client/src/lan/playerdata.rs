@@ -20,7 +20,7 @@ use std::{
 pub fn directory(world: &Path) -> PathBuf {
     let dir = directory_path(world);
     if let Err(e) = std::fs::create_dir_all(&dir) {
-        log::warn!("Horizon: {} is not created: {e}", dir.display());
+        log::warn!("TML: {} is not created: {e}", dir.display());
     }
     dir
 }
@@ -104,7 +104,7 @@ pub fn save_owner(guest: &Guest, level: &mut Level, world: &Path) {
     level.player_uuid.get_or_insert(uuid_ints(guest.uuid));
     store(guest, level, None);
     if let Err(e) = level.write_player(world) {
-        log::warn!("Horizon: the owner's playerdata is not saved: {e}");
+        log::warn!("TML: the owner's playerdata is not saved: {e}");
     }
     save(guest, world);
 }
@@ -207,7 +207,7 @@ pub fn save(guest: &Guest, world: &Path) {
         let _ = std::fs::create_dir_all(dir);
     }
     if let Err(e) = write_dat(&file, level.player_tag()) {
-        log::warn!("Horizon: {} is not saved: {e}", file.display());
+        log::warn!("TML: {} is not saved: {e}", file.display());
     }
 }
 
@@ -587,7 +587,7 @@ mod tests {
         // #3684: ServerPlayer.restoreFrom copies the base values to the body
         // that follows a death (assignBaseValues) and, for the same player in
         // another level, the permanent modifiers too (assignPermanentModifiers).
-        // The body Horizon made on a respawn or a level change started from
+        // The body TML made on a respawn or a level change started from
         // the defaults: a player at /attribute scale 0.1 was 1.0 again.
         let Some((_assets, resources)) = resources() else {
             eprintln!("skipped: prepared resources unavailable");

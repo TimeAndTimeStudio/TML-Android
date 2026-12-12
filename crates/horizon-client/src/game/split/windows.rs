@@ -465,9 +465,9 @@ impl<'a> Split<'a> {
             n => format!(" - Window {n}"),
         };
         if self.players() > 1 && !who.is_empty() {
-            format!("Horizon{name} · {}", who.join(", "))
+            format!("TML{name} · {}", who.join(", "))
         } else {
-            format!("Horizon{name}")
+            format!("TML{name}")
         }
     }
 
@@ -534,7 +534,7 @@ impl<'a> Split<'a> {
                 // Its own title for a moment: `above_menu_bar` finds it by it.
                 Some((at, size)) => {
                     let attributes = attributes
-                        .with_title(format!("Horizon {key}"))
+                        .with_title(format!("TML {key}"))
                         .with_decorations(false)
                         .with_position(at)
                         .with_inner_size(size);
@@ -562,7 +562,7 @@ impl<'a> Split<'a> {
                             }
                         }
                     }
-                    .with_title("Horizon")
+                    .with_title("TML")
                 }
             };
             let made = event_loop
@@ -579,7 +579,7 @@ impl<'a> Split<'a> {
                 let _ = window.request_inner_size(size);
                 window.set_outer_position(at);
                 #[cfg(target_os = "macos")]
-                above_menu_bar(&format!("Horizon {key}"));
+                above_menu_bar(&format!("TML {key}"));
             }
             match made {
                 Ok((window, compositor)) => {
@@ -597,7 +597,7 @@ impl<'a> Split<'a> {
                 // Not tried again each frame: its players play in Window 1 (where they were
                 // drawn meanwhile) and the window is forgotten.
                 Err(e) => {
-                    log::warn!("Horizon: splitscreen: no Window {key}: {e}");
+                    log::warn!("TML: splitscreen: no Window {key}: {e}");
                     failed.push(*key);
                 }
             }
@@ -642,7 +642,7 @@ impl<'a> Split<'a> {
             if guest.game.remote.is_some() {
                 // One failing to leave doesn't keep the others in.
                 if let Err(e) = guest.game.leave_server(None) {
-                    log::warn!("Horizon: splitscreen: P{} could not leave: {e}", guest.seat);
+                    log::warn!("TML: splitscreen: P{} could not leave: {e}", guest.seat);
                 }
             } else {
                 // No connection yet: remove the picker and its view immediately.

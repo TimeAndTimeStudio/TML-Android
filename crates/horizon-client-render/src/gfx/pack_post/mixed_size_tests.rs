@@ -57,7 +57,7 @@ fn one_colour(pixels: &[[u8; 4]]) -> ([u8; 4], usize) {
 
 /// At 16×16 both buffers are 4×4: the program draws. At 32×32 colortex2 is 8×8 and colortex3
 /// still 4×4: the program is skipped there, as one whose sizes never meet is (Iris refused
-/// the whole pack in that case; Horizon skips only the program).
+/// the whole pack in that case; TML skips only the program).
 #[test]
 fn a_program_writing_buffers_that_come_to_one_size_draws() {
     let _gpu = crate::gfx::test_gpu::lock();

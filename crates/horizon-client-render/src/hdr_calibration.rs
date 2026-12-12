@@ -3,7 +3,7 @@
 //! nits above a band of controls (`hdr.wgsl`, `Hdr::calibration`), past everything that
 //! shapes the game's picture, so what the player sees is the display alone:
 //!
-//! - Black Level: Horizon's logo at the slider's brightness on 0 nits; lowered until it
+//! - Black Level: TML's logo at the slider's brightness on 0 nits; lowered until it
 //!   disappears, it sits on the darkest the display shows.
 //! - Peak Brightness: a patch of a tenth of the screen at 10 000 nits (the display clips
 //!   it at its brightest), the logo inside at the slider; raised until it disappears, it
@@ -14,7 +14,7 @@
 //!   beside the screen in the light the player plays in: white is where the eyes have
 //!   adapted to, lower in a dark room than by day (as ITU-R BT.2408's reference white).
 //!
-//! Nothing changes until Save, which writes the three into Horizon's settings; Cancel
+//! Nothing changes until Save, which writes the three into TML's settings; Cancel
 //! or Escape leaves them as they were.
 use crate::{
     hud::{HudAtlas, HudBatch, rgba},
@@ -278,7 +278,7 @@ impl Calibration {
             _ => Outcome::Nothing,
         }
     }
-    /// Writes what the player landed on into Horizon's settings.
+    /// Writes what the player landed on into TML's settings.
     pub fn save(&self, s: &mut Settings) {
         let g = &mut s.horizon;
         let scale = [100.0, 1.0, 1.0];

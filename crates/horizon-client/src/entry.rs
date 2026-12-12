@@ -60,7 +60,7 @@ pub fn start(mods: crate::mod_api::Mods, after_log: impl FnOnce()) {
             thread,
         );
         // The log's first line names the build, so a bug report that carries the log says which one it was.
-        log::info!("Horizon {}", crash::version());
+        log::info!("TML {}", crash::version());
         crash::install(home.clone(), side);
         ram_limit::start(&home, side);
     }
@@ -181,7 +181,7 @@ pub fn start(mods: crate::mod_api::Mods, after_log: impl FnOnce()) {
         if !usage {
             crate::diagnostics::fatal_error(&error.to_string());
         }
-        log::error!("Horizon: {error}");
+        log::error!("TML: {error}");
         logging::flush();
         // The report's path is the last line on stderr (crash::SAVED_LINE).
         if !help && !usage {

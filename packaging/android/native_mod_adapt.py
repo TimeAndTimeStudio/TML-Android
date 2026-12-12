@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Native mods made before Horizon split its client into crates, pointed at where things went.
+"""Native mods made before TML split its client into crates, pointed at where things went.
 
-A mod names what it hooks by crate and module, and is built by Horizon at the commit it pins. Starling
+A mod names what it hooks by crate and module, and is built by TML at the commit it pins. TML
 builds every mod at its own commit (native_build.sh), and at that commit `horizon_client` holds only the
 game module and a glob of `horizon_client_lib`, which horizon-mixins can't look through. The manifests
 are pointed at where things went, and the mods' calls to what changed its shape since are brought up to
@@ -22,7 +22,7 @@ ROOTS = {
 FOLDERS = ("crates/horizon-client-render/src/", "crates/horizon-client-core/src/", "crates/horizon-client-input/src/")
 OLD_FOLDER = "crates/horizon-client/src/"
 OLD_ROOT = OLD_FOLDER + "lib.rs"
-# What Horizon renamed since, and takes the same arguments.
+# What TML renamed since, and takes the same arguments.
 RENAMED = {"horizon_client::game::titles::Game<'_>::draw_titles": "horizon_client::game::titles::Game<'_>::draw_title"}
 MODULE = re.compile(r"^\s*(?:pub(?:\(crate\))? )?mod (\w+)\s*(?:;|\{)", re.M)
 # Calls with the arguments they took (a call, how many, what the new ones are).

@@ -164,11 +164,11 @@ pub enum ParticleData {
     GeyserBase(i32, f32),
     /// Vibration: where it travels to, then its arrival time in ticks.
     Vibration { source: PositionSource, ticks: i32 },
-    /// Horizon extension: a native mod's own particle type, by its namespaced
+    /// TML extension: a native mod's own particle type, by its namespaced
     /// name (`mymod:spark`). Vanilla has no id for it; see `MOD_PARTICLE_ID`.
     Mod(String),
 }
-/// Horizon extension for a native mod's particle type. Vanilla's
+/// TML extension for a native mod's particle type. Vanilla's
 /// `minecraft:particle_type` ids are registry ids and never negative, so this
 /// one cannot collide with a vanilla type.
 pub const MOD_PARTICLE_ID: i32 = -1;

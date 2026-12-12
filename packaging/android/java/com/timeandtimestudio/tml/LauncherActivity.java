@@ -26,7 +26,7 @@ import java.io.OutputStream;
 
 /**
  * What runs before the game (StarlingActivity) when it is handed something, in a process and a
- * task of its own: a file opened with Starling or shared to it (a resource pack, a world, a mod,
+ * task of its own: a file opened with TML or shared to it (a resource pack, a world, a mod,
  * the prepared resources) is copied into the game's import inbox, which the game installs from
  * (crates/horizon-client/src/import.rs); and a restart the game asked for starts it again once
  * its old process has ended.
@@ -83,10 +83,6 @@ public final class LauncherActivity extends Activity {
                     play();
                 }
             });
-        } else if (StartupRecovery.interrupted(this)) {
-            startActivity(new Intent(this, DiagnosticsActivity.class)
-                    .putExtra(StartupRecovery.RECOVERY, true));
-            finish();
         } else {
             play();
         }
@@ -166,7 +162,7 @@ public final class LauncherActivity extends Activity {
         }
     }
 
-    /** The file an "Open with" or a share hands to Horizon, if any. */
+    /** The file an "Open with" or a share hands to TML, if any. */
     private static Uri handedFile(Intent intent) {
         return null;
     }

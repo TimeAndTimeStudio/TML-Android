@@ -1,4 +1,4 @@
-//! The components Horizon keeps as their stream bytes ([`Component::Raw`]),
+//! The components TML keeps as their stream bytes ([`Component::Raw`]),
 //! decoded into the `Codec` form that vanilla's `HashOps` sees. Each function
 //! reads exactly what the component's `STREAM_CODEC` writes (the readers in
 //! `item/skip.rs` step over the same bytes) and builds what its `CODEC`
@@ -307,7 +307,7 @@ fn banner_pattern(r: &mut Reader) -> Option<HashCode> {
     )
 }
 
-/// The hash of component `kind` from its stream bytes, or `None` when Horizon
+/// The hash of component `kind` from its stream bytes, or `None` when TML
 /// has no codec form for it (no persistent codec in vanilla, a direct holder, an
 /// id with no name, a component still to be ported).
 pub(super) fn code(kind: i32, bytes: &[u8], names: &dyn Names) -> Option<HashCode> {
@@ -377,7 +377,7 @@ pub(super) fn code(kind: i32, bytes: &[u8], names: &dyn Names) -> Option<HashCod
             HashOps::create_map(entries)
         }
         // `ArmorTrim`, `InstrumentComponent`, `provides_trim_material` and
-        // `BannerPatternLayers` holders (a reference stays typed in Horizon but
+        // `BannerPatternLayers` holders (a reference stays typed in TML but
         // a direct one comes here).
         58 => {
             let material = holder_or("minecraft:trim_material", names, r, trim_material)?;

@@ -24,7 +24,7 @@ use horizon_world::registry::BlockStateId;
 /// `BlockEntityRenderer.getViewDistance`'s default, in blocks.
 const VIEW_DISTANCE: f64 = 64.0;
 /// A mod block entity's bounds until its mod says otherwise: the block with
-/// the block of margin Horizon culls vanilla's block entities with.
+/// the block of margin TML culls vanilla's block entities with.
 const DEFAULT_BOUNDS: [f32; 6] = [-1.0, -1.0, -1.0, 2.0, 2.0, 2.0];
 
 /// Whether `bounds` (min then max, in blocks from `origin`, the block's corner
@@ -42,7 +42,7 @@ fn in_frustum(frustum: Option<&impl Cull>, origin: Vec3, bounds: [f32; 6]) -> bo
 /// One mod block entity's frame, as `submit` gets it: the render state's
 /// partial tick, game time and light, and the pose stack the helpers draw
 /// under (`native_draw_quad`, `native_draw_cube`, `native_draw_block`).
-// Native mods read and drive it; nothing in Horizon does.
+// Native mods read and drive it; nothing in TML does.
 pub struct BlockEntityDraw {
     /// The frame's partial tick, 0 to 1 (`BlockEntityRenderState`).
     pub partial: f32,
@@ -383,7 +383,7 @@ impl Game<'_> {
 }
 
 /// Helpers for drawing mod block entities, kept as stable as the hook points.
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// Draws a quad with `corners` in blocks under `draw`'s pose, in a model

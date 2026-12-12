@@ -6,7 +6,7 @@
 use super::Game;
 use std::sync::Arc;
 
-// Native mods call it; nothing in Horizon does.
+// Native mods call it; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// Asks `native_biome_colors` again for every biome and, when the colours

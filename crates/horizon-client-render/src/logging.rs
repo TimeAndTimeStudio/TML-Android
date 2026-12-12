@@ -9,7 +9,7 @@
 //! run's log as it was in `logs/previous.log`: a player sends that one when the game has been
 //! opened again since (Android starts it again by itself right after ending it).
 //!
-//! Messages go through the `log` facade. Horizon's own still print their plain text on stderr,
+//! Messages go through the `log` facade. TML's own still print their plain text on stderr,
 //! as they did before the log existed; other crates' errors only reach the file (their
 //! warnings are mostly the Vulkan loader's startup chatter).
 use std::collections::{HashMap, VecDeque};
@@ -330,7 +330,7 @@ impl Latest {
 }
 
 /// Opens `dir/latest.log` for this run; the last run's lines in it are archived when this run
-/// writes ([`Latest::archive_last_run`]). None when another Horizon
+/// writes ([`Latest::archive_last_run`]). None when another TML
 /// using the same folder is writing it: that game keeps it, this one logs to stderr only (where
 /// files cannot be locked at all, it is opened unlocked). The
 /// lock is a separate file (`.lock`): Windows locks are mandatory, and a locked latest.log could
@@ -372,7 +372,7 @@ pub fn open_latest(dir: &Path) -> io::Result<Option<Latest>> {
 
 /// What the writer thread is told.
 enum Out {
-    /// Lines for the file, dated, and the message for stderr (Horizon's own).
+    /// Lines for the file, dated, and the message for stderr (TML's own).
     Write {
         date: NaiveDate,
         lines: Vec<String>,
@@ -411,7 +411,7 @@ impl Writer {
                     {
                         let _ = writeln!(
                             stderr.lock(),
-                            "Horizon: could not archive the last run's log: {e}"
+                            "TML: could not archive the last run's log: {e}"
                         );
                     }
                     if date != self.date {
@@ -420,7 +420,7 @@ impl Writer {
                         {
                             let _ = writeln!(
                                 stderr.lock(),
-                                "Horizon: could not roll over the log: {e}"
+                                "TML: could not roll over the log: {e}"
                             );
                         }
                         self.date = date;
@@ -630,7 +630,7 @@ impl Logger {
             ..
         })) = self.out.send(msg)
         {
-            // No writer (it could not start): the terminal still gets Horizon's messages.
+            // No writer (it could not start): the terminal still gets TML's messages.
             eprintln!("{message}");
         }
     }
@@ -644,14 +644,14 @@ pub fn init(home: &Path, main_thread: &'static str) {
         Ok(Some(latest)) => Some(latest),
         Ok(None) => {
             eprintln!(
-                "Horizon: another game is writing {}; this one logs to the terminal only",
+                "TML: another game is writing {}; this one logs to the terminal only",
                 dir.join("latest.log").display()
             );
             None
         }
         Err(e) => {
             eprintln!(
-                "Horizon: could not open {}: {e}",
+                "TML: could not open {}: {e}",
                 dir.join("latest.log").display()
             );
             None
@@ -668,7 +668,7 @@ pub fn init(home: &Path, main_thread: &'static str) {
             .name("Log writer".into())
             .spawn(move || writer.run(receive))
         {
-            eprintln!("Horizon: could not start the log writer: {e}");
+            eprintln!("TML: could not start the log writer: {e}");
         }
         Logger {
             out,

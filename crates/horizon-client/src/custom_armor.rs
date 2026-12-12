@@ -1,4 +1,4 @@
-//! Custom armour a resource pack draws with its core shaders, which Horizon does not run. An
+//! Custom armour a resource pack draws with its core shaders, which TML does not run. An
 //! ItemsAdder pack puts its armours side by side in the leather layer's texture, each under a
 //! key colour, and its entity shader draws the one whose key is the leather's dye colour,
 //! animated by the game time; any other colour is the plain leather of the first column.
@@ -181,7 +181,7 @@ pub fn load(root: &Path) -> HashMap<String, ArmorAtlas> {
             if let Ok((w, h, rgba)) = crate::hud::decode(&file)
                 && let Some(atlas) = ArmorAtlas::read(shape, w, h, &rgba)
             {
-                log::info!("Horizon: {texture} is a pack's custom armour, picked by dye colour");
+                log::info!("TML: {texture} is a pack's custom armour, picked by dye colour");
                 atlases.insert(texture, atlas);
             }
         }

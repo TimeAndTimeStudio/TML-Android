@@ -389,7 +389,7 @@ fn status(send: &Sender<Event>, text: &str) {
 }
 
 /// Shown when an online-mode server asks a client without an account to authenticate.
-pub const NOT_SIGNED_IN: &str = "This server is in online mode. Sign in with your Microsoft account in the Horizon launcher to join it.";
+pub const NOT_SIGNED_IN: &str = "This server is in online mode. Sign in with your Microsoft account in the TML launcher to join it.";
 
 /// A translation, or the key itself (Language.getOrDefault).
 fn tr(lang: &Language, key: &str) -> String {
@@ -397,7 +397,7 @@ fn tr(lang: &Language, key: &str) -> String {
 }
 
 /// Why a connection ended: the shown text and, when the reason was a
-/// translatable component or a known Horizon error, its translation key —
+/// translatable component or a known TML error, its translation key —
 /// the auto-reconnect classifies by key (`reconnect::allowed`), the
 /// English keyword scan of the text is the fallback for plain reasons.
 #[derive(Clone)]
@@ -419,7 +419,7 @@ impl Reason {
             key: Some(key.to_owned()),
         }
     }
-    /// A Horizon key's text with a `%s` argument filled.
+    /// A TML key's text with a `%s` argument filled.
     fn keyed_arg(key: &str, lang: &Language, arg: &str) -> Self {
         let mut r = Self::keyed(key, lang);
         r.text = r.text.replacen("%s", arg, 1);
@@ -1000,7 +1000,7 @@ pub fn load_language(resources: &std::path::Path) -> Language {
         return lang.map().clone();
     }
     // No language screen ran (a dedicated server's log): en_us, with
-    // Horizon's own strings included — the net thread resolves keys with
+    // TML's own strings included — the net thread resolves keys with
     // this map (`Reason::keyed`).
     horizon_client_core::lang::Language::load(&[&resources.to_path_buf()], "en_us")
         .map()
@@ -1127,7 +1127,7 @@ pub fn ping_legacy(address: &str, timeout: Duration) -> Result<LegacyStatus, Str
 /// `ClientHandshakePacketListenerImpl.handleHello`: a failed session join goes
 /// on to encryption only for an entry picked from LAN discovery
 /// (`ServerData.isLan`), and the host decides. A vanilla client always has an
-/// account; Horizon without one never joins anything (Mojang's rules: no play
+/// account; TML without one never joins anything (Mojang's rules: no play
 /// without an account that owns the game), LAN included.
 fn continues_after_failed_join(lan: bool, signed_in: bool) -> bool {
     lan && signed_in
@@ -1657,7 +1657,7 @@ mod tests {
             } else {
                 Session::connect
             };
-            // The session's language carries Horizon's bundled strings
+            // The session's language carries TML's bundled strings
             // (`load_language`), so the keyed refusal resolves.
             let lang: Language = [(
                 "horizon.multiplayer.not_signed_in".to_owned(),

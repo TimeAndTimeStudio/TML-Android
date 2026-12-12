@@ -107,7 +107,7 @@ impl Split<'_> {
                 names
             })
             .unwrap_or_else(|e| {
-                log::warn!("Horizon: splitscreen: the profiles: {e}");
+                log::warn!("TML: splitscreen: the profiles: {e}");
                 Vec::new()
             });
         for g in self.guests.iter_mut().filter(|g| open(g)) {
@@ -251,7 +251,7 @@ impl Split<'_> {
     /// Guest `i`'s pick can't play: its profile page says why (opened again if it had left the
     /// world for it).
     fn refuse(&mut self, i: usize, why: String) {
-        log::warn!("Horizon: splitscreen: P{}: {why}", self.guests[i].seat);
+        log::warn!("TML: splitscreen: P{}: {why}", self.guests[i].seat);
         let game = &mut self.guests[i].game;
         if !on_profiles(game) {
             game.open_options_at(true, Page::SplitProfiles);

@@ -899,7 +899,7 @@ mod tests {
     /// `MerchantScreen.mouseScrolled`: the offset is `(int)(scrollOff - scrollY)`
     /// clamped, so the list moves by as many rows as the event's delta and a
     /// fractional delta still moves one row (the truncation is after the
-    /// subtraction). Horizon moved exactly one row per event.
+    /// subtraction). TML moved exactly one row per event.
     #[test]
     fn the_offers_scroll_by_the_wheel_delta() {
         assert_eq!(scrolled(3, 5, 1.0), 2, "one notch down");

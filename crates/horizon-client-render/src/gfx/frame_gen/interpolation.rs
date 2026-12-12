@@ -9,11 +9,11 @@
 //! optical flow's vectors to the made frame's pixels (atomic maximums of packed
 //! priorities and vectors) and fill the game field's holes from a pyramid; mask what each
 //! frame can't see; blend the two frames along both fields; fill what is left from a
-//! pyramid of the result. What differs from AMD's, all forced by WGSL or by Horizon:
+//! pyramid of the result. What differs from AMD's, all forced by WGSL or by TML:
 //! the game's motion vectors are the camera's, from the depth and `Inputs::reproject`,
 //! except where `Inputs::object_motion` has an entity's own; textures AMD updates
 //! with image atomics are storage buffers; SPD's single-pass pyramids are a pass per
-//! level; and there is no HUD-less pass, as Horizon draws its HUD over the made frame.
+//! level; and there is no HUD-less pass, as TML draws its HUD over the made frame.
 
 use glam::Mat4;
 

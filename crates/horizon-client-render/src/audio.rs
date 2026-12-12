@@ -719,7 +719,7 @@ fn try_open_device(
     match open_device(device, mixer) {
         Ok((stream, config)) => {
             log::info!(
-                "Horizon: audio output {name} ({} Hz, {} channels, {})",
+                "TML: audio output {name} ({} Hz, {} channels, {})",
                 config.sample_rate().0,
                 config.channels(),
                 config.sample_format()
@@ -805,7 +805,7 @@ fn build_stream<T: cpal::SizedSample + cpal::FromSample<f32>>(
             }
         },
         move |e| {
-            log::warn!("Horizon: audio stream error: {e}");
+            log::warn!("TML: audio stream error: {e}");
             if matches!(e, cpal::StreamError::DeviceNotAvailable)
                 && let Ok(mut m) = on_error.lock()
             {
@@ -871,7 +871,7 @@ impl Audio {
         if output && registry.is_empty() {
             // The game then plays nothing on a working output (#1035, #1076).
             log::warn!(
-                "Horizon: no sounds in {}: they were not copied from your Minecraft \
+                "TML: no sounds in {}: they were not copied from your Minecraft \
                  install; prepare the game again in the launcher (or run \
                  horizon-prepare sounds)",
                 root.join("assets").display()
@@ -887,7 +887,7 @@ impl Audio {
             Ok(v) => (Some(v), true),
             Err(e) => {
                 if output {
-                    log::warn!("Horizon: no sound: {e}");
+                    log::warn!("TML: no sound: {e}");
                 }
                 (None, false)
             }
@@ -959,7 +959,7 @@ impl Audio {
                     match open_device(&device, mixer.clone()) {
                         Ok((stream, config)) => {
                             log::info!(
-                                "Horizon: audio output {name} ({} Hz, {} channels, {})",
+                                "TML: audio output {name} ({} Hz, {} channels, {})",
                                 config.sample_rate().0,
                                 config.channels(),
                                 config.sample_format()
@@ -968,7 +968,7 @@ impl Audio {
                         }
                         Err(e) => {
                             log::warn!(
-                                "Horizon: could not open audio device '{target}': {e}; falling back to default"
+                                "TML: could not open audio device '{target}': {e}; falling back to default"
                             );
                         }
                     }
@@ -1132,7 +1132,7 @@ impl Audio {
             Err(_) => return false,
         };
         if lost {
-            log::info!("Horizon: audio device was lost");
+            log::info!("TML: audio device was lost");
             self.default_seen = default_output_name();
             self.cards_seen = card_fingerprint();
             self.devices_seen = output_devices();
@@ -1168,13 +1168,13 @@ impl Audio {
         if wanted.is_empty() {
             let changed = default.as_deref().is_some_and(|d| d != current);
             if changed {
-                log::info!("Horizon: system default audio device has changed");
+                log::info!("TML: system default audio device has changed");
             }
             return changed;
         }
         let changed = current != wanted && available;
         if changed {
-            log::info!("Horizon: preferred audio device has become available");
+            log::info!("TML: preferred audio device has become available");
         }
         changed
     }
@@ -1187,7 +1187,7 @@ impl Audio {
                 self.stop_all();
                 let device = self.device_name.clone();
                 if let Err(e) = self.set_device(&device) {
-                    log::warn!("Horizon: could not reopen the audio output: {e}");
+                    log::warn!("TML: could not reopen the audio output: {e}");
                 }
             }
         }
@@ -1221,7 +1221,7 @@ impl Audio {
         if let Some(stream) = &self._stream {
             use cpal::traits::StreamTrait;
             if let Err(e) = stream.pause() {
-                log::warn!("Horizon: pausing the sound output: {e}");
+                log::warn!("TML: pausing the sound output: {e}");
             }
         }
     }
@@ -1230,7 +1230,7 @@ impl Audio {
         if let Some(stream) = &self._stream {
             use cpal::traits::StreamTrait;
             if let Err(e) = stream.play() {
-                log::warn!("Horizon: resuming the sound output: {e}");
+                log::warn!("TML: resuming the sound output: {e}");
             }
         }
     }

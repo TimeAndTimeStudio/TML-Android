@@ -15,8 +15,8 @@ use winit::{event::MouseButton, keyboard::KeyCode, window::Fullscreen};
 pub(super) const CONTROL_HELP: &[&str] = &[
     "options-get [KEY...]           options.txt values by key, with their type, range or choices",
     "options-set KEY VALUE          set an option (enums by name, keys as key.keyboard.w, lists as JSON), apply and save it",
-    "graphics-get [KEY...]          Horizon's graphics settings (graphics.txt) by key",
-    "graphics-set KEY VALUE         set a Horizon graphics setting (resolutionScale 25..200, presentMode, workers...), apply and save it",
+    "graphics-get [KEY...]          TML's graphics settings (graphics.txt) by key",
+    "graphics-set KEY VALUE         set a TML graphics setting (resolutionScale 25..200, presentMode, workers...), apply and save it",
 ];
 
 #[cfg(target_os = "android")]
@@ -24,8 +24,8 @@ fn catalog_shelf(_shelf: horizon_client::options_ui::CatalogShelf) {}
 
 impl Game<'_> {
     /// One of the game's folders (packs, shader packs, mods) in the file manager. On a phone the
-    /// Files app shows it through Starling's own provider, wherever the game keeps it. A folder it
-    /// can't show from the app's private files gets the offer of the Starling folder instead.
+    /// Files app shows it through TML's own provider, wherever the game keeps it. A folder it
+    /// can't show from the app's private files gets the offer of the TML folder instead.
     fn open_game_folder(&mut self, dir: &std::path::Path) {
         let _ = std::fs::create_dir_all(dir);
         #[cfg(target_os = "android")]
@@ -240,7 +240,6 @@ impl Game<'_> {
     }
     pub(super) fn draw_options(&mut self, batch: &mut HudBatch) {
         self.watch_pack_folder();
-        self.poll_diagnostics();
         self.show_skin_cloud();
         let mut ui = std::mem::take(&mut self.ui.options);
         let cursor = self.options_pointer(&mut ui);
@@ -393,10 +392,6 @@ impl Game<'_> {
     pub(super) fn handle_option_events(&mut self, events: Vec<Event>) -> Result<()> {
         for e in events {
             match e {
-                Event::DiagnosticsExport => self.export_diagnostics(),
-                Event::DiagnosticsOpen => self.open_diagnostics(),
-                Event::DiagnosticsRecord => self.toggle_diagnostic_recording(),
-                Event::DiagnosticsGpu => self.toggle_diagnostic_gpu(),
                 Event::ButtonClick => self.audio.play_button_click(),
                 Event::Changed => {
                     #[cfg(target_os = "android")]
@@ -482,7 +477,7 @@ impl Game<'_> {
                 Event::CustomButtons => self.save_custom_buttons(),
                 Event::CustomImage(id, pixels) => {
                     if let Err(e) = horizon_client::own_buttons::save(id, &pixels) {
-                        log::warn!("Horizon: the button image was not saved: {e}");
+                        log::warn!("TML: the button image was not saved: {e}");
                     }
                     self.save_custom_buttons();
                 }
@@ -553,7 +548,7 @@ impl Game<'_> {
             }
         }
     }
-    /// Settings that Horizon applies beyond render distance, volume and GUI scale.
+    /// Settings that TML applies beyond render distance, volume and GUI scale.
     pub(super) fn apply_ui_settings(&mut self) {
         let scale = self.world_scale();
         // The in-game HUD only shows the resolution now: the one place it changes is
@@ -662,7 +657,7 @@ impl Game<'_> {
         self.apply_ui_settings();
     }
     /// `FramerateLimitTracker.getFramerateLimit`: the Max Framerate option,
-    /// throttled when minimised or in a menu without a world. Starling never
+    /// throttled when minimised or in a menu without a world. TML never
     /// uses the AFK throttle: a phone player is either touching the screen or
     /// the game is minimised, so only the minimise and menu limits apply.
     pub(super) fn framerate_limit(&self) -> i32 {
@@ -685,7 +680,7 @@ impl Game<'_> {
             has_overlay: false,
         };
         let limit = framerate_limit(self.settings.max_fps as i32, context);
-        // Starling: on a phone every screen (the title, menus, the chat, the pause menu over the
+        // TML: on a phone every screen (the title, menus, the chat, the pause menu over the
         // world) draws at most 30 frames a second. A screen already redraws little (a paused
         // game's menu keeps its blurred backdrop, `menu_blur_cache`), so 30 holds them just as
         // smooth while halving the frames the phone draws, and with them the power.

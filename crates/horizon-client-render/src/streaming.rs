@@ -1122,7 +1122,7 @@ impl Streaming {
     /// the game thread, as light is for the blocks a server changes one at a
     /// time; the sections that changed remesh (with theirs) once lit. Until
     /// then the sections that changed show the light the packet carried (a
-    /// Horizon server sends the light from before its relight, then the
+    /// TML server sends the light from before its relight, then the
     /// new light; another server's is already right, which matters where
     /// the neighbours this light needs aren't all here).
     pub fn replace_remote(&mut self, world: &mut World, mut chunk: Chunk) {
@@ -2240,7 +2240,7 @@ impl Streaming {
                 }
                 Some(other) => self.deferred.push(other),
                 None => {
-                    log::warn!("Horizon: chunk generation did not finish before saving");
+                    log::warn!("TML: chunk generation did not finish before saving");
                     break;
                 }
             }

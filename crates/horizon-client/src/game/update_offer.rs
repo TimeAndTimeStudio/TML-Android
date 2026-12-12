@@ -84,7 +84,7 @@ fn latest(url: &str, current: &str) -> Result<serde_json::Value, String> {
     serde_json::from_str(&text).map_err(|e| e.to_string())
 }
 
-/// The newest Starling release on GitHub, when it is newer than `current` and has its APK: every
+/// The newest TML release on GitHub, when it is newer than `current` and has its APK: every
 /// repository asked, an error only when none answered.
 fn check(current: &str) -> Result<Option<Release>, String> {
     let mut found = Vec::new();
@@ -255,7 +255,7 @@ impl Game<'_> {
             });
     }
 
-    /// Over the title only, and not over the offer of the Starling folder.
+    /// Over the title only, and not over the offer of the TML folder.
     pub(super) fn update_offer_shown(&self) -> Option<Stage> {
         if self.title.is_none() || self.files_offer_shown().is_some() {
             return None;
@@ -460,7 +460,7 @@ impl Game<'_> {
                         .spawn(move || {
                             let result = download(&release, &shared, &cancel);
                             if let Err(e) = &result {
-                                log::warn!("Horizon: the update did not download: {e}");
+                                log::warn!("TML: the update did not download: {e}");
                             }
                             shared
                                 .lock()

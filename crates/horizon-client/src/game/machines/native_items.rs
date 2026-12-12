@@ -25,7 +25,7 @@ fn takes_from(view: &View) -> bool {
     !matches!(view.kind, Kind::Composter(_)) && view.len() > 0
 }
 
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// The level in place (`minecraft:overworld`), for a hook that isn't told

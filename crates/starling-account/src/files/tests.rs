@@ -217,7 +217,7 @@ fn a_file_that_is_not_the_listed_one_is_refused() {
         "a.jar is not the file Mojang lists (its hash differs)."
     );
     assert!(!root.join("libraries/a/a/1/a.jar").exists());
-    // A version JSON Starling does not pin is never used.
+    // A version JSON TML does not pin is never used.
     let mut other = f.pins.clone();
     other.manifests = vec!["0".repeat(40)];
     let root2 = root.join("other");
@@ -267,7 +267,7 @@ fn what_is_not_in_place_is_named_without_a_network_call() {
 fn starlings_pins_are_the_research_lock() {
     let pins = Pins::starling();
     assert_eq!(pins.version, "26.3");
-    // The pinned version JSON, then every republished one the lock accepts (Horizon adds them).
+    // The pinned version JSON, then every republished one the lock accepts (TML adds them).
     let lock: serde_json::Value =
         serde_json::from_str(include_str!("../../../../research-lock.json")).unwrap();
     let accepted = lock["minecraft"]["accepted_manifest_sha1"]

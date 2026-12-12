@@ -2,7 +2,7 @@
 //! or members are scalars or vectors, to the element or member type.
 //! WHY: GLSL drivers take `int[2](1u, 2)`, `S(1u, 2.0)`; naga's frontend converts arguments
 //! only upward and builds a `Compose` whose first component has another scalar type, which its
-//! validator refuses ("Composing 0's component type is not expected", Horizon #7168).
+//! validator refuses ("Composing 0's component type is not expected", TML #7168).
 //! `T(x)` of an `x` already a `T` is the identity, so correct sources do not change.
 //! REFS: GLSL 4.60 sections 5.4.4 (array constructors) and 5.4.3 (structure constructors).
 //! LOGS: none.

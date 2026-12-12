@@ -124,7 +124,7 @@ impl DataMaps {
         for ty in types {
             let Some((_, dir)) = REGISTRIES.iter().find(|(r, _)| *r == ty.registry) else {
                 log::warn!(
-                    "Horizon: data map {} is for {}, which has no data maps yet: left out",
+                    "TML: data map {} is for {}, which has no data maps yet: left out",
                     ty.id,
                     ty.registry
                 );
@@ -141,7 +141,7 @@ impl DataMaps {
                 .is_some_and(|(ns, path)| ns != "minecraft" && valid(ns) && valid(path));
             if !ok {
                 log::warn!(
-                    "Horizon: data map type {} is not a mod's id: left out",
+                    "TML: data map type {} is not a mod's id: left out",
                     ty.id
                 );
                 continue;
@@ -149,7 +149,7 @@ impl DataMaps {
             let key = (ty.registry.clone(), ty.id.clone());
             if maps.contains_key(&key) {
                 log::warn!(
-                    "Horizon: data map {} registered twice: the first is kept",
+                    "TML: data map {} registered twice: the first is kept",
                     ty.id
                 );
                 continue;
@@ -169,7 +169,7 @@ impl DataMaps {
                         .is_some_and(|file| apply_file(&mut map, &file, tags));
                     if !applied {
                         log::warn!(
-                            "Horizon: a data map file of {} is not a data map, skipped",
+                            "TML: a data map file of {} is not a data map, skipped",
                             ty.id
                         );
                     }
@@ -181,7 +181,7 @@ impl DataMaps {
     }
 }
 
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// The merged data map of `type_id` for `registry`, none unless this is a

@@ -739,7 +739,7 @@ impl Game<'_> {
     }
 
     /// A stack in a block entity's slot: a container's, a jukebox's record, a
-    /// lectern's book, or the items of a block entity Horizon keeps as saved.
+    /// lectern's book, or the items of a block entity TML keeps as saved.
     fn fixture_fill(&mut self, p: (i32, i32, i32), slot: usize, stack: Option<ItemStack>) {
         let jukebox =
             &*self.res.facts().get(self.world.block(p.0, p.1, p.2)).name == "minecraft:jukebox";

@@ -1,4 +1,4 @@
-//! Resolution scale, FXAA and TAA (Horizon settings): the world renders into its
+//! Resolution scale, FXAA and TAA (TML settings): the world renders into its
 //! own target at the scaled size, then one full-screen pass copies or
 //! anti-aliases it onto the screen, under the hand and HUD. With none on,
 //! the world renders straight to the screen.
@@ -89,15 +89,15 @@ impl Post {
     pub fn new(device: &wgpu::Device, format: wgpu::TextureFormat, gpu: &str) -> Self {
         let sharp_world = upscales_sharply(gpu);
         log::info!(
-            "Horizon renderer: a world below the window's size goes up {}",
+            "TML renderer: a world below the window's size goes up {}",
             if sharp_world { "sharp" } else { "simple" }
         );
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon post"),
+            label: Some("TML post"),
             source: wgpu::ShaderSource::Wgsl(include_str!("../world_post.wgsl").into()),
         });
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Horizon post bindings"),
+            label: Some("TML post bindings"),
             entries: &[
                 wgpu::BindGroupLayoutEntry {
                     binding: 0,
@@ -129,13 +129,13 @@ impl Post {
         };
         let float = wgpu::TextureSampleType::Float { filterable: true };
         let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("Horizon post"),
+            label: Some("TML post"),
             bind_group_layouts: &[Some(&layout)],
             ..Default::default()
         });
         let pipeline = |entry: &str, layout: &wgpu::PipelineLayout, format| {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("Horizon post"),
+                label: Some("TML post"),
                 layout: Some(layout),
                 vertex: wgpu::VertexState {
                     module: &shader,
@@ -165,7 +165,7 @@ impl Post {
         // Intel GPUs on Linux), TAA cannot compile its pipeline.
         let taa_resources = {
             let taa_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-                label: Some("Horizon TAA bindings"),
+                label: Some("TML TAA bindings"),
                 entries: &[
                     texture(0, float),
                     wgpu::BindGroupLayoutEntry {
@@ -190,14 +190,14 @@ impl Post {
             });
             let taa_pipeline_layout =
                 device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                    label: Some("Horizon TAA"),
+                    label: Some("TML TAA"),
                     bind_group_layouts: &[Some(&taa_layout)],
                     ..Default::default()
                 });
             let validation = device.push_error_scope(wgpu::ErrorFilter::Validation);
             let internal = device.push_error_scope(wgpu::ErrorFilter::Internal);
             let taa_pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-                label: Some("Horizon TAA"),
+                label: Some("TML TAA"),
                 layout: Some(&taa_pipeline_layout),
                 vertex: wgpu::VertexState {
                     module: &shader,
@@ -225,7 +225,7 @@ impl Post {
             match internal.or(pollster::block_on(validation.pop())) {
                 None => {
                     let uniform = device.create_buffer(&wgpu::BufferDescriptor {
-                        label: Some("Horizon TAA"),
+                        label: Some("TML TAA"),
                         size: std::mem::size_of::<TaaUniform>() as u64,
                         usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
                         mapped_at_creation: false,
@@ -237,13 +237,13 @@ impl Post {
                     })
                 }
                 Some(e) => {
-                    log::warn!("Horizon renderer: temporal anti-aliasing unavailable ({e})");
+                    log::warn!("TML renderer: temporal anti-aliasing unavailable ({e})");
                     None
                 }
             }
         };
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("Horizon post"),
+            label: Some("TML post"),
             mag_filter: wgpu::FilterMode::Linear,
             min_filter: wgpu::FilterMode::Linear,
             ..Default::default()
@@ -387,7 +387,7 @@ impl Post {
             let scale = self.effective_scale();
             if scale <= MIN_SCALE {
                 log::warn!(
-                    "Horizon renderer: no video memory for the scaled world at {size:?} ({}); drawing at the window's size",
+                    "TML renderer: no video memory for the scaled world at {size:?} ({}); drawing at the window's size",
                     error.map_or_else(String::new, |e| e.to_string())
                 );
                 self.target = None;
@@ -395,7 +395,7 @@ impl Post {
             }
             let reduced = (scale * 0.75).max(MIN_SCALE);
             log::warn!(
-                "Horizon renderer: out of video memory for the scaled world at {size:?}; resolution scale {scale:.2} -> {reduced:.2} ({})",
+                "TML renderer: out of video memory for the scaled world at {size:?}; resolution scale {scale:.2} -> {reduced:.2} ({})",
                 error.map_or_else(String::new, |e| e.to_string())
             );
             // Remember the reduction for this target only; the setting itself is untouched.
@@ -458,7 +458,7 @@ impl Post {
                 });
                 let resolve = [0, 1].map(|i| {
                     device.create_bind_group(&wgpu::BindGroupDescriptor {
-                        label: Some("Horizon TAA"),
+                        label: Some("TML TAA"),
                         layout: &res.layout,
                         entries: &[
                             wgpu::BindGroupEntry {
@@ -510,7 +510,7 @@ impl Post {
     /// Bindings that copy (or anti-alias) `view` onto the screen in `finish_with`.
     pub fn bind(&self, device: &wgpu::Device, view: &wgpu::TextureView) -> wgpu::BindGroup {
         device.create_bind_group(&wgpu::BindGroupDescriptor {
-            label: Some("Horizon post"),
+            label: Some("TML post"),
             layout: &self.layout,
             entries: &[
                 wgpu::BindGroupEntry {
@@ -554,7 +554,7 @@ impl Post {
             },
         })];
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("Horizon TAA"),
+            label: Some("TML TAA"),
             timestamp_writes: timing.as_deref_mut().and_then(|t| t.writes("TAA")),
             color_attachments: &attachments,
             ..Default::default()
@@ -620,7 +620,7 @@ impl Post {
             },
         })];
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-            label: Some("Horizon post"),
+            label: Some("TML post"),
             timestamp_writes: timing.and_then(|t| t.writes("Post")),
             color_attachments: &attachments,
             ..Default::default()

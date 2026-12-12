@@ -143,7 +143,7 @@ pub trait Host {
     /// level in place, `dimension`, from `nbt` (its compound, as `/summon
     /// <kind> <pos> <nbt>` takes it; passengers included): its id. None on a
     /// client's copy of the world, for another dimension, a position outside
-    /// `/summon`'s bounds, a chunk that isn't loaded, a kind Horizon can't
+    /// `/summon`'s bounds, a chunk that isn't loaded, a kind TML can't
     /// load, or one a mod kept out (`native_entity_join_level`). API
     /// 59.
     fn summon(&mut self, dimension: &str, kind: &str, pos: [f64; 3], nbt: Compound) -> Option<u32> {
@@ -153,7 +153,7 @@ pub trait Host {
         let _ = nbt;
         unimplemented!("Host::summon")
     }
-    /// Moves entity `id`, one Horizon keeps without simulating (a display, a
+    /// Moves entity `id`, one TML keeps without simulating (a display, a
     /// marker, an interaction), to `pos` facing `yaw` and `pitch` in degrees;
     /// a display eases there over its `teleport` ticks. False for no such
     /// entity, another dimension or a position outside `/summon`'s bounds.
@@ -173,7 +173,7 @@ pub trait Host {
         let _ = pitch;
         unimplemented!("Host::move_entity")
     }
-    /// Removes entity `id`, one Horizon keeps without simulating, as `/kill`
+    /// Removes entity `id`, one TML keeps without simulating, as `/kill`
     /// does (it drops nothing and isn't saved). False for no such entity or
     /// another dimension. Mobs go with `native_remove_mob`. API
     /// 59.
@@ -379,7 +379,7 @@ pub trait Host {
     }
     /// Sets a block in the current authoritative level through `Level.setBlock`.
     /// Returns false for another dimension, an invalid state, or no change.
-    /// `flags` selects vanilla's neighbour and shape updates; Horizon sends
+    /// `flags` selects vanilla's neighbour and shape updates; TML sends
     /// every write to players whatever the flags. A block entity block gets
     /// its block entity. API 24.
     fn set_block(
@@ -958,7 +958,7 @@ pub trait Host {
     /// Sends `data` on `channel` (`mod_id:name`, at most 30 000 bytes, at
     /// most 32 a player a tick) to `player`'s client, at the tick's end, from
     /// any server hook. Ok means accepted: a player who left or isn't on a
-    /// Horizon client doesn't get it. API 40.
+    /// TML client doesn't get it. API 40.
     fn net_send_to_player(
         &mut self,
         player: u128,

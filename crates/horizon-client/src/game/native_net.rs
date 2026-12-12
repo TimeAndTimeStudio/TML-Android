@@ -99,18 +99,18 @@ impl Game<'_> {
     pub(super) fn remote_native_net(&mut self, data: &[u8]) {
         match mod_net::decode(data) {
             Ok(m) => self.native_net_from_server(&m.channel, &m.data),
-            Err(e) => log::debug!("Horizon: a bad mod message: {e}"),
+            Err(e) => log::debug!("TML: a bad mod message: {e}"),
         }
     }
 }
 
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// Sends `data` on `channel` (`mod_id:name`, at most 30 000 bytes, at
     /// most 32 a player a tick) to `player`'s client, at the tick's end, from
     /// any server hook. Ok means accepted: a player who left or isn't on a
-    /// Horizon client doesn't get it. API 40.
+    /// TML client doesn't get it. API 40.
     pub(super) fn native_net_send_to_player(
         &mut self,
         player: u128,

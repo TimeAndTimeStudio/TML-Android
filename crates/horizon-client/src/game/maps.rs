@@ -39,7 +39,7 @@ pub(super) struct Decoration {
     pub key: Key,
 }
 /// A map as a native mod sees it when `native_map_decorations` is asked.
-// Native mods read it; nothing in Horizon does.
+// Native mods read it; nothing in TML does.
 #[derive(Clone, Copy, Debug)]
 pub struct NativeMapInfo<'a> {
     /// The map's id (`map_<id>`).
@@ -663,7 +663,7 @@ fn packed_rgba(packed: u8) -> [u8; 4] {
 pub(super) fn map_id(stack: &ItemStack) -> Option<i32> {
     stack.data().and_then(|d| d.map_id)
 }
-/// `MapDecorationTypes` Horizon draws: (type, sprite).
+/// `MapDecorationTypes` TML draws: (type, sprite).
 const DECORATION_TYPES: [(&str, &str); 40] = [
     ("player", "map/decorations/player"),
     ("frame", "map/decorations/frame"),
@@ -1661,7 +1661,7 @@ impl Game<'_> {
                 &self.world_root.join("data/minecraft/maps/last_id.dat"),
                 tag,
             ) {
-                log::warn!("Horizon: the next map id is not saved: {e}");
+                log::warn!("TML: the next map id is not saved: {e}");
             }
         }
     }

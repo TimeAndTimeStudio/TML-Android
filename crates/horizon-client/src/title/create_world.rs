@@ -578,7 +578,7 @@ pub(super) fn button_narration(
         _ => Narratable::button(b.label.clone(), rect, b.enabled),
     };
     // The World tab adds its type and Customize row before the seed box,
-    // which Horizon draws first; the footer is tab order group 1.
+    // which TML draws first; the footer is tab order group 1.
     narratable.order(match b.id {
         25 | 26 => -1,
         21 | 22 => 1,

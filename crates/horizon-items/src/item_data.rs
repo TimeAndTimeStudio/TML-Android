@@ -62,14 +62,14 @@ pub struct StackData {
     pub stew_effects: Vec<(Arc<str>, i32)>,
     /// `minecraft:map_post_processing`: 0 lock, 1 scale.
     pub map_post_processing: Option<u8>,
-    /// Components Horizon does not model (lore, custom data, item name,
+    /// Components TML does not model (lore, custom data, item name,
     /// max stack size...), kept as their saved values in key order.
     pub other: Vec<(String, Tag)>,
     /// What the server sent for this stack, for sending it back unchanged.
     pub wire: Wire,
 }
 /// The component patch a server sent for a stack, as the creative slot packet
-/// writes it, and the stack Horizon decoded from it, to tell whether anything
+/// writes it, and the stack TML decoded from it, to tell whether anything
 /// changed since. Like vanilla's `BundleContents.selectedItem` it is left out
 /// when stacks are compared.
 #[derive(Clone, Debug, Default)]
@@ -212,7 +212,7 @@ pub const OMINOUS_LAYERS: [(&str, &str); 8] = [
 ];
 
 /// The raid captain banner's default tooltip setting, stored by vanilla as a
-/// component but represented by `StackData::ominous_banner` in Horizon.
+/// component but represented by `StackData::ominous_banner` in TML.
 fn ominous_tooltip_display() -> Tag {
     Tag::compound([(
         "hidden_components",

@@ -1,4 +1,4 @@
-"""Starling's own handwriting: each glyph is a few pen strokes (an em box, baseline y=0, x-height
+"""TML's own handwriting: each glyph is a few pen strokes (an em box, baseline y=0, x-height
 0.55, caps 0.9, descenders to -0.3), and every time a letter is written it gets its own small
 mistakes: slant, size, baseline, wobble, overshoot, pressure. Drawn with Pillow (make.py)."""
 import math

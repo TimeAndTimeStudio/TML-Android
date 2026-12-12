@@ -296,7 +296,7 @@ pub(super) fn preflight(options: &mut Options) -> Result<bool> {
     // A dedicated server's tree: /op, /ban, /whitelist... (single player's
     // server thread is an integrated one and never gets here).
     horizon_client::command::vanilla::set_dedicated_commands(true);
-    // Horizon's own commands are the owner's choice, off as on vanilla.
+    // TML's own commands are the owner's choice, off as on vanilla.
     if props
         .raw
         .get(horizon_client::command::vanilla::PREGEN_PROPERTY)
@@ -613,7 +613,7 @@ struct ServerState {
     force_game_mode: bool,
 }
 
-/// `MinecraftServer.isAutoSave`: all of Horizon's server levels share this save flag.
+/// `MinecraftServer.isAutoSave`: all of TML's server levels share this save flag.
 fn auto_save(state: &ServerState) -> bool {
     state.autosave
 }
@@ -937,7 +937,7 @@ impl Game<'_> {
             return Ok(());
         }
         self.sync_ops(&lists);
-        // Horizon's far ring (docs/hosting.md): server.toml's `max_view_distance`.
+        // TML's far ring (docs/hosting.md): server.toml's `max_view_distance`.
         let far = props
             .raw
             .get(FAR_PROPERTY)

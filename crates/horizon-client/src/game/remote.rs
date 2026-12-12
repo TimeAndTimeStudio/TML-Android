@@ -758,12 +758,12 @@ fn log_movement_gap(moved_at: &mut Option<Instant>, play_began: Option<Instant>)
     let now = Instant::now();
     match moved_at.replace(now).map(|at| now - at) {
         Some(gap) if gap >= GAP_LOGGED => log::info!(
-            "Horizon: {} ms between two movement packets",
+            "TML: {} ms between two movement packets",
             gap.as_millis()
         ),
         Some(_) => {}
         None => log::info!(
-            "Horizon: the first movement packet {} ms after the play phase began",
+            "TML: the first movement packet {} ms after the play phase began",
             play_began.map_or(0, |at| (now - at).as_millis())
         ),
     }
@@ -786,7 +786,7 @@ impl Remote {
         if now - start >= Duration::from_secs(1) {
             if *m > 21 || *t > 21 {
                 log::info!(
-                    "Horizon: {m} movement packets and {t} ticks ended in {} ms",
+                    "TML: {m} movement packets and {t} ticks ended in {} ms",
                     (now - start).as_millis()
                 );
             }
@@ -954,7 +954,7 @@ impl Game<'_> {
         }
         self.join_world_rest()?;
         if let Err(error) = self.join_server(address, name, None, cookies, lan) {
-            log::warn!("Horizon: could not join server: {error}");
+            log::warn!("TML: could not join server: {error}");
             if self.title.is_none() {
                 self.title = Some(
                     horizon_client::title::Title::new(
@@ -1141,7 +1141,7 @@ impl Game<'_> {
                     Ok(keys) if !keys.is_empty() => ServicesKeys::Ready(keys),
                     Ok(_) => ServicesKeys::Missing,
                     Err(why) => {
-                        log::error!("Horizon: {why}");
+                        log::error!("TML: {why}");
                         ServicesKeys::Missing
                     }
                 };
@@ -1305,7 +1305,7 @@ impl Game<'_> {
         self.clear_waypoints();
         self.hud_disconnected();
         // Vanilla's Hud also ticks on the title and connect screens, so the
-        // action bar has run out by the next world; Horizon's ticks in one.
+        // action bar has run out by the next world; TML's ticks in one.
         self.titles.overlay_time = 0;
         // GameRenderer.resetData and narrator.clear (Minecraft.disconnect).
         self.item_activation.reset();
@@ -1477,7 +1477,7 @@ impl Game<'_> {
                 r.stick_remembered = Some(remembered);
             }
             log::info!(
-                "Horizon: the stick moves as {} on this server, from the setting",
+                "TML: the stick moves as {} on this server, from the setting",
                 setting.name()
             );
         }
@@ -1516,7 +1516,7 @@ impl Game<'_> {
             return;
         }
         r.stick_asked = true;
-        log::info!("Horizon: the server keeps pulling the stick's moves back; asking the player");
+        log::info!("TML: the server keeps pulling the stick's moves back; asking the player");
         self.ask_stick_mode();
     }
     /// The question: which mode, remembered for this server or not, asked again or not.
@@ -1588,7 +1588,7 @@ impl Game<'_> {
             return;
         }
         if id != "starling:server_stick" {
-            log::warn!("Horizon: no such dialog action {id}");
+            log::warn!("TML: no such dialog action {id}");
             return;
         }
         let field = |key: &str| payload.and_then(|p| p.get(key));
@@ -1614,7 +1614,7 @@ impl Game<'_> {
             self.settings.save(&path);
         }
         log::info!(
-            "Horizon: the stick moves as {} on this server{}",
+            "TML: the stick moves as {} on this server{}",
             mode.name(),
             if on("remember") { ", remembered" } else { "" }
         );
@@ -1724,7 +1724,7 @@ impl Game<'_> {
         ))
     }
     /// A stack to the server (`SetCreativeModeSlot`): the same component
-    /// patch a Horizon server sends its clients, with the registries' ids, so
+    /// patch a TML server sends its clients, with the registries' ids, so
     /// the server's echo doesn't hand back a bare item.
     fn to_network(&self, s: &Option<ItemStack>) -> Option<Stack> {
         let r = self.remote.as_ref()?;
@@ -2206,7 +2206,7 @@ impl Game<'_> {
                             break;
                         }
                         Next::Lost => {
-                            log::warn!("Horizon: the chunk decoder stopped; a column is missing");
+                            log::warn!("TML: the chunk decoder stopped; a column is missing");
                             continue;
                         }
                     };
@@ -2271,7 +2271,7 @@ impl Game<'_> {
                     }
                 }
                 Event::Reconfiguring => {
-                    log::info!("Horizon: the server is reconfiguring the connection");
+                    log::info!("TML: the server is reconfiguring the connection");
                     // handleConfigurationStart: the held-back chat shows, then
                     // clearClientLevel opens ServerReconfigScreen over no level.
                     self.flush_chat_queue();
@@ -2355,7 +2355,7 @@ impl Game<'_> {
                     if let Some(r) = self.remote.as_mut() {
                         r.decode_errors += 1;
                         if r.decode_errors <= 20 {
-                            log::warn!("Horizon: skipped undecodable packet {e}");
+                            log::warn!("TML: skipped undecodable packet {e}");
                         }
                     }
                 }
@@ -2364,7 +2364,7 @@ impl Game<'_> {
                     key,
                     from_server,
                 } => {
-                    log::info!("Horizon: disconnected: {reason}");
+                    log::info!("TML: disconnected: {reason}");
                     // ClientboundTransferPacket left a target: connect there
                     // instead of showing the disconnect, the stored cookies
                     // carried over (ClientCommonPacketListenerImpl.
@@ -2702,7 +2702,7 @@ impl Game<'_> {
     /// packet's type, loads the tag (`loadWithComponents`); an empty tag
     /// changes nothing.
     pub(super) fn remote_block_entity_data(&mut self, pos: [i32; 3], kind: i32, tag: &Tag) {
-        // Starling: a content mod's machine. Its tag is kept as the chunk keeps the
+        // TML: a content mod's machine. Its tag is kept as the chunk keeps the
         // block entities it does not model, for the window to draw what the machine holds.
         if kind == horizon_client::lan::chunks::MACHINE_ENTITY_TYPE {
             if let Tag::Compound(fields) = tag
@@ -2917,7 +2917,7 @@ impl Game<'_> {
                 continue;
             }
             log::info!(
-                "Horizon: the server kept the block at {x} {y} {z}; the player goes back to \
+                "TML: the server kept the block at {x} {y} {z}; the player goes back to \
                  {:.2} {:.2} {:.2}",
                 back.x,
                 back.y,
@@ -3298,7 +3298,7 @@ impl Game<'_> {
             r.names.remove(&id);
         }
     }
-    /// Map a menu slot to Horizon's inventory screen slot ids.
+    /// Map a menu slot to TML's inventory screen slot ids.
     fn menu_slot(menu: &str, slot: i32) -> Option<usize> {
         let s = usize::try_from(slot).ok()?;
         // A container of `n` slots, then the inventory and the hotbar.
@@ -3531,7 +3531,7 @@ impl Game<'_> {
                 self.forget_synced_recipes();
                 self.level.hardcore = p.hardcore;
                 log::info!(
-                    "Horizon: joined as entity {}, game mode {}",
+                    "TML: joined as entity {}, game mode {}",
                     p.player_id,
                     p.spawn.game_type
                 );
@@ -4232,7 +4232,7 @@ impl Game<'_> {
                         m.extra.charged = charged;
                     }
                     // The body slot (6: horse armour, llama carpet, harness)
-                    // is kept in `head`, as Horizon's own mobs do.
+                    // is kept in `head`, as TML's own mobs do.
                     let body = horizon_client::mobs::drops::head_is_body(m.species());
                     for (slot, item, stack) in items {
                         // The worn stacks keep a piece's dye and its own equipment asset (a
@@ -6141,7 +6141,7 @@ impl Game<'_> {
                         // last one sent, and when), and which teleport this is.
                         let [sx, sy, sz] = r.position_sender.last_sent();
                         log::info!(
-                            "Horizon: the server moved the player back {back:.2} blocks to \
+                            "TML: the server moved the player back {back:.2} blocks to \
                              {:.2} {:.2} {:.2} ({} times; teleport {}, relatives {:#x}; last \
                              sent {sx:.2} {sy:.2} {sz:.2}, {} ms ago; {state})",
                             position.x,
@@ -6165,7 +6165,7 @@ impl Game<'_> {
                                     )
                                 })
                                 .collect();
-                            log::info!("Horizon: the moves before it: {}", trail.join(" | "));
+                            log::info!("TML: the moves before it: {}", trail.join(" | "));
                         }
                     }
                 }
@@ -6275,7 +6275,7 @@ impl Game<'_> {
         if !r.loaded_sent {
             r.loaded_sent = true;
             log::info!(
-                "Horizon: the level around the player was ready {} ms after the play phase began",
+                "TML: the level around the player was ready {} ms after the play phase began",
                 r.play_began.map_or(0, |at| at.elapsed().as_millis())
             );
             self.send(S::PlayerLoaded(Empty));
@@ -6314,7 +6314,7 @@ impl Game<'_> {
                     && gap >= GAP_LOGGED
                 {
                     log::info!(
-                        "Horizon: {} ms between two ticks ended to the server",
+                        "TML: {} ms between two ticks ended to the server",
                         gap.as_millis()
                     );
                 }
@@ -6434,7 +6434,7 @@ impl Game<'_> {
             if lit {
                 if r.waiting_ticks >= 100 {
                     log::info!(
-                        "Horizon: the chunk under the player came after {} s",
+                        "TML: the chunk under the player came after {} s",
                         r.waiting_ticks / 20
                     );
                 }
@@ -6443,7 +6443,7 @@ impl Game<'_> {
                 r.waiting_ticks += 1;
                 if r.waiting_ticks % 600 == 100 {
                     log::warn!(
-                        "Horizon: waiting {} s for the chunk under the player ({cx}, {cz}): {chunks} \
+                        "TML: waiting {} s for the chunk under the player ({cx}, {cz}): {chunks} \
                          chunks here, {} packets skipped",
                         r.waiting_ticks / 20,
                         r.decode_errors
@@ -10018,7 +10018,7 @@ impl Game<'_> {
             m.session.villager = p.show_progress;
         }
     }
-    /// ClientboundOpenScreenPacket for the menus Horizon draws.
+    /// ClientboundOpenScreenPacket for the menus TML draws.
     fn remote_open_screen(&mut self, p: play::OpenScreen) {
         // A new RecipeBookComponent owns fresh ghost slots and an overlay,
         // even when the server replaces a menu without a close packet.
@@ -10118,7 +10118,7 @@ impl Game<'_> {
                 }));
                 self.chat_line(
                     horizon_client::text::Text::literal(format!(
-                        "(Horizon cannot show {menu} screens yet)"
+                        "(TML cannot show {menu} screens yet)"
                     )),
                     horizon_client::chat::ChatSource::Client,
                 );
@@ -10891,7 +10891,7 @@ pub(in crate::game) fn item_has_use(info: &horizon_client::items::ItemInfo) -> b
         )
 }
 
-/// The view distance a client asks for: its render distance, which Horizon
+/// The view distance a client asks for: its render distance, which TML
 /// lets go past vanilla's 32 (a vanilla server still caps it at its own).
 fn client_view_distance(render_distance: i32) -> i8 {
     render_distance.clamp(2, i32::from(i8::MAX)) as i8

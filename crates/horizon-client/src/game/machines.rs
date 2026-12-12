@@ -1,6 +1,6 @@
 //! Item-moving blocks: `HopperBlockEntity` (push, pull, item entities,
 //! transfer cooldowns), `DispenserBlock` / `DropperBlock.dispenseFrom` with
-//! the vanilla dispense behaviours Horizon has entities for, and container
+//! the vanilla dispense behaviours TML has entities for, and container
 //! comparator signals (`AbstractContainerMenu.getRedstoneSignalFromContainer`).
 use super::{Game, storage::is_shulker_box};
 
@@ -482,7 +482,7 @@ pub(super) fn container_signal(
 }
 
 /// `ChiseledBookShelfBlock.getAnalogOutputSignal` and
-/// `ShelfBlock.getAnalogOutputSignal`, from the block entity Horizon keeps as
+/// `ShelfBlock.getAnalogOutputSignal`, from the block entity TML keeps as
 /// it was loaded; `None` for any other block. `direction` points from the
 /// block to the comparator.
 pub(super) fn shelf_signal(
@@ -668,7 +668,7 @@ impl Game<'_> {
         }
         rest
     }
-    /// Starling (Create's funnels): the item handler at `pos` seen from `face` taking `stack`
+    /// TML (Create's funnels): the item handler at `pos` seen from `face` taking `stack`
     /// (`ItemHandlerHelper.insertItemStacked`): a machine's (processing.rs) or a container's as a
     /// hopper fills it. None when nothing there holds items; else what did not go in.
     pub(super) fn inventory_insert(
@@ -681,7 +681,7 @@ impl Game<'_> {
         Some(self.add_item(None, &view, stack, Some(face)))
     }
 
-    /// Starling (Create's chutes): whether a container (a block entity with slots, or a double
+    /// TML (Create's chutes): whether a container (a block entity with slots, or a double
     /// chest) is at `pos`.
     pub(super) fn has_container(&self, pos: [i32; 3]) -> bool {
         self.containers()
@@ -689,7 +689,7 @@ impl Game<'_> {
             .is_some()
     }
 
-    /// Starling (Create's funnels): `ItemHelper.extract` up to `max` of the first item the
+    /// TML (Create's funnels): `ItemHelper.extract` up to `max` of the first item the
     /// handler at `pos` gives from `face` (`ExtractionCountMode.UPTO`). None when nothing there
     /// holds items; else what came out, if anything.
     pub(super) fn inventory_extract(

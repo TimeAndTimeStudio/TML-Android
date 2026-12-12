@@ -1,9 +1,9 @@
 //! The design system's widgets drawn in the game (`crates/horizon-theme`:
 //! palette, type scale, radii, control sizes, motion and the bundled fonts;
 //! `docs/design-system.md`). Every menu is vanilla's (`ui`); what is left
-//! here draws Horizon's own overlays that vanilla has no screen for: the
+//! here draws TML's own overlays that vanilla has no screen for: the
 //! on-screen keyboard a controller types with (`osk`), the Stats overlay, and
-//! Starling's touch controls, imports and loading failure (the game binary's
+//! TML's touch controls, imports and loading failure (the game binary's
 //! `touch.rs`, `imports.rs`, `files_offer.rs`), plus the `horizon.txt`
 //! preferences.
 //!
@@ -15,7 +15,7 @@ use crate::hud::{HudAtlas, HudBatch, Rect};
 use ab_glyph::{Font as _, FontRef, PxScale, ScaleFont as _};
 use std::{cell::RefCell, collections::HashMap, path::Path};
 
-/// A Horizon-only preference from `horizon.txt` beside `options.txt`
+/// A TML-only preference from `horizon.txt` beside `options.txt`
 /// (`key:value` lines), so vanilla's options file stays exactly as vanilla
 /// writes it.
 pub fn preference(dir: &Path, key: &str) -> Option<String> {
@@ -671,7 +671,7 @@ mod tests {
         let atlas = HudAtlas::boot();
         let mut first = HudBatch::new([1280, 720]);
         let mut ui = Ui::new(&atlas, &mut first, (-1., -1.));
-        ui.text(Face::Regular, 16., 10., 10., color::TEXT, "Starling");
+        ui.text(Face::Regular, 16., 10., 10., color::TEXT, "TML");
         ui.finish();
         let before = first.patches.clone();
         let mut second = HudBatch::new([1280, 720]);
@@ -706,7 +706,7 @@ mod tests {
         }
         let mut third = HudBatch::new([1280, 720]);
         let mut ui = Ui::new(&atlas, &mut third, (-1., -1.));
-        ui.text(Face::Regular, 16., 10., 10., color::TEXT, "Starling");
+        ui.text(Face::Regular, 16., 10., 10., color::TEXT, "TML");
         ui.finish();
         assert!(third.patches.is_empty());
     }
@@ -782,7 +782,7 @@ mod tests {
         );
         assert!(((min + max) / 2.0 - batch.width / 2.0).abs() < 1.0);
 
-        let long = "[12:34:56] [Render thread/INFO]: Horizon: resources loaded in 1.0s; 1240 block states, 1500 items, 62 biomes; 8 worker threads".to_owned();
+        let long = "[12:34:56] [Render thread/INFO]: TML: resources loaded in 1.0s; 1240 block states, 1500 items, 62 biomes; 8 worker threads".to_owned();
         let mut batch = HudBatch::new([1280, 720]);
         draw_boot_log(&atlas, &mut batch, &[long]);
         let (min, max) = batch

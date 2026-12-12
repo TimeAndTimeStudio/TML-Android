@@ -363,7 +363,7 @@ impl Game<'_> {
             .map_or("0".into(), |mhz| {
                 debug_overlay::refresh_rate_label(f64::from(mhz) / 1000.0)
             });
-        // Horizon: with frame generation running, the frames reaching the screen too.
+        // TML: with frame generation running, the frames reaching the screen too.
         let generated = self
             .renderer
             .as_ref()
@@ -411,7 +411,7 @@ impl Game<'_> {
             }
         ));
     }
-    /// `DebugEntrySystemSpecs` (no Java line: Horizon has no JVM).
+    /// `DebugEntrySystemSpecs` (no Java line: TML has no JVM).
     pub(super) fn debug_system_lines(
         &self,
         d: &mut debug_overlay::Displayer,
@@ -475,7 +475,7 @@ impl Game<'_> {
                 ],
             );
         }
-        // Horizon's own: HDR's output while the setting is on, under the GPU (a group of its
+        // TML's own: HDR's output while the setting is on, under the GPU (a group of its
         // own would move others to the other column).
         if self.settings.horizon.hdr
             && let Some(r) = self.renderer.as_ref()
@@ -710,7 +710,7 @@ impl Game<'_> {
                 self.toggle_debug_options();
                 true
             }
-            // Horizon's own: a repro recording for a bug report (game/repro.rs).
+            // TML's own: a repro recording for a bug report (game/repro.rs).
             // Off unless the AI Agent page enables the shortcuts.
             DebugAction::RecordSession if !self.settings.extras.repro_keys => false,
             DebugAction::ExportRepro if !self.settings.extras.repro_keys => false,
@@ -755,7 +755,7 @@ impl Game<'_> {
                 }
                 true
             }
-            // Screens and overlays Horizon does not draw yet (the profiler and
+            // Screens and overlays TML does not draw yet (the profiler and
             // its chart): the keys are used up as in vanilla.
             DebugAction::Profiling | DebugAction::ProfilingChart => true,
             DebugAction::ShowHitboxes

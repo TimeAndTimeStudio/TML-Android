@@ -1,4 +1,4 @@
-//! The look of Horizon's graphics settings screen, in one place: sizes,
+//! The look of TML's graphics settings screen, in one place: sizes,
 //! colours and the controls it draws with. The screen (`graphics_ui`) only
 //! lays out rows and handles input; a menu theme replaces this module.
 //!

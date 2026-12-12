@@ -1,4 +1,4 @@
-//! Android's controllers (Starling's): the key codes and motion axes Android gives a pad's
+//! Android's controllers (TML's): the key codes and motion axes Android gives a pad's
 //! events, as the [`PadState`] gilrs gives on desktop. horizon-android takes the events from
 //! winit before it makes touches of them (android.rs) and feeds them here; the game reads
 //! the active pad's state each poll (game/pad/android.rs).

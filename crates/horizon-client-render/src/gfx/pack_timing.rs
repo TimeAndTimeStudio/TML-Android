@@ -1,4 +1,4 @@
-//! GPU time of each pass of a shader pack, of either kind, and of Horizon's own passes: shown in
+//! GPU time of each pass of a shader pack, of either kind, and of TML's own passes: shown in
 //! the F3 overlay while it is open, and logged every `REPORT` timed frames with
 //! `HORIZON_SHADER_PACK_TIMING=1`. One frame
 //! at a time is timed, and the CPU never waits for it: its timestamps are resolved in a later

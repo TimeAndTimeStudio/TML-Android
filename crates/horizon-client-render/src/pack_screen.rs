@@ -37,7 +37,7 @@ fn phone_game_folder() -> Option<std::path::PathBuf> {
     let shared = crate::logging::game_home() != crate::logging::private_home();
     shared.then(|| std::env::current_dir().unwrap_or_default())
 }
-/// `drop_info` on a phone, for the game's folder. It differs between the builds (Starling,
+/// `drop_info` on a phone, for the game's folder. It differs between the builds (TML,
 /// StarlingPreview, StarlingDev): shown from the storage's root, as a file manager does.
 fn phone_drop_info(data: bool, folder: Option<&std::path::Path>) -> String {
     let Some(folder) = folder else {
@@ -439,7 +439,7 @@ impl PackScreen {
     }
     fn title(&self) -> Text {
         if self.data {
-            // Starling: the world's content mods are chosen here too.
+            // TML: the world's content mods are chosen here too.
             Text::literal("Select Mods and Data Packs")
         } else {
             self.title.clone()
@@ -1503,8 +1503,8 @@ mod catalog_button_tests {
     fn a_phones_line_names_the_folder_of_the_build_it_is() {
         let info = |data, folder: &str| phone_drop_info(data, Some(Path::new(folder)));
         assert_eq!(
-            info(false, "/storage/emulated/0/Starling"),
-            "Put packs in Starling/resourcepacks"
+            info(false, "/storage/emulated/0/TML"),
+            "Put packs in TML/resourcepacks"
         );
         assert_eq!(
             info(false, "/storage/emulated/0/StarlingPreview"),
@@ -1516,8 +1516,8 @@ mod catalog_button_tests {
         );
         // Another user's storage: the whole path, the root isn't what a file manager opens on.
         assert_eq!(
-            info(false, "/storage/emulated/10/Starling"),
-            "Put packs in /storage/emulated/10/Starling/resourcepacks"
+            info(false, "/storage/emulated/10/TML"),
+            "Put packs in /storage/emulated/10/TML/resourcepacks"
         );
     }
 

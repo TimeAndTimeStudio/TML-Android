@@ -320,7 +320,7 @@ impl Text {
         }
     }
     /// A translation argument: vanilla passes numbers as numbers, which
-    /// Horizon formats into unstyled literals.
+    /// TML formats into unstyled literals.
     fn argument(&self) -> Value {
         let c = self.component();
         match c

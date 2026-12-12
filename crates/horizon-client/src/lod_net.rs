@@ -1,4 +1,4 @@
-//! Far terrain from a server (`horizon:lod`): a Horizon client playing on
+//! Far terrain from a server (`horizon:lod`): a TML client playing on
 //! another machine's world has neither the seed nor the generator its far
 //! terrain samples, so the server samples the tiles for it, up to the distance
 //! its owner allows (`horizon-lod-distance`). Only a dedicated server can offer
@@ -6,7 +6,7 @@
 //! its `LanConfig::lod_distance` stays 0.
 //!
 //! The server offers it with an [`Offer`] payload in the configuration phase,
-//! to Horizon clients only (a vanilla client never hears of it). The client
+//! to TML clients only (a vanilla client never hears of it). The client
 //! then asks for one far tile at a time ([`Request`]: 16 x 16 columns, as
 //! `lod::Lod` samples them) and the server answers each with the tile's
 //! columns, or a refusal. The offer carries the server's limits, which the
@@ -38,7 +38,7 @@ pub const LEGACY_CHANNEL: &str = "horizon:lod";
 pub fn is_lod_channel(channel: &str) -> bool {
     channel == CHANNEL || channel == LEGACY_CHANNEL
 }
-/// The server.properties key (Horizon's own): the farthest a player's far
+/// The server.properties key (TML's own): the farthest a player's far
 /// terrain may reach, in chunks; 0 turns serving it off.
 pub const PROPERTY: &str = "horizon-lod-distance";
 /// [`PROPERTY`] when the file doesn't set it: off.
@@ -79,7 +79,7 @@ pub fn distance_property(value: Option<&str>) -> u32 {
         .min(MAX_DISTANCE)
 }
 
-/// What the server serves, as it tells a Horizon client while it configures.
+/// What the server serves, as it tells a TML client while it configures.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Offer {
     /// Chunks from the player at most.
@@ -283,7 +283,7 @@ pub fn reply_id(data: &[u8]) -> Option<u32> {
 
 /// A reply's columns (None: refused), biomes by this client's indices
 /// (unknown ones as the first), block states below `states`. A reply a
-/// Horizon server doesn't send is an error before it costs memory: too big,
+/// TML server doesn't send is an error before it costs memory: too big,
 /// too many spans, spans out of order or overlapping, heights out of range.
 pub fn decode_reply(
     data: &[u8],

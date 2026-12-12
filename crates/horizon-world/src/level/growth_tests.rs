@@ -323,7 +323,7 @@ fn bone_meal_answers_a_mod_blocks_three_questions() {
     let pos = BlockPos::new(0, 64, 0);
     let stone = w.id("stone", &[]);
     let crop = w.id("wheat", &[("age", "0")]);
-    // A block nothing in Horizon bonemeals: the level's answers take the meal,
+    // A block nothing in TML bonemeals: the level's answers take the meal,
     // the roll grows it, and the caller fires the growth particles and sound.
     w.put(pos, stone);
     let mut level = ModLevel {

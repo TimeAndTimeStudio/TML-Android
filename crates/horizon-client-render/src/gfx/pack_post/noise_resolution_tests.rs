@@ -1,4 +1,4 @@
-//! `noiseTextureResolution` sizes the `noisetex` Horizon makes, as Iris 1.11.7 did with probe packs
+//! `noiseTextureResolution` sizes the `noisetex` TML makes, as Iris 1.11.7 did with probe packs
 //! of ours (#10490): a declaration in a fragment shader counts, one in a vertex shader doesn't.
 //! Original fixture, no pack files.
 use super::depth_test::{Gpu, SIZE, VERTEX, fixture_frame};

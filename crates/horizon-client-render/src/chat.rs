@@ -1075,7 +1075,7 @@ fn free_text(node: &crate::command::Node) -> bool {
         }
     )
 }
-/// Enter on a command that does not parse as typed (Horizon; Bedrock takes `/gamemode c`): each
+/// Enter on a command that does not parse as typed (TML; Bedrock takes `/gamemode c`): each
 /// word that fails is completed when exactly one of the chat's completions starts with it, case
 /// aside (as Tab would put it), and the completed command is what is sent when it then parses.
 /// None, to send it as typed, for anything else: a command that parses already, a word with no
@@ -1509,7 +1509,7 @@ impl ChatScreen {
         }
         // CommandSuggestions.updateUsageInfo: the Chat option may take the
         // commands, under the usage. (Vanilla also counts a command with a
-        // message argument, `/say hi`, as a message; Horizon's parse keeps no
+        // message argument, `/say hi`, as a message; TML's parse keeps no
         // argument kinds, so only a bare message does.)
         if !self.abilities.send_commands {
             self.usage.push(

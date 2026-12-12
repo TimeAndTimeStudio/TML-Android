@@ -53,7 +53,7 @@ fn parse_nine_slice(v: &serde_json::Value) -> Option<NineSlice> {
         stretch_inner: s["stretch_inner"].as_bool().unwrap_or(false),
     })
 }
-/// Starling's low-budget skin (`assets/starling/skin.json`, packaging/lowbudget): how many takes
+/// TML's low-budget skin (`assets/starling/skin.json`, packaging/lowbudget): how many takes
 /// of each button it drew (`widget/button_1`...), and the writing on a pressed one (RGB, 0: none).
 static BUTTON_TAKES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(1);
 static PRESSED_LABEL: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
@@ -699,7 +699,7 @@ pub fn slider_ext(
         crate::widgets::Narratable::slider(label.plain(), [x, y, w, 20.0], active).hovered(hover)
     });
     if active {
-        // A controller's D-pad can focus it (Horizon's controller support).
+        // A controller's D-pad can focus it (TML's controller support).
         crate::widgets::target_as([x, y, w, 20.0], kind);
     }
     let (track, handle) = slider_sprites_ext(hover, active, focused, can_change_value, dragging);
@@ -1309,7 +1309,7 @@ impl Caret {
     }
 }
 
-/// `EditBox.extractWidgetRenderState` for Horizon's append-only fields,
+/// `EditBox.extractWidgetRenderState` for TML's append-only fields,
 /// unbordered and with the cursor at the end: the text from (x, y), the
 /// highlight when Select All covers the value (`invert_text` as
 /// `setInvertHighlightedTextColor`), and the cursor, blinking from when the

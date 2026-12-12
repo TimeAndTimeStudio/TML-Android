@@ -138,7 +138,7 @@ fn load_loot(root: &Path, overlay: &horizon_world::loot::PackOverlay) -> LoadedL
     let data = match LootData::load(root, overlay) {
         Ok(data) => Some(Arc::new(data)),
         Err(e) => {
-            log::warn!("Horizon: loot tables unavailable, structure containers stay empty: {e}");
+            log::warn!("TML: loot tables unavailable, structure containers stay empty: {e}");
             None
         }
     };
@@ -197,7 +197,7 @@ pub fn forget_loot_data() {
 
 /// `RandomizableContainer.unpackLootTable` of a container at `pos`: `table`
 /// rolled into `slots`. A missing or zero seed is the level's random in
-/// vanilla; Horizon derives one from the position. Without loot data the
+/// vanilla; TML derives one from the position. Without loot data the
 /// container stays empty and still saves its table.
 pub fn roll_container(
     slots: &mut [Option<ItemStack>],

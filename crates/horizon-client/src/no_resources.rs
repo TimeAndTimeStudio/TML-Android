@@ -1,17 +1,17 @@
 //! The screen of a game started without its prepared files: the game build
 //! run by hand (the release's game zip) instead of through the launcher. It
-//! says where to get the launcher, and quits. Drawn in Horizon's design
+//! says where to get the launcher, and quits. Drawn in TML's design
 //! language with the bundled fonts: none of Minecraft's files are there.
 use crate::ui_theme::{self, Face, Ui, color};
 
 /// The launcher's download page.
 pub const DOWNLOAD_URL: &str = "https://playhorizon.dev";
 
-const TITLE: &str = "Start Horizon from the launcher";
+const TITLE: &str = "Start TML from the launcher";
 const PARAGRAPHS: [&str; 3] = [
-    "This is the game the Horizon launcher installs and starts. On its own it has none of \
+    "This is the game the TML launcher installs and starts. On its own it has none of \
      Minecraft's files, so it can't start.",
-    "Horizon needs your own copy of Minecraft: Java Edition. The launcher signs you in and \
+    "TML needs your own copy of Minecraft: Java Edition. The launcher signs you in and \
      prepares the game files from it.",
     "Download the launcher at playhorizon.dev, then press Play there.",
 ];

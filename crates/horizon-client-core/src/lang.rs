@@ -59,7 +59,7 @@ pub trait ResourceSource {
         vec!["minecraft".into()]
     }
 }
-/// Horizon's own strings, compiled in so they need no prepared resources.
+/// TML's own strings, compiled in so they need no prepared resources.
 struct Bundled;
 impl ResourceSource for Bundled {
     fn read(&self, path: &str) -> Option<Vec<u8>> {
@@ -167,7 +167,7 @@ impl Language {
         if code != DEFAULT {
             codes.push(code);
         }
-        // Horizon's own strings first, so a pack or the prepared root can still
+        // TML's own strings first, so a pack or the prepared root can still
         // override them. Vanilla has no key for "Controller vibration".
         let bundled = Bundled;
         let mut all: Vec<&dyn ResourceSource> = vec![&bundled];
@@ -457,7 +457,7 @@ mod tests {
         assert_eq!(code(), outside);
     }
 
-    /// `crates/horizon-client/assets/horizon/lang`, where Horizon's own strings live.
+    /// `crates/horizon-client/assets/horizon/lang`, where TML's own strings live.
     fn bundled_dir() -> std::path::PathBuf {
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../horizon-client/assets/horizon/lang")

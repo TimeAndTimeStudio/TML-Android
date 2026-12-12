@@ -410,7 +410,7 @@ impl Game<'_> {
                     match AsyncCuller::new() {
                         Ok(culler) => self.async_entity_culler = Some(culler),
                         Err(error) => {
-                            log::warn!("Horizon: cannot start entity-culling worker: {error}");
+                            log::warn!("TML: cannot start entity-culling worker: {error}");
                             self.async_entity_culling_failed = true;
                         }
                     }

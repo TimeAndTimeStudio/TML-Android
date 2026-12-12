@@ -245,7 +245,7 @@ impl VanillaTerrain {
             .collect();
         if let Some((asked, kept)) = generator.noise_clamped() {
             log::warn!(
-                "Horizon: {dimension}'s noise settings reach y {}..{}, past its build height; \
+                "TML: {dimension}'s noise settings reach y {}..{}, past its build height; \
                  only y {}..{} generates",
                 asked.min_y,
                 asked.min_y + asked.height,
@@ -256,12 +256,12 @@ impl VanillaTerrain {
         let unsupported = generator.unsupported_features();
         if !unsupported.is_empty() {
             log::warn!(
-                "Horizon: {} placed features cannot run and will be skipped",
+                "TML: {} placed features cannot run and will be skipped",
                 unsupported.len()
             );
             if !dir.join("blocks/block-properties.nbt").exists() {
                 log::warn!(
-                    "Horizon: the worldgen bundle lacks the block behavior exports (worldgen/blocks/*.nbt); \
+                    "TML: the worldgen bundle lacks the block behavior exports (worldgen/blocks/*.nbt); \
                      prepare again (the launcher, or horizon-prepare --prepare) to add them"
                 );
             }
@@ -574,7 +574,7 @@ impl VanillaTerrain {
             .and_then(|b| std::fs::write(&tmp, b))
             .and_then(|()| std::fs::rename(&tmp, path));
         if let Err(e) = saved {
-            log::warn!("Horizon: could not save {}: {e}", path.display());
+            log::warn!("TML: could not save {}: {e}", path.display());
         }
     }
     /// `/locate biome`: `BiomeSource.findClosestBiome3d`.
@@ -693,9 +693,9 @@ pub fn shared_data_with(
     }
     let started = std::time::Instant::now();
     let data = GeneratorData::load_with(dir, registry, overrides)?;
-    log::info!("Horizon: worldgen data loaded in {:?}", started.elapsed());
+    log::info!("TML: worldgen data loaded in {:?}", started.elapsed());
     for warning in data.warnings() {
-        log::warn!("Horizon: data pack worldgen: {warning}");
+        log::warn!("TML: data pack worldgen: {warning}");
     }
     if !overrides.is_empty()
         && cache.iter().filter(|e| !e.1.is_empty()).count() >= SHARED_WITH_PACKS
@@ -751,7 +751,7 @@ impl ChunkGenerator for VanillaTerrain {
         match worker.generate_proto(ChunkPos::new(x, z)) {
             Ok(chunk) => Box::new(VanillaProto::Ready(Box::new(chunk))),
             Err(e) => {
-                log::warn!("Horizon: generating chunk {x} {z} failed: {e}");
+                log::warn!("TML: generating chunk {x} {z} failed: {e}");
                 Box::new(VanillaProto::Failed(x, z))
             }
         }
@@ -839,7 +839,7 @@ impl ChunkGenerator for VanillaTerrain {
                 Err(_) => unreachable!(),
             };
             if let Err(e) = worker.decorate(&mut array) {
-                log::warn!("Horizon: decorating chunk failed: {e}");
+                log::warn!("TML: decorating chunk failed: {e}");
             }
             for (slot, chunk) in region.iter_mut().zip(array) {
                 *slot = Box::new(VanillaProto::Ready(Box::new(chunk)));
@@ -1009,7 +1009,7 @@ impl ChunkGenerator for VanillaTerrain {
         let (block_entities, rolled_loot) =
             crate::structure_blocks::block_entities(&chunk, self.loot.as_deref());
         out.block_entities = block_entities;
-        // The block entities Horizon does not model (decorated pots with their
+        // The block entities TML does not model (decorated pots with their
         // sherds and loot table) stay as placed, like a
         // loaded chunk's.
         let mut unmodelled: Vec<Tag> = chunk

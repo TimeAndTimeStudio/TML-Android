@@ -266,11 +266,11 @@ impl InputTrace {
                         failed = writer.send(line).is_err();
                     }
                 }
-                Err(e) => log::warn!("Horizon: input trace: {e}"),
+                Err(e) => log::warn!("TML: input trace: {e}"),
             }
             if failed {
                 self.writer = None;
-                log::warn!("Horizon: input trace stopped: its writer is gone");
+                log::warn!("TML: input trace stopped: its writer is gone");
             } else {
                 self.written += 1;
             }
@@ -435,7 +435,7 @@ impl Game<'_> {
             self.repro.note_event(self.ticks, &event);
             self.events.note(self.ticks, event);
             log::info!(
-                "Horizon: {kind_name} input from a person while an agent was driving \
+                "TML: {kind_name} input from a person while an agent was driving \
                  (input-log has the run)"
             );
         }

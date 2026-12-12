@@ -3,7 +3,7 @@
 //! hook with HEAD. Hooks that answer take an out parameter (`claimed`,
 //! `zoom`…) so several mods can hook the same point. A native mod keeps its
 //! own state in a module of its bundle; the helpers below read and draw what
-//! Horizon's own HUD extras do, and keep a mod's settings where the
+//! TML's own HUD extras do, and keep a mod's settings where the
 //! WebAssembly mod of the same id kept them.
 //!
 //! API 359 adds a living entity jumping (`native_living_jump`).
@@ -496,7 +496,7 @@
 //!
 //! API 121 adds a complete window keyboard event (`native_input_key`).
 //!
-//! API 120 adds a server's recipes sent to its Horizon clients: the server's mods name the recipe types
+//! API 120 adds a server's recipes sent to its TML clients: the server's mods name the recipe types
 //! (`native_datapack_sync`, `OnDatapackSyncEvent.sendRecipes`) and the client hears they arrived
 //! (`native_recipes_received`, `RecipesReceivedEvent`).
 //!
@@ -864,7 +864,7 @@
 //! Names, parameters and call sites are kept from release to release, and
 //! hook points are only ever added: each addition raises [`NATIVE_HOOKS_API`].
 //! A bundle that hooks only these names the API it needs (`hooks`), and the
-//! launcher builds it on any Horizon whose API is at least that one. A change
+//! launcher builds it on any TML whose API is at least that one. A change
 //! that would break such a bundle is not made.
 //! Bodies have no `cfg` and no macros: horizon-mixins refuses a target with
 //! either (`tests::hook_points_stay_hookable`).
@@ -1036,7 +1036,7 @@ impl Game<'_> {
 
 /// `Level.setBlock`'s flags, for the `native_set_block_property` helpers:
 /// `flags::UPDATE_CLIENTS` as a vanilla crop grows, `flags::UPDATE_ALL` as a
-/// furnace sets its `lit`. Horizon sends every write to players, so
+/// furnace sets its `lit`. TML sends every write to players, so
 /// `UPDATE_CLIENTS`, `UPDATE_INVISIBLE` and `UPDATE_IMMEDIATE` change nothing
 /// yet.
 pub(super) use horizon_world::level::flags;
@@ -1615,7 +1615,7 @@ impl GameLevel<'_> {
         );
     }
 
-    /// A block nothing in Horizon knows a `BonemealableBlock` for is about to
+    /// A block nothing in TML knows a `BonemealableBlock` for is about to
     /// take bone meal: vanilla's `BonemealableBlock.isValidBonemealTarget`,
     /// `state` the block's own state at `pos`. Answer `valid` for your own
     /// blocks: the meal is used up on one as vanilla uses it up (the growth
@@ -2020,7 +2020,7 @@ fn chars_to_type(text: &str, canceled: impl FnMut(char) -> bool) -> Option<Strin
     (!text.is_empty()).then_some(text)
 }
 
-/// The hook points. Each does nothing in Horizon.
+/// The hook points. Each does nothing in TML.
 impl Game<'_> {
     /// Declare categories for custom recipe types, with registered item icons.
     /// Asked lazily once per recipe table by `native_recipe_book_category`.
@@ -2029,7 +2029,7 @@ impl Game<'_> {
     pub(super) fn native_recipe_book_categories(&self, categories: &mut Vec<RecipeBookCategory>) {
         mod_api::dispatch_recipe_book_categories(self, mod_api::mods(), categories);
     }
-    /// Once a frame, in a world or not, after Horizon's extras.
+    /// Once a frame, in a world or not, after TML's extras.
     pub(super) fn native_frame(&mut self, elapsed: Duration) {
         mod_api::dispatch_frame(self, mod_api::mods(), elapsed);
     }
@@ -2037,7 +2037,7 @@ impl Game<'_> {
     /// unlimited). `focused` is whether the
     /// window has focus, `minimized` whether it is minimised and `in_world` whether a world
     /// is open. A mod may lower `limit`, as Dynamic FPS does for a window in the background:
-    /// Horizon keeps the lower of its own limit and the mod's, and ignores values below 1.
+    /// TML keeps the lower of its own limit and the mod's, and ignores values below 1.
     /// API 167.
     pub(super) fn native_framerate_limit(
         &self,
@@ -2096,7 +2096,7 @@ impl Game<'_> {
     ) {
         mod_api::dispatch_block_highlight(self, mod_api::mods(), pos, state, partial, canceled);
     }
-    /// The world frame's local visual sources. Push requests; Horizon validates
+    /// The world frame's local visual sources. Push requests; TML validates
     /// and limits them before rendering. Called only while a world is visible.
     pub(super) fn native_visuals(
         &self,
@@ -2125,8 +2125,8 @@ impl Game<'_> {
     /// The server is about to send its data to the players (NeoForge's
     /// `OnDatapackSyncEvent`, its `sendRecipes`): push the recipe types
     /// (`minecraft:smelting`, `mymod:crusher`) whose recipes your client half
-    /// needs. Horizon sends their final recipes — the world's data packs
-    /// merged, load conditions held — to every Horizon client when it joins
+    /// needs. TML sends their final recipes — the world's data packs
+    /// merged, load conditions held — to every TML client when it joins
     /// and again after each `/reload`; a vanilla client is sent nothing new.
     /// Asked once per load, when the server's data tables are built, and the
     /// same types go to every player: unlike NeoForge, which asks again for
@@ -2246,7 +2246,7 @@ impl Game<'_> {
     }
     /// Before one of vanilla's HUD layers is drawn (`RenderGuiLayerEvent.Pre`):
     /// draw here to put something below the layer, or set `canceled` to hide
-    /// it. `layer` is the layer's id, in the order Horizon draws them:
+    /// it. `layer` is the layer's id, in the order TML draws them:
     /// `minecraft:crosshair`, `hotbar`, `effects`, `boss_overlay`,
     /// `vehicle_health` (only riding a mount), `contextual_info_bar` (the
     /// mount's jump bar, the locator bar or the experience bar, with the level
@@ -2322,7 +2322,7 @@ impl Game<'_> {
     /// GUI size. A mod that sets `draws` replaces every row — armour,
     /// hearts, food, air and the heights (`left_height`/`right_height`)
     /// above the hotbar are the answer's to give; `bubble_pop_sound` too.
-    /// Nothing set draws Horizon's own.
+    /// Nothing set draws TML's own.
     pub(super) fn native_health_hud(
         &mut self,
         inputs: &horizon_client::hud_layout::HealthInputs,
@@ -2423,7 +2423,7 @@ impl Game<'_> {
         );
     }
     /// A command typed or clicked in chat, without its slash, before the
-    /// server and Horizon's commands see it: set `ran` when the mod ran it.
+    /// server and TML's commands see it: set `ran` when the mod ran it.
     pub(super) fn native_command(&mut self, command: &str, ran: &mut bool) {
         mod_api::dispatch_command(self, mod_api::mods(), command, ran);
     }
@@ -2477,7 +2477,7 @@ impl Game<'_> {
     ) {
         mod_api::dispatch_compute_fog_color(self, mod_api::mods(), partial, camera, fog_type, rgb);
     }
-    /// Final world fog, after the computed color hook, ordinary calculations and Horizon's fog
+    /// Final world fog, after the computed color hook, ordinary calculations and TML's fog
     /// option, before upload. Title panoramas skip it. Invalid color or distance values retain the
     /// original whole fog.
     pub(super) fn native_render_fog(
@@ -2493,7 +2493,7 @@ impl Game<'_> {
     /// past the last tick (0 to 1): add your pitch, yaw and roll in degrees
     /// and your offset in blocks, along the camera's right, up and back, to
     /// `shake`, so several mods' shakes add up. Read while playing only;
-    /// Horizon scales the sum by Distortion Effects and bounds it
+    /// TML scales the sum by Distortion Effects and bounds it
     /// (`native_shake_matrix`). API 82.
     pub(super) fn native_camera_shake(&self, partial: f32, shake: &mut NativeShake) {
         mod_api::dispatch_camera_shake(self, mod_api::mods(), partial, shake);
@@ -2756,7 +2756,7 @@ impl Game<'_> {
     /// (`data/<id>/horizon/menu/`, API 85) with as many
     /// slots, opens when the block is used (its template must open a menu, as
     /// a chest or a furnace does); another is left out. A mod menu type shows
-    /// on Horizon clients through the mod's `native_screen` only. API 17.
+    /// on TML clients through the mod's `native_screen` only. API 17.
     pub(super) fn native_block_entity_container(
         &self,
         block: &str,
@@ -3203,7 +3203,7 @@ impl Game<'_> {
     /// vanilla's `Screen.keyPressed`): `screen` is the screen it is, `key`
     /// vanilla's name for the key (`key.keyboard.e`, the name `native_key`
     /// hands over) — a key with no name fires nothing — `repeat` whether it is
-    /// the keyboard's auto-repeat of a held press (Horizon's extra; NeoForge
+    /// the keyboard's auto-repeat of a held press (TML's extra; NeoForge
     /// folds repeats into the event), and `modifiers` GLFW's bits (shift 1,
     /// control 2, alt 4, super 8). Set `canceled` and the press goes no
     /// further: no focus move, no Escape-close, no inventory or hotbar key, no
@@ -3492,7 +3492,7 @@ impl Game<'_> {
     /// A left or right (`right`) press at `at` (GUI pixels from the screen's
     /// top left, so outside it too) on block `block`'s screen, a mod's, over
     /// no slot: set `button` to a menu button id when it is on one of yours.
-    /// Horizon sends it to the server (`ContainerButtonClick`,
+    /// TML sends it to the server (`ContainerButtonClick`,
     /// `native_menu_button` there) and the press goes no further. API 20.
     pub(super) fn native_screen_click(
         &self,
@@ -5041,7 +5041,7 @@ impl Game<'_> {
     /// A server entity was moved by a same-level teleport command, after its
     /// position changed. `entity` is its network id; `from` and `to` are
     /// coordinates in `dimension`. This hook reports command teleports that
-    /// use Horizon's same-level target path; it does not change vanilla's
+    /// use TML's same-level target path; it does not change vanilla's
     /// movement. 221.
     pub(super) fn native_entity_teleport(
         &mut self,
@@ -6225,7 +6225,7 @@ impl Game<'_> {
     /// `ServerExplosion.hurtEntities`, after the knockback is calculated. Change `knockback_velocity` to change
     /// what is added to the entity's velocity; a player's client is sent the
     /// same. Wind bursts too, except dragons and end crystals. End crystals
-    /// are also omitted from ordinary blasts: Horizon removes them without a
+    /// are also omitted from ordinary blasts: TML removes them without a
     /// velocity to change. Server-side. @API:explosion_knockback@.
     pub(super) fn native_explosion_knockback(
         &mut self,
@@ -6480,7 +6480,7 @@ impl Game<'_> {
     /// `ServerPlayer.doCloseContainer` after the menu's `removed`): they
     /// closed it, walked out of reach, died, changed level, or another menu
     /// opened. A player who leaves closes it before `native_player_logged_out`
-    /// (vanilla posts nothing for a disconnect; Horizon does, so each open has
+    /// (vanilla posts nothing for a disconnect; TML does, so each open has
     /// its close). Once for each open; not told when the server stops. The
     /// menu's items are where it left them: the block's, and the cursor stack
     /// back in the inventory. State swapped in, when the player has a body.
@@ -6651,7 +6651,7 @@ impl Game<'_> {
     /// other spawn between the tick's phases (it is checked after the blocks,
     /// the vehicles, the projectiles, the items and the mobs, and at the
     /// tick's end). A mod that cancels one of the others sees it removed
-    /// before it ticks again. Not told: the entities Horizon keeps without
+    /// before it ticks again. Not told: the entities TML keeps without
     /// simulating (displays, markers, interactions). Server-side.
     pub(super) fn native_entity_join_level(
         &mut self,
@@ -6682,7 +6682,7 @@ impl Game<'_> {
     /// canceled keeps riding. Told for a player boarding a boat, minecart, cushion or a mount (pig,
     /// strider, horse and its kin, llama, nautilus, happy ghast) and getting off one by their
     /// own input, `/ride`, a stab, a buck, a teleport or spectator mode; and for the mobs
-    /// Horizon seats on a vehicle (jockeys, raiders on a ravager, `/ride`) and lets off one
+    /// TML seats on a vehicle (jockeys, raiders on a ravager, `/ride`) and lets off one
     /// (`/ride`, a stab). It is not told for a rider whose vehicle was removed from the
     /// level (a boat or minecart destroyed, a broken cushion), nor for riders loaded with a
     /// save. The acting player is the one whose action runs, a guest on a server. Server-side.
@@ -6721,7 +6721,7 @@ impl Game<'_> {
     /// around `Entity.commonTick` and `tick` in `ServerLevel.tickNonPassenger`). Set `canceled`
     /// and it does not tick this tick: a mob has no AI, physics or effects, an item no movement,
     /// ageing or merging, a minecart or boat no motion, and `native_entity_tick_post` is not told.
-    /// Horizon ticks a family of entities together, so mobs and items hear every Pre before the
+    /// TML ticks a family of entities together, so mobs and items hear every Pre before the
     /// first of them ticks; minecarts and boats hear theirs one by one. Told for the mobs, item
     /// entities, minecarts and boats that tick: those in an entity-ticking chunk, not a player's
     /// boat or cart (it ticks with the player). Later APIs add other kinds, so check `kind`. It
@@ -7138,7 +7138,7 @@ impl Game<'_> {
     /// block that a hit with a causing entity knocks back (`SulfurCube.knockback` does not call
     /// `super` there), for the pushes vanilla doesn't make with `LivingEntity.knockback` (the
     /// ender dragon's wings, Punch arrows, explosions, wind charges, a mace smash's area, a
-    /// hoglin's throw), nor yet for the ones Horizon makes another way: a mob's melee push from
+    /// hoglin's throw), nor yet for the ones TML makes another way: a mob's melee push from
     /// its attack knockback or a Knockback weapon, an armor stand's, the ender dragon's. It runs
     /// on the thread that ticks the world (the server thread): state
     /// shared with render thread hooks needs synchronising. No `self`: the game is in the middle
@@ -7478,7 +7478,7 @@ impl GameLevel<'_> {
     /// Block particle types require their block state; item, trail and
     /// vibration particles are not supported by the current network dispatch.
     /// `ParticleOptions::named("mymod:spark")` sends a mod's own type
-    /// (API 103): Horizon clients draw it from the sprite
+    /// (API 103): TML clients draw it from the sprite
     /// set in the mod's `assets/<namespace>/particles/<path>.json`, a client
     /// without that file draws nothing, and vanilla clients aren't sent it.
     pub(super) fn native_send_particles(
@@ -7543,7 +7543,7 @@ impl GameLevel<'_> {
     /// `ticks` (`native_random_tick`, `native_tick_block`). A crop's random
     /// tick grows it with `flags::UPDATE_CLIENTS`: neighbours' shapes update,
     /// but no neighbour gets `neighborChanged` and comparators aren't told;
-    /// `flags::UPDATE_ALL` does both. Horizon sends every write to players
+    /// `flags::UPDATE_ALL` does both. TML sends every write to players
     /// whatever the flags: `UPDATE_CLIENTS`, `UPDATE_INVISIBLE` and
     /// `UPDATE_IMMEDIATE` change nothing yet. Any loaded position, not only
     /// the hook's; true when the block changed, false off an authoritative
@@ -7649,7 +7649,7 @@ impl GameLevel<'_> {
 }
 
 /// Helpers for native mods, kept as stable as the hook points.
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// Access a server-owned holder's attachment map. On a client it is the
@@ -7709,7 +7709,7 @@ impl Game<'_> {
     }
     /// Sets a block in the current authoritative level through `Level.setBlock`.
     /// Returns false for another dimension, an invalid state, or no change.
-    /// `flags` selects vanilla's neighbour and shape updates; Horizon sends
+    /// `flags` selects vanilla's neighbour and shape updates; TML sends
     /// every write to players whatever the flags. A block entity block gets
     /// its block entity. API 24.
     pub(super) fn native_set_block(
@@ -8767,7 +8767,7 @@ impl Game<'_> {
             _ => None,
         }
     }
-    /// `EntityBlock.newBlockEntity` of block `name`: Horizon's own, else a
+    /// `EntityBlock.newBlockEntity` of block `name`: TML's own, else a
     /// native mod's.
     pub(super) fn new_block_entity(&mut self, name: &str) -> Option<BlockEntity> {
         // `SignBlock.newBlockEntity`: a mod's sign is one by its template's class.
@@ -9997,7 +9997,7 @@ mod tests {
         }
         let source = include_str!("native_hooks.rs");
         let section = source
-            .split("/// The hook points. Each does nothing in Horizon.")
+            .split("/// The hook points. Each does nothing in TML.")
             .nth(1)
             .unwrap()
             .split("/// Server-level helpers for native mods.")

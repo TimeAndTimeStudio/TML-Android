@@ -63,7 +63,7 @@ final class GameFolder {
     /**
      * The folder the game uses, as android.rs game_folder chooses it: `shared` (null when not
      * allowed), once the game has made it and moved the player's files there at a start, else
-     * the app's own files. This never makes the shared folder: the game renames an older Horizon
+     * the app's own files. This never makes the shared folder: the game renames an older TML
      * folder to it only when it is missing.
      */
     static GameFolder choose(File own, String shared) {

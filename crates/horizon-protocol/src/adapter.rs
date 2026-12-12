@@ -1,5 +1,5 @@
 //! Speaking to servers of an older release: the first layer of the native protocol adapter (roadmap
-//! `older-servers`). Horizon's packets are 26.3's; a server on another protocol numbers them differently.
+//! `older-servers`). TML's packets are 26.3's; a server on another protocol numbers them differently.
 //! This maps packet ids per connection state, both ways. It does not translate packet contents.
 pub mod v26_2;
 
@@ -47,7 +47,7 @@ impl ServerVersion {
         self.map(state, Direction::Clientbound, id)
     }
 
-    /// The id this version's server knows a packet Horizon sends as `id` by. `None` when that server has
+    /// The id this version's server knows a packet TML sends as `id` by. `None` when that server has
     /// no such packet, so it must not be sent.
     pub fn serverbound_id(self, state: State, id: i32) -> Option<i32> {
         self.map(state, Direction::Serverbound, id)
@@ -63,7 +63,7 @@ impl ServerVersion {
         mapped.map(i32::from)
     }
 
-    /// A packet body (VarInt id + payload) Horizon sends, renumbered for this version's server. `None`
+    /// A packet body (VarInt id + payload) TML sends, renumbered for this version's server. `None`
     /// when that server has no such packet.
     pub fn serverbound_body(self, state: State, body: &[u8]) -> Result<Option<Vec<u8>>> {
         let mut r = Reader::new(body);

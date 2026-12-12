@@ -219,7 +219,7 @@ impl Game<'_> {
     /// under the warning screen, it is what Back returns to.
     pub(super) fn show_dialog(&mut self, tag: &Tag) {
         let Some(mut dialog) = Dialog::parse(tag) else {
-            log::warn!("Horizon: failed to show dialog for data {tag:?}");
+            log::warn!("TML: failed to show dialog for data {tag:?}");
             return;
         };
         if let Kind::DialogList { dialogs, .. } = &dialog.kind {
@@ -408,7 +408,7 @@ impl Game<'_> {
                     }
                 } else {
                     log::warn!(
-                        "Horizon: commands are not supported in configuration, trying to run '{command}'"
+                        "TML: commands are not supported in configuration, trying to run '{command}'"
                     );
                 }
             }
@@ -447,7 +447,7 @@ impl Game<'_> {
         if horizon_client::platform::open_link(url) != Some(true) {
             use horizon_client::clipboard::Clipboard;
             self.clipboard.set(url);
-            log::info!("Horizon: no browser here; {url} copied");
+            log::info!("TML: no browser here; {url} copied");
         }
     }
 
@@ -467,7 +467,7 @@ impl Game<'_> {
                 });
                 match found {
                     Some(tag) => self.show_dialog(&tag),
-                    None => log::warn!("Horizon: unknown dialog {id}"),
+                    None => log::warn!("TML: unknown dialog {id}"),
                 }
             }
             tag => self.show_dialog(tag),
@@ -489,7 +489,7 @@ impl Game<'_> {
                     .and_then(|r| r.registries.data("minecraft:dialog", *id).cloned());
                 match tag {
                     Some(tag) => self.show_dialog(&tag),
-                    None => log::warn!("Horizon: unknown dialog {id}"),
+                    None => log::warn!("TML: unknown dialog {id}"),
                 }
             }
         }

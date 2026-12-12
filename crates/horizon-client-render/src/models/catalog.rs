@@ -316,7 +316,7 @@ impl StateModels {
                 Ok(layers) => layers,
                 Err(e) => {
                     log::warn!(
-                        "Horizon: blockstate definition of {namespace}:{path} not loaded: {e}"
+                        "TML: blockstate definition of {namespace}:{path} not loaded: {e}"
                     );
                     continue;
                 }
@@ -334,7 +334,7 @@ impl StateModels {
                 match layer {
                     Ok(layer) => loaded.push(layer),
                     Err(e) => log::warn!(
-                        "Horizon: blockstate definition of {namespace}:{path} not loaded: {e}"
+                        "TML: blockstate definition of {namespace}:{path} not loaded: {e}"
                     ),
                 }
             }
@@ -403,7 +403,7 @@ impl StateModels {
         let library = match models.block_library(root, names.clone()) {
             Ok(library) => library,
             Err(e) => {
-                log::warn!("Horizon: block models incomplete ({e}); using the missing model");
+                log::warn!("TML: block models incomplete ({e}); using the missing model");
                 models.block_library_or_missing(root, names)?
             }
         };
@@ -494,7 +494,7 @@ impl StateModels {
                     };
                     self.baked.push((variant, model));
                 }
-                Err(e) => log::warn!("Horizon: standalone model {name} not loaded: {e}"),
+                Err(e) => log::warn!("TML: standalone model {name} not loaded: {e}"),
             }
         }
         Ok(())

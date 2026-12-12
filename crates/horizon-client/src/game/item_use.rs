@@ -372,7 +372,7 @@ mod tests {
         assert_eq!(release_parts(false, false), (true, true));
         // a mod's Stop canceled: neither.
         assert_eq!(release_parts(true, false), (false, false));
-        // another item in the hand: no release (Horizon still lowers a spyglass).
+        // another item in the hand: no release (TML still lowers a spyglass).
         assert_eq!(release_parts(false, true), (false, true));
     }
 

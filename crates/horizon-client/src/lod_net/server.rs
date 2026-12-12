@@ -20,7 +20,7 @@ use std::{
 /// Tiles the server lets a player ask for at once, past [`PER_SECOND`]: the
 /// network bunches requests the client spaced out.
 const SERVER_BURST: f64 = 4.0 * PER_SECOND as f64;
-/// Requests a Horizon client never sends (unreadable, or past the offer's
+/// Requests a TML client never sends (unreadable, or past the offer's
 /// rate) a player may make before they are disconnected.
 pub const STRIKES: u32 = 64;
 
@@ -83,7 +83,7 @@ impl Service {
             ready: VecDeque::new(),
         }
     }
-    /// The offer Horizon clients hear.
+    /// The offer TML clients hear.
     pub fn offer(&self) -> Offer {
         Offer::new(self.distance)
     }

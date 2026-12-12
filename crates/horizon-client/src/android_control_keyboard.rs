@@ -1,8 +1,8 @@
 // Adapted from Horizon Android (MIT). Copyright (c) 2026 Ludovic Marie and the Horizon contributors.
 // See THIRD_PARTY_NOTICES.md and LICENSE.
-//! The on-screen keyboard a controller types with in focus mode (Horizon's
+//! The on-screen keyboard a controller types with in focus mode (TML's
 //! own; docs/controllers.md, "Text fields"): a QWERTY grid and a symbols
-//! grid in Horizon's design language, moved over with the D-pad or stick.
+//! grid in TML's design language, moved over with the D-pad or stick.
 //! A types the key, X deletes, Y is a space, Start is Enter, B closes it.
 //! It only produces [`Output`]s; the game feeds them to the focused field
 //! the way typed keys reach it.

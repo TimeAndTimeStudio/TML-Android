@@ -5,7 +5,7 @@
 //! sends for the profile, as vanilla's protocol has it, unless a Microsoft account uploads it to
 //! its profile (`upload_png`).
 //!
-//! Each of Starling's profiles (Microsoft, Ely.by, offline) keeps its own choice, as Horizon
+//! Each of TML's profiles (Microsoft, Ely.by, offline) keeps its own choice, as TML
 //! Android's wardrobe keeps one per account (`SkinChoice::for_profile`).
 use crate::offline_name;
 use std::io::Read;

@@ -1,10 +1,10 @@
 //! Android: the offer, over the title screen, to keep the game folder in shared storage (a
-//! Starling folder any file manager opens). Android's "all files" setting does the allowing, in a
+//! TML folder any file manager opens). Android's "all files" setting does the allowing, in a
 //! task of its own; once allowed, a restart moves the player's files (android.rs
 //! `game_folder`). Turned down, it comes back from the folder buttons (Open Pack Folder...).
 //!
 //! After it, the offer of Horizon Android's worlds and resource packs (HorizonImport.java), for a
-//! player who set Starling up before the setup made it (game/setup.rs): on every start while
+//! player who set TML up before the setup made it (game/setup.rs): on every start while
 //! Horizon Android is installed, until they came over.
 use super::Game;
 use super::setup::{HORIZON_LATER, horizon_answered};

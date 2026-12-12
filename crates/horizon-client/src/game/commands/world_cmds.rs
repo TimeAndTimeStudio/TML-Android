@@ -1001,7 +1001,7 @@ impl Game<'_> {
         }
     }
 
-    /// The attribute map of a living entity whose attributes Horizon does
+    /// The attribute map of a living entity whose attributes TML does
     /// not model, created from its type's defaults on first use.
     pub(in crate::game) fn generic_attributes(
         &mut self,
@@ -1218,8 +1218,8 @@ impl Game<'_> {
         }
         // `RideCommand.mount` forces the ride (`startRiding(vehicle, true, true)`),
         // which skips `canRide` and `canAddPassenger`: a boat under water still
-        // takes the rider. Horizon's boats seat at most `max_passengers`, so a
-        // full boat still refuses. Minecarts carry only players here: Horizon's
+        // takes the rider. TML's boats seat at most `max_passengers`, so a
+        // full boat still refuses. Minecarts carry only players here: TML's
         // carts have no mob passengers yet.
         match vehicle {
             Target::Boat(id) => {

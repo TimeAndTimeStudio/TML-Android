@@ -1,6 +1,6 @@
 //! `SocialInteractionsScreen`: the players of the server in three tabs (All, Hidden, Blocked),
 //! a search box, and a row for each with the button that hides or shows its chat. The
-//! Blocked tab and each row's report button belong to Mojang's services, which Horizon does
+//! Blocked tab and each row's report button belong to Mojang's services, which TML does
 //! not offer: the first lists no one, the second is the disabled button vanilla shows when
 //! reporting is off.
 use crate::{

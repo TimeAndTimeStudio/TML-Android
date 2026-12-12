@@ -330,7 +330,7 @@ pub enum Mode {
         alert: Option<Alert>,
     },
     Multiplayer(crate::multiplayer::Screen),
-    /// Starling's profiles (`accounts`): signing in, switching, the game's files.
+    /// TML's profiles (`accounts`): signing in, switching, the game's files.
     Account(account::Screen),
     /// SafetyScreen: the warning before the first Multiplayer click, with its
     /// "Do not show this screen again" box.
@@ -1012,7 +1012,7 @@ impl Title {
             return;
         };
         if !crate::datapack::copy_pack(&path, &dir) {
-            log::warn!("Horizon: {} is not a data pack", path.display());
+            log::warn!("TML: {} is not a data pack", path.display());
         }
     }
     /// The world's data pack selection, for the game to reoffer.
@@ -1424,7 +1424,7 @@ impl Title {
     }
     /// `OptimizeWorldScreen.create`: a world that still needs its file fixes or whose level data
     /// does not read can't be optimized (vanilla logs and `setScreen(null)`, the main menu here).
-    /// Horizon stamps level.dat when the run finishes, not before: opening a world with an
+    /// TML stamps level.dat when the run finishes, not before: opening a world with an
     /// older DataVersion is what converts it whole.
     fn begin_optimize(&mut self, world: WorldEntry, erase_cache: bool) {
         let dir = self.saves.join(&world.folder);
@@ -1770,7 +1770,7 @@ impl Title {
                     button.icon = Some((icon, 15.0));
                     buttons.push(button);
                 }
-                // Starling's account, where the game signs in itself: in the top left corner,
+                // TML's account, where the game signs in itself: in the top left corner,
                 // clear of the logo, so vanilla's buttons stay as they are.
                 let update_label = "Update";
                 if crate::accounts::in_game() {
@@ -2388,7 +2388,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
             _ => Narratable::button(b.label.clone(), rect, b.enabled),
         };
         // TitleScreen.init adds the icon row after Minecraft Realms and before
-        // Options... and Quit Game, which Horizon draws first.
+        // Options... and Quit Game, which TML draws first.
         narratable.order(match b.id {
             6 | 7 => 1,
             2 | 3 => 2,
@@ -3771,7 +3771,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                     match crate::datapack::temp_folder() {
                         Ok(dir) => options.pack_dir = Some(dir),
                         Err(e) => {
-                            log::warn!("Horizon: no folder for data packs: {e}");
+                            log::warn!("TML: no folder for data packs: {e}");
                             return Action::None;
                         }
                     }

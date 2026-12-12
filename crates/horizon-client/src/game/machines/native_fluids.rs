@@ -132,7 +132,7 @@ fn write_tanks(nbt: &mut Compound, tanks: &[Tank]) {
     nbt.insert(JavaString::from("fluids"), Tag::List(list));
 }
 
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// What holds fluids at `pos` in the level in place, `dimension`: a mod
@@ -479,7 +479,7 @@ impl Game<'_> {
                 self.fluid_return(dimension, from, &fluid, left, &receipt)
             };
             if !all_back {
-                log::warn!("Horizon: a fluid move left {left} mB of {fluid} nowhere to go");
+                log::warn!("TML: a fluid move left {left} mB of {fluid} nowhere to go");
             }
         }
         Some((fluid, taken - left))

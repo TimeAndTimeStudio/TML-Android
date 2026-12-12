@@ -1,4 +1,4 @@
-//! Prepares Horizon's resources from the player's own Minecraft Java Edition: imports the pinned
+//! Prepares TML's resources from the player's own Minecraft Java Edition: imports the pinned
 //! client jar, libraries and version JSON from their official launcher install and the server
 //! jar they downloaded (each checked against research-lock.json), copies the game's assets and
 //! data, and runs the vanilla exporters (mods/horizon/src/test/java/dev/horizonlab/parity), which
@@ -635,7 +635,7 @@ pub fn prepare_with_progress(
     prepare_impl(options, log, progress, false)
 }
 
-/// Release build tool: compile and link-check only Horizon's original exporter classes.
+/// Release build tool: compile and link-check only TML's original exporter classes.
 pub fn compile_exporters(options: &Options, log: Log) -> Result<PathBuf, String> {
     prepare_impl(options, log, &|_| {}, true)
 }
@@ -763,7 +763,7 @@ fn prepare_impl(
     if !compile_only {
         progress(1.0);
         log(&format!(
-            "Prepared Horizon native-client resources: {}",
+            "Prepared TML native-client resources: {}",
             result.display()
         ));
     }

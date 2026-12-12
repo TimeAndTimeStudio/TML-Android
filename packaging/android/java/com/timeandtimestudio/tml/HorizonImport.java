@@ -22,13 +22,13 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Horizon Android's worlds and resource packs brought into Starling, the two ports being one now.
+ * Horizon Android's worlds and resource packs brought into TML, the two ports being one now.
  * Horizon Android shows its files to the system as a documents provider (its
  * HorizonDocumentsProvider: a root "horizon" holding each profile's "p0/worlds", "p0/packs"...),
- * so the system's folder picker, opened on it, gives Starling read access to what the player
+ * so the system's folder picker, opened on it, gives TML read access to what the player
  * picks: the whole folder, its Worlds or Resource Packs, or one world or pack. Each world goes
  * into the game's import inbox as a zip of its folder, each pack as it is (zipped when it is a
- * folder); the game installs them as it does a file opened with Starling
+ * folder); the game installs them as it does a file opened with TML
  * (crates/horizon-client/src/import.rs), a world under a name of its own beside the others.
  */
 final class HorizonImport {
@@ -99,7 +99,7 @@ final class HorizonImport {
      */
     private static String bring(Activity activity, Uri tree) {
         if (!AUTHORITY.equals(tree.getAuthority())) {
-            return "That is not Horizon Android's folder: pick Horizon in the list of places";
+            return "That is not Horizon Android's folder: pick TML in the list of places";
         }
         ContentResolver files = activity.getContentResolver();
         File inbox = new File(activity.getFilesDir(), "import-inbox");
