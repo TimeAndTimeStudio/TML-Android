@@ -2,11 +2,11 @@
 //! hashed as its `Codec` form through `HashOps` (the client's
 //! `decoratedHashOpsGenerator`: `component.encodeValue(hashOps).asInt()`).
 //!
-//! Horizon holds a component as the wire form (registry ids, no names), so the
+//! TML holds a component as the wire form (registry ids, no names), so the
 //! codec form is rebuilt from it with a registry lookup for the ids that the
 //! codec writes as identifiers. [`raw`] decodes the stream bytes of the components
-//! Horizon keeps as bytes ([`Component::Raw`]). A component with no codec form
-//! Horizon can build (vanilla has none, an id has no name, or a codec is not
+//! TML keeps as bytes ([`Component::Raw`]). A component with no codec form
+//! TML can build (vanilla has none, an id has no name, or a codec is not
 //! ported yet) has no hash: it is left out of the added map and a vanilla server
 //! resyncs that slot.
 mod exact;
@@ -176,7 +176,7 @@ fn template(s: &Stack, names: &dyn Names) -> Option<HashCode> {
 
 impl Component {
     /// The component's `Codec` form hashed (`TypedDataComponent.encodeValue(hashOps)`),
-    /// or `None` when Horizon cannot build that form.
+    /// or `None` when TML cannot build that form.
     pub fn code(&self, id: i32, names: &dyn Names) -> Option<HashCode> {
         Some(match self {
             Self::Int(v) => match id {
@@ -437,7 +437,7 @@ impl Component {
 
 impl Hashed {
     /// `HashedStack.create` for a non-empty stack: `HashedPatchMap.create` hashes
-    /// each added component (those Horizon cannot hash are left out) and sends the
+    /// each added component (those TML cannot hash are left out) and sends the
     /// removed ones' ids.
     pub fn create(stack: &Stack, names: &dyn Names) -> Self {
         // A stack kept as the server sent it goes back as its own patch bytes
@@ -797,7 +797,7 @@ mod tests {
 
     #[test]
     fn components_without_a_codec_form_are_not_hashed() {
-        // Unresolvable registry ids, bytes Horizon only reads past, and the
+        // Unresolvable registry ids, bytes TML only reads past, and the
         // components vanilla has no persistent codec for.
         assert_eq!(
             C::Enchantments(vec![(9, 1)]).hash(k::ENCHANTMENTS, &Table),

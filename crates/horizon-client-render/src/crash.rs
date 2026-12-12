@@ -160,7 +160,7 @@ impl Report {
     pub fn text(&self) -> String {
         let comment = COMMENTS[self.time.timestamp().rem_euclid(COMMENTS.len() as i64) as usize];
         let mut out = String::new();
-        let _ = writeln!(out, "---- Horizon Crash Report ----");
+        let _ = writeln!(out, "---- TML Crash Report ----");
         let _ = writeln!(out, "// {comment}\n");
         let _ = writeln!(out, "Time: {}", self.time.format("%Y-%m-%d %H:%M:%S"));
         let _ = writeln!(out, "Description: {}\n", self.description);
@@ -345,11 +345,11 @@ fn memory() -> String {
     }
 }
 
-/// The report's details: Horizon's and the machine's, then what the game set as it ran. A dedicated
+/// The report's details: TML's and the machine's, then what the game set as it ran. A dedicated
 /// server renders nothing: it leaves out the render settings it read from options.txt.
 pub fn system_details(side: &str) -> Vec<(String, String)> {
     let mut out = vec![
-        ("Horizon Version".to_owned(), version()),
+        ("TML Version".to_owned(), version()),
         (
             "Minecraft Version".to_owned(),
             horizon_core::VANILLA_VERSION.to_owned(),
@@ -380,7 +380,7 @@ fn thread_name(side: &str) -> String {
 
 /// What starts the stderr line naming a saved report, the path follows: the Launch API's
 /// promise to launchers (docs/api/launch.md), so it never changes within a line of that API.
-pub const SAVED_LINE: &str = "Horizon: crash report saved to ";
+pub const SAVED_LINE: &str = "TML: crash report saved to ";
 
 /// Writes the report and tells where it is; the log gets the error too.
 fn deliver(home: &Path, report: Report) -> Option<PathBuf> {
@@ -391,7 +391,7 @@ fn deliver(home: &Path, report: Report) -> Option<PathBuf> {
     crate::logging::write_only(
         log::Level::Error,
         &format!(
-            "Horizon crashed: {}\n{}",
+            "TML crashed: {}\n{}",
             report.error,
             report
                 .stack
@@ -409,7 +409,7 @@ fn deliver(home: &Path, report: Report) -> Option<PathBuf> {
             Some(path)
         }
         Err(e) => {
-            eprintln!("Horizon: could not save a crash report: {e}");
+            eprintln!("TML: could not save a crash report: {e}");
             eprintln!("{}", report.text());
             None
         }
@@ -454,7 +454,7 @@ pub fn report_memory_limit(home: &Path, side: &'static str, message: String) {
     };
     match report.save(home) {
         Ok(path) => eprintln!("{SAVED_LINE}{}", path.display()),
-        Err(e) => eprintln!("Horizon: could not save a crash report: {e}"),
+        Err(e) => eprintln!("TML: could not save a crash report: {e}"),
     }
 }
 
@@ -758,7 +758,7 @@ mod tests {
             thread: "Render thread".into(),
             side: "client",
             details: vec![
-                ("Horizon Version".into(), "0.1.0".into()),
+                ("TML Version".into(), "0.1.0".into()),
                 ("Minecraft Version".into(), "26.3".into()),
                 ("Graphics".into(), "Test GPU (Vulkan), driver 1.0".into()),
             ],
@@ -778,7 +778,7 @@ mod tests {
     fn the_report_reads_like_vanillas() {
         let text = report().text();
         let lines: Vec<&str> = text.lines().collect();
-        assert_eq!(lines[0], "---- Horizon Crash Report ----");
+        assert_eq!(lines[0], "---- TML Crash Report ----");
         assert!(lines[1].starts_with("// "));
         assert_eq!(lines[3], "Time: 2026-10-14 09:05:07");
         assert_eq!(lines[4], "Description: Unexpected error");

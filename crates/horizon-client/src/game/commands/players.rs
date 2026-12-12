@@ -61,7 +61,7 @@ impl Game<'_> {
             .unwrap_or(Target::Player)
     }
 
-    /// `PlayerList.getPlayerByName`: names are not case sensitive. Horizon:
+    /// `PlayerList.getPlayerByName`: names are not case sensitive. TML:
     /// on a server where a mod gave players nicknames
     /// (`native_set_nickname`), a name no player has finds the player going
     /// by it, without its `~` or with it (quoted), so `/msg` and `/tell`

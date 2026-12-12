@@ -1,4 +1,4 @@
-//! Agent control as a setting (Horizon Settings > AI Agent): when the control socket is open, who
+//! Agent control as a setting (TML Settings > AI Agent): when the control socket is open, who
 //! is connected, and the details an agent needs. The socket opens when the game was started for
 //! an agent (`--control`, `--control-socket`: horizon-ctl launch) or
 //! when the player turned Agent Control on, and never under No AI (`horizon_core::no_ai`).
@@ -22,7 +22,7 @@ impl Game<'_> {
         if self.settings.extras.no_ai {
             if self.options.control.is_some() {
                 log::warn!(
-                    "Horizon: control socket not opened: {}",
+                    "TML: control socket not opened: {}",
                     horizon_core::no_ai::REFUSAL
                 );
             }
@@ -32,7 +32,7 @@ impl Game<'_> {
             // Asked for on the command line: failing to listen is an error.
             let server = control::Server::start(path)
                 .map_err(|e| format!("control socket {}: {e}", path.display()))?;
-            log::info!("Horizon: control socket {}", server.path().display());
+            log::info!("TML: control socket {}", server.path().display());
             self.frame_stats.set_recording(true);
             self.control = Some(server);
         } else if self.agent_control_on {
@@ -47,11 +47,11 @@ impl Game<'_> {
         let path = self.agent_socket_path();
         match control::Server::start(&path) {
             Ok(server) => {
-                log::info!("Horizon: control socket {}", server.path().display());
+                log::info!("TML: control socket {}", server.path().display());
                 self.frame_stats.set_recording(true);
                 self.control = Some(server);
             }
-            Err(e) => log::warn!("Horizon: control socket {}: {e}", path.display()),
+            Err(e) => log::warn!("TML: control socket {}: {e}", path.display()),
         }
     }
 
@@ -67,7 +67,7 @@ impl Game<'_> {
             .is_some_and(|c| !c.path().as_os_str().is_empty());
         if self.settings.extras.no_ai || (changed && !wanted) {
             if open {
-                log::info!("Horizon: control socket closed");
+                log::info!("TML: control socket closed");
                 self.control = None;
                 // Nothing reads the frame times now.
                 self.frame_stats.set_recording(false);
@@ -119,7 +119,7 @@ impl Game<'_> {
                 "horizon-ctl"
             });
         format!(
-            "Horizon agent control (this computer only)\nSocket: {}\nTry it: \"{}\" --socket \"{}\" state\n",
+            "TML agent control (this computer only)\nSocket: {}\nTry it: \"{}\" --socket \"{}\" state\n",
             socket.display(),
             ctl.display(),
             socket.display(),

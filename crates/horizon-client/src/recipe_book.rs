@@ -445,7 +445,7 @@ impl Book {
             order,
         }
     }
-    /// Which book a recipe id belongs to (Starling's recipe placement, game/recipe_book.rs).
+    /// Which book a recipe id belongs to (TML's recipe placement, game/recipe_book.rs).
     pub fn book_of(&self, id: &str) -> Option<BookType> {
         let e = self.entries.iter().find(|e| e.id == id)?;
         Some(match e.category {
@@ -807,7 +807,7 @@ impl RecipeIndex {
                     Some(slot) => slot.1 = v,
                     None => sources.push((id.to_owned(), v)),
                 },
-                Err(e) => log::warn!("Horizon: pack recipe {id} not shown in the book: {e}"),
+                Err(e) => log::warn!("TML: pack recipe {id} not shown in the book: {e}"),
             }
         }
         let filters = horizon_items::recipe_filters::RecipeFilters::load(root, overlay);

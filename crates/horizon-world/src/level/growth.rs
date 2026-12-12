@@ -65,7 +65,7 @@ impl Behaviours {
                     keep_jigsaws,
                     &mut place_feature,
                 ) {
-                    eprintln!("Horizon: placing a jigsaw piece failed: {e}");
+                    eprintln!("TML: placing a jigsaw piece failed: {e}");
                 }
             }
             world.entities

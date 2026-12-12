@@ -3870,7 +3870,7 @@ mod silverfish_walk_target_tests {
 
     /// `Silverfish.getWalkTargetValue`: a block standing on an infested host
     /// (a stone-family block) is worth 10, and everywhere else falls through
-    /// to the monster's light value. Horizon treated stone like any other
+    /// to the monster's light value. TML treated stone like any other
     /// block, so a silverfish had no reason to walk back into the wall.
     #[test]
     fn a_silverfish_prefers_a_block_on_an_infested_host() {

@@ -115,7 +115,7 @@ impl SignData {
         if self.hanging { 9.0 } else { 10.0 }
     }
     /// `SignBlockEntity.canExecuteClickCommands`: a waxed sign whose side
-    /// has a `run_command` click event. (Horizon keeps no filtered text, so
+    /// has a `run_command` click event. (TML keeps no filtered text, so
     /// `Player.isTextFilteringEnabled` never selects it.)
     pub fn can_execute_click_commands(&self, front: bool) -> bool {
         let side = if front { &self.front } else { &self.back };

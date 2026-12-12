@@ -177,7 +177,7 @@ pub(super) struct LanHost {
     pub commands: Vec<super::lan_actions::GuestCommand>,
     /// Mods' quiet commands waiting to run a few a tick (game/lan_quiet.rs).
     pub quiet: std::collections::VecDeque<super::lan_quiet::QuietBatch>,
-    /// Far terrain sampled for Horizon clients (game/lan_far.rs); None when
+    /// Far terrain sampled for TML clients (game/lan_far.rs); None when
     /// `horizon-lod-distance` is 0.
     pub far: Option<horizon_client::lod_net::Service>,
     /// Native mods' commands and the level each needs, once asked
@@ -2107,7 +2107,7 @@ impl Game<'_> {
         self.lan = Some(host);
     }
 
-    /// The entity id counter, once the entities Horizon keeps without one
+    /// The entity id counter, once the entities TML keeps without one
     /// have theirs, while guests track the level (None otherwise).
     fn lan_ids_so_far(&mut self) -> Option<i32> {
         if self.lan.as_ref().is_none_or(|h| h.hub.guests.is_empty()) {
@@ -2129,7 +2129,7 @@ impl Game<'_> {
         }
     }
 
-    /// The start of a phase vanilla runs before ChunkMap.tick and Horizon
+    /// The start of a phase vanilla runs before ChunkMap.tick and TML
     /// among the entities' ticks (ServerChunkCache.tickChunks' spawning and
     /// thunder, the raids): the counter to give `lan_synced_since`.
     pub(super) fn lan_synced_from(&mut self) -> Option<i32> {

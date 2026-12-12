@@ -149,7 +149,7 @@ fn spawnable(pos: [f64; 3]) -> bool {
         && (-20_000_000.0..20_000_000.0).contains(&pos[1].floor())
 }
 
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// Whether this is a level that simulates (not a client's copy) and the one

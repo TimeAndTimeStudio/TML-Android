@@ -196,7 +196,7 @@ fn finish(children: &mut Value) {
 }
 
 /// Helpers for server mods, kept as stable as the hook points.
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// The players on this server, in the order they joined. Empty on a
@@ -906,7 +906,7 @@ impl Game<'_> {
         let (tree, levels, problems) =
             command_tree(&commands, |name| host.hub.vanilla_command(name));
         for p in problems {
-            log::warn!("Horizon: a native mod's command was left out: {p}");
+            log::warn!("TML: a native mod's command was left out: {p}");
         }
         host.hub.set_mod_commands(0, tree);
         host.native_commands = Some(levels);

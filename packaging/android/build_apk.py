@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build Starling's Android APK (Horizon on Android): horizon-android as a
+"""Build TML's Android APK (TML on Android): horizon-android as a
 NativeActivity library.
 
-The APK holds the game library, the launcher icon, Starling Visuals and what prepares the game
+The APK holds the game library, the launcher icon, TML Visuals and what prepares the game
 files on the phone (the Java launchers in native/ and original exporter classes/sources), nothing of
 Minecraft: the resources
 horizon-prepare makes from the player's own copy are made on the phone, or copied there.
@@ -42,8 +42,8 @@ LABEL = "TML"
 # CI builds, signed with that repository's test key: the release key stays out of it.
 DEV_SUFFIX = ".dev"
 VARIANTS = {"dev": (DEV_SUFFIX, " Dev"), "preview": (".preview", " Preview")}
-VERSION_NAME = "1.0.154"
-VERSION_CODE = 169
+VERSION_NAME = "1.0.155"
+VERSION_CODE = 170
 MIN_SDK = 26  # AAudio (cpal)
 TARGET_SDK = 35
 PLATFORM = 36
@@ -228,8 +228,6 @@ def link_resources(aapt2, android_jar, out, assets, variant, abi=ABI):
         )
     # The window themes (res/: the starting window's icon and background).
     shutil.copytree(HERE / "res", res, dirs_exist_ok=True)
-    shortcuts = res / "xml" / "shortcuts.xml"
-    shortcuts.write_text(shortcuts.read_text(encoding="utf-8").replace("@APPLICATION_ID@", application_id), encoding="utf-8")
     # Match the setup dialogs without loading Rust or the game's renderer.
     theme = (ROOT / "crates/horizon-theme/src/lib.rs").read_text(encoding="utf-8")
     dark = theme.split("pub const DARK: Palette = Palette {", 1)[1].split("};", 1)[0]
@@ -288,7 +286,7 @@ def sign(build_tools, aligned, apk, out):
                 run(
                     "keytool", "-genkeypair", "-keystore", keystore, "-storepass", "android",
                     "-keypass", "android", "-alias", alias, "-keyalg", "RSA", "-keysize", "2048",
-                    "-validity", "10000", "-dname", "CN=Horizon Android debug",
+                    "-validity", "10000", "-dname", "CN=TML debug",
                 )
     else:
         alias = alias or "horizon-debug"

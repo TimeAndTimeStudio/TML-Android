@@ -316,7 +316,7 @@ pub struct Guest {
     pub next_window: i32,
     /// An unfinished drag in the inventory menu.
     pub drag: Option<(u8, Vec<usize>)>,
-    /// The compound this player was loaded from, for fields Horizon does not model.
+    /// The compound this player was loaded from, for fields TML does not model.
     pub saved: Option<horizon_world::nbt::Tag>,
     /// Server-owned attachment data for this player.
     pub attachments: horizon_world::attachments::Attachments,
@@ -496,7 +496,7 @@ impl Guest {
     pub fn send(&self, packet: &play::Clientbound) {
         self.sender.send(packet.encode());
     }
-    /// Whether the guest is placed and on a Horizon client (the only one that
+    /// Whether the guest is placed and on a TML client (the only one that
     /// reads synced attachments).
     pub fn reads_attachment_sync(&self) -> bool {
         self.placed && self.brand == "horizon"
@@ -512,7 +512,7 @@ impl Guest {
                 channel: attachment_sync::CHANNEL.into(),
                 data,
             })),
-            Err(e) => log::debug!("Horizon: attachment sync not sent: {e}"),
+            Err(e) => log::debug!("TML: attachment sync not sent: {e}"),
         }
     }
     /// `Entity.stopRiding`: out of the vehicle it rode.

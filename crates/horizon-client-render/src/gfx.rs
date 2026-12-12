@@ -156,7 +156,7 @@ fn flat_vertices<'a>(
 /// (`batching`), unless a shader pack's frames can draw terrain flat (as for `flat_frame`),
 /// which reads them in the section arena through its tables: where flat draws exist and
 /// are on (`flat_draws`), for a `shaders/` pack's terrain programs (`terrain`) or a shadow
-/// pass (`shadow`: a `shaders/` pack's, or the `[shadow]` of one of Horizon's own).
+/// pass (`shadow`: a `shaders/` pack's, or the `[shadow]` of one of TML's own).
 fn translucent_split(batching: bool, flat_draws: bool, terrain: bool, shadow: bool) -> bool {
     batching && !(flat_draws && (terrain || shadow))
 }
@@ -175,7 +175,7 @@ fn shader_loop_proofs() {
         if std::env::var("HORIZON_SHADER_LOOP_PROOFS").as_deref() == Ok("0") {
             naga::back::bounded_loop::set_enabled(false);
             log::info!(
-                "Horizon renderer: HORIZON_SHADER_LOOP_PROOFS=0: every shader loop keeps wgpu's bound"
+                "TML renderer: HORIZON_SHADER_LOOP_PROOFS=0: every shader loop keeps wgpu's bound"
             );
         }
     });
@@ -259,7 +259,7 @@ fn surface_pass<'e>(
         store: wgpu::StoreOp::Store,
     };
     encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-        label: Some("Horizon world, pack terrain"),
+        label: Some("TML world, pack terrain"),
         color_attachments: &[
             Some(wgpu::RenderPassColorAttachment {
                 view,
@@ -298,7 +298,7 @@ fn world_pass_after_culling<'e>(
     name: &str,
 ) -> wgpu::RenderPass<'e> {
     encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-        label: Some("Horizon world, after culling"),
+        label: Some("TML world, after culling"),
         timestamp_writes: timing.and_then(|t| t.writes(name)),
         color_attachments: &[Some(wgpu::RenderPassColorAttachment {
             view,
@@ -392,7 +392,7 @@ struct Globals {
     crumbling_sprite: [f32; 4],
     /// Framebuffer size, selection stroke width, perspective layering scale.
     outline_params: [f32; 4],
-    /// Horizon Extras' dynamic lights: camera-relative position and level (`dynamic_light`).
+    /// TML Extras' dynamic lights: camera-relative position and level (`dynamic_light`).
     dynamic_lights: [[f32; 4]; crate::dynamic_light::MAX],
     colored_lights: [crate::dynamic_light::Colored; crate::dynamic_light::MAX],
     colored_count: [u32; 4],
@@ -667,7 +667,7 @@ pub struct Frame<'a> {
     pub depth_far: f32,
     pub underwater: bool,
     /// The y of the horizontal water plane around the camera, in world blocks, while one
-    /// of Horizon's own packs reads the water mirror (`Game::water_plane`,
+    /// of TML's own packs reads the water mirror (`Game::water_plane`,
     /// `Renderer::wants_water_plane`).
     pub water_plane: Option<f32>,
     /// Skip sections the camera cannot see through open faces (vanilla's
@@ -735,7 +735,7 @@ pub struct Frame<'a> {
     pub skin: Option<&'a entity_skin::SkinFrame>,
     pub weather: &'a [crate::weather::Vertex],
     pub weather_time: crate::weather::Time,
-    /// Horizon Extras' dynamic lights, nearest first (`dynamic_light::select`); empty when off.
+    /// TML Extras' dynamic lights, nearest first (`dynamic_light::select`); empty when off.
     pub dynamic_lights: &'a [[f32; 4]],
     pub colored_lights: &'a [crate::dynamic_light::Colored],
     pub emissive_layers: &'a [[u32; 4]],
@@ -1261,13 +1261,13 @@ pub struct Renderer {
     /// The column `occlusion`, `sections` and `detail_columns` count in: the
     /// level's (`clear_sections`).
     layout: crate::chunk::ColumnLayout,
-    /// Resolution scale, FXAA and TAA (Horizon settings).
+    /// Resolution scale, FXAA and TAA (TML settings).
     world_post: world_post::Post,
-    /// Frame generation (Horizon setting).
+    /// Frame generation (TML setting).
     frame_gen: frame_gen::FrameGen,
     /// The entities' texture atlas (`entity_group`'s), for frame generation's motion.
     entity_atlas: wgpu::TextureView,
-    /// HDR output (Horizon setting): `Some` while the swapchain is HDR.
+    /// HDR output (TML setting): `Some` while the swapchain is HDR.
     hdr: Option<hdr::Hdr>,
     /// Which pixels of each block sprite may shine in HDR output (terrain.wgsl's
     /// `emission_thresholds`), measured when HDR output turns on.
@@ -1282,7 +1282,7 @@ pub struct Renderer {
     start_marker: Option<std::path::PathBuf>,
     /// Time the shader pack's passes on the GPU (F3, or `HORIZON_SHADER_PACK_TIMING`).
     pass_timing: bool,
-    /// Times Horizon's own passes on the GPU, as `pass_timing` does (`own_pass_times`).
+    /// Times TML's own passes on the GPU, as `pass_timing` does (`own_pass_times`).
     own_timing: Option<pack_timing::PassTiming>,
     /// Set 1 of the cloud pipeline, for a shader pack's `gbuffers_clouds`.
     cloud_bindings: wgpu::BindGroupLayout,
@@ -1341,7 +1341,7 @@ pub struct Renderer {
     pub screenshot: Option<ScreenshotRequest>,
     /// Outcome of the last screenshot: frame size, or the error.
     pub screenshot_result: Option<std::result::Result<[u32; 2], String>>,
-    /// Screenshot Quality (Horizon setting): a `scaled` screenshot's frame is this many
+    /// Screenshot Quality (TML setting): a `scaled` screenshot's frame is this many
     /// times the game's resolution (1, 2, 4 or 8).
     pub screenshot_quality: u32,
     /// How many times the pending scaled screenshot ran out of video memory: each
@@ -1349,13 +1349,13 @@ pub struct Renderer {
     screenshot_halvings: u32,
     /// Brightness option (lightmap gamma), 0..1.
     pub gamma: f32,
-    /// Optional full-light lightmap (Horizon Extras).
+    /// Optional full-light lightmap (TML Extras).
     pub fullbright: bool,
     /// The Improved transparency option (`GameRenderer.useImprovedTransparency`).
     pub improved_transparency: bool,
     /// Its passes and targets, made when first drawn with.
     oit: Option<oit::Oit>,
-    /// Advance animated block textures (Horizon setting; vanilla always does).
+    /// Advance animated block textures (TML setting; vanilla always does).
     pub animated_textures: bool,
     present_modes: Vec<wgpu::PresentMode>,
 }
@@ -1396,7 +1396,7 @@ fn layer_split(
     if layers > split * SPRITE_ARRAYS {
         return Err(format!(
             "GPU supports {max_layers} texture layers per array; {layers} block textures need \
-             more than the {SPRITE_ARRAYS} arrays of {split} Horizon draws from"
+             more than the {SPRITE_ARRAYS} arrays of {split} TML draws from"
         ));
     }
     Ok(split)
@@ -1826,7 +1826,7 @@ struct Opened {
 fn describe_adapter(adapter: &wgpu::Adapter) {
     let info = adapter.get_info();
     log::info!(
-        "Horizon renderer: {} ({:?}, {:?})",
+        "TML renderer: {} ({:?}, {:?})",
         info.name,
         info.backend,
         info.device_type
@@ -1839,7 +1839,7 @@ fn describe_adapter(adapter: &wgpu::Adapter) {
         ),
     );
 }
-/// Whether an adapter's texture arrays hold the block textures Horizon puts
+/// Whether an adapter's texture arrays hold the block textures TML puts
 /// in one array.
 fn check_layers(adapter: &wgpu::Adapter, layers: u32) -> Result<u32> {
     Ok(layer_split(
@@ -1894,7 +1894,7 @@ async fn open_device(
             Ok(opened) => {
                 if let Some(first) = &first {
                     log::warn!(
-                        "Horizon renderer: the chosen graphics API gave no GPU ({first}); {}",
+                        "TML renderer: the chosen graphics API gave no GPU ({first}); {}",
                         if allow_cpu {
                             "rendering on the CPU, which is slow"
                         } else {
@@ -1949,7 +1949,7 @@ async fn open_device_with(
     for (attempt, backends) in order.iter().copied().enumerate() {
         let name = backends_name(backends);
         if attempt > 0 {
-            log::warn!("Horizon renderer: trying {name} ({})", failures.join("; "));
+            log::warn!("TML renderer: trying {name} ({})", failures.join("; "));
         }
         match open_with_retry(backends, window, offscreen, layers, allow_cpu).await {
             Ok(opened) => return Ok(opened),
@@ -1980,14 +1980,14 @@ async fn open_with_retry(
     match open_backend(backends, window, offscreen, false, layers, allow_cpu).await {
         Err(NoDevice::NoAdapter(hidden)) => {
             log::warn!(
-                "Horizon renderer: {} has no conformant adapter ({hidden}); asking again for the \
+                "TML renderer: {} has no conformant adapter ({hidden}); asking again for the \
                  ones wgpu hides as non-conformant",
                 backends_name(backends)
             );
             match open_backend(backends, window, offscreen, true, layers, allow_cpu).await {
                 Ok(opened) => {
                     log::warn!(
-                        "Horizon renderer: using {} although its driver reports no Vulkan \
+                        "TML renderer: using {} although its driver reports no Vulkan \
                          conformance version",
                         opened.adapter.get_info().name
                     );
@@ -2091,7 +2091,7 @@ async fn open_backend(
         limits.max_texture_array_layers,
     ));
     let desc = wgpu::DeviceDescriptor {
-        label: Some("Horizon device"),
+        label: Some("TML device"),
         required_features: features,
         required_limits: limits,
         // Video memory in blocks of 8-64 MiB instead of 128-256 MiB (Vulkan and DirectX 12):
@@ -2111,7 +2111,7 @@ async fn open_backend(
                     return;
                 }
                 log::warn!(
-                    "Horizon renderer: the graphics device was lost ({reason:?}: {message}){}",
+                    "TML renderer: the graphics device was lost ({reason:?}: {message}){}",
                     memory_note()
                 );
                 lost.store(true, std::sync::atomic::Ordering::Relaxed);
@@ -2132,20 +2132,20 @@ async fn open_backend(
 /// Vulkan is loaded at run time (the game links no graphics library), so a
 /// missing driver shows here rather than as a missing-DLL dialog.
 #[cfg(target_os = "windows")]
-const NO_GPU_DRIVER: &str = "No graphics driver with Vulkan, DirectX 12 or OpenGL found: Horizon needs \
+const NO_GPU_DRIVER: &str = "No graphics driver with Vulkan, DirectX 12 or OpenGL found: TML needs \
      a GPU driver with one of them. Install the latest driver for your NVIDIA, AMD or Intel GPU and \
      start the game again";
 #[cfg(target_os = "macos")]
 const NO_GPU_DRIVER: &str = "No Metal graphics device found";
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
-const NO_GPU_DRIVER: &str = "No Vulkan or OpenGL graphics driver found: Horizon needs the Vulkan loader \
+const NO_GPU_DRIVER: &str = "No Vulkan or OpenGL graphics driver found: TML needs the Vulkan loader \
      (libvulkan.so.1) and a Vulkan driver for your GPU (Mesa's, or NVIDIA's), or OpenGL through EGL";
 /// Logs a step of the renderer's start, for a native crash in the graphics
 /// driver: it leaves no panic or crash report, so the log's last line is the
 /// only sign of where the game stopped. The log file is written unbuffered;
 /// the flush is for loggers that buffer.
 fn startup_step(step: std::fmt::Arguments) {
-    log::info!("Horizon renderer: {step}");
+    log::info!("TML renderer: {step}");
     log::logger().flush();
 }
 /// "; memory: process 412 MiB, ..." for a log line (`system_stats::memory_note`), or nothing.
@@ -2314,7 +2314,7 @@ impl Renderer {
         // shader pack atlas all cut the sprites by it.
         let split = check_layers(&adapter, layers)?;
         if split < sprite_split() {
-            log::info!("Horizon: {split} block textures per array (the GPU's limit)");
+            log::info!("TML: {split} block textures per array (the GPU's limit)");
         }
         let info = adapter.get_info();
         crate::graphics::suggest_reduced_far_detail(crate::graphics::lod_capped(&info));
@@ -2367,7 +2367,7 @@ impl Renderer {
             crate::graphics::offer_hdr(hdr_output.is_some());
             if previous.is_none() {
                 log::info!(
-                    "Horizon renderer: HDR output {}",
+                    "TML renderer: HDR output {}",
                     hdr_output.map_or("not offered by this display", hdr::Output::name)
                 );
             }
@@ -2405,7 +2405,7 @@ impl Renderer {
         let gl = adapter.get_info().backend == wgpu::Backend::Gl;
         let gpu_timer = timing::GpuTimer::new(&device, &queue);
         let shader = kept.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon terrain"),
+            label: Some("TML terrain"),
             source: wgpu::ShaderSource::Wgsl(terrain_source::terrain_shader(gl)),
         });
         let entry = |binding, visibility, ty| wgpu::BindGroupLayoutEntry {
@@ -2422,14 +2422,14 @@ impl Renderer {
         };
         let sprite_arrays = layers.div_ceil(split).max(1);
         if sprite_arrays > 1 {
-            log::info!("Horizon: {layers} block textures in {sprite_arrays} arrays");
+            log::info!("TML: {layers} block textures in {sprite_arrays} arrays");
         }
         let sprite_constants = [
             ("SPRITE_ARRAYS", f64::from(sprite_arrays)),
             ("SPRITE_SPLIT", f64::from(split)),
         ];
         let bindings = kept.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Horizon terrain bindings"),
+            label: Some("TML terrain bindings"),
             entries: &[
                 entry(
                     0,
@@ -2487,7 +2487,7 @@ impl Renderer {
             ],
         });
         let layout = kept.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("Horizon terrain layout"),
+            label: Some("TML terrain layout"),
             bind_group_layouts: &[Some(&bindings)],
             ..Default::default()
         });
@@ -2816,7 +2816,7 @@ impl Renderer {
         );
         drop(terrain_step);
         let globals = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("Horizon globals"),
+            label: Some("TML globals"),
             size: std::mem::size_of::<Globals>() as u64,
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
             mapped_at_creation: false,
@@ -2977,7 +2977,7 @@ impl Renderer {
             hdr_stats::EmissionStats::new(&device, split, sprite_textures.len() as u32, gl);
         let group = terrain_group(
             &device,
-            "Horizon terrain resources",
+            "TML terrain resources",
             &bindings,
             &globals,
             &sprite_views,
@@ -3127,7 +3127,7 @@ impl Renderer {
         hud.atlas_texture = Some(atlas.clone());
         let entity_step = crate::spans::startup::step("renderer.entity_pipelines");
         let entity_shader = kept.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon entities"),
+            label: Some("TML entities"),
             source: wgpu::ShaderSource::Wgsl(if gl {
                 entity_source::legacy_overlay(&entity_shader()).into()
             } else {
@@ -3135,7 +3135,7 @@ impl Renderer {
             }),
         });
         let static_entity_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon static block entities"),
+            label: Some("TML static block entities"),
             source: wgpu::ShaderSource::Wgsl(if gl {
                 entity_source::legacy_overlay(&static_entity_shader()).into()
             } else {
@@ -3917,7 +3917,7 @@ impl Renderer {
             ..Default::default()
         });
         let border_shader = kept.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon world border"),
+            label: Some("TML world border"),
             source: wgpu::ShaderSource::Wgsl(include_str!("border.wgsl").into()),
         });
         let border_attributes = wgpu::vertex_attr_array![0=>Float32x3,1=>Float32x2];
@@ -3977,7 +3977,7 @@ impl Renderer {
             cache: None,
         });
         let screen_shader = kept.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon screen effects"),
+            label: Some("TML screen effects"),
             source: wgpu::ShaderSource::Wgsl(include_str!("screen.wgsl").into()),
         });
         let screen_attributes =
@@ -4248,7 +4248,7 @@ impl Renderer {
         if cull.is_none() {
             let flags = adapter.get_downlevel_capabilities().flags;
             log::info!(
-                "Horizon renderer: no occlusion culling on this device (storage in vertex {}, \
+                "TML renderer: no occlusion culling on this device (storage in vertex {}, \
                  in fragment {}, indirect multi-draw {})",
                 on_off(flags.contains(wgpu::DownlevelFlags::VERTEX_STORAGE)),
                 on_off(flags.contains(wgpu::DownlevelFlags::FRAGMENT_WRITABLE_STORAGE)),
@@ -4300,7 +4300,7 @@ impl Renderer {
         reuse.finish(generation);
         if previous.is_some() {
             log::info!(
-                "Horizon renderer: rebuilt on the same device ({} shader modules, layouts and pipelines kept)",
+                "TML renderer: rebuilt on the same device ({} shader modules, layouts and pipelines kept)",
                 reuse.len()
             );
         }
@@ -4724,7 +4724,7 @@ impl Renderer {
         );
         if let Err(e) = &configured {
             log::warn!(
-                "Horizon renderer: the new window surface did not configure ({e}); retrying"
+                "TML renderer: the new window surface did not configure ({e}); retrying"
             );
         }
         self.surface_unconfigured = configured.is_err();
@@ -4735,7 +4735,7 @@ impl Renderer {
     fn depth(device: &wgpu::Device, config: &wgpu::SurfaceConfiguration) -> wgpu::TextureView {
         device
             .create_texture(&wgpu::TextureDescriptor {
-                label: Some("Horizon depth"),
+                label: Some("TML depth"),
                 size: wgpu::Extent3d {
                     width: config.width,
                     height: config.height,
@@ -4756,7 +4756,7 @@ impl Renderer {
             .create_view(&Default::default())
     }
     /// VSync on presents with Fifo, capped to the display's refresh rate in a
-    /// window and in fullscreen alike; Horizon's present-mode setting applies
+    /// window and in fullscreen alike; TML's present-mode setting applies
     /// only with VSync off (`window::chosen_present_mode`).
     /// Returns the dimension id the active (or loading) shader pack was compiled for, if any.
     pub fn shader_pack_dimension(&self) -> Option<i32> {
@@ -5001,7 +5001,7 @@ impl Renderer {
                     };
                     let mut post =
                         horizon_shaders::load_post(&pack, folder, &props, &macros, &inputs);
-                    // A required feature Horizon lacks does not stop the pack; it is noted.
+                    // A required feature TML lacks does not stop the pack; it is noted.
                     post.notes.splice(0..0, feature_notes);
                     let instance = wgpu::vertex_attr_array![5=>Float32x4];
                     let vertex = wgpu::VertexBufferLayout {
@@ -5230,7 +5230,7 @@ impl Renderer {
         self.late_sky_on = on;
         Ok(())
     }
-    /// Whether one of Horizon's own packs reads the water mirror, which needs the frame's
+    /// Whether one of TML's own packs reads the water mirror, which needs the frame's
     /// `water_plane`.
     pub fn wants_water_plane(&self) -> bool {
         false
@@ -5267,7 +5267,7 @@ impl Renderer {
     pub fn section_count(&self) -> usize {
         self.sections.len()
     }
-    /// Whether one of Horizon's own packs with `[shadow]` draws, whose shadow pass takes the
+    /// Whether one of TML's own packs with `[shadow]` draws, whose shadow pass takes the
     /// frame's `shadow_only` quads.
     pub fn native_shadow(&self) -> bool {
         false
@@ -6045,7 +6045,7 @@ impl Renderer {
             arena::free_later(released);
         }
     }
-    /// Horizon's resolution scale (world pixels per window pixel) and FXAA.
+    /// TML's resolution scale (world pixels per window pixel) and FXAA.
     /// Configures `surface` and, while HDR output is on, sends its HDR metadata
     /// again: a new swapchain starts without it. Errs when `surface` was left
     /// unconfigured (a validation error, or a lost device, which wgpu reports
@@ -6084,7 +6084,7 @@ impl Renderer {
                 &self.device_lost,
             )
         {
-            log::warn!("Horizon renderer: the window surface did not configure ({e})");
+            log::warn!("TML renderer: the window surface did not configure ({e})");
         }
     }
     /// HDR calibration's test picture (`crate::hdr_calibration`) while it runs, else None.
@@ -6144,7 +6144,7 @@ impl Renderer {
             wgpu::hal::vulkan::disk_cache::save();
         }
     }
-    /// HDR output (Horizon setting): HDR10 or scRGB at `paper_white` nits, the world's
+    /// HDR output (TML setting): HDR10 or scRGB at `paper_white` nits, the world's
     /// highlights expanded up to `peak` nits. Off where the surface can't present it.
     pub fn set_hdr(
         &mut self,
@@ -6182,11 +6182,11 @@ impl Renderer {
             self.configure_surface();
             match output {
                 Some(output) => log::info!(
-                    "Horizon renderer: HDR on: {} ({:?}), {paper_white}/{peak} nits",
+                    "TML renderer: HDR on: {} ({:?}), {paper_white}/{peak} nits",
                     output.name(),
                     output.format()
                 ),
-                None => log::info!("Horizon renderer: HDR off"),
+                None => log::info!("TML renderer: HDR off"),
             }
             self.measure_emission();
         }
@@ -6270,7 +6270,7 @@ impl Renderer {
         self.world_post.taa = taa;
         self.world_post.upscale = if taa { upscale.clamp(1.0, 4.0) } else { 1.0 };
     }
-    /// Times Horizon's passes on the GPU while `on` (the F3 overlay is open), or always with
+    /// Times TML's passes on the GPU while `on` (the F3 overlay is open), or always with
     /// `HORIZON_SHADER_PACK_TIMING`.
     pub fn set_pass_timing(&mut self, on: bool) {
         self.pass_timing = on || pack_timing::PassTiming::logging();
@@ -6279,7 +6279,7 @@ impl Renderer {
     pub fn shader_pass_times(&self) -> Vec<(String, f32)> {
         Vec::new()
     }
-    /// Each of Horizon's own passes with its median GPU time in milliseconds, while they are
+    /// Each of TML's own passes with its median GPU time in milliseconds, while they are
     /// timed (`set_pass_timing`).
     pub fn own_pass_times(&self) -> Vec<(String, f32)> {
         self.own_timing
@@ -6322,7 +6322,7 @@ impl Renderer {
         );
         self.group = terrain_group(
             &self.device,
-            "Horizon terrain resources",
+            "TML terrain resources",
             &self.terrain_layout,
             &self.globals,
             &views,
@@ -6493,7 +6493,7 @@ impl Renderer {
             let mut encoder = section_copies.unwrap_or_else(|| {
                 self.device
                     .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                        label: Some("Horizon atlas patches"),
+                        label: Some("TML atlas patches"),
                     })
             });
             self.hud
@@ -6551,7 +6551,7 @@ impl Renderer {
         let depth = Self::depth(&self.device, &config);
         if let Some(e) = checks.pop() {
             log::warn!(
-                "Horizon renderer: no memory for a {}x{} screenshot ({e}); trying half the size",
+                "TML renderer: no memory for a {}x{} screenshot ({e}); trying half the size",
                 size[0],
                 size[1]
             );
@@ -6739,7 +6739,7 @@ impl Renderer {
         let mut encoder = section_copies.unwrap_or_else(|| {
             self.device
                 .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                    label: Some("Horizon frame"),
+                    label: Some("TML frame"),
                 })
         });
         if frame.menu_blur_cache
@@ -6757,7 +6757,7 @@ impl Renderer {
                 started,
             );
         }
-        // Horizon's own passes are timed like a shader pack's, from the frame's first pass.
+        // TML's own passes are timed like a shader pack's, from the frame's first pass.
         if self.own_timing.is_some() != self.pass_timing {
             self.own_timing = self
                 .pass_timing
@@ -8197,7 +8197,7 @@ impl Renderer {
         // No pack draws a sky pass of its own (TML has no shader packs).
         let native_sky_pass = false;
         laps.lap("r_pack_inputs");
-        // The water mirror, for one of Horizon's own packs that reads it: the world as a
+        // The water mirror, for one of TML's own packs that reads it: the world as a
         // camera mirrored about the water plane sees it, into a half-resolution target the
         // material stage samples as `reflection`.
         let mut reflection = None;
@@ -8359,7 +8359,7 @@ impl Renderer {
                 },
             })];
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("Horizon world"),
+                label: Some("TML world"),
                 timestamp_writes: self.own_timing.as_mut().and_then(|t| t.writes("World")),
                 color_attachments: &attachments,
                 depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
@@ -9486,7 +9486,7 @@ impl Renderer {
             // Out of memory on the way: the PNG would be black; taken again at half the size.
             if let Some(e) = failed {
                 log::warn!(
-                    "Horizon renderer: a {}x{} screenshot failed ({e}); trying half the size",
+                    "TML renderer: a {}x{} screenshot failed ({e}); trying half the size",
                     self.config.width,
                     self.config.height
                 );
@@ -9499,7 +9499,7 @@ impl Renderer {
                     match self.write_hdr_screenshot(&hdr_path, &hdr_buffer) {
                         Ok(()) => log::info!("Saved HDR screenshot to {}", hdr_path.display()),
                         Err(e) => log::warn!(
-                            "Horizon renderer: HDR screenshot {}: {e}",
+                            "TML renderer: HDR screenshot {}: {e}",
                             hdr_path.display()
                         ),
                     }
@@ -9528,7 +9528,7 @@ impl Renderer {
                 && let Some(marker) = self.hdr_marker.take()
             {
                 let _ = std::fs::remove_file(marker);
-                log::info!("Horizon renderer: HDR output presented its first frame");
+                log::info!("TML renderer: HDR output presented its first frame");
             }
             if let Some(marker) = self.start_marker.take() {
                 let _ = std::fs::remove_file(marker);
@@ -9569,7 +9569,7 @@ impl Renderer {
         target_texture: &wgpu::Texture,
         overlay: &Overlay,
     ) -> Option<(ScreenshotRequest, wgpu::Buffer)> {
-        // Horizon's own pass timings (#5887) time the real frame's overlay only: a made frame's
+        // TML's own pass timings (#5887) time the real frame's overlay only: a made frame's
         // would count the same passes twice.
         let mut timing = if overlay.real {
             self.own_timing.take()
@@ -9997,7 +9997,7 @@ pub(crate) fn copy_frame(
     [width, height]: [u32; 2],
 ) -> wgpu::Buffer {
     let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("Horizon screenshot"),
+        label: Some("TML screenshot"),
         size: u64::from(padded_row(width)) * u64::from(height),
         usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
         mapped_at_creation: false,
@@ -11462,10 +11462,10 @@ fn hundredths_of_a_nit(nits: f32) -> u32 {
 fn log_os_reported(reported: Option<crate::graphics::Reported>) {
     log_display(match reported {
         Some(r) => format!(
-            "Horizon renderer: the system reports SDR white at {} nits and a peak of {} nits",
+            "TML renderer: the system reports SDR white at {} nits and a peak of {} nits",
             r.paper_white, r.peak
         ),
-        None => "Horizon renderer: the system doesn't report the display's luminance".into(),
+        None => "TML renderer: the system doesn't report the display's luminance".into(),
     });
 }
 /// What the OS reports in absolute nits (Windows: DXGI's `MaxLuminance` and the SDR

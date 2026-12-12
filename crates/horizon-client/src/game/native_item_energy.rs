@@ -137,7 +137,7 @@ fn extract_one(
     Some((gave, with_energy(stack, held.amount - gave)))
 }
 
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// The buffer a mod gave item `item`, checked; none for any other item.

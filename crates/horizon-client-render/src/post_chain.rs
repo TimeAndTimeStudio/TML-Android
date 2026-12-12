@@ -9,7 +9,7 @@
 //! (`shaders/<path>.vsh` / `.fsh`, vanilla's or a pack's own) is translated to naga
 //! by `post_glsl` and bound as vanilla binds it (`SamplerInfo`, `Globals`, the pass's
 //! own uniform blocks, a sampler per input: a target's colour or depth, or a
-//! `textures/effect/` image). Horizon's own WGSL stand-ins (`post_chain.wgsl`) for the
+//! `textures/effect/` image). TML's own WGSL stand-ins (`post_chain.wgsl`) for the
 //! vanilla `core/screenquad`, `post/rotscale`, `post/invert`, `post/blit`, `post/bits`,
 //! `post/color_convolve`, `post/box_blur` and `post/spiderclip` are only the fallback
 //! for a pass whose GLSL is missing or does not translate. A chain that cannot load
@@ -790,7 +790,7 @@ impl PostEffects {
         };
         let config = Config::parse(&text)?;
         // isPostEffectValid / LevelTargetBundle.MAIN_TARGETS: the frame is the one
-        // external target Horizon has.
+        // external target TML has.
         if let Some(bad) = config.external_targets().into_iter().find(|t| *t != MAIN) {
             return Err(format!(
                 "Referenced external targets are not available in this context: [{bad}]"
@@ -959,7 +959,7 @@ impl PostEffects {
         Ok(pass)
     }
 
-    /// A pass over Horizon's WGSL stand-ins for the vanilla post shaders.
+    /// A pass over TML's WGSL stand-ins for the vanilla post shaders.
     fn standin_pass(
         device: &wgpu::Device,
         queue: &wgpu::Queue,
@@ -1900,7 +1900,7 @@ mod tests {
     }
 
     /// The chains the prepared vanilla resources hold all load (skipped without
-    /// them): none names a shader Horizon lacks.
+    /// them): none names a shader TML lacks.
     /// Renders `names` over a frame whose top half is red and bottom half green,
     /// returning the pixel rows 0 and 3 of the 8x4 result.
     fn run_halves(

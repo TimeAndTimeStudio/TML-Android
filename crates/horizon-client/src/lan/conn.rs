@@ -905,7 +905,7 @@ fn login_and_configure(
             data: {
                 let mut w = horizon_protocol::buf::Writer::new();
                 // MinecraftServer.getServerModName: "vanilla" there; a modded
-                // server names itself, and Horizon's says "horizon", as its client does.
+                // server names itself, and TML's says "horizon", as its client does.
                 w.string("horizon");
                 w.data
             },
@@ -953,8 +953,8 @@ fn login_and_configure(
             _ => {}
         }
     };
-    // Custom component IDs need Horizon's registry check. The server may also
-    // require Horizon clients even when it has no custom components.
+    // Custom component IDs need TML's registry check. The server may also
+    // require TML clients even when it has no custom components.
     if brand != "horizon"
         && (shared.config.horizon_clients_only
             || horizon_protocol::item::custom::entries().next().is_some())
@@ -968,13 +968,13 @@ fn login_and_configure(
         let _ = send(c, cfg::Clientbound::Disconnect(cfg::Disconnect { reason }));
         if let Some(log) = &shared.config.log {
             let line =
-                format!("Disconnecting {name}: its client is \"{brand}\", not Horizon ({text})");
+                format!("Disconnecting {name}: its client is \"{brand}\", not TML ({text})");
             (log.write)("Server thread", "INFO", &line);
         }
         lost(shared, &format!("{name} ({})", uuid_string(uuid)), text);
         return Ok(None);
     }
-    // A Horizon client hears that this server runs its mods' quiet commands
+    // A TML client hears that this server runs its mods' quiet commands
     // (horizon_protocol::quiet); a vanilla one is told nothing.
     if brand == "horizon" {
         send(

@@ -4,7 +4,7 @@
 //! go with the entities' translucent geometry, as the test markers do.
 //!
 //! No-ops, for want of the data: `chunk_section_paths`,
-//! `chunk_section_octree` and `chunk_section_visibility` (Horizon culls on
+//! `chunk_section_octree` and `chunk_section_visibility` (TML culls on
 //! the GPU, with no section occlusion graph or octree),
 //! `visualize_chunks_on_server` (the server's chunk statuses),
 //! `visualize_sky_light_sections` (the light engine's section data) and
@@ -267,7 +267,7 @@ impl Game<'_> {
 
 /// `LightDebugRenderer`: within 10 of the camera, the sky light where it
 /// isn't full and the block light where there is some (the light engine's
-/// section data, drawn with them in vanilla, Horizon doesn't keep).
+/// section data, drawn with them in vanilla, TML doesn't keep).
 fn light_level_texts(
     game: &Game<'_>,
     eye: [i32; 3],

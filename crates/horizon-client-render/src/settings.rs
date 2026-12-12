@@ -1,5 +1,5 @@
 //! Player settings persisted in `options.txt` with vanilla's keys and value
-//! encodings (Options.processOptions); lines Horizon does not know are kept.
+//! encodings (Options.processOptions); lines TML does not know are kept.
 //! The option screens live in `options_ui`.
 use crate::keybinds::KeyBinds;
 use crate::options_file::{OptionsFile, V};
@@ -234,17 +234,17 @@ pub struct Settings {
     pub quit_shortcuts: bool,
     /// On macOS, turn Control-click into a right click.
     pub ctrl_click_emulates_right_click: bool,
-    /// Horizon's own graphics settings (`horizon-graphics.txt`, not options.txt).
+    /// TML's own graphics settings (`horizon-graphics.txt`, not options.txt).
     pub horizon: crate::graphics::Graphics,
     /// The graphics API the game started with: `Options.preferredGraphicsBackendFromStartup`.
     pub startup_api: crate::graphics::GraphicsApi,
     /// `Monitor.videoModes` of the window's monitor, for the Video page (set by the game).
     pub video_modes: Vec<crate::window::VideoMode>,
-    /// Controller settings (`horizon-controller.txt`, Horizon's own).
+    /// Controller settings (`horizon-controller.txt`, TML's own).
     pub controller: crate::gamepad::PadSettings,
-    /// Horizon's optional extras (`horizon-extras.txt`), all off by default.
+    /// TML's optional extras (`horizon-extras.txt`), all off by default.
     pub extras: crate::extras::Extras,
-    /// The Horizon mods turned on (`horizon-mods.txt`), all off by default.
+    /// The TML mods turned on (`horizon-mods.txt`), all off by default.
     pub mods: crate::mod_list::ModList,
     /// The touch layout's own buttons while the Custom Buttons page shows them.
     pub custom_buttons: Vec<CustomButton>,
@@ -676,7 +676,7 @@ impl Settings {
         f
     }
     /// These settings with one `options.txt` value changed (`horizon-ctl
-    /// options-set`, as `OptionsFile::set_text` reads it). Horizon's own
+    /// options-set`, as `OptionsFile::set_text` reads it). TML's own
     /// files (graphics, controller, extras, the mod list) aren't in
     /// `options.txt`, so they stay as they are, as do the monitor's video modes.
     pub fn with_option(&self, key: &str, value: &str) -> Result<Self, String> {
@@ -867,7 +867,7 @@ pub enum Opt {
     HighContrastBlockOutlines,
     ForceUnicode,
     JapaneseGlyphs,
-    /// Horizon's controller settings (`horizon-controller.txt`).
+    /// TML's controller settings (`horizon-controller.txt`).
     PadEnabled,
     PadVibration,
     PadAdaptiveTriggers,

@@ -132,7 +132,7 @@ fn extract_one(
     Some((Some(taken), with_contents(stack, &slots)))
 }
 
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// The slots a mod gave item `item`, clamped; none for any other item.

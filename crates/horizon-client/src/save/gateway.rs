@@ -1,4 +1,4 @@
-//! One-time migration of Horizon's old gateway side file into chunk NBT.
+//! One-time migration of TML's old gateway side file into chunk NBT.
 use super::*;
 
 const LEGACY_FILE: &str = "horizon-end-gateways.json";
@@ -22,7 +22,7 @@ fn is_gateway(root: &Tag, pos: BlockPos) -> Result<bool> {
 }
 
 impl SaveDir {
-    /// Horizon-only legacy migration, before this store's chunk loaders start.
+    /// TML-only legacy migration, before this store's chunk loaders start.
     /// Chunk NBT is authoritative; preserve its exit and all unrelated tags.
     /// Retire the JSON only after the region writer confirms every update.
     pub fn migrate_end_gateway_exits(&self) -> Result<usize> {

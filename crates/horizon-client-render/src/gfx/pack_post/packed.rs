@@ -8,7 +8,7 @@
 //! top bits (5, 5, 5 and 1 for `RGB5_A1`; 5, 6 and 5 for `RGB565` and also for `R3_G3_B2`), and
 //! reads back those bits repeated to fill 8 (`0.3337` → byte 85 → 10 of 31 → 82 / 255). This is
 //! a fit to one driver's values, not a rule Iris states. `RGBA4` and `RGBA2` read back the `RGBA8`
-//! bytes in the same probe, as Horizon's 8-bit buffers already do.
+//! bytes in the same probe, as TML's 8-bit buffers already do.
 
 use horizon_shaders::{Format, Kind};
 use naga::{BinaryOperator, Expression, Literal, MathFunction, Statement, VectorSize};
@@ -181,7 +181,7 @@ pub(super) fn quantise_outputs(module: &mut naga::Module, outputs: &[(u32, [u8; 
 }
 
 /// A program's `vec4` float output into an integer buffer (`RGBA32UI`...) writes the float's
-/// bits there, and the program draws its other buffers. Horizon refused such a program, since
+/// bits there, and the program draws its other buffers. TML refused such a program, since
 /// wgpu has no float output into an integer target. Iris 1.11.7 drew it, with a probe pack of
 /// ours (#10490): its other buffers kept every bit written, NaN payloads included, and the
 /// integer buffer read the floats' bits back (1.5 as 0x3FC00000). GL leaves the integer

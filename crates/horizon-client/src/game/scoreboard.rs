@@ -91,9 +91,9 @@ impl Game<'_> {
         }
         self.score.storage =
             horizon_client::command_storage::CommandStorage::load(&self.world_root);
-        // ServerLevel.getWorldBorder: each dimension's data/minecraft/world_border.dat. Horizon
+        // ServerLevel.getWorldBorder: each dimension's data/minecraft/world_border.dat. TML
         // keeps one border, so the overworld's file stands for it; the root file is what
-        // older Horizon builds wrote.
+        // older TML builds wrote.
         let border_path = self.border_path();
         if let Some(root) = save::read_dat(&border_path)
             .or_else(|| save::read_dat(&self.world_root.join("data/minecraft/world_border.dat")))
@@ -831,7 +831,7 @@ impl Game<'_> {
             screen_width: batch.width as i32,
             online_mode,
             gui_ticks: self.ticks as i64,
-            // Horizon has no "chat background only" option: vanilla's default (on).
+            // TML has no "chat background only" option: vanilla's default (on).
             background: tab_list::row_background(
                 true,
                 f64::from(self.settings.text_background_opacity),

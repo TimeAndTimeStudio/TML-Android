@@ -288,9 +288,9 @@ pub fn update_recipes(all: &BTreeMap<String, Box<str>>, sync: &SyncData) -> Vec<
     w.data
 }
 
-/// The Horizon channel a server sends its clients the recipes its native mods
+/// The TML channel a server sends its clients the recipes its native mods
 /// asked for (`native_datapack_sync`), NeoForge's
-/// `OnDatapackSyncEvent.sendRecipes`. Horizon clients only.
+/// `OnDatapackSyncEvent.sendRecipes`. TML clients only.
 pub const CONTENT_CHANNEL: &str = "horizon:recipe_content";
 /// `ClientboundCustomPayloadPacket`'s cap on a payload, less room for the
 /// envelope.
@@ -314,7 +314,7 @@ pub fn encode_content(types: &[String], sources: &[(String, Value)], reset: bool
     // The last part carries the types: they count against its cap too.
     let types_len = serde_json::to_string(types).map_or(0, |t| t.len()) + 32;
     if types_len > CONTENT_MAX {
-        log::warn!("Horizon: too many recipe types to send to clients");
+        log::warn!("TML: too many recipe types to send to clients");
         return Vec::new();
     }
     if types.is_empty() && !reset {
@@ -334,7 +334,7 @@ pub fn encode_content(types: &[String], sources: &[(String, Value)], reset: bool
         };
         let len = id.len() + v.to_string().len() + 8;
         if len > CONTENT_MAX {
-            log::warn!("Horizon: recipe {id} is too big to send to clients");
+            log::warn!("TML: recipe {id} is too big to send to clients");
             continue;
         }
         if size + len > CONTENT_MAX {
@@ -369,7 +369,7 @@ pub fn encode_content(types: &[String], sources: &[(String, Value)], reset: bool
     out
 }
 
-/// What the server sends its Horizon clients now (`set_content`).
+/// What the server sends its TML clients now (`set_content`).
 static CONTENT: Mutex<Option<Arc<Vec<Vec<u8>>>>> = Mutex::new(None);
 
 /// The recipe content the server sends from now on, at a join and after a
@@ -389,7 +389,7 @@ pub fn sent_before() -> bool {
     SENT.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-/// The payloads to send a Horizon client; none when no mod asked.
+/// The payloads to send a TML client; none when no mod asked.
 pub fn content() -> Arc<Vec<Vec<u8>>> {
     CONTENT
         .lock()

@@ -48,7 +48,7 @@ fn send_native_nearby(
 
 /// A native mod's particle travels as `MOD_PARTICLE_ID` (-1) plus its name.
 /// Vanilla reads the id with `IdMap.byIdOrThrow`, which throws on -1 and
-/// drops the connection, so such a particle may only go to Horizon clients.
+/// drops the connection, so such a particle may only go to TML clients.
 fn mod_particle_only_for_horizon(particle: &Particle) -> bool {
     matches!(particle.data, Some(ParticleData::Mod(_)))
 }

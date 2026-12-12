@@ -320,7 +320,7 @@ pub fn save_server_icon(saves: &Path, address: &str, png: &[u8]) {
     }
 }
 
-/// The Horizon official server this app used to put in the multiplayer list, and
+/// The TML official server this app used to put in the multiplayer list, and
 /// its earlier addresses. It is no longer offered: a list it was added to (the
 /// marker beside servers.dat says so) has it taken out once, so an update cleans
 /// it up without removing an entry the player adds back later.
@@ -2091,8 +2091,8 @@ mod tests {
             &file,
             &[
                 ServerEntry::new("Mine", "127.0.0.1:2"),
-                ServerEntry::new("Horizon Official", "play.playhorizon.dev"),
-                ServerEntry::new("Old", "Horizon.Bunchy7s.dev:25565"),
+                ServerEntry::new("TML Official", "play.playhorizon.dev"),
+                ServerEntry::new("Old", "TML.Bunchy7s.dev:25565"),
                 ServerEntry::new("Other", "example.org"),
             ],
         )

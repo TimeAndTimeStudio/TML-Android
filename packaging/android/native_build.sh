@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Starling with native mods (docs/starling-native-mods.md): the mods' horizon-mixins bundles
-# applied to Starling's source, built as a release is (build_apk.py, the fast profile). Runs on
+# TML with native mods (docs/starling-native-mods.md): the mods' horizon-mixins bundles
+# applied to TML's source, built as a release is (build_apk.py, the fast profile). Runs on
 # the build VM and on GitHub's runners (.github/workflows/native-mods.yml).
 #
 #   native_build.sh SOURCE OUT BUNDLE...
 #
-# SOURCE is a Starling checkout at the commit to build, only read (git archive). Each BUNDLE is a
+# SOURCE is a TML checkout at the commit to build, only read (git archive). Each BUNDLE is a
 # folder holding a horizon-mixin.toml. OUT gets libhorizon_android.so (stripped), the APK with the
 # mods in, and build.json: the key, the version, the commit, the mods (each with the Android
 # permissions its source shows it needs, native_mod_permissions.py), all those permissions, and
@@ -18,7 +18,7 @@
 set -euo pipefail
 
 MIXINS_GIT=https://github.com/horizon-rust/horizon-mixins
-# Horizon's launcher's (launcher/src/native_mods.rs, MIXINS_REV).
+# TML's launcher's (launcher/src/native_mods.rs, MIXINS_REV).
 MIXINS_REV=ddd9700b21997c95d95ac6ee5ecafe3830cf622a
 
 fail() { echo "native_build: $*" >&2; exit 1; }
@@ -74,8 +74,8 @@ grep -qxF "$lib_attr" "$work/source/crates/horizon-client/src/lib.rs" \
 grep -vxF "$lib_attr" "$work/source/crates/horizon-client/src/lib.rs" > "$work/lib.rs"
 cp "$work/lib.rs" "$work/source/crates/horizon-client/src/lib.rs"
 
-# The bundles, each pinned to the commit built here when it pins one (Starling's commits are not
-# Horizon's; a mod that calls what Starling changed fails in the compiler).
+# The bundles, each pinned to the commit built here when it pins one (TML's commits are not
+# Horizon's; a mod that calls what TML changed fails in the compiler).
 mkdir "$work/mods"
 for bundle in "$@"; do
   [ -f "$bundle/horizon-mixin.toml" ] || fail "$bundle has no horizon-mixin.toml"
@@ -110,14 +110,14 @@ rsync -r --checksum --delete --exclude /target/ --exclude "/$manifest" \
 git -C "$source" show "HEAD:$manifest" > "$work/manifest"
 cmp -s "$work/manifest" "$build/$manifest" || cp "$work/manifest" "$build/$manifest"
 
-rm -f "$build"/target/android/starling-*.apk
+rm -f "$build"/target/android/tml-*.apk
 # NATIVE_LIBRARY_ONLY: the library is all the game downloads, and the APK takes time to make.
 (cd "$build" && python3 packaging/android/build_apk.py --abi "$abi" --profile "$profile" $variant \
   ${NATIVE_LIBRARY_ONLY:+--library-only})
 
 library=$build/target/android/libhorizon_android.so
 cp "$library" "$out/libhorizon_android.so"
-[ -n "${NATIVE_LIBRARY_ONLY:-}" ] || cp "$build"/target/android/starling-*-"$abi".apk "$out/"
+[ -n "${NATIVE_LIBRARY_ONLY:-}" ] || cp "$build"/target/android/tml-*-"$abi".apk "$out/"
 python3 - "$build" "$work/mods" "$out" "$key" "$commit" "$profile" "$MIXINS_REV" "$abi" <<'EOF'
 import hashlib, json, pathlib, re, sys, tomllib
 build, mods, out, key, commit, profile, mixins, abi = sys.argv[1:]

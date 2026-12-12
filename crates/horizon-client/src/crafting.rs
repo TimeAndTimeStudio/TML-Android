@@ -1463,7 +1463,7 @@ impl Recipes {
             let mut v: Value = match serde_json::from_slice(&bytes) {
                 Ok(v) => v,
                 Err(e) => {
-                    log::warn!("Horizon: recipe {name} not loaded: {e}");
+                    log::warn!("TML: recipe {name} not loaded: {e}");
                     continue;
                 }
             };

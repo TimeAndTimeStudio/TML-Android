@@ -359,7 +359,7 @@ pub const NAMES: &[&str] = &[
     "hasSkylight",
     "hasCeiling",
     "cloudTime",
-    // Horizon's own: Horizon Extras' dynamic lights (`dynamic_light.rs`), nearest first: how
+    // TML's own: TML Extras' dynamic lights (`dynamic_light.rs`), nearest first: how
     // many, and each one's camera-relative position and light level (zeros past the count).
     "horizonDynamicLightCount",
     "horizonDynamicLight0",
@@ -378,7 +378,7 @@ pub const NAMES: &[&str] = &[
     "horizonDynamicLight13",
     "horizonDynamicLight14",
     "horizonDynamicLight15",
-    // Horizon's own: the boats' water patches, for the shadow pass's water (`water_patches`):
+    // TML's own: the boats' water patches, for the shadow pass's water (`water_patches`):
     // how many, then each one's corner and y range, and its two horizontal edges.
     "horizonWaterPatchCount",
     "horizonWaterPatch0",
@@ -1172,7 +1172,7 @@ fn components(name: &str) -> usize {
         | "endFlashPosition" => 3,
         "eyeBrightness" | "eyeBrightnessSmooth" | "atlasSize" => 2,
         "entityColor" => 4,
-        // Horizon's own vec4s, a dynamic light and half a boat's water patch box; their counts
+        // TML's own vec4s, a dynamic light and half a boat's water patch box; their counts
         // are ints.
         n if n.starts_with("horizonDynamicLight") && n != "horizonDynamicLightCount" => 4,
         n if n.starts_with("horizonWaterPatch") && n != "horizonWaterPatchCount" => 4,
@@ -1247,7 +1247,7 @@ mod tests {
             (&matrix, "gbufferModelView", "mat4", true),
             (&matrix, "gbufferModelView", "mat3", false),
             (&Value::i(&[1]), GBUFFERS_FOG_MODE, "int", true),
-            // Horizon's own: a dynamic light and a water patch box half are vec4s, their counts
+            // TML's own: a dynamic light and a water patch box half are vec4s, their counts
             // ints.
             (
                 &Value::f(&[1.0, 64.0, 2.0, 14.0]),

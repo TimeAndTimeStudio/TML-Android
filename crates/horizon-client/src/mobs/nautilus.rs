@@ -351,7 +351,7 @@ fn in_water_at(w: &MobWorld, p: Vec3) -> bool {
     w.fluid(p.x.floor() as i32, p.y.floor() as i32, p.z.floor() as i32) == Fluid::Water
 }
 /// `AbstractNautilus.isAggravated`: the brain holds an `ANGRY_AT` or an
-/// `ATTACK_TARGET` memory. Horizon keeps those as the anger timer (whose
+/// `ATTACK_TARGET` memory. TML keeps those as the anger timer (whose
 /// target is `last_hurt_by`) and the current attack target.
 pub fn aggravated(m: &Mob) -> bool {
     m.extra.anger > 0 || m.ai.target.is_some()

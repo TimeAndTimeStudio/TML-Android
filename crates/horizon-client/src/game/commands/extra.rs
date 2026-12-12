@@ -140,7 +140,7 @@ pub(in crate::game) struct CommandExtras {
     pub waypoints: Option<Vec<Target>>,
     /// Entities whose waypoint transmit range changed since they last ticked.
     pub waypoint_dirty: Vec<Target>,
-    /// Attribute maps of living entities whose attributes Horizon does not
+    /// Attribute maps of living entities whose attributes TML does not
     /// model (an armor stand's, a mob's beyond its modelled three).
     pub attributes: HashMap<Target, horizon_world::attributes::entity::EntityAttributes>,
     /// The `CommandResultCallback` results of the outermost source, when a
@@ -1115,7 +1115,7 @@ impl Game<'_> {
         }
     }
 
-    /// `/jfr start|stop` (JfrCommand). Horizon has no JVM flight recorder:
+    /// `/jfr start|stop` (JfrCommand). TML has no JVM flight recorder:
     /// the recording is its own tick timing, dumped as JSON.
     pub(super) fn cmd_jfr(&mut self, ctx: &Context) -> R<i32> {
         if ctx.literals.iter().any(|l| l == "start") {
@@ -1158,7 +1158,7 @@ impl Game<'_> {
         Ok(1)
     }
 
-    /// `VersionCommand.dumpVersion`'s lines: Horizon reports the version it
+    /// `VersionCommand.dumpVersion`'s lines: TML reports the version it
     /// implements.
     pub(in crate::game) fn version_lines(&self) -> Vec<Text> {
         let protocol = horizon_protocol::PROTOCOL_VERSION;
@@ -1294,7 +1294,7 @@ impl Game<'_> {
         match index {
             Some(i) => Some(DialogHolder::Registry(i as i32)),
             None => {
-                log::warn!("Horizon: no dialog {id} in the registry");
+                log::warn!("TML: no dialog {id} in the registry");
                 None
             }
         }

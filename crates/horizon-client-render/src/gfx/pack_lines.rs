@@ -1,7 +1,7 @@
 //! The block outline drawn by a shader pack's `gbuffers_line` (or `gbuffers_basic`, as in Iris),
 //! so packs that style it (Complementary Reimagined, Super Duper Vanilla) draw it their way, and
 //! packs that render the world into part of their buffers (SEUS PTGI HRR) move it with the rest.
-//! The edges are the outline buffer Horizon draws itself, one instance per edge, widened to a
+//! The edges are the outline buffer TML draws itself, one instance per edge, widened to a
 //! strip as `outline_clip` in terrain.wgsl does.
 
 /// What `gbuffers_line` reads from an outline edge: its camera-relative ends, ARGB colour and

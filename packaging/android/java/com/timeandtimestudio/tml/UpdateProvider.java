@@ -13,8 +13,7 @@ import java.io.FileNotFoundException;
 /**
  * The update the game downloaded (files/updates/, game/update_offer.rs), read by Android's package
  * installer: an app may hand another its private files only through a provider like this one. It
- * serves update APKs and explicitly exported diagnostic ZIPs read-only, only to recipients
- * granted access by the install or share intent.
+ * serves update APKs read-only, only to recipients granted access by the install intent.
  */
 public final class UpdateProvider extends ContentProvider {
     static final String TYPE = "application/vnd.android.package-archive";
@@ -26,14 +25,11 @@ public final class UpdateProvider extends ContentProvider {
 
     private File file(Uri uri) throws FileNotFoundException {
         String name = uri.getLastPathSegment();
-        boolean report = uri.getPathSegments().size() == 2
-                && "diagnostics".equals(uri.getPathSegments().get(0));
-        if (name == null || !(report
-                ? name.matches("starling-diagnostics-[0-9]+\\.zip")
-                : uri.getPathSegments().size() == 1 && name.matches("[A-Za-z0-9._-]+\\.apk"))) {
+        if (name == null || uri.getPathSegments().size() != 1
+                || !name.matches("[A-Za-z0-9._-]+\\.apk")) {
             throw new FileNotFoundException(String.valueOf(uri));
         }
-        File file = new File(new File(getContext().getFilesDir(), report ? "performance" : "updates"), name);
+        File file = new File(new File(getContext().getFilesDir(), "updates"), name);
         if (!file.isFile()) {
             throw new FileNotFoundException(file.getPath());
         }
@@ -47,8 +43,7 @@ public final class UpdateProvider extends ContentProvider {
 
     @Override
     public String getType(Uri uri) {
-        return uri.getPathSegments().size() == 2
-                && "diagnostics".equals(uri.getPathSegments().get(0)) ? "application/zip" : TYPE;
+        return TYPE;
     }
 
     @Override

@@ -31,7 +31,7 @@ const MOD_CAPACITY: std::ops::RangeInclusive<i32> = 1..=1_000_000;
 
 /// The bucket items: (empty, full), by the fluid they hold. A bucket is all
 /// or nothing, as `BucketItem` is. Milk, powder snow and fish buckets hold
-/// no fluid Horizon models.
+/// no fluid TML models.
 const BUCKETS: [(&str, &str); 2] = [
     ("minecraft:water", "minecraft:water_bucket"),
     ("minecraft:lava", "minecraft:lava_bucket"),
@@ -180,7 +180,7 @@ fn drain_one(
     ))
 }
 
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// The capacity a mod gave item `item`, clamped; none for any other item.
@@ -261,7 +261,7 @@ mod tests {
             (took, &*result.item, result.count),
             (0, "minecraft:bucket", 1)
         );
-        // Not a fluid Horizon models.
+        // Not a fluid TML models.
         assert_eq!(fill_one(&empty, None, "minecraft:milk", 1000).unwrap().0, 0);
     }
 

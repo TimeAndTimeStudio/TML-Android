@@ -247,7 +247,7 @@ impl Oit {
         ];
         let buffers = &buffers[..];
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon improved transparency"),
+            label: Some("TML improved transparency"),
             source: wgpu::ShaderSource::Wgsl(
                 (include_str!("../terrain.wgsl").to_owned()
                     + include_str!("../oit.wgsl")
@@ -476,7 +476,7 @@ impl Oit {
         // The clouds: entity.wgsl's vertex shader and vertex format, with the
         // stages' fragments.
         let cloud_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon improved transparency clouds"),
+            label: Some("TML improved transparency clouds"),
             source: wgpu::ShaderSource::Wgsl(
                 (super::entity_shader()
                     + include_str!("../oit.wgsl")

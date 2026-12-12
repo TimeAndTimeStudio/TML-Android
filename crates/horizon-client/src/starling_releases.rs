@@ -46,7 +46,7 @@ pub fn newer(latest: &str, current: &str) -> bool {
     false
 }
 
-/// A Starling release's APK.
+/// A TML release's APK.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Update {
     /// Without its `v`: `0.8.0`.
@@ -337,9 +337,9 @@ mod tests {
 
     #[test]
     fn only_starlings_own_apk_is_an_update() {
-        // Horizon Android's last release, the organisation's latest today: not Starling's.
+        // Horizon Android's last release, the organisation's latest today: not TML's.
         let horizon =
-            json!({"tag_name": "v0.7.8", "assets": [asset("Horizon-Android-0.7.8-arm64-v8a.apk")]});
+            json!({"tag_name": "v0.7.8", "assets": [asset("TML-Android-0.7.8-arm64-v8a.apk")]});
         assert_eq!(update_for_abi(&horizon, "0.2.2", "arm64-v8a").map(|u| u.version), Some("0.7.8".into()));
         // A preview build is another app, signed with another key.
         let preview = json!({"tag_name": "v0.8.0", "assets": [asset("starling-preview-0.8.0-arm64-v8a.apk")]});

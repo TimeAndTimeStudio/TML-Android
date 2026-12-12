@@ -100,7 +100,7 @@ pub struct Sprites {
 /// Edge length of vanilla's block textures: the smallest array layer.
 pub const SPRITE_SIZE: u32 = 16;
 /// The largest sprite array (all layers of the top mip level) when the settings leave it to
-/// Horizon: resource packs with bigger textures are sampled down to fit.
+/// TML: resource packs with bigger textures are sampled down to fit.
 pub const DEFAULT_TEXTURE_BUDGET: u64 = 256 << 20;
 /// The budget in bytes the next resource load keeps to (`set_texture_budget`).
 static TEXTURE_BUDGET: std::sync::atomic::AtomicU64 =
@@ -248,7 +248,7 @@ impl Sprites {
         let size = side_within(largest, layers, budget);
         if pixels {
             log::info!(
-                "Horizon: block sprites: {layers} layers at {size} px (largest {largest} px, budget {} MiB)",
+                "TML: block sprites: {layers} layers at {size} px (largest {largest} px, budget {} MiB)",
                 budget >> 20
             );
         }
@@ -279,7 +279,7 @@ impl Sprites {
         });
         if largest_map.is_some() {
             let pbr_size = self.pbr_size;
-            log::info!("Horizon: LabPBR maps at {pbr_size} px, {layers} layers");
+            log::info!("TML: LabPBR maps at {pbr_size} px, {layers} layers");
             for maps in std::mem::take(&mut self.pbr) {
                 for (map, (out, none)) in maps.into_iter().zip([
                     (&mut self.normals, FLAT_NORMAL),
@@ -317,7 +317,7 @@ impl Sprites {
                 // `MissingTextureAtlasSprite.getLocation()`: vanilla models name the
                 // missing texture on purpose (block/air.json's particle), #853.
                 if name != "minecraft:missingno" {
-                    log::warn!("Horizon: using the missing texture for {name}: {e}");
+                    log::warn!("TML: using the missing texture for {name}: {e}");
                 }
                 // MissingTextureAtlasSprite.generateMissingImage: 16x16,
                 // magenta and black quarters.

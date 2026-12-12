@@ -139,7 +139,7 @@ pub(super) fn overlay_files(
         // One bad file would fail its whole table and drop the world's pack
         // content with it, so it is skipped alone: every kind is JSON.
         if let Err(e) = serde_json::from_slice::<serde_json::Value>(&bytes) {
-            log::warn!("Horizon: a native mod's data pack file {path} is not JSON, skipped: {e}");
+            log::warn!("TML: a native mod's data pack file {path} is not JSON, skipped: {e}");
             continue;
         }
         mods.entry(path).or_default().push(bytes);
@@ -214,7 +214,7 @@ impl Game<'_> {
         let packs: Vec<&DataPack> = stack.builtin.iter().chain(stack.enabled_packs()).collect();
         let store = DataStore::load(&packs);
         for (id, e) in &store.errors {
-            log::warn!("Horizon: failed to load function {id}: {e}");
+            log::warn!("TML: failed to load function {id}: {e}");
         }
         self.fns.replace_store(store);
         self.sync_function_registries();
@@ -415,7 +415,7 @@ impl Game<'_> {
             // instantiate or run; its lines' own failures stay silent.
             if let Err(e) = self.run_function(&f, args, source) {
                 log::warn!(
-                    "Horizon: failed to run function {id}: {}",
+                    "TML: failed to run function {id}: {}",
                     e.message.plain()
                 );
             }

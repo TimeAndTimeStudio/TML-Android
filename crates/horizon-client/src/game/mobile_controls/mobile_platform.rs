@@ -1,4 +1,4 @@
-//! The port uses Starling's existing Android IME and folder bridge.
+//! The port uses TML's existing Android IME and folder bridge.
 use super::Output;
 use std::sync::Mutex;
 #[derive(Default)]

@@ -1,6 +1,6 @@
 //! Vanilla's post-processing GLSL (`#version 330` with `layout(std140)` uniform blocks
 //! and `uniform sampler2D`s, Vulkan-style `gl_VertexIndex`) turned into naga modules at
-//! run time, from whichever resource root is active, the way Horizon's shader packs turn
+//! run time, from whichever resource root is active, the way TML's shader packs turn
 //! their GLSL into naga (`horizon-shaders`' translator, which handles the compatibility
 //! dialect; the post shaders need only the block and sampler binding rewrite below).
 //!

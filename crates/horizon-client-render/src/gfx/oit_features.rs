@@ -57,7 +57,7 @@ impl Features {
         border: &wgpu::BindGroupLayout,
     ) -> Self {
         let entity_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon improved transparency features"),
+            label: Some("TML improved transparency features"),
             source: wgpu::ShaderSource::Wgsl(
                 (super::entity_shader()
                     + include_str!("../oit.wgsl")
@@ -66,7 +66,7 @@ impl Features {
             ),
         });
         let border_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon improved transparency world border"),
+            label: Some("TML improved transparency world border"),
             source: wgpu::ShaderSource::Wgsl(
                 (include_str!("../border.wgsl").to_owned()
                     + include_str!("../oit.wgsl")

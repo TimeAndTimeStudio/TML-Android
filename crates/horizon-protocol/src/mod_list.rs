@@ -1,4 +1,4 @@
-//! The mod list: which content mods a Horizon server and a Horizon client
+//! The mod list: which content mods a TML server and a TML client
 //! have turned on, compared when a client joins (docs/mods.md, "Playing on a
 //! server with mods").
 //!

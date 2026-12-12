@@ -94,7 +94,7 @@ pub fn properties_macros(pack: &Pack, macros: &crate::Macros) -> crate::Macros {
 
 /// A pack's `shaders.properties` as the game reads it before the programs: parsed with
 /// `properties_macros` over `macros` (the standard set and the renderer's). Returns the
-/// properties and a note for each required feature Horizon lacks (`Macros::feature_notes`).
+/// properties and a note for each required feature TML lacks (`Macros::feature_notes`).
 /// Whatever reads a pack's programs (the game, the `real_packs` test) reads them with `macros`.
 pub fn read_properties(
     pack: &Pack,
@@ -394,7 +394,7 @@ mod tests {
 
     /// `shaders.properties` read as the game reads it: its conditionals see the pack's options
     /// and the macros given (the renderer's vendor here), and the features it turns on are then
-    /// defined for the programs, with a note for a required one Horizon lacks.
+    /// defined for the programs, with a note for a required one TML lacks.
     #[test]
     fn properties_are_read_with_the_options_then_define_the_features() {
         let bytes = crate::pack::tests::zip(&[
@@ -431,7 +431,7 @@ iris.features.required = NOT_A_FEATURE
 
     /// Neither `shaders.properties` nor the programs see an `IRIS_FEATURE_<name>` (spec OQ-2):
     /// what a pack puts behind one is skipped, for an optional, a required, an unlisted and an
-    /// unknown feature alike, and a required feature Horizon has gets no note.
+    /// unknown feature alike, and a required feature TML has gets no note.
     #[test]
     fn properties_and_programs_see_no_feature_macro() {
         let bytes = crate::pack::tests::zip(&[(

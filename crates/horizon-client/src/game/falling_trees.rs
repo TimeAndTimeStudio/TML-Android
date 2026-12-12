@@ -1,4 +1,4 @@
-//! Starling: a tree a saw felled tips over away from the saw before it breaks, each block
+//! TML: a tree a saw felled tips over away from the saw before it breaks, each block
 //! breaking where it lands. Create breaks a felled tree where it stands (TreeCutter), its drops
 //! thrown away from the saw; this is the fall it leaves to the eye. The saw's block entity keeps
 //! the falling tree (`Felling`) for the window and the players near to draw; where the world is

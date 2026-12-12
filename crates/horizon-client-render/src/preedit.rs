@@ -4,7 +4,7 @@
 //! window is placed at.
 //!
 //! Vanilla hands each `PreeditEvent` to the focused widget, which keeps an
-//! overlay and reports its caret every frame. Horizon draws its fields from
+//! overlay and reports its caret every frame. TML draws its fields from
 //! many places, so the event is kept here and every focused field calls
 //! [`report_caret`] where it draws its caret; the game draws the overlay last
 //! with [`draw_overlay`] and applies [`take_text_input_area`] to the window.

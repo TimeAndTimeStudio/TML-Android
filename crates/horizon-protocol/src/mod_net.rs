@@ -3,9 +3,9 @@
 //! (docs/native-mods.md, "Mod messages").
 //!
 //! The server announces it carries them with an empty [`CHANNEL`] payload in
-//! the configuration phase (a vanilla client ignores it); a Horizon client
+//! the configuration phase (a vanilla client ignores it); a TML client
 //! that hears it may send them, and the server sends only to clients that
-//! identified as Horizon. A payload is the message's channel, then the bytes.
+//! identified as TML. A payload is the message's channel, then the bytes.
 use crate::{
     Error, Result,
     buf::{Reader, Writer},

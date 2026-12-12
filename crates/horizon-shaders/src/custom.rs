@@ -32,7 +32,7 @@ use crate::Properties;
 /// measured value within 0.016. A second probe pack of ours (#9371: a square wave from `if`,
 /// `eyeBrightness`, `worldTime`; fades 0.5 to 100, the default 1, rising and falling) fits the
 /// same unit: half-life / fade between 0.085 and 0.100 over 63 readings. These are fits to our
-/// probes' Iris values, not Iris's rule. Horizon's built-in smoothed uniforms use the same 0.1 s
+/// probes' Iris values, not Iris's rule. TML's built-in smoothed uniforms use the same 0.1 s
 /// unit (`pack_uniforms.rs` `SECONDS_A_TICK`).
 const FADE_UNIT: f64 = 0.1;
 
@@ -1278,7 +1278,7 @@ mod tests {
     /// Iris 1.11.7, with a probe pack of our own (`scenes.json`'s caves after loading at the
     /// spawn): `smooth(cameraPosition.y + 200.0, 1000, 1000)` read 294.1, 291.1 and 288.1 in three
     /// scenes after teleports to y -5.4, -5.4 and 23.6, still fading from the spawn's 300, and
-    /// `smooth(biome_category + 0.0, 1000, 1000)` read the biome's 10.0 in every scene. Horizon
+    /// `smooth(biome_category + 0.0, 1000, 1000)` read the biome's 10.0 in every scene. TML
     /// started both again after each teleport, from the frames before the chunk was loaded:
     /// 194.6 and 0.4 (the biome reads 0 there).
     #[test]
@@ -1350,7 +1350,7 @@ mod tests {
     }
 
     /// Iris 1.11.7 drops a uniform whose `smooth` has four arguments and no number first, or
-    /// five: it reads 0 there, as a uniform Horizon leaves out does.
+    /// five: it reads 0 there, as a uniform TML leaves out does.
     #[test]
     fn smooth_calls_iris_does_not_resolve_are_left_out() {
         let c = custom(
@@ -1391,7 +1391,7 @@ mod tests {
              uniform.float.r = currentRenderedItemId * 0.0 + lightningBoltPosition.x + 2.0\n",
         );
         // The game gives every name here but `notAName`, `currentRenderedItemId` and
-        // `lightningBoltPosition`, as Horizon's frame uniforms do.
+        // `lightningBoltPosition`, as TML's frame uniforms do.
         let builtin = |n: &str| match n {
             "notAName" | "currentRenderedItemId" | "lightningBoltPosition" => None,
             "fogColor" | "skyColor" => Some(Val::vector(&[0.5, 0.6, 0.7])),

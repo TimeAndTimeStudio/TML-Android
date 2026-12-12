@@ -2196,7 +2196,7 @@ mod conversion_tests {
 
     /// `Piglin.finishConversion` cancels the admire before it converts: the
     /// item in the off hand is dropped at the piglin's feet and the zombified
-    /// piglin does not carry it, where Horizon used to hand it over.
+    /// piglin does not carry it, where TML used to hand it over.
     #[test]
     fn a_converted_piglin_drops_the_item_it_was_admiring() {
         let ran = with_test_world(&[], |w, types| {

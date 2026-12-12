@@ -98,7 +98,7 @@ impl ParsedModels {
                     match read() {
                         Ok(model) => Arc::new(model),
                         Err(e) if or_missing => {
-                            log::warn!("Horizon: missing block model {name}: {e}");
+                            log::warn!("TML: missing block model {name}: {e}");
                             skipped.insert(name);
                             continue;
                         }
@@ -129,7 +129,7 @@ fn with_mesh(root: &Path, name: &str, mut model: CuboidModel) -> CuboidModel {
     };
     match horizon_assets::obj::read_mesh(source, |path| fs::read_to_string(root.join(path)).ok()) {
         Ok(faces) => model.mesh = Some(Arc::new(faces)),
-        Err(e) => log::warn!("Horizon: model {name}'s OBJ mesh {}: {e}", source.model),
+        Err(e) => log::warn!("TML: model {name}'s OBJ mesh {}: {e}", source.model),
     }
     model
 }

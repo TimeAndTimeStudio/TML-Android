@@ -1,4 +1,4 @@
-//! The Stats overlay (Horizon's Overlay setting, `stats`): frames with the 1% low, CPU and GPU
+//! The Stats overlay (TML's Overlay setting, `stats`): frames with the 1% low, CPU and GPU
 //! time, the process's memory and the GPU's, chunks, meshing and draws, temperatures and
 //! throttling, the render distance and the graphics backend, in a panel at the top left. The
 //! same numbers are `horizon-ctl perf`'s reply.

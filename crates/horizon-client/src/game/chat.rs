@@ -476,7 +476,7 @@ impl Game<'_> {
                 }
             });
         if let Err(e) = spawned {
-            log::warn!("Horizon: registries preload: {e}");
+            log::warn!("TML: registries preload: {e}");
         }
     }
     /// `PlayerList.isOp` for the single-player owner: the world's Allow Commands.
@@ -1464,7 +1464,7 @@ impl Game<'_> {
         }
         use horizon_world::nbt::Tag;
         let c = self.ui.clock;
-        // The other clocks stay as saved; the overworld one keeps the fields Horizon
+        // The other clocks stay as saved; the overworld one keeps the fields TML
         // does not model, and (like vanilla's codec) omits rate, partial tick and
         // pause while they have their defaults.
         let path = self.world_root.join("data/minecraft/world_clocks.dat");

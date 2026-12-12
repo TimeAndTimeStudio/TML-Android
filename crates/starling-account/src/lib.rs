@@ -1,9 +1,9 @@
-//! Microsoft account sign-in inside the game, for Starling (a phone has no launcher): the OAuth
+//! Microsoft account sign-in inside the game, for TML (a phone has no launcher): the OAuth
 //! device-code flow, then Xbox Live, XSTS and the Minecraft services, the game ownership check
-//! and the profile. It follows Horizon's launcher (`launcher/src/account.rs`), which signs in
+//! and the profile. It follows TML's launcher (`launcher/src/account.rs`), which signs in
 //! for the desktop game and hands it a session file; here the game keeps the session itself.
 //!
-//! The Azure app is Starling's, approved by Mojang for these scopes only: `XboxLive.signin` and
+//! The Azure app is TML's, approved by Mojang for these scopes only: `XboxLive.signin` and
 //! `offline_access`, personal accounts (the `consumers` endpoint). Secrets (the Microsoft refresh
 //! token, the Minecraft access token) go to a [`SecretStore`] the game provides: on Android, one
 //! sealed by the Android Keystore. `accounts.json` keeps only names and UUIDs. Tokens never reach
@@ -31,7 +31,7 @@ fn account_lock() -> std::sync::MutexGuard<'static, ()> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-/// Starling's Azure app (a public client: its ID is no secret).
+/// TML's Azure app (a public client: its ID is no secret).
 pub const CLIENT_ID: &str = "f2719b6f-5617-4631-b2d7-a21defa191fc";
 /// The only scopes the app was approved for.
 const SCOPE: &str = "XboxLive.signin offline_access";
@@ -39,7 +39,7 @@ const SIGN_IN_AGAIN: &str = "Your Microsoft sign-in expired. Sign in again.";
 /// The Minecraft token is renewed when it has less than this left.
 const RENEW_BEFORE: u64 = 3600;
 
-/// The Azure app: `STARLING_MSA_CLIENT_ID` overrides Starling's own (a test app); empty means
+/// The Azure app: `STARLING_MSA_CLIENT_ID` overrides TML's own (a test app); empty means
 /// none.
 pub fn client_id() -> Option<String> {
     match std::env::var("STARLING_MSA_CLIENT_ID") {
@@ -255,7 +255,7 @@ fn oauth_error(v: &Value) -> String {
         Some("bad_verification_code") => "The sign-in code was not recognised. Start again.".into(),
         Some("invalid_grant") => SIGN_IN_AGAIN.into(),
         Some("invalid_client" | "unauthorized_client") => {
-            "Microsoft refused Starling's app registration (client ID).".into()
+            "Microsoft refused TML's app registration (client ID).".into()
         }
         Some(other) => format!("Microsoft sign-in failed ({other})."),
         None => "Microsoft sign-in failed.".into(),
@@ -421,7 +421,7 @@ fn minecraft_login_progress(
         }),
         // An Azure app Mojang has not approved (Minecraft API access) is refused.
         (403, _) => Err(
-            "The Minecraft services refused Starling: its app is not approved by Mojang.".into(),
+            "The Minecraft services refused TML: its app is not approved by Mojang.".into(),
         ),
         (429, _) => Err("Too many sign-ins in a short time. Wait a minute and try again.".into()),
         _ => Err("The Minecraft services refused the sign-in.".into()),

@@ -450,7 +450,7 @@ impl World {
         self.chunks.contains_key(&(x >> 4, z >> 4))
     }
     /// `LockCode`: the `lock` a container block entity refuses to open
-    /// without, as the tag it was loaded or set with carries it (Horizon's
+    /// without, as the tag it was loaded or set with carries it (TML's
     /// model holds no field for it).
     pub fn block_lock(&self, key: (i32, i32, i32)) -> Option<&horizon_world::nbt::Tag> {
         self.chunks
@@ -506,7 +506,7 @@ impl World {
         });
     }
     /// Run `f` on the keep-as-loaded data of the chunk holding `key`, put back
-    /// for the next save (`block_entity_sources` is where Horizon restores the
+    /// for the next save (`block_entity_sources` is where TML restores the
     /// block entity fields its model does not hold).
     fn with_chunk_extras(
         &mut self,

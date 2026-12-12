@@ -45,7 +45,7 @@ impl Game<'_> {
             // Going back up step by step needs no line for each step.
             Step::Raised(_) => return,
         };
-        log::info!("Horizon: {said} {pressure:?}");
+        log::info!("TML: {said} {pressure:?}");
         self.system_message(Text::literal(said.as_str()));
     }
 

@@ -13,7 +13,7 @@ pub const STABLE: Duration = Duration::from_secs(60);
 /// permanent refusal) gave `reason`, rather than the connection failing.
 ///
 /// `key`: the reason's translation key, when it was a translatable
-/// component or a known Horizon error. A key the classification knows
+/// component or a known TML error. A key the classification knows
 /// decides; the English keyword scan of the text is only the fallback for
 /// plain reasons (OS errors, servers' literal kicks), whose language is
 /// the server's own.
@@ -67,7 +67,7 @@ pub fn allowed(reason: &str, key: Option<&str>, from_server: bool) -> bool {
 fn classified_key(key: &str) -> Option<bool> {
     // The keyword lists above, as the keys those texts carry: bans, kicks,
     // whitelists, version refusals, the account's session refusals and
-    // Horizon's own refusals: never. Shutdowns, timeouts, a full server, a
+    // TML's own refusals: never. Shutdowns, timeouts, a full server, a
     // slow login and the session servers being down: retry.
     const NEVER: [&str; 14] = [
         "multiplayer.disconnect.banned",
@@ -241,7 +241,7 @@ mod tests {
             "unknown server reasons are not retried"
         );
         assert!(!allowed(
-            "This server is in online mode. Horizon only joins offline-mode servers.",
+            "This server is in online mode. TML only joins offline-mode servers.",
             Some("horizon.multiplayer.not_signed_in"),
             true
         ));
@@ -295,7 +295,7 @@ mod tests {
         // A zh_cn client resolves the server's and the session service's
         // texts: the keyword scan of the text would see none of the
         // English words, the keys do. A tiny fake language file stands in
-        // for vanilla's; Horizon's bundled strings come with the map.
+        // for vanilla's; TML's bundled strings come with the map.
         use horizon_client_core::lang::{Language, ResourceSource};
         use std::collections::HashMap;
         struct Mem(HashMap<String, Vec<u8>>);
@@ -323,7 +323,7 @@ mod tests {
         assert_eq!(zh("multiplayer.disconnect.server_shutdown"), "服务器已关闭");
         assert_eq!(
             zh("horizon.multiplayer.not_signed_in"),
-            "该服务器为在线模式服务器。请先在 Horizon 启动器中登录 Microsoft 账户再加入。"
+            "该服务器为在线模式服务器。请先在 TML 启动器中登录 Microsoft 账户再加入。"
         );
         // Shutdowns, a full server and a slow login are retried, kicks and
         // bans are not — whatever the resolved text says.

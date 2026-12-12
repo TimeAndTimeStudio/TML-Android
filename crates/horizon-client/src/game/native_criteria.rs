@@ -40,7 +40,7 @@ fn mod_trigger(trigger: &str) -> bool {
 }
 
 /// Helpers for server mods, kept as stable as the hook points.
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// Fires the mod's criteria trigger `trigger` (`mymod:pipe_connected`)

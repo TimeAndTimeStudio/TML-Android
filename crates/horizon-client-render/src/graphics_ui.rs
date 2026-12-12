@@ -1,5 +1,5 @@
-//! Horizon's graphics settings screen: every video setting, vanilla's and
-//! Horizon's, on one list of pages (General, Quality, Performance, Advanced,
+//! TML's graphics settings screen: every video setting, vanilla's and
+//! TML's, on one list of pages (General, Quality, Performance, Advanced,
 //! HDR) with a page list beside it, a search field over it and a description
 //! of the hovered setting with its cost. Which settings it shows, in what
 //! pages, with what description and cost, and its input live here; how it
@@ -51,7 +51,7 @@ impl Page {
     }
 }
 
-/// Horizon's own settings (`graphics::Graphics`).
+/// TML's own settings (`graphics::Graphics`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum H {
     Preset,
@@ -499,7 +499,7 @@ fn description(item: Item, s: &Settings, text: &'static str) -> &'static str {
 fn on_off(on: bool) -> String {
     lang::get(if on { "On" } else { "Off" })
 }
-/// A control's caption and its value, both through the language table: Horizon's captions are
+/// A control's caption and its value, both through the language table: TML's captions are
 /// English sentences, and some of the values ("Off", "12 chunks") are words too.
 fn labelled(caption: &str, value: impl std::fmt::Display) -> Text {
     let value = value.to_string();
@@ -791,7 +791,7 @@ fn max_workers() -> u32 {
 }
 
 impl Item {
-    /// False for a setting whose system is not in Horizon yet (`Opt::available`).
+    /// False for a setting whose system is not in TML yet (`Opt::available`).
     fn available(self) -> bool {
         !matches!(self, Item::Vanilla(o) if !o.available())
     }
@@ -803,7 +803,7 @@ impl Item {
     /// (`graphics::translucent_batching_offered`), its saved value waiting for one that can.
     fn blocked(self, s: &Settings) -> Option<&'static str> {
         if !self.available() {
-            return Some("This feature is not yet available in Horizon.");
+            return Some("This feature is not yet available in TML.");
         }
         match self {
             Item::Horizon(
@@ -1125,7 +1125,7 @@ fn parts(item: Item, s: &Settings, binding: bool) -> (String, Option<String>) {
         return (lang::get("Shortcut"), Some(key));
     }
     let label = item.label(s).plain();
-    // `options.generic_value` ("%s: %s") joins vanilla's; Horizon's use ": " too.
+    // `options.generic_value` ("%s: %s") joins vanilla's; TML's use ": " too.
     let format = lang::get("options.generic_value");
     let sep = format
         .split("%s")
@@ -1318,7 +1318,7 @@ impl GraphicsUi {
         }
     }
     /// Undo: what this screen edits back to what it was when the screen
-    /// opened: Horizon's graphics settings and the vanilla options on its rows.
+    /// opened: TML's graphics settings and the vanilla options on its rows.
     /// Not the other options (the narrator, or one `horizon-ctl options-set`
     /// changed meanwhile), nor fullscreen, which F11 and the window manager change.
     fn undo(&mut self, s: &mut Settings) {
@@ -2254,7 +2254,7 @@ mod tests {
         for (i, (_, item)) in all.iter().enumerate() {
             assert!(!all[..i].iter().any(|(_, x)| x == item), "{item:?} twice");
         }
-        // Vanilla's Video Settings options are here beside Horizon's.
+        // Vanilla's Video Settings options are here beside TML's.
         for opt in [
             Opt::RenderDistance,
             Opt::Vsync,
@@ -2931,7 +2931,7 @@ mod tests {
             }
         }
     }
-    /// Horizon's graphics captions are English sentences that the language table keys by
+    /// TML's graphics captions are English sentences that the language table keys by
     /// themselves, so a caption, description or value that is not in `en_us.json` shows in
     /// English in every language. Every text the screen shows, with each setting cycled
     /// through its values (#1927).

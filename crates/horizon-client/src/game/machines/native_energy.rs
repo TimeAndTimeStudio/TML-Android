@@ -53,7 +53,7 @@ fn extract_amount(buffer: &ModEnergyBuffer, energy: i32, asked: i32) -> i32 {
     energy.min(asked).min(buffer.max_extract).max(0)
 }
 
-// Native mods use these; nothing in Horizon does.
+// Native mods use these; nothing in TML does.
 #[allow(dead_code)]
 impl Game<'_> {
     /// The buffer of the mod block at `pos` in the level in place,
@@ -210,7 +210,7 @@ impl Game<'_> {
         if put < taken {
             // Both were just simulated and nothing ran between; a buffer
             // that answers differently is a bug, and its energy goes back.
-            log::warn!("Horizon: an energy move lost {} energy", taken - put);
+            log::warn!("TML: an energy move lost {} energy", taken - put);
             let _ =
                 self.native_energy_transfer(dimension, from, from_face, taken - put, true, false);
         }

@@ -2,7 +2,7 @@
 //! load), in place of the loading failure. Sign in with the Microsoft account that owns the game
 //! (accounts.rs) or play offline, the official files fetched, then prepared on the phone
 //! (preparer.rs); or the resources prepared on a computer, picked as before. Drawn with the
-//! embedded Horizon font: the game's own is part of what is missing. While it waits, water to fish in (fishing.rs), and the
+//! embedded TML font: the game's own is part of what is missing. While it waits, water to fish in (fishing.rs), and the
 //! game's settings, drawn in the low-budget skin the app carries (packaging/lowbudget).
 mod account_form;
 pub(super) mod fishing;
@@ -22,7 +22,7 @@ use winit::event::{Touch, TouchPhase};
 /// What the screen offers now.
 #[derive(Clone, Debug, PartialEq)]
 enum Step {
-    /// Before anything: the Starling folder the title screen offers too (files_offer.rs), so the
+    /// Before anything: the TML folder the title screen offers too (files_offer.rs), so the
     /// game's files are where a player can reach them, and a bug report's log with them.
     #[cfg(target_os = "android")]
     Folder(super::files_offer::Stage),
@@ -60,7 +60,7 @@ enum Step {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Action {
-    /// The Starling folder: Android's setting that allows it, or, allowed, the restart that moves
+    /// The TML folder: Android's setting that allows it, or, allowed, the restart that moves
     /// the files.
     #[cfg(target_os = "android")]
     Folder,
@@ -96,17 +96,16 @@ enum Action {
     Fish,
     Back,
     Settings,
-    Diagnostics,
 }
 
 #[derive(Default)]
 pub(super) struct Setup {
     /// The saved sign-in renewed, once.
     resumed: bool,
-    /// The Starling folder's setting opened, waiting for the player to come back from it.
+    /// The TML folder's setting opened, waiting for the player to come back from it.
     #[cfg(target_os = "android")]
     folder_asked: bool,
-    /// The Starling folder put off for this start (Later).
+    /// The TML folder put off for this start (Later).
     #[cfg(target_os = "android")]
     folder_later: bool,
     /// Whether Horizon Android is installed, asked of Android once.
@@ -236,7 +235,7 @@ fn account_step(setup: &Setup, state: State) -> Step {
     }
 }
 
-/// The Starling folder's offer where it stands, while the game folder is still the app's own
+/// The TML folder's offer where it stands, while the game folder is still the app's own
 /// files and the player has not turned it down.
 #[cfg(target_os = "android")]
 fn folder_offer(setup: &Setup) -> Option<super::files_offer::Stage> {
@@ -295,7 +294,7 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
         #[cfg(target_os = "android")]
         Step::Horizon(false) => (
             "Coming from Horizon Android?",
-            "Horizon Android is part of Starling now: bring your worlds and resource packs over. \
+            "Horizon Android is part of TML now: bring your worlds and resource packs over. \
              Close Horizon Android first, then, in the folder that opens, tap Use this folder and \
              Allow."
                 .into(),
@@ -487,7 +486,7 @@ impl Loading {
             if let Some(root) = preparer::skin() {
                 match UiResources::load(&root, &root) {
                     Ok(gui) => self.set_ui(gui, root),
-                    Err(e) => log::warn!("Horizon: the setup's skin did not load: {e}"),
+                    Err(e) => log::warn!("TML: the setup's skin did not load: {e}"),
                 }
             }
         }
@@ -543,17 +542,6 @@ impl Loading {
             #[cfg(not(target_os = "android"))]
             let available_h = h;
             form.draw(&mut ui, &mut drawn, available_h);
-            let rect = [(w - 160.).max(16.), 8., 144., 32.];
-            ui.rounded(rect[0], rect[1], rect[2], rect[3], 8., color::RAISED);
-            ui.text_centered(
-                Face::Semibold,
-                13.,
-                rect[0] + 72.,
-                rect[1] + 8.,
-                color::TEXT,
-                &horizon_client::lang::get("starling.diagnostics.title"),
-            );
-            drawn[4] = Some((rect, Action::Diagnostics));
             ui.finish();
             self.setup.buttons.set(drawn);
             self.setup.pond.set(None);
@@ -725,18 +713,6 @@ impl Loading {
             );
             drawn[0] = Some((rect, Action::Back));
         }
-        // Reports must be reachable even before sign-in or resource preparation.
-        let rect = [(w - 160.0).max(16.0), 16.0, 144.0, 36.0];
-        ui.rounded(rect[0], rect[1], rect[2], rect[3], 10.0, color::RAISED);
-        ui.text_centered(
-            Face::Semibold,
-            15.0,
-            rect[0] + rect[2] / 2.0,
-            rect[1] + 8.0,
-            color::TEXT,
-            &horizon_client::lang::get("starling.diagnostics.title"),
-        );
-        drawn[4] = Some((rect, Action::Diagnostics));
         ui.finish();
         self.setup.buttons.set(drawn);
         // Fishing under the card: the card itself takes no cast.
@@ -908,7 +884,7 @@ impl Loading {
                 if crate::android::import_horizon_android() {
                     self.setup.horizon_picked = true;
                 } else {
-                    log::warn!("Horizon: no folder picker for Horizon Android's files");
+                    log::warn!("TML: no folder picker for Horizon Android's files");
                 }
             }
             #[cfg(target_os = "android")]
@@ -938,7 +914,7 @@ impl Loading {
                 if let State::Code { link, .. } = accounts::state()
                     && !horizon_client::platform::open_link(&link).unwrap_or(false)
                 {
-                    log::warn!("Horizon: no browser opened {link}");
+                    log::warn!("TML: no browser opened {link}");
                 }
             }
             Action::CopyCode => {
@@ -948,7 +924,7 @@ impl Loading {
             }
             Action::Pick => {
                 if !horizon_client::platform::pick_file() {
-                    log::warn!("Horizon: no file picker to import resources with");
+                    log::warn!("TML: no file picker to import resources with");
                 }
             }
             Action::Fish => self.setup.fishing_open = true,
@@ -957,15 +933,6 @@ impl Loading {
                 self.setup.fishing_open = false;
             }
             Action::Settings => self.open_menu_options(horizon_client::options_ui::Page::Main),
-            Action::Diagnostics => {
-                if let Some(form) = &mut self.setup.form {
-                    form.hide();
-                }
-                #[cfg(target_os = "android")]
-                crate::android::open_recovery();
-                #[cfg(not(target_os = "android"))]
-                self.open_menu_options(horizon_client::options_ui::Page::Diagnostics);
-            }
             Action::Retry => match (preparer::stage(), accounts::files()) {
                 (Stage::Failed(_) | Stage::Idle, Files::Ready) => {
                     preparer::start(self.vanilla_root.clone())

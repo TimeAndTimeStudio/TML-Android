@@ -2107,7 +2107,7 @@ impl Mob {
     pub fn equipment_stacks(&self) -> [Option<crate::items::ItemStack>; 8] {
         use crate::items::ItemStack;
         let e = &self.extra;
-        // A horse's armour, a llama's carpet, a harness: Horizon keeps the body
+        // A horse's armour, a llama's carpet, a harness: TML keeps the body
         // slot's item (6) in `head`.
         let body = drops::head_is_body(self.species());
         let wolf = self.species() == Species::Wolf;

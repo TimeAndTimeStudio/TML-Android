@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Starling's low-budget skin, made here: what the menus are drawn with while the game files are
+"""TML's low-budget skin, made here: what the menus are drawn with while the game files are
 being set up on a phone (the game's own are what is missing). Chalk on graphite paper; buttons
 drawn without a ruler and scribbled in with a rough pencil that goes over the edges; our own
 handwriting (hand.py), each letter written several times; our own words for the labels
@@ -195,7 +195,7 @@ def main():
         shutil.rmtree(OUT)
     (OUT / "assets").mkdir(parents=True)
     (OUT / "pack.mcmeta").write_text(json.dumps({"pack": {
-        "pack_format": 97, "description": "Starling's low-budget skin"}}, indent=2) + "\n", encoding="utf-8")
+        "pack_format": 97, "description": "TML's low-budget skin"}}, indent=2) + "\n", encoding="utf-8")
     sprites = "minecraft/textures/gui/sprites/widget/"
     # Buttons: a take of each state per take number; the plain names are take 0.
     for take in range(BUTTON_TAKES):

@@ -1,9 +1,9 @@
 //! Vanilla 26.3 entity NBT (`Entity.saveWithoutId` and the subclasses'
-//! `addAdditionalSaveData`) for the entities Horizon simulates: mobs, item
+//! `addAdditionalSaveData`) for the entities TML simulates: mobs, item
 //! entities, experience orbs, arrows and falling blocks. Encoding starts from
 //! the compound the entity was loaded with, when there is one, so fields
-//! Horizon does not model (variants, attributes, equipment, custom names)
-//! survive a Horizon save.
+//! TML does not model (variants, attributes, equipment, custom names)
+//! survive a TML save.
 use crate::{
     arrows::Pickup,
     entities::{ArmorStand, Cushion, ExperienceOrb, ItemEntity, ItemFrame, Painting},
@@ -552,7 +552,7 @@ pub fn mob_to_nbt(
         );
     }
     match id {
-        // Fox.addAdditionalSaveData; Horizon models only the type, the
+        // Fox.addAdditionalSaveData; TML models only the type, the
         // flags and no trusted players yet.
         "minecraft:fox" => {
             let kind = if m.extra.variant == 1 { "snow" } else { "red" };
@@ -690,7 +690,7 @@ pub fn mob_to_nbt(
             map.insert("Tame".into(), Tag::Byte(i8::from(m.extra.tame)));
             map.insert("Temper".into(), Tag::Int(i32::from(m.extra.variant3)));
             map.insert("Bred".into(), Tag::Byte(i8::from(m.extra.bred)));
-            // AbstractHorse.addAdditionalSaveData; Horizon does not model the
+            // AbstractHorse.addAdditionalSaveData; TML does not model the
             // eating haystack yet.
             map.entry("EatingHaystack".into()).or_insert(Tag::Byte(0));
             if let Some(owner) = m.extra.owner {
@@ -1868,7 +1868,7 @@ pub fn mob_from_nbt(
         crate::mobs::camel::stand_up_instantly(&mut m);
         m.extra.pose_change_tick = tick;
         m.extra.camel_sitting = tick < 0;
-        // Camels are always tame (`Camel.register` in Horizon).
+        // Camels are always tame (`Camel.register` in TML).
         m.extra.tame = true;
     }
     if crate::mobs::nautilus::is_nautilus(m.species()) {
@@ -2444,7 +2444,7 @@ fn put_projectile(tag: &mut Tag, p: &Projectile, owner: Option<[i32; 4]>) {
     }
 }
 
-/// The thrown item projectiles Horizon saves: each entity type's id is also
+/// The thrown item projectiles TML saves: each entity type's id is also
 /// the item it saves when none was loaded (`getDefaultItem`).
 const THROWABLE_ITEMS: [&str; 6] = [
     "minecraft:snowball",
@@ -3553,7 +3553,7 @@ mod tests {
         assert_eq!((t.yaw, t.pitch), (10.0, 20.0));
     }
 
-    /// The item, the spawn delay and the fields Horizon doesn't model come
+    /// The item, the spawn delay and the fields TML doesn't model come
     /// back; a compound without an item is no spawner.
     #[test]
     fn ominous_item_spawner_round_trip() {
@@ -3965,7 +3965,7 @@ pub fn apply_item_components(m: &mut Mob, stack: &crate::items::ItemStack) {
         if let Some(v) = number(data.get("AgeLocked")) {
             m.extra.age_locked = v != 0;
         }
-        // Keep old Horizon buckets readable; the modern component below takes precedence.
+        // Keep old TML buckets readable; the modern component below takes precedence.
         if let Some(v) = number(data.get("Variant")) {
             m.extra.variant = v as u8;
         }
@@ -4057,7 +4057,7 @@ pub fn apply_item_components(m: &mut Mob, stack: &crate::items::ItemStack) {
         crate::mobs::Species::Frog => (Some("minecraft:frog/variant"), None),
         // Horse.applyImplicitComponent: `setVariant` sets the coat colour and
         // keeps the markings the spawn picked (`getTypeVariant() & -256`),
-        // which Horizon keeps in `extra.variant2` and leaves alone here.
+        // which TML keeps in `extra.variant2` and leaves alone here.
         crate::mobs::Species::Horse => (Some("minecraft:horse/variant"), None),
         // Llama.applyImplicitComponent, which a trader llama inherits.
         crate::mobs::Species::Llama | crate::mobs::Species::TraderLlama => {
@@ -4245,7 +4245,7 @@ mod axolotl_nbt_tests {
         apply_item_components(&mut restored, &legacy);
         assert_eq!(
             restored.extra.variant, 2,
-            "component wins over old Horizon data"
+            "component wins over old TML data"
         );
 
         crate::mobs::animal_brain::set_hunting_cooldown(&mut m, 0);

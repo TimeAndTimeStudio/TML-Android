@@ -1,5 +1,5 @@
 //! The vanilla command tree (Commands.java registrations) for the commands
-//! Horizon implements. Leaves carry command ids that the game executes;
+//! TML implements. Leaves carry command ids that the game executes;
 //! mode keywords are read back from the parsed literals.
 use super::{
     Dispatcher,
@@ -71,7 +71,7 @@ fn dedicated_selection(d: &mut Dispatcher) {
     d.nodes[0].children = kept;
     super::tree_extra::register_dedicated(d, 0);
 }
-/// The tree in the order Horizon's code registers it, before
+/// The tree in the order TML's code registers it, before
 /// [`vanilla_order`](super::vanilla_order) puts children in vanilla's order
 /// (tools/generate_command_order.py compares the two).
 pub fn registered(dev: bool) -> Dispatcher {
@@ -573,7 +573,7 @@ fn apply_vanilla_order(d: &mut Dispatcher) {
 }
 /// The tree the game runs: a release integrated server's, or with
 /// `HORIZON_DEV_COMMANDS` set the development one
-/// (SharedConstants.DEBUG_DEV_COMMANDS), plus Horizon's own commands when
+/// (SharedConstants.DEBUG_DEV_COMMANDS), plus TML's own commands when
 /// the server turned them on (`set_horizon_commands`).
 pub fn game_dispatcher() -> &'static Dispatcher {
     game_tree(
@@ -612,17 +612,17 @@ static DEDICATED_COMMANDS: std::sync::atomic::AtomicBool =
 pub fn set_dedicated_commands(on: bool) {
     DEDICATED_COMMANDS.store(on, std::sync::atomic::Ordering::Relaxed);
 }
-/// Whether this process's server has Horizon's own commands (`/pregen`). Off
+/// Whether this process's server has TML's own commands (`/pregen`). Off
 /// by default, so `/help` and the command tree are vanilla's; a dedicated
 /// server turns them on with `horizon-pregen=true` in server.properties, the
 /// game with `--pregen` (docs/pregeneration.md).
 static HORIZON_COMMANDS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-/// Turns Horizon's own commands on or off for the trees `game_dispatcher`
+/// Turns TML's own commands on or off for the trees `game_dispatcher`
 /// returns from now on.
 pub fn set_horizon_commands(on: bool) {
     HORIZON_COMMANDS.store(on, std::sync::atomic::Ordering::Relaxed);
 }
-/// The server.properties key that turns `/pregen` on (Horizon's own; vanilla
+/// The server.properties key that turns `/pregen` on (TML's own; vanilla
 /// ignores keys it doesn't know).
 pub const PREGEN_PROPERTY: &str = "horizon-pregen";
 pub(crate) fn game_tree(dev: bool, horizon: bool, dedicated: bool) -> &'static Dispatcher {

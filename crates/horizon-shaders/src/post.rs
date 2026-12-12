@@ -165,7 +165,7 @@ const ENTITIES: [&str; 4] = [
 ];
 
 /// `gbuffers_damagedblock` and its fallbacks (2.3, the spec's table: it falls back to
-/// `gbuffers_terrain`, as in Iris). Without the chain a pack with no program of its own, Starling
+/// `gbuffers_terrain`, as in Iris). Without the chain a pack with no program of its own, TML
 /// Visuals among them, drew no breaking cracks at all.
 const DAMAGED_BLOCK: [&str; 5] = [
     "gbuffers_damagedblock",
@@ -1254,7 +1254,7 @@ fn load_shadow(
     if !on {
         // Observed in probe packs of ours (p9063a, p9063c), not a rule Iris states: Iris 1.11.7
         // honoured a `colortexNFormat` declared only in `shadow.fsh` or `shadowcomp.fsh` of a
-        // pack Horizon runs without a shadow pass. So the colortex formats of the shadow
+        // pack TML runs without a shadow pass. So the colortex formats of the shadow
         // programs' fragment shaders are read here, with `shadow.fsh`'s shadow settings
         // (`shadowDistance` and `sunPathRotation` probed, #10490), and nothing else of them
         // (nothing else was probed). The other shadow programs' files were not probed; they are
@@ -1922,7 +1922,7 @@ mod tests {
     /// #10455, with probe packs of ours in Iris 1.11.7: a pack (or the dimension folder it
     /// uses) with no gbuffers programs drew no terrain, solid or translucent, into any buffer or
     /// depth, and the root folder's gbuffers programs didn't draw the Nether's terrain when
-    /// `world-1` had none. A `gbuffers_water` alone draws translucent terrain only (Horizon's
+    /// `world-1` had none. A `gbuffers_water` alone draws translucent terrain only (TML's
     /// choice; not measured in Iris).
     #[test]
     fn a_folder_without_terrain_programs_draws_no_terrain() {
@@ -2816,7 +2816,7 @@ blend.composite1.colortex3 = ONE ONE ONE ONE
     /// does. Iris 1.11.7 with probe packs of ours (#10490), where nothing else read them: a
     /// `prepare.csh` alone sampling shadowtex0 read the terrain's depth there (0.3956 at our noon
     /// scene), a `composite.csh` beside a `composite.fsh` that reads none read the same, and a
-    /// `prepare.csh` sampling shadowcolor0 read what `shadow.fsh` wrote (0.251); Horizon read an
+    /// `prepare.csh` sampling shadowcolor0 read what `shadow.fsh` wrote (0.251); TML read an
     /// empty map (1.0) in all three.
     #[test]
     fn a_compute_stage_reading_a_shadow_buffer_turns_the_shadow_pass_on() {
@@ -3538,9 +3538,9 @@ blend.composite1.colortex3 = ONE ONE ONE ONE
     fn formats_come_from_the_fragment_shaders_iris_reads() {
         // Cut down from probe packs p9063a, p9063b and p9063c (ours). Iris 1.11.7: colortex8,
         // declared only in `composite.vsh`, kept RGBA8; colortex12 and colortex6, declared only
-        // in `shadow.fsh` and `shadowcomp.fsh` of a pack whose shadow pass Horizon doesn't run,
+        // in `shadow.fsh` and `shadowcomp.fsh` of a pack whose shadow pass TML doesn't run,
         // took RGBA16F; colortex1 with `gdepth` declared and no format kept RGBA8. Other
-        // settings of those shadow files weren't probed, and Horizon leaves them out.
+        // settings of those shadow files weren't probed, and TML leaves them out.
         let declare = |n: u32| format!("/*\nconst int colortex{n}Format = RGBA16F;\n*/\n");
         let write = "#version 120\n/* RENDERTARGETS: 1,6,8,12 */\nvoid main() { gl_FragData[0] = \
                      vec4(2.5); gl_FragData[1] = vec4(2.5); gl_FragData[2] = vec4(2.5); \

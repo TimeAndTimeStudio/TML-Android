@@ -129,7 +129,7 @@ impl AuthSession {
 static CURRENT: RwLock<Option<Arc<AuthSession>>> = RwLock::new(None);
 
 /// The account the game plays as: the launcher's (set at start), or one signed in inside the
-/// game (Starling's `accounts`, which sets it again when it renews the token).
+/// game (TML's `accounts`, which sets it again when it renews the token).
 pub fn set_current(session: AuthSession) {
     *CURRENT.write().unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(session));
 }
@@ -205,7 +205,7 @@ pub fn discovery_url() -> String {
 fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(15))
-        .user_agent(&format!("Horizon/{}", horizon_core::release::VERSION))
+        .user_agent(&format!("TML/{}", horizon_core::release::VERSION))
         .build()
 }
 
@@ -305,7 +305,7 @@ fn with_one_retry(
 }
 
 /// MinecraftServicesSessionService.joinServer: tell the session service this
-/// account is joining the server whose hash is `server_hash`. Horizon tries
+/// account is joining the server whose hash is `server_hash`. TML tries
 /// twice when the service doesn't answer; vanilla asks the player to.
 pub fn join_server(session: &AuthSession, server_hash: &str) -> Result<(), JoinError> {
     with_one_retry(

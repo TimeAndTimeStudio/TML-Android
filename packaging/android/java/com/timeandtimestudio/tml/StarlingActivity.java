@@ -63,7 +63,7 @@ import javax.crypto.spec.GCMParameterSpec;
 
 /**
  * The game runs in libhorizon_android (NativeActivity); this only does what the NDK cannot:
- * tells the game where its folder is (Starling in shared storage once the player allows it), hides the
+ * tells the game where its folder is (TML in shared storage once the player allows it), hides the
  * system bars, keeps the screen on while the game is in front, tells the game how tall the
  * on-screen keyboard is (it no longer shrinks the window since edge-to-edge), and ends the
  * process with the activity, since the game's event loop cannot start twice in one process.
@@ -138,8 +138,8 @@ public class StarlingActivity extends NativeActivity {
     /** The game has drawn: the window may show (firstFrame). */
     private volatile boolean drawn;
 
-    /** Shared storage's Starling folder when the player allowed the app to use it, else null:
-     *  StarlingDev for Starling Dev (build_apk.py --dev) and StarlingPreview for Starling Preview
+    /** Shared storage's TML folder when the player allowed the app to use it, else null:
+     *  StarlingDev for TML Dev (build_apk.py --dev) and StarlingPreview for TML Preview
      *  (--preview), which keep out of the release's. */
     static String sharedFolder(Context context) {
         boolean allowed = Build.VERSION.SDK_INT >= 30
@@ -152,28 +152,6 @@ public class StarlingActivity extends NativeActivity {
         return allowed
                 ? new File(Environment.getExternalStorageDirectory(), name).getPath()
                 : null;
-    }
-
-    public void openDiagnostics() {
-        runOnUiThread(new Runnable() {
-            @Override public void run() { startActivity(new Intent(StarlingActivity.this, DiagnosticsActivity.class)); }
-        });
-    }
-
-    /** Only the explicitly exported diagnostic ZIP is shared; no app data directory grant. */
-    public void shareDiagnostic(final String name) {
-        if (!name.matches("starling-diagnostics-[0-9]+\\.zip")) return;
-        runOnUiThread(new Runnable() {
-            @Override public void run() {
-                Uri uri = Uri.parse("content://" + getPackageName() + ".updates/diagnostics/" + name);
-                Intent send = new Intent(Intent.ACTION_SEND).setType("application/zip");
-                send.putExtra(Intent.EXTRA_STREAM, uri);
-                send.setClipData(ClipData.newRawUri("diagnostic report", uri));
-                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                try { startActivity(Intent.createChooser(send, null)); }
-                catch (ActivityNotFoundException e) { android.util.Log.w("starling", "No report sharing activity", e); }
-            }
-        });
     }
 
     @Override
@@ -629,7 +607,7 @@ public class StarlingActivity extends NativeActivity {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         message.setSpan(new StyleSpan(Typeface.BOLD), 0, warning.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        message.append("\n\nThe game another server sends back runs inside Starling with full "
+        message.append("\n\nThe game another server sends back runs inside TML with full "
                 + "access, including your worlds and your signed-in account. Only use a server you "
                 + "run yourself or fully trust. Your native mods are the only files sent to it.");
 
@@ -650,7 +628,7 @@ public class StarlingActivity extends NativeActivity {
                         }
                     }
                 })
-                .setNeutralButton("Use Starling's", new DialogInterface.OnClickListener() {
+                .setNeutralButton("Use TML's", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         NativeMods.chooseBuildServer(StarlingActivity.this, null);
@@ -673,13 +651,13 @@ public class StarlingActivity extends NativeActivity {
         return names.toString();
     }
 
-    /** Whether the player allowed the Starling folder (they may have just come back from it). */
+    /** Whether the player allowed the TML folder (they may have just come back from it). */
     public boolean fileAccessAllowed() {
         return sharedFolder(this) != null;
     }
 
     /**
-     * Android's setting that allows the Starling folder, in a task of its own: home and Starling's
+     * Android's setting that allows the TML folder, in a task of its own: home and TML's
      * icon bring the player back to the game, not to the setting.
      */
     public void openFileAccessSettings() {
@@ -796,7 +774,7 @@ public class StarlingActivity extends NativeActivity {
             }
         }
         // A folder the Files app can't show at all (the app's own native mods) is the game's to
-        // explain: it offers the Starling folder.
+        // explain: it offers the TML folder.
         if (id != null || shared) {
             runOnUiThread(new Runnable() {
                 @Override
@@ -889,7 +867,7 @@ public class StarlingActivity extends NativeActivity {
         if (clipboard == null) {
             return false;
         }
-        clipboard.setPrimaryClip(ClipData.newPlainText("Starling", text));
+        clipboard.setPrimaryClip(ClipData.newPlainText("TML", text));
         return true;
     }
 
@@ -928,7 +906,7 @@ public class StarlingActivity extends NativeActivity {
 
     /**
      * Android's package installer on an update the game downloaded to files/updates/: it asks the
-     * player to allow installing from Starling the first time, then to update; once installed it
+     * player to allow installing from TML the first time, then to update; once installed it
      * offers to open the game again. False where no installer takes it.
      */
     public boolean installUpdate(String name) {

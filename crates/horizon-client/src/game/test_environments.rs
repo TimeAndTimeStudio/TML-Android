@@ -48,7 +48,7 @@ pub(super) enum Environment {
         teardown: Option<String>,
     },
     GameRules(Vec<(String, Value)>),
-    /// `timeline_attributes`: Horizon has no environment attribute system to
+    /// `timeline_attributes`: TML has no environment attribute system to
     /// layer timelines on, so it changes nothing.
     Timelines,
     Weather(WeatherType),
@@ -175,7 +175,7 @@ impl Game<'_> {
                     .collect(),
             ),
             Environment::ClockTime { clock, time } => {
-                // Only the overworld clock runs in Horizon.
+                // Only the overworld clock runs in TML.
                 let previous = self.world.day_time;
                 if clock == "minecraft:overworld" {
                     self.world.day_time = *time;

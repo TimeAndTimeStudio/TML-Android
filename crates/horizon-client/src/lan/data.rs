@@ -71,7 +71,7 @@ pub fn client_biomes(
         return None;
     }
     log::info!(
-        "Horizon: the server has {} biomes the game lacks",
+        "TML: the server has {} biomes the game lacks",
         files.len()
     );
     Some(known.with_packs(files.iter().map(|(n, v)| (*n, v))))
@@ -80,7 +80,7 @@ pub fn client_biomes(
 pub const CORE_PACK: (&str, &str, &str) = ("minecraft", "core", horizon_protocol::GAME_VERSION);
 
 /// Synchronized registries a world's data packs add entries to (or replace
-/// them in). The others stay the game's own: Horizon's gameplay reads them
+/// them in). The others stay the game's own: TML's gameplay reads them
 /// from the prepared resources only.
 const PACK_REGISTRIES: &[&str] = &["minecraft:dialog"];
 
@@ -141,7 +141,7 @@ fn pack_entries(
         let value = match serde_json::from_slice::<Value>(top) {
             Ok(value) => value,
             Err(e) => {
-                log::warn!("Horizon: data pack {dir} {id} is not read: {e}");
+                log::warn!("TML: data pack {dir} {id} is not read: {e}");
                 continue;
             }
         };

@@ -3,13 +3,13 @@
 
 use std::collections::BTreeMap;
 
-/// The feature flags of `iris.features.*` (spec 3.2) Horizon has. A pack that requires one of
-/// them loads; one it lacks is noted. Horizon defines no `IRIS_FEATURE_<name>` macro for them
+/// The feature flags of `iris.features.*` (spec 3.2) TML has. A pack that requires one of
+/// them loads; one it lacks is noted. TML defines no `IRIS_FEATURE_<name>` macro for them
 /// (spec OQ-2, docs/cleanroom/README.md): that macro family names another loader, so packs take
 /// the path they take without it. `BLOCK_EMISSION_ATTRIBUTE`: terrain's
 /// `at_midBlock.w` is the light its block gives. `SEPARATE_HARDWARE_SAMPLERS` (ShaderDoc,
 /// "Separate Hardware Shadow Samplers"): `shadowtex0`/`shadowtex1` stay plain depth samplers when
-/// hardware filtering is on, `shadowtex0HW`/`shadowtex1HW` compare; Horizon picks a comparison
+/// hardware filtering is on, `shadowtex0HW`/`shadowtex1HW` compare; TML picks a comparison
 /// sampler by the declared type (`sampler2DShadow`), so they always are. `HIGHER_SHADOWCOLOR`:
 /// `shadowcolor2` to `shadowcolor7` beside the first two. `FADE_VARIABLE`: terrain vertex
 /// programs can read the section's visibility transition as `mc_chunkFade`.
@@ -30,7 +30,7 @@ fn is_feature(name: &str) -> bool {
     FEATURES.iter().any(|f| f.eq_ignore_ascii_case(name))
 }
 
-/// `MC_VERSION` of the version Horizon plays: 26.3 → 260300.
+/// `MC_VERSION` of the version TML plays: 26.3 → 260300.
 pub const MC_VERSION: u32 = mc_version(horizon_core::version::VERSION_ID);
 
 /// The documented rule, `major * 10000 + minor * 100 + patch` (spec 1.5.1, OQ-1): `1.21` → 12100,
@@ -146,7 +146,7 @@ impl Macros {
         // default; Iris 1.11.7 defines both too, with or without a resource pack's maps).
         m.define("MC_NORMAL_MAP", "");
         m.define("MC_SPECULAR_MAP", "");
-        // No `IS_IRIS`, `IRIS_VERSION` or `IRIS_HAS_*`: Horizon is not that loader and does not
+        // No `IS_IRIS`, `IRIS_VERSION` or `IRIS_HAS_*`: TML is not that loader and does not
         // claim its identity (spec OQ-2, docs/cleanroom/README.md). Packs take their other path.
         // Distant Horizons' block materials, which Iris defines with or without the mod (packs
         // compare ids with them unguarded: Exposa's `blockID == DH_BLOCK_LEAVES`), numbered as
@@ -169,7 +169,7 @@ impl Macros {
 
     /// The macros the renderer adds: the mipmap levels terrain is drawn with (`MC_MIPMAP_LEVEL`,
     /// Iris's: it follows the Mipmap Levels option), and `OTHER` as the GL vendor and renderer
-    /// (OptiFine's shaders.txt, E and F: one of each is defined). Horizon draws through wgpu, not
+    /// (OptiFine's shaders.txt, E and F: one of each is defined). TML draws through wgpu, not
     /// a GL driver, so a pack's paths for one driver (an NVIDIA extension it takes behind
     /// `MC_GL_VENDOR_NVIDIA`) are not there to take.
     pub fn define_renderer(&mut self, mipmap_levels: u32) {
@@ -178,7 +178,7 @@ impl Macros {
         self.define("MC_MIPMAP_LEVEL", mipmap_levels.to_string());
     }
 
-    /// A note for each feature `iris.features.required` names that Horizon lacks; a name matches
+    /// A note for each feature `iris.features.required` names that TML lacks; a name matches
     /// in any case. Optional features need nothing: no macro is defined for them (see `FEATURES`).
     pub fn feature_notes(properties: &crate::Properties) -> Vec<String> {
         properties
@@ -578,7 +578,7 @@ mod tests {
         translates(fsh, &Macros::standard()).unwrap();
     }
 
-    /// A required feature Horizon has loads without a note, one it lacks gets a note, whatever the
+    /// A required feature TML has loads without a note, one it lacks gets a note, whatever the
     /// case it is written in; no `IRIS_FEATURE_*` macro is defined either way (spec OQ-2).
     #[test]
     fn required_features_are_noted_and_never_defined() {

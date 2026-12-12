@@ -1,4 +1,4 @@
-//! Vanilla's keyboard focus navigation in Horizon's menus
+//! Vanilla's keyboard focus navigation in TML's menus
 //! (`Screen.keyPressed`, `ContainerEventHandler.nextFocusPath`, 26.3): Tab
 //! and Shift+Tab step the focus in tab order, the arrows move it the way they
 //! point, Enter, Space and keypad Enter press the focused widget
@@ -133,7 +133,7 @@ fn edge((w, h): (f32, f32), button: Button) -> Rect {
 /// moves the focus on Tab or an arrow and returns false, so a container
 /// screen goes on to `checkHotbarKeyPressed` (`AbstractContainerScreen
 /// .keyPressed`): Tab bound to the off hand both moves the focus and swaps.
-/// Horizon's other screens handle these keys themselves, so only containers
+/// TML's other screens handle these keys themselves, so only containers
 /// pass them on.
 pub(super) fn passes_on(act: Act, container: bool) -> bool {
     container && matches!(act, Act::Focus(_) | Act::Step(_))
@@ -150,7 +150,7 @@ fn same(a: Rect, b: Rect) -> bool {
 }
 
 /// The tab order (`children()` sorted by `getTabOrderGroup`): the order
-/// vanilla added the widgets in, which its layouts do row by row. Horizon
+/// vanilla added the widgets in, which its layouts do row by row. TML
 /// has no widget tree (a screen registers buttons and other targets
 /// separately), so this is reading order: top to bottom, then left to right,
 /// ties in the order they were drawn.

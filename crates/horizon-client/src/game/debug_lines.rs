@@ -154,7 +154,7 @@ impl Game<'_> {
                 }
                 "system_specs" => {
                     self.debug_system_lines(d, framebuffer);
-                    // Horizon's own: the shader pack's GPU time per pass (an
+                    // TML's own: the shader pack's GPU time per pass (an
                     // empty group would move others).
                     let pass_lines = self.renderer.as_ref().map_or_else(Vec::new, |r| {
                         overlay::shader_pass_lines(&r.shader_pass_times())
@@ -162,12 +162,12 @@ impl Game<'_> {
                     if self.debug && !pass_lines.is_empty() {
                         d.group("shader pack", pass_lines);
                     }
-                    // Horizon's own passes, in a group of their own.
+                    // TML's own passes, in a group of their own.
                     let own_lines = self.renderer.as_ref().map_or_else(Vec::new, |r| {
-                        overlay::labelled_pass_lines("Horizon GPU", &r.own_pass_times())
+                        overlay::labelled_pass_lines("TML GPU", &r.own_pass_times())
                     });
                     if self.debug && !own_lines.is_empty() {
-                        d.group("Horizon passes", own_lines);
+                        d.group("TML passes", own_lines);
                     }
                 }
                 "tps" => self.debug_tps_line(d),
@@ -199,7 +199,7 @@ impl Game<'_> {
                         }
                     }
                 }
-                // detailed_memory: the JVM's memory pools, which Horizon
+                // detailed_memory: the JVM's memory pools, which TML
                 // has none of. The rest are renderers (debug_renderers.rs).
                 _ => {}
             }
@@ -242,7 +242,7 @@ impl Game<'_> {
 
     /// `LevelExtractor.sectionStatistics`: the sections drawn of the view
     /// area's (smart culling is always on), the render distance, and
-    /// `SectionRenderDispatcher.getStats` (the meshes queued; Horizon has
+    /// `SectionRenderDispatcher.getStats` (the meshes queued; TML has
     /// no buffer pool, so no buffer is ever free).
     fn debug_chunk_render_line(&self, d: &mut Displayer) {
         let Some(r) = self.renderer.as_ref() else {
@@ -276,7 +276,7 @@ impl Game<'_> {
         ));
     }
 
-    /// `Level.getEntityCount` over the entities Horizon keeps.
+    /// `Level.getEntityCount` over the entities TML keeps.
     fn debug_entity_count(&self) -> usize {
         self.mobs.iter().filter(|m| !m.removed).count()
             + self.dropped.len()
@@ -551,7 +551,7 @@ impl Game<'_> {
         // ServerLevel.gatherChunkSourceStats: the chunk map's size, then
         // PersistentEntitySectionManager's known and visible entities, its
         // sections, the chunks it loaded and sees, and its two queues
-        // (Horizon loads a chunk's entities with it: both stay empty).
+        // (TML loads a chunk's entities with it: both stay empty).
         let (entities, loaded) = (self.debug_entity_count(), self.world.chunks.len());
         let chunks = Some(format!(
             "Chunks[S] W: {loaded} E: {entities},{entities},{},{loaded},{loaded},0,0",

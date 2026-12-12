@@ -2,9 +2,9 @@
 //! samples repository (bedrock-samples, at the revision `assets/bedrock-touch.json` pins, each
 //! file checked by its git blob SHA-1, Mojang's terms kept beside them) and written as the
 //! `starling:touch/<name>` sprites the game draws its controls with (hud.rs: they win over
-//! Starling's own, packaging/touch; a resource pack's win over both). The project carries their
-//! names and hashes only. Bedrock has no icon for some of Starling's buttons (pause, chat...):
-//! those are its plate with the icon taken off and a glyph of Starling's in its place.
+//! TML's own, packaging/touch; a resource pack's win over both). The project carries their
+//! names and hashes only. Bedrock has no icon for some of TML's buttons (pause, chat...):
+//! those are its plate with the icon taken off and a glyph of TML's in its place.
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -26,7 +26,7 @@ const FACE: [u8; 4] = [128, 128, 128, 255];
 /// Its icon's colour, up (black) and pressed (light grey), as Bedrock draws them.
 const INK: [[u8; 4]; 2] = [[0, 0, 0, 255], [230, 230, 230, 255]];
 
-/// Starling's glyphs for the buttons Bedrock has none for, drawn as Bedrock's own: black on the
+/// TML's glyphs for the buttons Bedrock has none for, drawn as Bedrock's own: black on the
 /// plate, light grey pressed.
 const GLYPHS: &[(&str, &str)] = &[
     (
@@ -294,12 +294,12 @@ pub fn fetch(resources: &Path) -> Result<usize, String> {
     Ok(written)
 }
 
-/// [`fetch`], its outcome in the log (no network: Starling's own buttons, and again next start).
+/// [`fetch`], its outcome in the log (no network: TML's own buttons, and again next start).
 pub fn fetch_logged(resources: &Path) {
     match fetch(resources) {
         Ok(0) => {}
-        Ok(n) => log::info!("Horizon: Bedrock's touch buttons fetched from Mojang ({n} sprites)"),
-        Err(e) => log::info!("Horizon: Bedrock's touch buttons not fetched: {e}"),
+        Ok(n) => log::info!("TML: Bedrock's touch buttons fetched from Mojang ({n} sprites)"),
+        Err(e) => log::info!("TML: Bedrock's touch buttons not fetched: {e}"),
     }
 }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The door to Starling's mod build service (mod_build_server.py), on a small machine that stays on.
+"""The door to TML's mod build service (mod_build_server.py), on a small machine that stays on.
 
 The build machine costs money by the hour, so it sleeps: a request wakes it, and it is put back to sleep
 once it has had nothing to do for a while. Finished libraries and known failures stay here, so asking for
@@ -90,7 +90,7 @@ GITHUB_PER_DAY = int(os.environ.get("GITHUB_BUILDS_PER_DAY", "300"))
 GITHUB_VERSIONS = {v.strip() for v in os.environ.get("GITHUB_VERSIONS", "").split(",") if v.strip()}
 # Asked for a version GitHub doesn't build, with no build machine left.
 NO_MACHINE = (
-    "This version of Starling can't compile native mods anymore: update Starling, then compile again."
+    "This version of TML can't compile native mods anymore: update TML, then compile again."
 )
 GITHUB_LOOK_SECONDS = 20
 # Asked for and no run after this, or a run this old: it isn't coming.

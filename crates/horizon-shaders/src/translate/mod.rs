@@ -1191,7 +1191,7 @@ fn work_group_size(code: &str) -> Result<String, String> {
             .collect();
         let words: Vec<&str> = expr.iter().map(|&i| tokens[i].as_str()).collect();
         let size = ConstantSize::eval(&words)
-            .ok_or_else(|| format!("`{}` is not a size Horizon can work out", axes[axis]))?;
+            .ok_or_else(|| format!("`{}` is not a size TML can work out", axes[axis]))?;
         sizes[axis] = size;
         // naga takes a number there: the expression becomes its value.
         if let (Some(&first), Some(&last)) = (expr.first(), expr.last()) {
@@ -4010,7 +4010,7 @@ in VertexData {{ {member} }} vIn;
         );
         assert_eq!(
             work_group_size("layout(local_size_x = SIZE) in;\nvoid main() {}"),
-            Err("`local_size_x` is not a size Horizon can work out".into())
+            Err("`local_size_x` is not a size TML can work out".into())
         );
         assert!(
             work_group_size("layout(local_size_x = 16) in;\nuvec3 s = gl_WorkGroupSize;")

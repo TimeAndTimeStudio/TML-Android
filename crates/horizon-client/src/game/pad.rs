@@ -1,4 +1,4 @@
-//! Controllers through gilrs, or Android's events on a phone (Horizon's own;
+//! Controllers through gilrs, or Android's events on a phone (TML's own;
 //! docs/controllers.md): the active pad's state each loop iteration, its
 //! button edges dispatched as the vanilla key mappings they are bound to, the
 //! left stick as an analog move vector and the right stick turning the view.
@@ -308,7 +308,7 @@ impl Game<'_> {
 
     fn pad_button_logged(&mut self, event_loop: &dyn EventLoopCtl, button: Button, down: bool) {
         if let Err(e) = self.pad_button(event_loop, button, down) {
-            log::warn!("Horizon: controller {}: {e}", button.name());
+            log::warn!("TML: controller {}: {e}", button.name());
         }
     }
 

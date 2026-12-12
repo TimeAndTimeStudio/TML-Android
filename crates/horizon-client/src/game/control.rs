@@ -128,7 +128,7 @@ impl Game<'_> {
             let _ = flight.reply.send(summary.to_string());
         }
     }
-    /// The frame summary, with Horizon's own passes' median GPU times while they are timed.
+    /// The frame summary, with TML's own passes' median GPU times while they are timed.
     fn summary_with_passes(&self) -> Value {
         let mut summary = self.frame_stats.summary();
         let passes = self
@@ -292,7 +292,7 @@ impl Game<'_> {
     pub(super) fn replay_line(&mut self, line: &str, event_loop: &dyn EventLoopCtl) {
         let (reply, _) = std::sync::mpsc::channel();
         if let Err(e) = self.control_command(line, &reply, event_loop) {
-            log::warn!("Horizon: replay: {line}: {e}");
+            log::warn!("TML: replay: {line}: {e}");
         }
     }
 
@@ -1404,7 +1404,7 @@ impl Game<'_> {
     }
 }
 
-/// `horizon-ctl account ...`: Starling's Microsoft account (`accounts`). The status never holds
+/// `horizon-ctl account ...`: TML's Microsoft account (`accounts`). The status never holds
 /// a token: the name, the device code the player types at the link, the game files' progress.
 fn account_control(words: &[&str]) -> Result<Option<Value>> {
     use horizon_client::accounts::{self, Files, State};

@@ -188,7 +188,7 @@ impl Default for Shadow {
 pub struct Config {
     pub buffers: [Buffer; BUFFERS],
     pub shadow: Shadow,
-    /// `noiseTextureResolution`: the side of the `noisetex` Horizon makes when the pack gives none.
+    /// `noiseTextureResolution`: the side of the `noisetex` TML makes when the pack gives none.
     pub noise_resolution: Option<u32>,
     /// The smoothed uniforms' half-lives in ticks, in [`HALF_LIVES`] order, when the pack sets
     /// them (`const float wetnessHalflife = 30.0;`...).

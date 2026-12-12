@@ -109,7 +109,7 @@ impl WorldRequest {
             && horizon_client::save::fall_back_to_level_dat_old(&save_root)
         {
             log::warn!(
-                "Horizon: level.dat of \"{folder}\" did not read; level.dat_old took its place"
+                "TML: level.dat of \"{folder}\" did not read; level.dat_old took its place"
             );
         }
         if let Some(issue) = horizon_client::save::level_data_needs_recovery(&save_root) {
@@ -378,7 +378,7 @@ pub(super) fn preload_world_data(
                 });
             match spawned {
                 Ok(thread) => *preload = Preload::Started { thread, left: None },
-                Err(e) => log::warn!("Horizon: world data preload: {e}"),
+                Err(e) => log::warn!("TML: world data preload: {e}"),
             }
         }
         Preload::Idle => {}
@@ -391,7 +391,7 @@ pub(super) fn preload_world_data(
                 super::lan::forget_sync_data();
                 horizon_threads::release_free_memory();
                 *preload = Preload::Idle;
-                log::info!("Horizon: preloaded world data dropped, no world opened");
+                log::info!("TML: preloaded world data dropped, no world opened");
             }
         }
     }
@@ -449,13 +449,13 @@ pub(super) fn preload_launch_world(
             );
             join_sync_preload(sync, &resources);
             log::info!(
-                "Horizon: world data preloaded for the launch's world in {} ms",
+                "TML: world data preloaded for the launch's world in {} ms",
                 started.elapsed().as_millis()
             );
         });
     match spawned {
         Ok(thread) => *preload = Preload::Started { thread, left: None },
-        Err(e) => log::warn!("Horizon: world data preload: {e}"),
+        Err(e) => log::warn!("TML: world data preload: {e}"),
     }
 }
 
@@ -517,7 +517,7 @@ pub(super) fn preload_server_loot(resources: &std::path::Path) {
             );
         });
     if let Err(e) = spawned {
-        log::warn!("Horizon: loot preload: {e}");
+        log::warn!("TML: loot preload: {e}");
     }
 }
 
@@ -578,7 +578,7 @@ fn world_worldgen_overrides(
     let (overrides, warnings) =
         worldgen_overrides_of(world_root, resources, biomes, enabled_features);
     for warning in warnings {
-        log::warn!("Horizon: data pack worldgen: {warning}");
+        log::warn!("TML: data pack worldgen: {warning}");
     }
     overrides
 }
@@ -638,7 +638,7 @@ pub(super) fn level_shapes(
         match shape {
             Some(shape) => *shapes.get_mut(level) = shape,
             None => log::warn!(
-                "Horizon: data pack worldgen: the dimension type of {level} is not one the \
+                "TML: data pack worldgen: the dimension type of {level} is not one the \
                  game accepts; the level keeps the vanilla build height"
             ),
         }
@@ -665,7 +665,7 @@ pub(super) fn make_streaming(
         // Migrate before any chunk reader can cache the old block entities. A side file it
         // can't read stays where it is and costs only its old exits: the End still opens.
         if let Err(e) = save.migrate_end_gateway_exits() {
-            log::warn!("Horizon: End gateway exits not migrated: {e}");
+            log::warn!("TML: End gateway exits not migrated: {e}");
         }
     }
     // The world's packs over the game's biomes (`RegistryDataLoader`
@@ -726,7 +726,7 @@ pub(super) fn make_streaming(
                 Some(Arc::new(terrain))
             }
             Err(e) => {
-                log::warn!("Horizon: the superflat structures are unavailable: {e}");
+                log::warn!("TML: the superflat structures are unavailable: {e}");
                 None
             }
         }

@@ -84,7 +84,7 @@ pub(super) fn save_custom_buttons(buttons: Vec<horizon_client::settings::CustomB
     let mut layout = saved_layout();
     layout.set_custom(buttons);
     if let Err(e) = std::fs::write(LAYOUT_FILE, layout.to_json()) {
-        log::warn!("Horizon: the touch layout was not saved: {e}");
+        log::warn!("TML: the touch layout was not saved: {e}");
     }
 }
 
@@ -289,7 +289,7 @@ fn text_r(shape: Shape, r: f32) -> f32 {
 /// The layout editor over whatever is behind it (the world, the title, the setup's settings):
 /// every control where it will be, the selected one's chips, the opacity slider, and Done, Reset
 /// and the movement control. `face` names a button or a mod's button (and gives the latter its
-/// icon); `shape` is a button's; `skin` is a sprite drawn whole in a control's place (Starling's
+/// icon); `shape` is a button's; `skin` is a sprite drawn whole in a control's place (TML's
 /// look, packaging/touch, or a pack's).
 pub(super) fn draw_editor(
     ui: &mut Ui,
@@ -670,7 +670,7 @@ impl Game<'_> {
         let saved =
             Self::touch_layout_path().and_then(|path| Ok(std::fs::write(path, config.to_json())?));
         if let Err(e) = saved {
-            log::warn!("Horizon: the touch layout was not saved: {e}");
+            log::warn!("TML: the touch layout was not saved: {e}");
         }
     }
 
@@ -688,7 +688,7 @@ impl Game<'_> {
         // The touch controls come back with a touch after a keyboard, a mouse or a controller.
         self.input_used(InputMode::Touch);
         self.last_input = Instant::now();
-        // The offer of the Starling folder, over the title, takes the touches while it shows.
+        // The offer of the TML folder, over the title, takes the touches while it shows.
         #[cfg(target_os = "android")]
         if self.files_offer_touch(t)
             || self.update_offer_touch(t)
@@ -1438,7 +1438,7 @@ impl Game<'_> {
             } else {
                 layout.stick_alpha
             };
-            // Starling's own look (packaging/touch), or a pack's, when the atlas has it.
+            // TML's own look (packaging/touch), or a pack's, when the atlas has it.
             let skin = |name: &str| self.mod_sprite(&format!("starling:touch/{name}"));
             if layout.dpad {
                 // Bedrock's D-pad: four arrows, the one held lit; the middle holds nothing yet.
@@ -1467,7 +1467,7 @@ impl Game<'_> {
                     label(&mut ui, c, half, text, ink(a));
                 }
             } else if a > 0.0 {
-                // The knob half the frame's size, as Bedrock's (and Starling's own) sprites are.
+                // The knob half the frame's size, as Bedrock's (and TML's own) sprites are.
                 match (skin("stick"), skin("stick_knob")) {
                     (Some(ring), Some(top)) => {
                         icon(&mut ui, &ring, base, layout.stick_radius, 1.0, a);

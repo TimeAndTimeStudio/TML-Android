@@ -316,7 +316,7 @@ pub(super) fn build(vanilla: &Path, packs: &[Pack], out: &Path) -> io::Result<()
             return Err(e);
         }
         log::warn!(
-            "Horizon: {} cannot be locked ({e}); building unlocked",
+            "TML: {} cannot be locked ({e}); building unlocked",
             lock_path(out).display()
         );
     }

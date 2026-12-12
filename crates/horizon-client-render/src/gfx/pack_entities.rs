@@ -2,7 +2,7 @@
 //! `gbuffers_entities`, `gbuffers_block`, `gbuffers_entities_translucent` and
 //! `gbuffers_particles` (spec 2.3, 5.3, 5.4): the runs of `Frame::entities` the game marked (`EntitySpan`), each its
 //! own draw with its `entityId` or `blockEntityId` and `entityColor` in a per-draw slot of
-//! `HzDraw` (set 2). Horizon draws whatever the pack does not.
+//! `HzDraw` (set 2). TML draws whatever the pack does not.
 
 use std::ops::Range;
 
@@ -18,7 +18,7 @@ const ATTRIBUTES: [wgpu::VertexAttribute; 6] = wgpu::vertex_attr_array![
     0 => Float32x3, 1 => Float32x2, 2 => Uint32, 3 => Unorm8x4, 4 => Uint8x4, 5 => Snorm8x4
 ];
 
-/// The entity vertex: Horizon's own (`Vertex`).
+/// The entity vertex: TML's own (`Vertex`).
 pub fn buffers() -> [Option<wgpu::VertexBufferLayout<'static>>; 1] {
     [Some(wgpu::VertexBufferLayout {
         array_stride: std::mem::size_of::<Vertex>() as u64,
@@ -107,7 +107,7 @@ pub fn inputs() -> horizon_shaders::GbuffersInputs {
             "at_velocity",
             "hz_velocity(gbufferModelView, gbufferPreviousModelView)",
         ),
-        // Horizon's own, as for terrain: the HDR tier of a light-giving item, particle or glowing
+        // TML's own, as for terrain: the HDR tier of a light-giving item, particle or glowing
         // text (`mesher::hdr_tier`, the overlay's high bits), 0 for none, 1 to 4 for low to very
         // bright.
         ("horizonTier", "float((hz_v_overlay >> 16u) & 255u)"),
@@ -228,7 +228,7 @@ pub(super) struct Draw {
     pub quads: u32,
     /// The kind of program that draws it (`ENTITY`, `BLOCK`, `TRANSLUCENT`, `PARTICLE`).
     pub program: usize,
-    /// The pack's gbuffers program draws it (else Horizon does).
+    /// The pack's gbuffers program draws it (else TML does).
     pub pack: bool,
     /// The pack's shadow program draws it into the shadow map too.
     pub shadow: bool,
@@ -422,7 +422,7 @@ impl PackEntities {
 
     /// Splits `entities` between the pack, which draws the runs of `spans` its programs cover
     /// (`drawn`: whether it has `gbuffers_entities`, `gbuffers_block` or their fallbacks), and
-    /// Horizon, which draws the rest (`rest`). Uploads the pack's part, and the runs its shadow
+    /// TML, which draws the rest (`rest`). Uploads the pack's part, and the runs its shadow
     /// programs draw (`shadow`). Runs hidden from the camera only ever cast shadows.
     #[allow(clippy::too_many_arguments)]
     pub fn prepare(
@@ -716,7 +716,7 @@ pub(super) fn quad_indices(device: &wgpu::Device, quads: u32) -> wgpu::Buffer {
 }
 
 /// Whether a run holds only geometry a gbuffers program can draw from the shared atlas: no
-/// celestial body, cloud, beam, End portal, crack or energy swirl (overlay codes Horizon's entity
+/// celestial body, cloud, beam, End portal, crack or energy swirl (overlay codes TML's entity
 /// shader draws in its own way; entity.wgsl).
 fn plain(run: &[Vertex]) -> bool {
     run.iter()
@@ -789,7 +789,7 @@ fn beam_segments(run: &[Vertex], out: &mut Vec<Vertex>) {
     }
 }
 
-/// `run` added to Horizon's own draw without End portal faces: under a shader pack Horizon's
+/// `run` added to TML's own draw without End portal faces: under a shader pack TML's
 /// entity shader would put its screen-projected starfield into the pack's buffers as if they
 /// were its own frame (misplaced where the pack renders at another size), so a portal the pack
 /// does not draw (its programs not there, or not yet) is better left out.
@@ -895,7 +895,7 @@ fn material_runs<'a>(
 }
 
 /// Which program draws `span`'s run, given which of them (or their fallbacks) the pack has;
-/// `None`: Horizon draws it.
+/// `None`: TML draws it.
 #[cfg(test)]
 fn drawn_by_pack(span: &EntitySpan, drawn: [bool; PROGRAMS]) -> Option<usize> {
     program_of(span).filter(|&p| drawn[p])
@@ -1070,7 +1070,7 @@ mod tests {
         };
         assert_eq!(drawn_by_pack(&shadow, all), Some(TRANSLUCENT));
         assert_eq!(drawn_by_pack(&span(0, "DESTROY", 0), all), Some(DESTROY));
-        // A beacon beam's quads stay Horizon's.
+        // A beacon beam's quads stay TML's.
         assert!(plain(&[v(0), v(0), v(0), v(0), v(1)]));
         assert!(!plain(&[v(0), v(0), v(0), v(0), v(6)]));
         assert_eq!(entity_color(1)[0], 1.0);
@@ -1103,7 +1103,7 @@ mod tests {
 }
 
 /// Decode the destroy-stage origin stored in the light bytes and project one continuous
-/// sprite over each model face. Pack geometry uses ordinary atlas UVs, not Horizon's overlay codes.
+/// sprite over each model face. Pack geometry uses ordinary atlas UVs, not TML's overlay codes.
 fn project_cracks(vertices: &mut [Vertex], sprite: [f32; 4], atlas: [u32; 2]) {
     let dims = [atlas[0].max(1) as f32, atlas[1].max(1) as f32];
     for quad in vertices.as_chunks_mut::<4>().0 {
@@ -1489,7 +1489,7 @@ mod gpu_span_tests {
     }
 
     /// A boat's water patch (`RenderTypes.waterMask`) is a draw of its own, depth only, that casts
-    /// no shadow; with no pack program for entities, Horizon draws it with the boat.
+    /// no shadow; with no pack program for entities, TML draws it with the boat.
     #[test]
     fn a_boats_water_patch_draws_depth_only() {
         let _gpu = crate::gfx::test_gpu::lock();
@@ -1559,7 +1559,7 @@ mod gpu_span_tests {
         no_entities[ENTITY] = false;
         let (draws, _) = prepare(no_entities, &mut rest);
         assert!(draws.iter().all(|d| !d.2), "{draws:?}");
-        assert_eq!(rest.len(), 8, "the boat and its patch stay Horizon's");
+        assert_eq!(rest.len(), 8, "the boat and its patch stay TML's");
     }
 
     #[test]
@@ -1636,7 +1636,7 @@ mod gpu_span_tests {
             Some(&skin),
             (&[], &[]),
         );
-        assert_eq!(rest.len(), 4, "untagged CPU prefix stays in Horizon's draw");
+        assert_eq!(rest.len(), 4, "untagged CPU prefix stays in TML's draw");
         assert_eq!(geometry.scratch.len(), 4, "only CPU geometry is uploaded");
         assert_eq!(
             geometry

@@ -266,7 +266,7 @@ fn a_lone_split_program_draws_only_its_own_terrain() {
 }
 
 /// When one part's pipeline can't be built (here a cutout program writing no buffer, which
-/// Horizon skips), the other part doesn't draw alone either: the game draws all terrain.
+/// TML skips), the other part doesn't draw alone either: the game draws all terrain.
 #[test]
 fn a_part_that_fails_to_build_takes_the_other_with_it() {
     let _gpu = crate::gfx::test_gpu::lock();

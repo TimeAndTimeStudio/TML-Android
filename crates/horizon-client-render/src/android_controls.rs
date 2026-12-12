@@ -1972,7 +1972,7 @@ fn line(
         );
     }
 }
-/// Starling utility plates, with monochrome glyphs matching the other controls.
+/// TML utility plates, with monochrome glyphs matching the other controls.
 fn starling_utility(
     b: &mut HudBatch,
     a: &HudAtlas,
