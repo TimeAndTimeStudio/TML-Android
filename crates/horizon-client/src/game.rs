@@ -15541,24 +15541,31 @@ impl Game<'_> {
                 renderer.start_occlusion(camera, (self.streaming.radius * 16) as f32)
             });
         }
+        let environment = self.dim_environment();
+        // EnvironmentAttributeProbe: the spatially interpolated biome colours,
+        // Gaussian-weighted over the noise biomes around the camera. Where no
+        // chunk is loaded, use this dimension's own biome: `plains` in every
+        // dimension made the Nether's and the End's fog and sky pick up the
+        // Overworld's blue colours, so still-streaming ground showed as a blue
+        // void before its chunks arrived.
+        let biomes = world_biomes!(self);
+        let fallback_biome = match self.dim {
+            Dim::Overworld => biomes.id("minecraft:plains"),
+            Dim::Nether => biomes.id("minecraft:nether_wastes"),
+            Dim::End => biomes.id("minecraft:the_end"),
+        };
         let biome = self
             .world
             .chunks
             .get(&(block[0] >> 4, block[2] >> 4))
             .map(|c| c.biome(block[0], block[1], block[2]))
-            .unwrap_or(0);
-        let environment = self.dim_environment();
-        // EnvironmentAttributeProbe: the spatially interpolated biome colours,
-        // Gaussian-weighted over the noise biomes around the camera (plains
-        // where no chunk is loaded, as ClientLevel.getUncachedNoiseBiome).
-        let biomes = world_biomes!(self);
+            .unwrap_or(fallback_biome);
         let weights = {
             let chunks = &self.world.chunks;
-            let plains = biomes.id("minecraft:plains");
             horizon_client::biome::gaussian_weights(camera.to_array(), |qx, qy, qz| {
                 chunks
                     .get(&(qx >> 2, qz >> 2))
-                    .map_or(plains, |c| c.biome(qx * 4, qy * 4, qz * 4))
+                    .map_or(fallback_biome, |c| c.biome(qx * 4, qy * 4, qz * 4))
             })
         };
         let blend = |pick: fn(&horizon_client::biome::BiomeInfo) -> Option<u32>, base: [f32; 3]| {
