@@ -4180,8 +4180,8 @@ pub fn {f}("
     #[test]
     fn only_an_appimage_file_counts() {
         use std::ffi::OsStr;
-        let mount = OsStr::new("/tmp/.mount_Horizon123");
-        let exe = Path::new("/tmp/.mount_Horizon123/usr/bin/horizon-launcher");
+        let mount = OsStr::new("/tmp/.mount_TML123");
+        let exe = Path::new("/tmp/.mount_TML123/usr/bin/horizon-launcher");
         assert_eq!(appimage_path_in(None, Some(mount), exe), None);
         assert_eq!(
             appimage_path_in(Some(OsStr::new("TML.AppImage")), Some(mount), exe),

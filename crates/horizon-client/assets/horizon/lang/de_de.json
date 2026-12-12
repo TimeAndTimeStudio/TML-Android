@@ -35,7 +35,7 @@
   "horizon.pages.settings": "TML-Einstellungen",
   "horizon.pages.agent": "KI-Agent",
   "horizon.pages.split_profiles": "Wer spielt?",
-  "horizon.pages.settings.tooltip": "Horizons eigene Einstellungen: Grafik, Controller, Extras und Mods.",
+  "horizon.pages.settings.tooltip": "TMLs eigene Einstellungen: Grafik, Controller, Extras und Mods.",
   "horizon.pages.graphics.tooltip": "Grafik, einfach: Jede Einstellung zeigt, was sie kostet.",
   "horizon.pages.graphics_advanced.tooltip": "Alle Grafikeinstellungen, auch die von TML, mit den Kosten jeder einzelnen.",
   "horizon.pages.controller.tooltip": "Controller: ihre Tasten, Sticks, Vibration und Menünavigation.",
