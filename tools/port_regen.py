@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate what Horizon derives from vanilla, for a new version, in a candidate worktree
+"""Regenerate what TML derives from vanilla, for a new version, in a candidate worktree
 (docs/version-ports.md, "Regenerate").
 
 Used through `version_port.py regen NEW`:
@@ -236,7 +236,7 @@ def gen_suggestions(root, version, store, build):
 
 
 def gen_vanilla_order(root, version, store, build):
-    """vanilla's tree (the command-parse oracle's export) against Horizon's (command_parse_fixture tree)."""
+    """vanilla's tree (the command-parse oracle's export) against TML's (command_parse_fixture tree)."""
     server = classpaths(root, version)["server"]
     classes = compile_oracle(root, version, server, [root / PARITY / "VanillaCommandParseOracle.java"],
                              build / "parse")

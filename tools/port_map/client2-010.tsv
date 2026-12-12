@@ -14,7 +14,7 @@ ChatComponent.defaultUnfocusedPct	inline	crates/horizon-client-render/src/chat.r
 ChatComponent.getLineHeight	port	crates/horizon-client-render/src/chat.rs::ChatOptions::line_height	9 * (line spacing + 1)
 ChatComponent.saveAsDraft	port	crates/horizon-client/src/game/chat.rs::Game::keep_chat_draft	the text left in the box becomes the draft unless the screen was closed on purpose without Save Chat Drafts or the text was sent
 ChatComponent.createScreen	port	crates/horizon-client/src/game/chat.rs::Game::open_chat_method	T or / opens the chat with the draft kept last time, a command draft only for /, else with its prefix, and records whether the box starts on a draft
-ChatComponent.preserveCurrentChatScreen	missing		minor: unsure: Horizon keeps no chat screen across a dimension change; game/nether_portal.rs:577 only leaves Chat alone during a portal effect, the change path was not checked
+ChatComponent.preserveCurrentChatScreen	missing		minor: unsure: TML keeps no chat screen across a dimension change; game/nether_portal.rs:577 only leaves Chat alone during a portal effect, the change path was not checked
 ChatComponent.storeState	inline	crates/horizon-client/src/game/remote.rs::Game::poll_remote	no snapshot: the Reconfigured arm only resets boss bars and registries, so the chat survives a reconfigure without a copy
 ChatComponent.restoreState	inline	crates/horizon-client/src/game/remote.rs::Game::poll_remote	no restore: the chat is never cleared on Reconfigured, so there is nothing to put back
 ChatComponent.ClickableTextOnlyGraphicsAccess.updatePose	skip:ui		pose bookkeeping of the text collector; chat draws with its own scale and translate
@@ -28,7 +28,7 @@ ChatComponent.DrawingFocusedGraphicsAccess.isMouseOver	inline	crates/horizon-cli
 ChatComponent.DrawingFocusedGraphicsAccess.handleTagIcon	port	crates/horizon-client-render/src/chat.rs::Chat::focused_tags	the modified-message tags under the cursor: the tooltip of the bar or icon, and the icons of the message the cursor is over
 ChatComponent.DrawingFocusedGraphicsAccess.showTooltip	port	crates/horizon-client/src/game/chat.rs::Game::draw_chat_screen	gap: minor: every indicator shows the systemSinglePlayer text as its tooltip
 Checkbox.adjustWidth	missing		minor: the checkbox width is never capped or its label wrapped; dialog_screen.rs:137 sets the width to the full label
-Checkbox.overflowsRowLimit	missing		minor: no tooltip for a label that wraps past two rows; Horizon dialog labels never wrap
+Checkbox.overflowsRowLimit	missing		minor: no tooltip for a label that wraps past two rows; TML dialog labels never wrap
 Checkbox.onPress	port	crates/horizon-client/src/game/dialogs.rs::Game::dialog_click	toggles the boolean input value (dialogs.rs:448)
 Checkbox.updateWidgetNarration	inline	crates/horizon-client/src/screen_narrator.rs::narrate	narrate's checkbox arm: gui.narrate.button(message), then narration.checkbox.usage.{focused,hovered}.{check,uncheck} while the widget is active
 Checkbox.extractContents	port	crates/horizon-client/src/game/dialogs.rs::Game::draw_dialog	box sprite for checked and focused states, then the label (Part::Check)
@@ -38,7 +38,7 @@ CommandSuggestions.mouseScrolled	port	crates/horizon-client-render/src/chat.rs::
 CommandSuggestions.mouseClicked	port	crates/horizon-client-render/src/chat.rs::ChatScreen::click	click on a suggestion row uses it, else the input box
 CommandSuggestions.getUsageNarration	port	crates/horizon-client-render/src/chat.rs::ChatScreen::suggestions_usage	narration.suggestion.usage.{cycle,fill}.{hidable,fixed} while the list shows; Game::draw_command_block passes it as the screen's usage
 CommandSuggestions.sortSuggestions	port	crates/horizon-client-render/src/chat.rs::ChatScreen::show_suggestions	suggestions starting with the typed word first, including the minecraft: prefix
-CommandSuggestions.hasMessageArguments	missing		minor: a /say or /msg style command with a message argument counts as a command here; Horizon's parse keeps no argument kinds (see update_usage_info comment)
+CommandSuggestions.hasMessageArguments	missing		minor: a /say or /msg style command with a message argument counts as a command here; TML's parse keeps no argument kinds (see update_usage_info comment)
 CommandSuggestions.getExceptionMessage	port	crates/horizon-client-render/src/chat.rs::ChatScreen::update_usage_info	parse errors shown with their context (e.with_context)
 CommandSuggestions.fillNodeUsage	port	crates/horizon-client-render/src/chat.rs::ChatScreen::update_usage_info	smart usage lines, without the literal nodes
 CommandSuggestions.recomputeUsageBoxWidth	port	crates/horizon-client-render/src/chat.rs::ChatScreen::update_usage_info	usage width is the widest line
@@ -75,7 +75,7 @@ CycleButton.onOffBuilder	skip:java		builder
 CycleButton.Builder.withValues	skip:java		builder
 CycleButton.Builder.create	skip:java		builder: makes the cycle button and its initial value
 CycleButton.ValueListSupplier.create	skip:java		value list copy
-DebugScreenOverlay.<init>	skip:java		constructs the chart objects; Horizon's DebugCharts is plain state
+DebugScreenOverlay.<init>	skip:java		constructs the chart objects; TML's DebugCharts is plain state
 DebugScreenOverlay.formatChart	port	crates/horizon-client/src/game/debug_keys.rs::Game::debug_chart_lines	the [key] name visible or hidden line
 DebugScreenOverlay.formatKeybind	inline	crates/horizon-client/src/game/debug_keys.rs::Game::debug_chart_lines	the key closure inside debug_chart_lines
 DebugScreenOverlay.getServerLevel	inline	crates/horizon-client/src/game/debug_lines.rs::Game::debug_chunk_source_lines	the server chunk's and its ServerLevel's counts: the Chunks[S] line over the server's chunk map; the module comment names DebugScreenOverlay.getServerChunk and its ServerLevel
@@ -114,15 +114,15 @@ FocusableTextWidget.extractWidgetRenderState	port	crates/horizon-client/src/game
 FocusableTextWidget.updateWidth	skip:ui		layout: width from the message
 FocusableTextWidget.updateHeight	skip:ui		layout: height from the wrapped lines
 FocusableTextWidget.setMessage	skip:ui		layout: size follows the message
-FocusableTextWidget.keyPressed	missing		minor: unsure: keyboard does not activate a clickable style in a focused text line; no such focus in Horizon
+FocusableTextWidget.keyPressed	missing		minor: unsure: keyboard does not activate a clickable style in a focused text line; no such focus in TML
 FocusableTextWidget.builder	skip:java		builder
-FriendsButton.refreshIncomingRequestCount	skip:service		Microsoft friend requests; Horizon's friends use its own invite codes (multiplayer.rs:90)
-FriendsButton.extractContents	skip:service		draws the request badge; Horizon has no incoming request count
+FriendsButton.refreshIncomingRequestCount	skip:service		Microsoft friend requests; TML's friends use its own invite codes (multiplayer.rs:90)
+FriendsButton.extractContents	skip:service		draws the request badge; TML has no incoming request count
 IMEPreeditOverlay.extractRenderState	port	crates/horizon-client-render/src/preedit.rs::draw_overlay	the composition text under the caret with the focused block underlined, drawn over everything; without one the caret is the text input area
-ImageButton.extractContents	port	crates/horizon-client/src/game/recipe_book.rs::Game::draw_book_panel	tab buttons drawn with their sprite; the other vanilla ImageButton screens are not in Horizon
+ImageButton.extractContents	port	crates/horizon-client/src/game/recipe_book.rs::Game::draw_book_panel	tab buttons drawn with their sprite; the other vanilla ImageButton screens are not in TML
 ImageWidget.texture	skip:java		factory
-ImageWidget.Sprite.extractWidgetRenderState	skip:other		picture of a popup or social tab; Horizon's lock popup has no picture
-ImageWidget.Texture.extractWidgetRenderState	skip:other		picture of a popup or social tab; Horizon's lock popup has no picture
+ImageWidget.Sprite.extractWidgetRenderState	skip:other		picture of a popup or social tab; TML's lock popup has no picture
+ImageWidget.Texture.extractWidgetRenderState	skip:other		picture of a popup or social tab; TML's lock popup has no picture
 ItemDisplayWidget.extractWidgetRenderState	port	crates/horizon-client/src/game/dialogs.rs::Game::draw_dialog	a dialog's item body draws the item at its corner, then its decorations, and its tooltip under the cursor
 ItemDisplayWidget.updateWidgetNarration	inline	crates/horizon-client/src/game/stats_screen.rs::Game::draw_stats	narration.item(hover name) recorded as the stats screen's item row text, the ItemRowWidget that is an ItemDisplayWidget
 LoadingDotsWidget.extractWidgetRenderState	port	crates/horizon-client/src/multiplayer.rs::Screen::draw	the scanning label and the animated dots under it on the LAN row

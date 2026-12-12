@@ -37,14 +37,14 @@ TabNavigationBar.setTabActiveState	inline	crates/horizon-client/src/game/stats_s
 TabNavigationBar.setTabTooltip	missing		minor: the tab row has no per-tab tooltip
 TabNavigationBar.keyPressed	port	crates/horizon-client/src/title.rs::Title::tab_bar_key	Ctrl+1 to Ctrl+0 and Ctrl+Tab (back with Shift) switch the Create World tabs, a digit past the last clamping to it; the rules and experiments screens keep the keys first
 TabNavigationBar.getNextTabIndex	port	crates/horizon-client/src/title/create_world.rs::next_tab_index	the tab Ctrl plus a digit asks for, Ctrl+1 the first and Ctrl+0 the tenth, or one step for Tab, wrapping; the caller clamps to the tabs there are
-TabNavigationBar.currentTabIndex	skip:other		accessor; Horizon keeps the open tab in options.tab
-TabNavigationBar.currentTabButton	skip:other		accessor; Horizon draws the tabs from options.tab
+TabNavigationBar.currentTabIndex	skip:other		accessor; TML keeps the open tab in options.tab
+TabNavigationBar.currentTabButton	skip:other		accessor; TML draws the tabs from options.tab
 TabNavigationBar.Builder.addTab	skip:java		builder
 TabNavigationBar.Builder.build	skip:java		builder
 AdvancementToast.update	port	crates/horizon-client/src/game/advancements.rs::Toast::wants_show	5 s visible, scaled by the notification time option
 AdvancementToast.isChallengeAdvancement	inline	crates/horizon-client/src/game/advancements.rs::Game::draw_toasts	challenge check for the sound when a toast enters a slot
 AdvancementToast.extractRenderState	port	crates/horizon-client/src/game/advancements.rs::Game::draw_toast	gap: player: a long title is one line; vanilla wraps it and fades the frame label into it over 1.5 s
-FriendToast.update	skip:service		friend toasts belong to the friend-request service, which Horizon has no equivalent of
+FriendToast.update	skip:service		friend toasts belong to the friend-request service, which TML has no equivalent of
 FriendToast.extractRenderState	skip:service		no friend toast is drawn: there is no friend-request service
 FriendToast.add	skip:service		nothing adds a friend toast: no request service, no toast queue entry
 FriendToast.showFriendRequestSent	skip:service		no request is sent: there is no friend-request service, so no toast
@@ -75,12 +75,12 @@ ToastManager.ToastInstance.extractRenderState	port	crates/horizon-client/src/gam
 TutorialToast.update	inline	crates/horizon-client/src/game/tutorial.rs::Game::draw_tutorial_toasts	per frame: a toast whose hint is no longer wanted hides (slide out) and goes, the shown one takes the hint's progress, and the progress bar smooths toward it by the shown portion
 TutorialToast.extractRenderState	port	crates/horizon-client/src/game/tutorial.rs::Game::draw_tutorial_toasts	tutorial/toast/tutorial nine slice 160 wide, the hint icon at (6, 6), the title lines in purple and the description in black from x + 30, and the 154 px progress bar at the bottom in green or red
 AtlasGlyphProvider.Instance.renderSprite	missing		minor: sprite-font glyphs (atlas sprite objects in text) are not parsed
-CodepointMap.get	skip:java		codepoint lookup table; Horizon uses HashMap and BTreeSet
-CodepointMap.put	skip:java		codepoint lookup table; Horizon uses HashMap and BTreeSet
-CodepointMap.computeIfAbsent	skip:java		codepoint lookup table; Horizon uses HashMap and BTreeSet
-CodepointMap.remove	skip:java		codepoint lookup table; Horizon uses HashMap and BTreeSet
-CodepointMap.forEach	skip:java		codepoint lookup table; Horizon uses HashMap and BTreeSet
-CodepointMap.keySet	skip:java		codepoint lookup table; Horizon uses HashMap and BTreeSet
+CodepointMap.get	skip:java		codepoint lookup table; TML uses HashMap and BTreeSet
+CodepointMap.put	skip:java		codepoint lookup table; TML uses HashMap and BTreeSet
+CodepointMap.computeIfAbsent	skip:java		codepoint lookup table; TML uses HashMap and BTreeSet
+CodepointMap.remove	skip:java		codepoint lookup table; TML uses HashMap and BTreeSet
+CodepointMap.forEach	skip:java		codepoint lookup table; TML uses HashMap and BTreeSet
+CodepointMap.keySet	skip:java		codepoint lookup table; TML uses HashMap and BTreeSet
 FontManager.createFontSet	port	crates/horizon-client-render/src/font.rs::Font::load_set	a font's providers into a set
 FontManager.reload	port	crates/horizon-client-render/src/hud.rs::HudAtlas::pack	fonts are rebuilt with the atlas (Font::load at hud.rs:582); no async reload
 FontManager.safeLoad	inline	crates/horizon-client-render/src/font.rs::Font::load_set	a TrueType provider that fails to load is dropped; a bitmap sheet that fails warns
@@ -130,7 +130,7 @@ TextFieldHelper.getSelected	port	crates/horizon-client-render/src/ui.rs::EditBox
 TextFieldHelper.deleteSelection	inline	crates/horizon-client-render/src/ui.rs::EditBox::delete_chars	selection branch
 TextFieldHelper.setCursorToEnd	port	crates/horizon-client-render/src/ui.rs::EditBox::move_cursor_to_end	
 TextFieldHelper.setCursorPos	port	crates/horizon-client-render/src/ui.rs::EditBox::set_cursor	no vanilla caller (callers 0)
-TextFieldHelper.setSelectionRange	skip:other		no vanilla caller; Horizon sets cursor and highlight separately (EditBox::set_cursor)
+TextFieldHelper.setSelectionRange	skip:other		no vanilla caller; TML sets cursor and highlight separately (EditBox::set_cursor)
 BakedSheetGlyph.left	inline	crates/horizon-client-render/src/hud.rs::HudBatch::text_styled	glyph edge with bold thickness and italic shear
 BakedSheetGlyph.top	inline	crates/horizon-client-render/src/hud.rs::HudBatch::text_styled	glyph edge with bold thickness and italic shear
 BakedSheetGlyph.right	inline	crates/horizon-client-render/src/hud.rs::HudBatch::text_styled	glyph edge with bold thickness and italic shear

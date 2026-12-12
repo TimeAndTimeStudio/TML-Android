@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Horizon's subtitle overlay with the vanilla 26.3 client's SubtitleOverlay.
+"""Compare TML's subtitle overlay with the vanilla 26.3 client's SubtitleOverlay.
 
 The Java oracle (VanillaSubtitleOracle) runs vanilla's own SubtitleOverlay with a
 stand-in client: sounds the sound engine reports to its listeners (subtitles from
@@ -158,7 +158,7 @@ def main():
         print('ORACLE ERROR', v['case'], v['error'])
     for c, i, a, b in bad[:args.detail]:
         first = next((j for j, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-        print(f'MISMATCH case {c["case"]} frame {i} at draw {first} ({len(a)} vanilla, {len(b)} Horizon draws)')
+        print(f'MISMATCH case {c["case"]} frame {i} at draw {first} ({len(a)} vanilla, {len(b)} TML draws)')
         print('   vanilla', json.dumps(a[first:first + 2], ensure_ascii=False))
         print('   horizon', json.dumps(b[first:first + 2], ensure_ascii=False))
     print(f'{len(chosen) - len(bad) - len(errors)}/{len(chosen)} subtitle cases match '

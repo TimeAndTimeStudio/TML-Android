@@ -1,6 +1,6 @@
 MemoryMap.equals	skip:java		map equality of a built memory set
 MemoryMap.iterator	skip:java		iteration over a built memory set, used for the brain's debug and save output
-MemoryModuleType.register	skip:data		registry of memory types; Horizon declares each memory as a field of the brain's Memories struct
+MemoryModuleType.register	skip:data		registry of memory types; TML declares each memory as a field of the brain's Memories struct
 MemorySlot.set	port	crates/horizon-client/src/mobs/villager_brain.rs::Slot::set	Slot::set and set_ttl store the value with the time to live (NEVER when none)
 MemorySlot.toString	skip:debug		text for the brain debug dump
 MemorySlot.visit	skip:debug		Brain.Visitor feeds the debug screen only
@@ -126,6 +126,6 @@ Dolphin.MoveToItemGoal.start	port	crates/horizon-client/src/mobs/dolphin.rs::Mov
 AbstractChestedHorse.dropEquipment	port	crates/horizon-client/src/mobs/drops.rs::die	the stored items and then a chest drop, chested cleared
 AbstractChestedHorse.addAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::mob_to_nbt	ChestedHorse and Items for llamas, donkeys and mules
 AbstractChestedHorse.readAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::mob_from_nbt	ChestedHorse and Items, 15 slots
-AbstractChestedHorse.getSlot	missing		slot 499 (horse.chest) is not mapped for mobs, so /item replace entity ... horse.chest does nothing; the mob slot names Horizon resolves are the eight of loot::EQUIPMENT_SLOTS
+AbstractChestedHorse.getSlot	missing		slot 499 (horse.chest) is not mapped for mobs, so /item replace entity ... horse.chest does nothing; the mob slot names TML resolves are the eight of loot::EQUIPMENT_SLOTS
 AbstractChestedHorse.equipChest	port	crates/horizon-client/src/game/mounts.rs::Game::interact_mount	tamed donkey or mule takes a held chest with the sound; llamas do it in game/llamas.rs interact_llama
 AbstractChestedHorse.playChestEquipsSound	inline	crates/horizon-client/src/game/mounts.rs::Game::interact_mount	entity.donkey.chest with the random pitch; llamas play entity.llama.chest in llama_sound

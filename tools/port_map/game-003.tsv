@@ -8,19 +8,19 @@ ServerPlayerGameMode.destroyAndAck	missing		minor: guest_destroy ignores whether
 SimulationChunkTracker.getLevel	port	crates/horizon-client/src/ticket_levels.rs::Map::get	simulation level per chunk, 33 where no ticket reaches
 SimulationChunkTracker.setLevel	inline	crates/horizon-client/src/ticket_levels.rs::compute	the whole level map is rebuilt from player and forced tickets instead of updated per node
 ThreadedLevelLightEngine.checkBlock	inline	crates/horizon-client-render/src/light.rs::relight	a block change relights resident chunks directly, no queued PRE_UPDATE task
-ThreadedLevelLightEngine.updateChunkStatus	skip:other		Horizon lights a chunk in one flood fill and keeps no per-section light state to reset
+ThreadedLevelLightEngine.updateChunkStatus	skip:other		TML lights a chunk in one flood fill and keeps no per-section light state to reset
 ThreadedLevelLightEngine.updateSectionStatus	skip:other		no per-section empty flags: light_chunk reads the sections directly
 ThreadedLevelLightEngine.propagateLightSources	inline	crates/horizon-client-render/src/light.rs::light_chunk	light_chunk seeds sky and block sources and propagates in one pass
 ThreadedLevelLightEngine.setLightEnabled	skip:other		no light-enabled flag per chunk; relight only touches resident, lit chunks
 ThreadedLevelLightEngine.queueSectionData	inline	crates/horizon-client-render/src/light.rs::update_light_layers	light layers from a chunk packet are applied at once, not queued
 ThreadedLevelLightEngine.addTask	skip:java		light thread task queue
 ThreadedLevelLightEngine.retainData	skip:other		no retained light data between chunk statuses
-ThreadedLevelLightEngine.initializeLight	skip:other		INITIALIZE_LIGHT step marks sections and enables light; Horizon has no such step before light_chunk
+ThreadedLevelLightEngine.initializeLight	skip:other		INITIALIZE_LIGHT step marks sections and enables light; TML has no such step before light_chunk
 ThreadedLevelLightEngine.lightChunk	port	crates/horizon-client-render/src/light.rs::light_chunk	the chunk's light is computed from its 3x3 neighbourhood
 ThreadedLevelLightEngine.tryScheduleUpdate	skip:java		schedules the light thread
 ThreadedLevelLightEngine.runUpdate	inline	crates/horizon-client-render/src/light.rs::relight	runLightUpdates: decrease then increase passes, run directly on the changed positions
 ThreadedLevelLightEngine.waitForPendingTasks	skip:java		future that completes when the light queue drains
-ThrottlingChunkTaskDispatcher.popTasks	skip:other		caps chunk tasks in flight; Horizon schedules chunk work on its own worker pool
+ThrottlingChunkTaskDispatcher.popTasks	skip:other		caps chunk tasks in flight; TML schedules chunk work on its own worker pool
 ThrottlingChunkTaskDispatcher.getDebugStatus	skip:debug		
 Ticket.toString	skip:debug		
 Ticket.decreaseTicksLeft	inline	crates/horizon-client/src/game/end.rs::Game::keep_gateway_destinations	an End portal ticket (300, ThrownEnderpearl.placePortalTicket) counts down once a tick while its pearl waits; the ender pearl 40 and post-teleport 5 tickets are not modelled
@@ -56,11 +56,11 @@ DifficultyInstance.isHard	skip:other		no vanilla caller (isHarderThan is what Il
 DifficultyInstance.getSpecialMultiplier	port	crates/horizon-client/src/mobs/spawning.rs::LocalDifficulty::special	
 DifficultyInstance.calculateDifficulty	port	crates/horizon-client/src/mobs/spawning.rs::LocalDifficulty::new	
 InteractionHand.asArm	inline	crates/horizon-client/src/mobs/ai.rs::Mob::swing_hand	off_hand != main arm left; the player's first person hand does the same in game.rs hand_geometry
-InteractionResult.Success.heldItemTransformedTo	skip:java		result builder; Horizon replaces the held item in place where the item is used
+InteractionResult.Success.heldItemTransformedTo	skip:java		result builder; TML replaces the held item in place where the item is used
 ItemStackWithSlot.isValidInContainer	port	crates/horizon-client-core/src/block_entity_nbt.rs::items	slots outside 0..size are dropped when items load
 LockCode.canUnlock	port	crates/horizon-client/src/advancements.rs::can_unlock	checked when a container opens (game/advancements.rs container_locked_for from lan_actions.rs): a spectator opens any container, otherwise the main hand must match the lock predicate
 RandomSequences.createSequence	port	crates/horizon-items/src/random_sequences.rs::create	
-RandomSequences.DirtyMarkingRandomSource.nextInt	skip:java		marks the saved data dirty on each draw; Horizon saves every sequence
+RandomSequences.DirtyMarkingRandomSource.nextInt	skip:java		marks the saved data dirty on each draw; TML saves every sequence
 RandomSequences.DirtyMarkingRandomSource.equals	skip:java		wrapper equality
 RandomizableContainer.trySaveLootTable	port	crates/horizon-client-core/src/block_entity_nbt.rs::Fields::loot_table	saves LootTable and a non-zero seed, no items
 SimpleContainer.getItem	port	crates/horizon-world/src/simple_container.rs::SimpleContainer::get	library port; villager and piglin inventories are plain vectors
@@ -94,7 +94,7 @@ EnvironmentAttributeMap.Builder.modify	skip:java		builder
 EnvironmentAttributeMap.Builder.build	skip:java		builder
 EnvironmentAttributeMap.Entry.createCodec	skip:data		codec
 EnvironmentAttributeMap.Entry.createFullCodec	skip:data		codec
-EnvironmentAttributeProbe.reset	skip:other		Horizon keeps no probe state: render recomputes the biome weights each frame
+EnvironmentAttributeProbe.reset	skip:other		TML keeps no probe state: render recomputes the biome weights each frame
 EnvironmentAttributeProbe.getValue	inline	crates/horizon-client/src/game.rs::Game::render	sky, fog and water fog are blended from Gaussian biome weights at the camera each frame, no last and new tick lerp
 EnvironmentAttributeProbe.ValueProbe.getValueFromLevel	inline	crates/horizon-client-render/src/environment.rs::Environment::sample	dimension and timeline value; biome blend is applied by the caller
 EnvironmentAttributeProbe.ValueProbe.tick	port	crates/horizon-client-render/src/biome.rs::gaussian_weights	the per-tick Gaussian sampling of noise biomes around the camera
@@ -130,7 +130,7 @@ ClockTimeMarker.resolveTimeToMoveTo	port	crates/horizon-client/src/game/chat.rs:
 ClockTimeMarker.occursAt	port	crates/horizon-client/src/game/chat.rs::TimeMarker::occurs_at	
 ClockTimeMarker.durationToNext	inline	crates/horizon-client/src/game/chat.rs::TimeMarker::resolve	the d > 0 else period + d step
 ServerClockManager.init	inline	crates/horizon-client/src/game/chat.rs::Game::build_registries	overworld timelines and their time markers are loaded; the End clock runs with game time
-ServerClockManager.getInstance	skip:java		clock lookup; Horizon keeps one overworld clock in ui.clock
+ServerClockManager.getInstance	skip:java		clock lookup; TML keeps one overworld clock in ui.clock
 ServerClockManager.setTotalTicks	inline	crates/horizon-client/src/game/commands.rs::Game::cmd_time	/time set <ticks>
 ServerClockManager.moveToTimeMarker	inline	crates/horizon-client/src/game/commands.rs::Game::cmd_time	/time set <marker>: not found, already there, or moved
 ServerClockManager.addTicks	inline	crates/horizon-client/src/game/commands.rs::Game::cmd_time	/time add, floored at 0

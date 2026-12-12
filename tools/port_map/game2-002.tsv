@@ -15,8 +15,8 @@ LeashFenceKnotEntity.recalculateBoundingBox	port	crates/horizon-client/src/mobs/
 LeashFenceKnotEntity.getOrCreateKnot	inline	crates/horizon-client/src/game/leads.rs::Game::interact_knot	knots are not entities in game; the knot is used when a lead is tied
 LeashFenceKnotEntity.getKnot	inline	crates/horizon-client/src/game/leads.rs::Game::interact_knot	the existing knot is the leashed-holder check at the fence position
 LeashFenceKnotEntity.createKnot	inline	crates/horizon-client/src/game/leads.rs::Game::interact_knot	no in-game knot entity is created; LAN knot ids are assigned in lan_assign_ids
-LeashFenceKnotEntity.interact	port	crates/horizon-client/src/game/leads.rs::Game::use_knot	a client sends it for the knot its crosshair meets (remote_knot_hit); Horizon attacks still go to the fence behind
-Painting.defineSynchedData	skip:other		entity data default variant; Horizon picks the variant in place_painting
+LeashFenceKnotEntity.interact	port	crates/horizon-client/src/game/leads.rs::Game::use_knot	a client sends it for the knot its crosshair meets (remote_knot_hit); TML attacks still go to the fence behind
+Painting.defineSynchedData	skip:other		entity data default variant; TML picks the variant in place_painting
 Painting.get	port	crates/horizon-client/src/game/paintings.rs::PaintingVariants::get	lookup of the variant by id; there is no component getter
 Painting.applyImplicitComponent	inline	crates/horizon-client/src/game/paintings.rs::Game::place_painting	the stack's painting/variant replaces the random pick (PaintingVariants::of_stack), and that variant has to survive where it goes
 Painting.readAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::painting_from_nbt	
@@ -129,7 +129,7 @@ Shulker.onSyncedDataUpdated	skip:other		network sync hook; the box is computed f
 Shulker.getRenderPosition	missing		no render slide: `client_tick` eases the lid and squares the body, and nothing interpolates the position across a teleport
 Shulker.setVariant	inline	crates/horizon-client/src/mobs/shulker.rs::register	colour comes from spawn data; NO_COLOR when unset
 Shulker.getColor	inline	crates/horizon-client/src/mobs/shulker.rs::texture	colour is read from extra.color for the texture
-Shulker.get	skip:other		component getter; Horizon reads extra.color directly
+Shulker.get	skip:other		component getter; TML reads extra.color directly
 Shulker.applyImplicitComponent	missing		a shulker spawned from a shulker box item ignores its colour: the implicit components are applied to a mob coming out of a bucket only (`entity_nbt::bucket_components`)
 Shulker.ShulkerDefenseAttackGoal.getTargetSearchArea	missing		no defense target goal: `mobs/shulker.rs::register` gives the shulker `HurtByTarget` with `alert` (a hurt shulker wakes the targetless ones around it) and a player search box 4 deep along the attach axis, nothing that defends another shulker
 Shulker.ShulkerNearestAttackGoal.getTargetSearchArea	inline	crates/horizon-client/src/mobs/shulker.rs::register	the 4-deep search box is the when filter in register

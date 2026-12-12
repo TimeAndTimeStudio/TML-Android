@@ -1,16 +1,16 @@
-# Installs horizon-server (docs/server.md) on Windows: the current Horizon Nightly (the only build Horizon ships;
+# Installs horizon-server (docs/server.md) on Windows: the current TML Nightly (the only build TML ships;
 # GitHub's latest release while there is none), downloaded from GitHub Releases and checked against the SHA-256
 # GitHub publishes for it.
 #
 #   irm https://raw.githubusercontent.com/horizon-rust/horizon/main/packaging/server/install.ps1 | iex
-#   & ([scriptblock]::Create((irm .../install.ps1))) -Version v0.5.0 -Dir D:\Horizon
+#   & ([scriptblock]::Create((irm .../install.ps1))) -Version v0.5.0 -Dir D:\TML
 #
 # Releases go to <Dir>\releases\<version>, <Dir>\current points at the one in use, and <Dir>\bin (added to
 # your PATH) holds horizon-server.cmd and horizon-prepare.cmd. The game files you prepare from your own
 # Minecraft stay in <Dir>\game-files across updates. Nothing of Mojang's is downloaded. No admin rights.
 param(
     [string]$Version = "latest",
-    [string]$Dir = (Join-Path $env:LOCALAPPDATA "Horizon")
+    [string]$Dir = (Join-Path $env:LOCALAPPDATA "TML")
 )
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -18,7 +18,7 @@ $ProgressPreference = "SilentlyContinue"
 $Repo = "horizon-rust/horizon"
 $Asset = "horizon-windows-x64.zip"
 if ($env:PROCESSOR_ARCHITECTURE -ne "AMD64") {
-    throw "No Horizon release for Windows on $env:PROCESSOR_ARCHITECTURE yet: build it from source (docs/server.md)"
+    throw "No TML release for Windows on $env:PROCESSOR_ARCHITECTURE yet: build it from source (docs/server.md)"
 }
 
 function Get-Release([string]$Path) {
@@ -44,7 +44,7 @@ $Digest = $Item.digest.Substring(7)
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ("horizon-install-" + [Guid]::NewGuid())
 New-Item -ItemType Directory -Path $Tmp | Out-Null
 try {
-    Write-Host "Downloading Horizon $Tag ($Asset)..."
+    Write-Host "Downloading TML $Tag ($Asset)..."
     $Zip = Join-Path $Tmp $Asset
     Invoke-WebRequest -Uri $Item.browser_download_url -OutFile $Zip
     $Got = (Get-FileHash -Algorithm SHA256 $Zip).Hash.ToLowerInvariant()
@@ -79,7 +79,7 @@ try {
         [Environment]::SetEnvironmentVariable("Path", ($UserPath.TrimEnd(";") + ";" + $Bin).TrimStart(";"), "User")
         Write-Host "Added $Bin to your PATH: open a new terminal to use it."
     }
-    Write-Host "Installed Horizon $Tag in $Target."
+    Write-Host "Installed TML $Tag in $Target."
     if (-not (Get-ChildItem -Path $GameFiles -ErrorAction SilentlyContinue)) {
         Write-Host "Next, prepare the game files from your own Minecraft 26.3 (it needs Java 25 and the game installed"
         Write-Host "once by the official launcher; see docs/server.md):"

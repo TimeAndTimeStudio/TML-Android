@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """A dedicated server that panics in a tick still saves its world, and keeps what the panic left unsure.
 
-`MinecraftServer.runServer` catches what the tick throws and still stops the server. Horizon's
+`MinecraftServer.runServer` catches what the tick throws and still stops the server. TML's
 `stop_after_crash` does the same, but a panic can interrupt a guest's turn (the game holds that
 player's state swapped in) or a tick that has the hub out. `HORIZON_CRASH_FIXTURE` makes the tick
-panic at one of those points. Each run below joins a real Horizon client, panics the server, and
+panic at one of those points. Each run below joins a real TML client, panics the server, and
 checks, from the files the server leaves:
 
 - `guest`: the panic comes in the joined player's turn (which runs with the hub out of the game,

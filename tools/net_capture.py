@@ -10,7 +10,7 @@ handshake, login, configuration and play (and back to configuration).
 The packet names come from crates/horizon-protocol/src/ids.rs, which is
 generated from vanilla's packets report. `summary` prints what a capture
 contains, `diff` compares the packet sequences of two captures (for example
-Horizon hosting and a vanilla server serving the same world).
+TML hosting and a vanilla server serving the same world).
 """
 import argparse
 import json

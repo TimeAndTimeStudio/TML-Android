@@ -267,13 +267,13 @@ impl Launcher {
         self.instances.dialog.as_ref()?.java.minecraft(versions)
     }
 
-    /// The Horizon version an instance plays: the one it keeps, else the launcher's.
+    /// The TML version an instance plays: the one it keeps, else the launcher's.
     fn draft_horizon(&self) -> Option<String> {
         let pin = self.instances.dialog.as_ref()?.pin.clone();
         pin.or_else(|| self.launcher_version().cloned())
     }
 
-    /// The mark an instance shows when nothing is chosen: Horizon's, the grass block, its
+    /// The mark an instance shows when nothing is chosen: TML's, the grass block, its
     /// loader's logo.
     fn auto_mark(&mut self, kind: NewKind, loader: Loader, size: f32) -> AnyElement {
         let mark = match kind {
@@ -379,8 +379,8 @@ impl Launcher {
         );
         let mut summary = match kind {
             NewKind::Horizon => match self.draft_horizon() {
-                Some(tag) => format!("Horizon · {}", version_label(&tag)),
-                None => "Horizon".into(),
+                Some(tag) => format!("TML · {}", version_label(&tag)),
+                None => "TML".into(),
             },
             NewKind::Vanilla => format!("{} · {minecraft}", tr("Vanilla")),
             NewKind::Modded => format!("{} · {minecraft}", loader.name()),
@@ -415,8 +415,8 @@ impl Launcher {
             let (id, title, note) = match k {
                 NewKind::Horizon => (
                     "horizon",
-                    tr("Horizon"),
-                    tr("Minecraft rebuilt in Rust, with Horizon mods").to_string(),
+                    tr("TML"),
+                    tr("Minecraft rebuilt in Rust, with TML mods").to_string(),
                 ),
                 NewKind::Vanilla => (
                     "vanilla",
@@ -557,7 +557,7 @@ impl Launcher {
         let (busy, copy, error) = (d.busy, d.copy, d.error.clone());
         let title = match (editing, kind) {
             (Some(i), _) => trf("Edit {name}", &[("name", &i.name)]),
-            (None, NewKind::Horizon) => tr("A new Horizon instance").into(),
+            (None, NewKind::Horizon) => tr("A new TML instance").into(),
             (None, NewKind::Vanilla) => tr("A new vanilla instance").into(),
             (None, NewKind::Modded) => tr("A new modded instance").into(),
         };
@@ -768,7 +768,7 @@ impl Launcher {
             .child(buttons.flex_none())
     }
 
-    /// Horizon's installed versions; the launcher's is the newest, and the one an instance
+    /// TML's installed versions; the launcher's is the newest, and the one an instance
     /// that keeps none follows.
     fn horizon_versions(&mut self, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
@@ -820,7 +820,7 @@ impl Launcher {
         let selected = self.selected_instance().cloned();
         let from = selected
             .as_ref()
-            .map_or_else(|| "Horizon".into(), |i| i.name.clone());
+            .map_or_else(|| "TML".into(), |i| i.name.clone());
         let icon = match &selected {
             Some(i) => self.glass_instance_icon(i, 36.),
             None => ui::mark_tile(36., self.look.accent_soft).into_any_element(),

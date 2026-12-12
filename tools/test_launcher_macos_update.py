@@ -138,7 +138,7 @@ class Peer:
 
 def keychain_scenario(work, binary, env):
     peers, keys = [], [str(uuid.uuid4()) for _ in range(3)]
-    app = work / 'Applications/Horizon.app'
+    app = work / 'Applications/TML.app'
     # Recovery custody if an assertion or native permission prompt interrupts the run.
     print(json.dumps({'diagnostic_service': 'dev.playhorizon.launcher.diagnostic',
                       'diagnostic_uuids': keys, 'scratch': str(work)}), flush=True)
@@ -162,11 +162,11 @@ def keychain_scenario(work, binary, env):
         return p
 
     def retired():
-        return set(app.parent.glob('.Horizon.app.old-*'))
+        return set(app.parent.glob('.TML.app.old-*'))
 
     bundle(app, 'v1')
-    v2 = bundle(work / 'v2/Horizon.app', 'v2')
-    v3 = bundle(work / 'v3/Horizon.app', 'v3')
+    v2 = bundle(work / 'v2/TML.app', 'v2')
+    v3 = bundle(work / 'v3/TML.app', 'v3')
     try:
         a, b = start(), start()  # two users of the same original executable, like GUI + MCP
         a.ask(f'update {v2}')

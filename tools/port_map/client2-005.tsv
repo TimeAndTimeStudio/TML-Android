@@ -15,7 +15,7 @@ RenderSetup.prepareTextures	inline	crates/horizon-client-render/src/gfx.rs::Rend
 RenderSetup.RenderSetupBuilder.withTexture	skip:java		builder
 RenderSetup.RenderSetupBuilder.setOutline	skip:java		builder setter; outline behaviour is in gfx/entity_outline.rs
 RenderSetup.RenderSetupBuilder.createRenderSetup	skip:java		builder
-RenderType.calculateHasBlending	skip:other		blend flag from the pipeline colour targets; Horizon picks blend per pipeline in gfx.rs
+RenderType.calculateHasBlending	skip:other		blend flag from the pipeline colour targets; TML picks blend per pipeline in gfx.rs
 RenderType.prepare	inline	crates/horizon-client-render/src/gfx.rs::Renderer::draw_frame	gap: minor: texture and overlay/lightmap binding folded into the frame passes
 RenderType.writeDynamicTransforms	inline	crates/horizon-client-render/src/gfx.rs::Renderer::draw_frame	gap: minor: no per-render-type layering offset found (only perspective layering scale)
 RenderTypes.createMovingBlockSetup	inline	crates/horizon-client/src/game/moving_pistons.rs::Game::moving_piston_geometry	block atlas and lightmap for moving blocks; gap: minor: crumbling and outline flags not checked here
@@ -50,17 +50,17 @@ ShulkerBoxSpecialRenderer.Unbaked.bake	inline	crates/horizon-client/src/item_ren
 SkullSpecialRenderer.submit	port	crates/horizon-client/src/item_render/special.rs::submit	Head arm with skull_pose and skull_texture
 SkullSpecialRenderer.getExtents	port	crates/horizon-client/src/item_render/special.rs::extents	Head arm with skull_pose
 SkullSpecialRenderer.Unbaked.bake	inline	crates/horizon-client/src/item_render/special.rs::load_parts	models are baked once from entity-models.json
-SpecialModelRenderers.bootstrap	skip:data		registers special model kinds; Horizon matches SpecialKind in item_model.rs
+SpecialModelRenderers.bootstrap	skip:data		registers special model kinds; TML matches SpecialKind in item_model.rs
 TridentSpecialRenderer.submit	port	crates/horizon-client/src/item_render/special.rs::submit	Trident arm; has_foil gives the standard foil
 TridentSpecialRenderer.getExtents	port	crates/horizon-client/src/item_render/special.rs::extents	Trident arm
 TridentSpecialRenderer.Unbaked.bake	inline	crates/horizon-client/src/item_render/special.rs::load_parts	models are baked once from entity-models.json
-BlitRenderState.buildVertices	skip:ui		GUI draw-queue geometry; Horizon draws its own HUD
-BlitRenderState.getBounds	skip:ui		GUI draw-queue geometry; Horizon draws its own HUD
-ColoredRectangleRenderState.buildVertices	skip:ui		GUI draw-queue geometry; Horizon draws its own HUD
-ColoredRectangleRenderState.getBounds	skip:ui		GUI draw-queue geometry; Horizon draws its own HUD
-GlyphRenderState.buildVertices	skip:ui		GUI draw-queue geometry; Horizon draws its own HUD
-GuiItemRenderState.calculateOversizedItemBounds	skip:ui		GUI draw-queue geometry; Horizon draws its own HUD
-GuiItemRenderState.calculateBounds	skip:ui		GUI draw-queue geometry; Horizon draws its own HUD
+BlitRenderState.buildVertices	skip:ui		GUI draw-queue geometry; TML draws its own HUD
+BlitRenderState.getBounds	skip:ui		GUI draw-queue geometry; TML draws its own HUD
+ColoredRectangleRenderState.buildVertices	skip:ui		GUI draw-queue geometry; TML draws its own HUD
+ColoredRectangleRenderState.getBounds	skip:ui		GUI draw-queue geometry; TML draws its own HUD
+GlyphRenderState.buildVertices	skip:ui		GUI draw-queue geometry; TML draws its own HUD
+GuiItemRenderState.calculateOversizedItemBounds	skip:ui		GUI draw-queue geometry; TML draws its own HUD
+GuiItemRenderState.calculateBounds	skip:ui		GUI draw-queue geometry; TML draws its own HUD
 GuiRenderState.nextStratum	skip:ui		GUI draw-queue ordering
 GuiRenderState.blurBeforeThisStratum	port	crates/horizon-client/src/game.rs::Game::hud_layers	blur_at marks the vertices drawn before the blur (game.rs hud batch)
 GuiRenderState.up	skip:ui		GUI draw-queue ordering
@@ -103,8 +103,8 @@ AbstractTexture.getTexture	skip:java		accessor
 AbstractTexture.getTextureView	skip:java		accessor
 CubeMapTexture.loadContents	port	crates/horizon-client-render/src/gfx/panorama.rs::Faces::try_load	six faces read, flipped and stacked
 CubeMapTexture.doLoad	port	crates/horizon-client-render/src/gfx/panorama.rs::Panorama::new	cube texture creation and upload
-DynamicAtlasTree.insertInner	skip:other		dynamic atlas packing; Horizon uses texture-array layers, not a rectangle packer
-DynamicTexture.createTexture	skip:other		GPU texture creation for CPU pixels; Horizon has no DynamicTexture class
+DynamicAtlasTree.insertInner	skip:other		dynamic atlas packing; TML uses texture-array layers, not a rectangle packer
+DynamicTexture.createTexture	skip:other		GPU texture creation for CPU pixels; TML has no DynamicTexture class
 DynamicTexture.upload	port	crates/horizon-client-render/src/gfx.rs::Renderer::update_lightmap	gap: minor: only the lightmap upload goes through here
 DynamicTexture.dumpContents	skip:debug		dump debug action
 MipmappedTexture.setSampler	port	crates/horizon-client-render/src/screen_effects.rs::sampling	gap: minor: only blur and clamp bits; filters fixed in gfx
@@ -133,13 +133,13 @@ SpriteContents.AnimationState.close	skip:java		frame texture release; Rust drop
 SpriteLoader.stitch	port	crates/horizon-client-render/src/sprites.rs::sprite_mipmap_limit	gap: minor: atlas stitching replaced by one texture-array layer per sprite
 SpriteLoader.runSpriteSuppliers	skip:java		parallel sprite loading
 SpriteLoader.loadAndStitch	inline	crates/horizon-client-render/src/sprites.rs::Sprites::insert	gap: minor: sprites are read on first use, not as one batch
-SpriteLoader.getStitchedSprites	skip:other		maps sprites to atlas rectangles; Horizon uses array layers
-Stitcher.registerSprite	skip:other		atlas rectangle packing; Horizon uses one texture-array layer per sprite
-Stitcher.stitch	skip:other		atlas rectangle packing; Horizon uses one texture-array layer per sprite
-Stitcher.gatherSprites	skip:other		atlas rectangle packing; Horizon uses one texture-array layer per sprite
-Stitcher.smallestFittingMinTexel	skip:other		atlas rectangle packing; Horizon uses one texture-array layer per sprite
-Stitcher.addToStorage	skip:other		atlas rectangle packing; Horizon uses one texture-array layer per sprite
-Stitcher.expand	skip:other		atlas rectangle packing; Horizon uses one texture-array layer per sprite
+SpriteLoader.getStitchedSprites	skip:other		maps sprites to atlas rectangles; TML uses array layers
+Stitcher.registerSprite	skip:other		atlas rectangle packing; TML uses one texture-array layer per sprite
+Stitcher.stitch	skip:other		atlas rectangle packing; TML uses one texture-array layer per sprite
+Stitcher.gatherSprites	skip:other		atlas rectangle packing; TML uses one texture-array layer per sprite
+Stitcher.smallestFittingMinTexel	skip:other		atlas rectangle packing; TML uses one texture-array layer per sprite
+Stitcher.addToStorage	skip:other		atlas rectangle packing; TML uses one texture-array layer per sprite
+Stitcher.expand	skip:other		atlas rectangle packing; TML uses one texture-array layer per sprite
 Stitcher.Region.add	skip:other		atlas rectangle packing
 Stitcher.Region.walk	skip:other		atlas rectangle packing
 Stitcher.Region.toString	skip:debug		

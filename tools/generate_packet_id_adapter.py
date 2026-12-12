@@ -76,7 +76,7 @@ def main():
     for state in STATES:
         for direction in ["clientbound", "serverbound"]:
             o, n = ids(old, state, direction), ids(new, state, direction)
-            # Clientbound: indexed by the old server's id. Serverbound: indexed by Horizon's id.
+            # Clientbound: indexed by the old server's id. Serverbound: indexed by TML's id.
             values = table(o, n) if direction == "clientbound" else table(n, o)
             assert all(v is None or v < 256 for v in values)
             lines.append("#[rustfmt::skip]")
@@ -84,7 +84,7 @@ def main():
     for direction, doc in [
         ("clientbound", f"For each id a {old_version} server sends in `state`, the pinned version's id"
                         " of that packet."),
-        ("serverbound", f"For each pinned-version id Horizon sends in `state`, the id a {old_version}"
+        ("serverbound", f"For each pinned-version id TML sends in `state`, the id a {old_version}"
                         " server knows it by."),
     ]:
         lines.append(f"/// {doc}")

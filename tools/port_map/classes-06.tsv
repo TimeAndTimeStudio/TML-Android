@@ -97,11 +97,11 @@ RandomBlockProvider.getState	port	crates/horizon-world/src/worldgen/state_provid
 RandomizedIntStateProvider.findProperty	inline	crates/horizon-world/src/worldgen/state_provider.rs::BlockStateProvider::get_optional_state	property lookup in the RandomizedInt arm
 RandomizedIntStateProvider.getState	port	crates/horizon-world/src/worldgen/state_provider.rs::BlockStateProvider::get_optional_state	RandomizedInt arm
 RotatedBlockProvider.getState	port	crates/horizon-world/src/worldgen/state_provider.rs::BlockStateProvider::get_optional_state	Rotated arm
-RuleBasedStateProvider.builder	skip:java		builder API; Horizon decodes rule_based JSON
+RuleBasedStateProvider.builder	skip:java		builder API; TML decodes rule_based JSON
 RuleBasedStateProvider.getOptionalState	port	crates/horizon-world/src/worldgen/state_provider.rs::BlockStateProvider::get_optional_state	RuleBased arm
 RuleBasedStateProvider.getState	port	crates/horizon-world/src/worldgen/state_provider.rs::BlockStateProvider::get_optional_state	RuleBased arm
-RuleBasedStateProvider.ifTrueThenProvide	skip:java		builder API; Horizon decodes rule_based JSON
-RuleBasedStateProvider.Builder	skip:java		builder API; Horizon decodes rule_based JSON
+RuleBasedStateProvider.ifTrueThenProvide	skip:java		builder API; TML decodes rule_based JSON
+RuleBasedStateProvider.Builder	skip:java		builder API; TML decodes rule_based JSON
 AlterGroundDecorator.place	port	crates/horizon-world/src/worldgen/tree/decorator.rs::TreeDecorator::place	AlterGround arm
 AlterGroundDecorator.placeBlockAt	inline	crates/horizon-world/src/worldgen/tree/decorator.rs::Decorate::circle	single set inside the circle loop
 AlterGroundDecorator.placeCircle	port	crates/horizon-world/src/worldgen/tree/decorator.rs::Decorate::circle	
@@ -153,12 +153,12 @@ FlatLayerInfo.heightLimited	inline	crates/horizon-client/src/title/flat.rs::Flat
 FlatLayerInfo.toString	skip:debug		debug text
 FlatLevelGeneratorPresets.Bootstrap	skip:data		registry bootstrap of the preset list
 BiasedToBottomHeight.sample	port	crates/horizon-world/src/worldgen/height_provider.rs::HeightProvider::sample	BiasedToBottom arm
-TrapezoidHeight.of	skip:java		factory helper; Horizon decodes the trapezoid JSON
+TrapezoidHeight.of	skip:java		factory helper; TML decodes the trapezoid JSON
 TrapezoidHeight.sample	port	crates/horizon-world/src/worldgen/height_provider.rs::HeightProvider::sample	Trapezoid arm
 TrapezoidHeight.toString	skip:debug		debug text
 UniformHeight.sample	port	crates/horizon-world/src/worldgen/height_provider.rs::HeightProvider::sample	Uniform arm
 VeryBiasedToBottomHeight.sample	port	crates/horizon-world/src/worldgen/height_provider.rs::HeightProvider::sample	VeryBiasedToBottom arm
-MaterialRules	skip:data		rule builders for the vanilla surface-rule bootstrap; Horizon reads the material rule JSON
+MaterialRules	skip:data		rule builders for the vanilla surface-rule bootstrap; TML reads the material rule JSON
 BiomeCondition.canNeverMatch	inline	crates/horizon-world/src/worldgen/material_condition.rs::Compiled::compile	Biome arm, constant false when biomes are disjoint
 BiomeCondition.compile	port	crates/horizon-world/src/worldgen/material_condition.rs::Compiled::compile	Biome arm
 BiomeCondition.willAlwaysMatch	inline	crates/horizon-world/src/worldgen/material_condition.rs::Compiled::compile	Biome arm, constant true when biomes are a subset
@@ -168,14 +168,14 @@ StoneDepthCondition.compile	port	crates/horizon-world/src/worldgen/material_cond
 VerticalGradientCondition.compile	port	crates/horizon-world/src/worldgen/material_condition.rs::Compiled::compile	Gradient arm
 ConditionRule.compile	port	crates/horizon-world/src/worldgen/material_condition/rule.rs::CompiledRule::compile	Condition arm
 OreVeinRule.compile	port	crates/horizon-world/src/worldgen/material_condition/rule.rs::CompiledRule::compile	OreVein arm
-OreVeinRule.VeinType.create	skip:data		factory the bootstrap uses for vein rules; Horizon reads the ore vein JSON
+OreVeinRule.VeinType.create	skip:data		factory the bootstrap uses for vein rules; TML reads the ore vein JSON
 SequenceRule.compile	port	crates/horizon-world/src/worldgen/material_condition/rule.rs::CompiledRule::compile	Sequence arm
 BiomeFilter.shouldPlace	port	crates/horizon-world/src/worldgen/placement.rs::PlacementModifier::modify_inner	Biome arm
 CountOnEveryLayerPlacement.findOnGroundYPosition	port	crates/horizon-world/src/worldgen/placement/layer.rs::ground	
 CountOnEveryLayerPlacement.isEmpty	inline	crates/horizon-world/src/level/feature_world.rs::LevelFeatureWorld::layer_block	empty layer test (air, water, lava)
 CountOnEveryLayerPlacement.modify	port	crates/horizon-world/src/worldgen/placement/layer.rs::modify	
 EnvironmentScanPlacement.modify	port	crates/horizon-world/src/worldgen/placement.rs::PlacementModifier::modify_inner	EnvironmentScan arm
-EnvironmentScanPlacement.scanningFor	skip:java		factory helper; Horizon decodes the environment_scan JSON
+EnvironmentScanPlacement.scanningFor	skip:java		factory helper; TML decodes the environment_scan JSON
 FixedPlacement.isSameChunk	inline	crates/horizon-world/src/worldgen/placement.rs::PlacementModifier::modify_inner	chunk test in the Fixed arm
 FixedPlacement.modify	port	crates/horizon-world/src/worldgen/placement.rs::PlacementModifier::modify_inner	Fixed arm
 HeightmapPlacement.modify	port	crates/horizon-world/src/worldgen/placement.rs::PlacementModifier::modify_inner	Heightmap arm
@@ -183,6 +183,6 @@ InSquarePlacement.modify	port	crates/horizon-world/src/worldgen/placement.rs::Pl
 NoiseBasedCountPlacement.count	port	crates/horizon-world/src/worldgen/placement.rs::PlacementModifier::repetitions	NoiseBasedCount arm
 NoiseThresholdCountPlacement.count	port	crates/horizon-world/src/worldgen/placement.rs::PlacementModifier::repetitions	NoiseThresholdCount arm
 OffsetPlacement.modify	port	crates/horizon-world/src/worldgen/placement.rs::PlacementModifier::modify_inner	Offset arm
-OffsetPlacement.of	skip:java		factory helper; Horizon decodes the offset JSON
+OffsetPlacement.of	skip:java		factory helper; TML decodes the offset JSON
 RandomlySelectedPlacement.modify	port	crates/horizon-world/src/worldgen/placement.rs::PlacementModifier::modify_inner	RandomlySelected arm
 RarityFilter.shouldPlace	port	crates/horizon-world/src/worldgen/placement.rs::PlacementModifier::modify_inner	Rarity arm

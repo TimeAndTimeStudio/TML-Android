@@ -10,7 +10,7 @@ ClientBundleTooltip.extractProgressbar	port	crates/horizon-client/src/game/stati
 ClientBundleTooltip.getEmptyBundleDescriptionTextHeight	inline	crates/horizon-items/src/bundle.rs::tooltip_layout	gap: minor: fixed at two lines (18 px) instead of measuring the wrapped text
 ClientBundleTooltip.getProgressBarFillText	port	crates/horizon-items/src/bundle.rs::tooltip_layout	empty and full labels (the label field), drawn by draw_bundle_tooltip
 ClientTooltipComponent.create	inline	crates/horizon-client/src/game/stations.rs::Game::draw_stack_tooltip	gap: minor: bundles, text lines and native mod image components (native_tooltip_component); no ActivePlayersTooltip
-DefaultTooltipPositioner.positionTooltip	port	crates/horizon-client-render/src/ui.rs::tooltip	gap: minor: also clamps y to at least 4, which vanilla does not do; the text height is Horizon's own estimate
+DefaultTooltipPositioner.positionTooltip	port	crates/horizon-client-render/src/ui.rs::tooltip	gap: minor: also clamps y to at least 4, which vanilla does not do; the text height is TML's own estimate
 MenuTooltipPositioner.positionTooltip	port	crates/horizon-client-render/src/ui.rs::menu_tooltip_position	a focused widget's tooltip stays against the widget (ui::tooltip_menu), 12 px from the pointer and kept on screen
 MenuTooltipPositioner.getOffset	inline	crates/horizon-client-render/src/ui.rs::widget_offset	the 5-to-3 px gap from the widget's near edge, narrowing as the pointer nears it
 TooltipRenderUtil.extractTooltipBackground	port	crates/horizon-client-render/src/ui.rs::tooltip	background and frame sprites (tooltip/background, tooltip/frame)
@@ -85,11 +85,11 @@ OptionsSubScreen.onClose	port	crates/horizon-client-render/src/options_ui.rs::Op
 SkinCustomizationScreen.addOptions	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	Page::Skin: the seven skin layers and Main Hand as paired options
 SoundOptionsScreen.addOptions	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	master and per-source volumes, subtitles, music frequency, sound device; directional audio and the music toast are greyed until something reads them
 SoundOptionsScreen.getAllSoundOptionsExceptMaster	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	per-source volume rows (Volume(1..))
-UnsupportedGraphicsWarningScreen	missing		minor: no GPU warn list in Horizon, so the unsupported-graphics warning never appears when Improved Transparency is turned on
+UnsupportedGraphicsWarningScreen	missing		minor: no GPU warn list in TML, so the unsupported-graphics warning never appears when Improved Transparency is turned on
 VideoSettingsScreen.qualityOptions	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	Video page quality rows, Texture Filtering and Max Anisotropy included
 VideoSettingsScreen.displayOptions	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	framerate, vsync, inactivity FPS, GUI scale, fullscreen, exclusive fullscreen, gamma, graphics backend
 VideoSettingsScreen.preferenceOptions	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	autosave indicator, vignette, attack indicator, chunk fade-in
-VideoSettingsScreen.addOptions	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	Video page sections with Horizon's Graphics buttons first, the exclusive fullscreen row included
+VideoSettingsScreen.addOptions	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	Video page sections with TML's Graphics buttons first, the exclusive fullscreen row included
 VideoSettingsScreen.addTitle	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::layout	options.restartRequired in red above the list while the graphics API differs from the one the game started with
 VideoSettingsScreen.tick	port	crates/horizon-client-render/src/options_ui.rs::option_widget	Max Anisotropy is greyed unless Texture Filtering is Anisotropic; the restart line is drawn in layout
 VideoSettingsScreen.removed	port	crates/horizon-client/src/game/options.rs::Game::apply_ui_settings	gap: minor: applied on every apply, not only when the value changed; mipmap levels, texture filtering and anisotropy applied to the renderer
@@ -99,7 +99,7 @@ VideoSettingsScreen.updateFullscreenButton	skip:ui		rows are rebuilt from Settin
 VideoSettingsScreen.repositionElements	port	crates/horizon-client-input/src/window.rs::VideoModeList::refresh	the current monitor's modes are listed again for another monitor while the Video page is open (game/options.rs Game::apply_fullscreen)
 VideoSettingsScreen.updateTransparencyButton	skip:ui		rows are rebuilt from Settings on each layout, so the transparency row reads its value each frame
 ControlsScreen.options	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	toggle crouch, sprint, attack, use, auto jump, sprint window, quit shortcuts, operator items; Control-click only on macOS
-ControlsScreen.addOptions	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	Mouse Settings and Key Binds buttons, then the toggles; Horizon adds Controller Settings
+ControlsScreen.addOptions	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::list_rows	Mouse Settings and Key Binds buttons, then the toggles; TML adds Controller Settings
 KeyBindsList.CategoryEntry.extractContent	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::draw	category header text
 KeyBindsList.KeyEntry.<init>	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::layout	change and reset buttons per key row
 KeyBindsList.KeyEntry.extractContent	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::draw	row name and conflict highlight
@@ -133,7 +133,7 @@ TransferableSelectionList.PackEntry.keyPressed	missing		minor: no keyboard selec
 TransferableSelectionList.PackEntry.showHoverOverlay	port	crates/horizon-client-render/src/pack_screen.rs::PackScreen::overlay	overlay shown unless the pack is both fixed and required
 TransferableSelectionList.PackEntry.keyboardSelection	missing		minor: no keyboard selection (see PackEntry.keyPressed)
 TransferableSelectionList.PackEntry.handlePackSelection	port	crates/horizon-client-render/src/pack_screen.rs::PackScreen::entry_click	gap: minor: keyboard path missing (keyboardSelection); icon click selects; an incompatible pack opens the confirmation (open_confirm) first
-TransferableSelectionList.PackEntry.shouldTakeFocusAfterInteraction	skip:ui		focus after a click matters only for keyboard entry navigation, which Horizon does not have
+TransferableSelectionList.PackEntry.shouldTakeFocusAfterInteraction	skip:ui		focus after a click matters only for keyboard entry navigation, which TML does not have
 CraftingRecipeBookComponent.isCraftingSlot	missing		minor: unsure: no crafting-slot check found in the recipe book code
 CraftingRecipeBookComponent.fillGhostRecipe	port	crates/horizon-client/src/recipe_book.rs::Book::ghost	crafting branch: shaped recipes placed by place_cells, shapeless in order; result set first
 FurnaceRecipeBookComponent.fillGhostRecipe	port	crates/horizon-client/src/recipe_book.rs::Book::ghost	furnace branch: ingredient, and the fuel only when the fuel slot is empty (fuel_empty)

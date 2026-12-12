@@ -28,14 +28,14 @@ impl Launcher {
             if tag.is_empty() {
                 "Minecraft"
             } else {
-                "Horizon"
+                "TML"
             },
             |i| i.name.as_str(),
         );
         let mut what = vec![format!("Minecraft: Java Edition {game}")];
         if !tag.is_empty() {
             what.push(format!(
-                "Horizon {}",
+                "TML {}",
                 horizon_launcher::nightly::label(tag)
                     .or_else(|| horizon_launcher::build_import::label(tag))
                     .unwrap_or_else(|| tag.trim_start_matches('v').to_string())
@@ -115,7 +115,7 @@ impl Launcher {
             .children(instance.map(|i| {
                 shell::text(night::UI, c(n.ink_soft)).child(instances_page::played_line(i))
             }));
-        // A Java instance (no Horizon tag) isn't offered Horizon's updates.
+        // A Java instance (no TML tag) isn't offered TML's updates.
         if let Some(release) = self.updates.horizon.as_ref().filter(|_| !tag.is_empty()) {
             let installing = self.installing.as_ref().filter(|(t, _)| *t == release.tag);
             let line = shell::text(night::CAPTION, c(n.muted))
@@ -192,7 +192,7 @@ impl Launcher {
         hero
     }
 
-    /// Play, then what else the instance offers: its version (Horizon), its mods, its folder.
+    /// Play, then what else the instance offers: its version (TML), its mods, its folder.
     /// `ready`: prepared, or a Java instance (its game comes with Play).
     pub(super) fn home_actions(&self, ready: bool, java: bool, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
@@ -262,7 +262,7 @@ impl Launcher {
             .items_center()
             .gap(px(10.))
             .child(play)
-            // Horizon's versions don't apply to a Java instance.
+            // TML's versions don't apply to a Java instance.
             .children((!java).then(|| self.picker(cx)))
             .child(
                 action("home-mods", Action::Quiet, &t)
@@ -282,7 +282,7 @@ impl Launcher {
             }))
     }
 
-    /// The card beside the hero, for a Horizon version: a line from a release's notes.
+    /// The card beside the hero, for a TML version: a line from a release's notes.
     pub(super) fn home_card(&self, tag: &str) -> Div {
         let t = self.theme;
         let n = t.night;

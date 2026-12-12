@@ -21,14 +21,14 @@ BigDripleafBlock.createBlockStateDefinition	skip:data		Block state properties co
 Block.getId	skip:data		Block state ids are the extracted registry indices.
 Block.stateById	skip:data		State lookup by id over the registry built from extracted data.
 Block.byItem	skip:data		Item to block link comes from the item table (info.block in horizon-items/src/items.rs).
-Block.box	skip:data		Shape builder; Horizon reads precomputed shapes from extracted data.
+Block.box	skip:data		Shape builder; TML reads precomputed shapes from extracted data.
 Block.boxes	skip:data		Shape array builder; shapes come from extracted data.
 Block.cube	skip:data		Shape builder; shapes come from extracted data.
 Block.boxZ	skip:data		Shape builder; shapes come from extracted data.
 Block.dropFromLootTable	inline	crates/horizon-client/src/game/spill.rs::GameLevel::drop_interact_loot	gap: minor: returns nothing, where vanilla returns whether anything dropped; folded into the interact-loot drop.
 Block.popExperience	port	crates/horizon-client/src/game.rs::Game::spawn_orbs	gap: minor: popExperience checks the block_drops rule, and the ore XP in break_block_as_player does not.
 Block.fallOn	port	crates/horizon-world/src/block_landing.rs::BlockLandingRegistry::fall_on	Default and hay rules apply fall damage with the block's reduction.
-Block.getShapeForEachState	skip:java		Shape lookup cache over the state table; Horizon precomputes shapes per state.
+Block.getShapeForEachState	skip:java		Shape lookup cache over the state table; TML precomputes shapes per state.
 Block.tryDropExperience	inline	crates/horizon-client/src/game.rs::Game::break_block_as_player	Sampled block XP and pop folded into the break path; silk touch zeroes it as in vanilla (hard-coded check).
 Block.ShapePairKey.equals	skip:java		Hash key for the shape cache.
 Blocks.ocelotOrParrot	port	crates/horizon-client/src/mobs/spawn_rules.rs::is_valid_spawn	Leaves spawn rule for ocelots and parrots (VALID_SPAWN_LEAVES).
@@ -38,10 +38,10 @@ Blocks.leavesProperties	skip:data		Block.Properties builder; the values come fro
 Blocks.shulkerBoxProperties	skip:data		Block.Properties builder; the values come from extracted block data.
 Blocks.pistonProperties	skip:data		Block.Properties builder; the values come from extracted block data.
 Blocks.candleProperties	skip:data		Block.Properties builder; the values come from extracted block data.
-Blocks.registerLegacyStair	skip:data		Registry bootstrap; Horizon reads block definitions from extracted data.
-Blocks.registerStair	skip:data		Registry bootstrap; Horizon reads block definitions from extracted data.
-Blocks.registerSlab	skip:data		Registry bootstrap; Horizon reads block definitions from extracted data.
-Blocks.register	skip:data		Registry bootstrap; Horizon reads block definitions from extracted data.
+Blocks.registerLegacyStair	skip:data		Registry bootstrap; TML reads block definitions from extracted data.
+Blocks.registerStair	skip:data		Registry bootstrap; TML reads block definitions from extracted data.
+Blocks.registerSlab	skip:data		Registry bootstrap; TML reads block definitions from extracted data.
+Blocks.register	skip:data		Registry bootstrap; TML reads block definitions from extracted data.
 BrushableBlock.updateShape	port	crates/horizon-world/src/level/shapes.rs::Sim::update_shape_class	Class::Brushable arm schedules the 2-tick update.
 BubbleColumnBlock.animateTick	port	crates/horizon-client/src/animate_tick.rs::block_animate_tick	Bubble and current particles plus whirlpool and upwards ambient sounds.
 BubbleColumnBlock.updateShape	port	crates/horizon-world/src/level/shapes.rs::Sim::update_shape_class	Class::BubbleColumn arm schedules the water tick and the 5-tick recheck.

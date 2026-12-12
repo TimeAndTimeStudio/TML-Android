@@ -5,7 +5,7 @@
 
 Vanilla's `ServerPlayer.broadcastToPlayer` never sends a spectator to a player who isn't one, so no name tag of
 a spectator ever shows to them (a client that draws invisible players' names or armour would show it, if it were
-sent invisible); a spectator still sees everyone. Two real Horizon clients (horizon-ctl, offscreen)
+sent invisible); a spectator still sees everyone. Two real TML clients (horizon-ctl, offscreen)
 join a dedicated server: Pat stays in survival, Ops goes in and out of spectator mode from the console. Pat's
 client must know of Ops (`entities`) and show Ops's name tag (`status`'s name_tags) exactly while Ops isn't a
 spectator: right after the switch,

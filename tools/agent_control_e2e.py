@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end check of agent control: play Horizon with horizon-ctl.
+"""End-to-end check of agent control: play TML with horizon-ctl.
 
 A script creates a world through the title menus, finds a tree it can walk to, breaks a log,
 checks the inventory, crafts planks in the inventory screen, places one and reads it back. It
@@ -978,7 +978,7 @@ def no_ai_check(mode, ctl, resources):
 
 
 def setting_check(mode, ctl, out, resources):
-    """Agent Control turned on in Horizon Settings > AI Agent: the game the player starts (no
+    """Agent Control turned on in TML Settings > AI Agent: the game the player starts (no
     --control) opens the default endpoint, the page shows the agent connected, Copy Connection
     Details copies the socket, and turning the switch off closes the endpoint at once."""
     work, env = scratch(mode, resources)

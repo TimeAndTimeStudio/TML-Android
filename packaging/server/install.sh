@@ -1,6 +1,6 @@
 #!/bin/sh
-# Installs horizon-server (docs/server.md) on Linux or macOS: the current Horizon Nightly for this computer (the
-# only build Horizon ships; GitHub's latest release while there is none), downloaded from GitHub Releases and
+# Installs horizon-server (docs/server.md) on Linux or macOS: the current TML Nightly for this computer (the
+# only build TML ships; GitHub's latest release while there is none), downloaded from GitHub Releases and
 # checked against the SHA-256 GitHub publishes for it. On Linux that is
 # the server build (horizon-server-linux-x86_64.tar.gz), which needs neither ALSA nor udev.
 #
@@ -42,7 +42,7 @@ case "$(uname -s)-$MACHINE" in
   Darwin-arm64) ASSETS=horizon-macos-arm64.zip ;;
   # Intel Macs: the Nightlies built since #1161.
   Darwin-x86_64) ASSETS=horizon-macos-x64.zip ;;
-  *) die "no Horizon release for $(uname -s) $(uname -m) yet: build it from source (docs/server.md)" ;;
+  *) die "no TML release for $(uname -s) $(uname -m) yet: build it from source (docs/server.md)" ;;
 esac
 
 TMP=$(mktemp -d)
@@ -89,7 +89,7 @@ else
   [ -n "$URL" ] || die "release $TAG has none of $ASSETS"
   [ -n "$DIGEST" ] || die "release $TAG publishes no SHA-256 for $ASSET"
 
-  echo "Downloading Horizon $TAG ($ASSET)..."
+  echo "Downloading TML $TAG ($ASSET)..."
   curl -fL --progress-bar -o "$TMP/$ASSET" "$URL"
   GOT=$($SHA "$TMP/$ASSET" | cut -d' ' -f1)
   [ "$GOT" = "$DIGEST" ] || die "$ASSET doesn't match its SHA-256 (got $GOT, expected $DIGEST): not installed"
@@ -117,7 +117,7 @@ for tool in horizon-server horizon-prepare; do
   chmod +x "$BIN/$tool"
 done
 
-echo "Installed Horizon $TAG in $RELEASE; horizon-server and horizon-prepare are in $BIN."
+echo "Installed TML $TAG in $RELEASE; horizon-server and horizon-prepare are in $BIN."
 # The full game (releases before the server build) links ALSA and udev; minimal Linux images often lack them.
 if [ "$(uname -s)" = Linux ] && [ ! -e "$RELEASE/horizon-engine" ] && command -v ldd >/dev/null; then
   MISSING=$(ldd "$RELEASE/horizon-client" 2>/dev/null | awk '/not found/ { printf "%s ", $1 }')

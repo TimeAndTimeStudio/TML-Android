@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A Horizon CI runner (labels self-hosted, Linux, X64, horizon-game and the host's name) on a Linux machine of the
+# A TML CI runner (labels self-hosted, Linux, X64, horizon-game and the host's name) on a Linux machine of the
 # maintainer's (NixOS: ludodesktop; Ubuntu: playhorizon, a partner's server), as a systemd user service
 # of the account that holds his Minecraft files, like the Mac mini's runners (docs/release-flow.md). Run it on that
 # machine, as that user:
@@ -169,7 +169,7 @@ EOF
   cpus=${RUNNER_CPUS:-$(( threads / 2 > 1 ? threads / 2 : 1 ))}
   cat > "$units/horizon-ci.slice" <<EOF
 [Unit]
-Description=Horizon CI: the runner's jobs and parity workers sent from other machines
+Description=TML CI: the runner's jobs and parity workers sent from other machines
 [Slice]
 CPUWeight=20
 IOWeight=20
@@ -195,7 +195,7 @@ RestartSec=30
 EOF
   cat > "$units/horizon-runner-pause.service" <<EOF
 [Unit]
-Description=Runs the Horizon CI runner only while nobody uses the machine or plays on it
+Description=Runs the TML CI runner only while nobody uses the machine or plays on it
 [Service]
 ExecStart=$(command -v python3) $dir/runner_pause.py
 Environment=NORMAL_CPUS=$cpus

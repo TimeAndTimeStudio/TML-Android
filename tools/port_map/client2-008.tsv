@@ -1,5 +1,5 @@
-EquipmentClientInfo.Layer.leatherDyeable	skip:data		equipment asset factory; Horizon reads the equipment JSON in armor_stands.rs
-EquipmentClientInfo.Layer.onlyIfDyed	skip:data		equipment asset factory; Horizon reads the equipment JSON in armor_stands.rs
+EquipmentClientInfo.Layer.leatherDyeable	skip:data		equipment asset factory; TML reads the equipment JSON in armor_stands.rs
+EquipmentClientInfo.Layer.onlyIfDyed	skip:data		equipment asset factory; TML reads the equipment JSON in armor_stands.rs
 EquipmentClientInfo.Layer.getTextureLocation	port	crates/horizon-client/src/game/armor_stands.rs::ArmorStandAssets::load	builds entity/equipment/<kind>/<texture>; gap: minor: only humanoid, humanoid_leggings and wings are read here
 EquipmentClientInfo.TrimOverride.validate	skip:java		codec validator; TrimOverride::list keeps an override with neither texture nor palette (minor)
 EquipmentClientInfo.TrimPredicate.validate	skip:java		codec validator; TrimOverride::list keeps a predicate with neither material nor pattern (minor)
@@ -16,7 +16,7 @@ ModelDiscovery.ModelWrapper.getSimpleProperty	skip:java		per-model result cache
 ModelDiscovery.ModelWrapper.resolveParticleMaterial	port	crates/horizon-client-render/src/models/catalog.rs::StateModels::from_facts_with_models	block particle sprite; the item side is item_bake.rs::bake_item_model
 ModelDiscovery.ModelWrapper.bakeDefaultState	skip:java		cache of the identity-rotation geometry
 ModelDiscovery.ModelWrapper.bakeTopGeometry	port	crates/horizon-assets/src/bake.rs::bake_block_model	bakes with the blockstate rotation; per-state cache skipped
-ModelGroupCollector.build	skip:java		groups states for shared baked geometry; Horizon has no model-group ids
+ModelGroupCollector.build	skip:java		groups states for shared baked geometry; TML has no model-group ids
 ModelGroupCollector.GroupKey.create	skip:java		group key of build
 ModelGroupCollector.GroupKey.getColoringValues	skip:java		group key of build
 ModelManager.reload	port	crates/horizon-client-render/src/assets.rs::RenderAssets::load	one synchronous load: models, block states, item infos, then bake and store
@@ -35,7 +35,7 @@ ResolvedModel.resolveParticleMaterial	port	crates/horizon-client-render/src/mode
 ResolvedModel.findTopTransform	port	crates/horizon-assets/src/resolve.rs::ModelLibrary::resolve	display transform per context, inherited up the chain
 ResolvedModel.findTopTransforms	port	crates/horizon-assets/src/resolve.rs::ModelLibrary::resolve	display transforms for every context
 SimpleModelWrapper.bake	port	crates/horizon-assets/src/bake.rs::bake_block_model	gap: minor: no rejection of block models that use non-block sprites
-SimpleModelWrapper.findNonBlockSprites	missing		minor: vanilla replaces a block model whose quads use sprites outside the block atlas; Horizon keeps every sprite
+SimpleModelWrapper.findNonBlockSprites	missing		minor: vanilla replaces a block model whose quads use sprites outside the block atlas; TML keeps every sprite
 UnbakedModel.GuiLight.getByName	port	crates/horizon-assets/src/model.rs::CuboidModel::decode	front and side only; other values are an error
 CuboidFace.Deserializer.deserialize	port	crates/horizon-assets/src/model.rs::Face::decode	texture, cullface, tintindex and rotation
 CuboidFace.Deserializer.getUVs	port	crates/horizon-assets/src/model.rs::Face::decode	uv as four numbers; absent uses default_uv in bake.rs
@@ -73,7 +73,7 @@ ItemModelGenerator.bakeSideFaces	port	crates/horizon-assets/src/item_bake.rs::ex
 ItemModelGenerator.getSideFaces	inline	crates/horizon-assets/src/item_bake.rs::extrude_layer	edge collection inside extrude_layer
 ItemModelGenerator.checkTransition	inline	crates/horizon-assets/src/item_bake.rs::extrude_layer	transparent neighbour check inside extrude_layer
 ItemModelGenerator.isTransparent	port	crates/horizon-assets/src/item_bake.rs::SpriteMask::transparent	alpha mask lookup
-ItemModelGenerator.ItemLayerKey.compute	skip:java		layer bake cache key; Horizon bakes each item model once
+ItemModelGenerator.ItemLayerKey.compute	skip:java		layer bake cache key; TML bakes each item model once
 ItemTransform.Deserializer.deserialize	port	crates/horizon-assets/src/model.rs::ItemTransform::decode	rotation, translation and scale
 ItemTransform.Deserializer.getVector3f	port	crates/horizon-assets/src/json.rs::vector	three-number array
 ItemTransforms.Deserializer.deserialize	port	crates/horizon-assets/src/model.rs::ItemTransforms::decode	display contexts
@@ -81,14 +81,14 @@ ItemTransforms.Deserializer.getTransform	port	crates/horizon-assets/src/item_bak
 BakedQuad.position	skip:java		record accessor; ModelQuad.positions field
 BakedQuad.packedUV	skip:java		record accessor; ModelQuad.uv field
 BakedQuad.MaterialInfo.of	port	crates/horizon-client/src/item_render.rs::FileSprites::translucent	gap: minor: picks solid or translucent only; no per-material render type or glint sheet
-BakedQuad.MaterialInfo.flags	skip:java		translucent and animated bit flags used to skip work; Horizon ticks animated textures by its setting
+BakedQuad.MaterialInfo.flags	skip:java		translucent and animated bit flags used to skip work; TML ticks animated textures by its setting
 ItemQuads.split	port	crates/horizon-client/src/item_render.rs::submit_quads	quads with translucent sprites go to the translucent pass
 QuadCollection.computeMaterialFlags	skip:java		flag bits of the quad list; see BakedQuad.MaterialInfo.flags
 QuadCollection.getQuads	port	crates/horizon-client-render/src/mesher.rs::Mesher::mesh	quads filtered by cull direction
 QuadCollection.materialFlags	skip:java		cached flag bits
 QuadCollection.Builder.addAll	skip:java		collection builder
 QuadCollection.Builder.createFromSublists	skip:java		sublist layout of a quad collection
-AtlasManager.getAtlasOrThrow	skip:java		atlas map lookup; Horizon keeps one sprite table
+AtlasManager.getAtlasOrThrow	skip:java		atlas map lookup; TML keeps one sprite table
 AtlasManager.forEach	skip:java		map iteration
 AtlasManager.close	skip:java		GPU release; freed with its owner
 AtlasManager.get	port	crates/horizon-client-render/src/sprites.rs::Sprites::insert	sprite layer added on first use; missing texture when it fails to load
@@ -119,8 +119,8 @@ PalettedTextureManager.allocateSlot	port	crates/horizon-client-render/src/sprite
 PalettedTextureManager.close	skip:java		GPU release
 PalettedTextureManager.reload	port	crates/horizon-client/src/game/armor_stands.rs::ArmorStandAssets::reload_trims	trim data reloaded; models kept
 PalettedTextureManager.AtlasTexture.dumpContents	skip:debug		debug dump
-PalettedTextureManager.Slot.getU	skip:java		UV accessor of a dynamic atlas slot; Horizon uses sprite rects
-PalettedTextureManager.Slot.getV	skip:java		UV accessor of a dynamic atlas slot; Horizon uses sprite rects
+PalettedTextureManager.Slot.getU	skip:java		UV accessor of a dynamic atlas slot; TML uses sprite rects
+PalettedTextureManager.Slot.getV	skip:java		UV accessor of a dynamic atlas slot; TML uses sprite rects
 DownloadedPackSource.configureSource	inline	crates/horizon-client/src/game/server_packs.rs::Game::start_pack_reload	pack list staged for the reload; empty when none
 DownloadedPackSource.loadRequestedPacks	port	crates/horizon-client-render/src/packs.rs::server_pack	server/{id}/{file} with resourcePack.server.name; the pack screen lists active ones via Game::pack_infos
 DownloadedPackSource.onRecovery	port	crates/horizon-client/src/server_packs.rs::ServerPacks::reloaded	reloads the packs that were active after a failure
@@ -142,7 +142,7 @@ DirectionalSoundInstance.setPosition	port	crates/horizon-client/src/game/end.rs:
 ElytraOnPlayerSoundInstance.tick	port	crates/horizon-client-render/src/sound_engine.rs::SoundInstance::tick	the `Elytra` arm: `item.elytra.flying` follows the player each tick, stops 20 ticks after gliding ends, volume `speed / 4` clamped, silent for a second then fading in over the next
 EntityBoundSoundInstance.tick	missing		minor: a sound tied to an entity does not follow it; it stays at its start point
 RidingEntitySoundInstance.tick	port	crates/horizon-client-render/src/sound_engine.rs::SoundInstance::tick	the `RidingEntity` arm for `entity.happy_ghast.riding` and `entity.nautilus.riding`: stops when the ridden mob is gone or silent, volume 0 unless the underwater test matches and the speed is at least 0.01, else the clamped lerp
-RidingMinecartSoundInstance.shoudlPlaySound	port	crates/horizon-client-render/src/sound_engine.rs::SoundInstance::tick	RidingMinecart arm; the predicate is always true for OldMinecartBehavior, Horizon's only minecart
+RidingMinecartSoundInstance.shoudlPlaySound	port	crates/horizon-client-render/src/sound_engine.rs::SoundInstance::tick	RidingMinecart arm; the predicate is always true for OldMinecartBehavior, TML's only minecart
 SnifferSoundInstance.tick	port	crates/horizon-client/src/game/sniffers.rs::Game::tick_sniffer_effects	gap: player: the digging sound plays once when digging starts; vanilla loops it while digging
 Sound.Type.getByName	port	crates/horizon-client-render/src/sound_events.rs::parse_sound	type file or event; other values reject the sound
 SoundEventRegistrationSerializer.deserialize	port	crates/horizon-client-render/src/sound_events.rs::parse_file	replace and subtitle per event

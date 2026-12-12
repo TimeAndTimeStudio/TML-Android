@@ -2,7 +2,7 @@
 """Compare item lore tooltip styles with the pinned vanilla client.
 
 Vanilla prints what ``ItemLore.addToTooltip`` adds after ``ComponentUtils.mergeStyles``
-with dark purple italic (VanillaLoreTooltipOracle). Horizon prints what
+with dark purple italic (VanillaLoreTooltipOracle). TML prints what
 ``item_tooltip::lore_texts`` gives (examples/probe/lore_tooltip_fixture).
 """
 try:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Horizon's section mesher with the client's own ModelBlockRenderer and FluidRenderer.
+"""Compare TML's section mesher with the client's own ModelBlockRenderer and FluidRenderer.
 
 Both sides mesh the same scenes (block states by registry ID, per-cell sky/block
 light, constant biome colours, overworld or Nether cardinal lighting). The Java
@@ -446,7 +446,7 @@ def compare(scene, client, rust, states, report, limit):
                 if blend_zero and cp[3] == 0 and cq[3] == 255:
                     # With biomeBlendRadius 0 the client uses the resolver's colour as is,
                     # and biome colours given as plain RGB have alpha 0: tinted vertices come
-                    # out fully transparent. Horizon keeps them opaque; RGB is compared.
+                    # out fully transparent. TML keeps them opaque; RGB is compared.
                     cp[3] = 255
                 if cp != cq:
                     problems.add('color' if max(abs(x - y) for x, y in zip(cp, cq)) > 1 else 'color_rounding')

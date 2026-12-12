@@ -1,4 +1,4 @@
-# Sync with Horizon (temporary, delete after the merge lands)
+# Sync with TML (temporary, delete after the merge lands)
 
 Upstream commit merged: `31f83499b` (2026-11-02, horizon-rust/horizon#7585). Base `f8988d5a7`.
 Android before the merge: `73fb969be`. Wasm removal, files only: `30344a60b` (does not build).
@@ -32,7 +32,7 @@ clippy-android, fmt, test, raw CMD). On the VM: `~/sync4`, `~/sync4-target`, `~/
   The local .hmod data has to move to `state_properties` and `components`.
 - Create New World's "Mods & Data Packs": upstream's Data Packs screen stays; a new world plays with
   the running mods; the phone's `datapacks` folder choice.
-- Stack tooltip grids; Starling's remote item displays (upstream's `text_displays` instead).
+- Stack tooltip grids; TML's remote item displays (upstream's `text_displays` instead).
 - Failed shader experiments `HORIZON_PACK_SKY_LAST`, `HORIZON_PACK_VRS`, `HORIZON_PACK_HALF`.
 - Item grids in tooltips (`StackTooltip`), the Config button and summary line on the Mods page.
 - Android: `learn_layout` does nothing, the splitscreen pad router is a stub.
@@ -223,7 +223,7 @@ common ancestor to merge from. Stable upstream changes that matter to phones are
   geometry is made outside `entity_geometry`, which marks them), and its eyes and death rays —
   additive geometry the pack never drew — join the entities as translucent draws when the pack
   draws entities. With Solas the dragon was invisible: the pack's deferred pass painted over the
-  geometry Horizon drew on its own.
+  geometry TML drew on its own.
 - Shaders: end crystals and thrown eyes of ender are marked for a pack's `gbuffers_entities`
   like the dragon's geometry is; a pack's deferred pass was painting over them (the Eye of Ender
   was invisible with Solas).
@@ -314,7 +314,7 @@ common ancestor to merge from. Stable upstream changes that matter to phones are
   multi-draws with occlusion culling 20.7 ms against 16.5 ms with 39% of the solid indices hidden
   — dropped again. Neither draw-call change is what the frame's 16.4 ms is made of, so the next
   render change has to come from the passes themselves. `trial_pass_costs` logs that once a run:
-  after both draw trials answered, on a view that held still for 2 s, it times Horizon's own
+  after both draw trials answered, on a view that held still for 2 s, it times TML's own
   passes for 60 frames and writes their medians plus the frame, CPU and GPU times in one log
   line.   The pass timers are on for that window only (`Renderer::set_pass_timing`), and nothing
   that is drawn changes.
@@ -523,7 +523,7 @@ self-contained performance change that applied to this tree:
   fixed-width arms (4-8, 15-16) with immediate shifts. The tree already had `unpack_mapped_fixed`
   after `unpack_ids_mapped`; that duplicate is folded into the helpers block the patch adds before
   `unpack`. The absent `paletted/tests.rs` and the CI ignore lists are dropped.
-- `8197ba2363` — Horizon's new `third_party/naga/src/back/bounded_loop.rs` proves a SPIR-V
+- `8197ba2363` — TML's new `third_party/naga/src/back/bounded_loop.rs` proves a SPIR-V
   loop finite (a local integer counter only its own step changes, compared with a bound it cannot
   wrap past), so the SPIR-V backend leaves out its `force_loop_bounding` counter and exit and the
   driver's compiler sees the trip count; `gfx.rs` reads `HORIZON_SHADER_LOOP_PROOFS=0` once to
@@ -755,7 +755,7 @@ the complete accounting. (`ab44288662` and `e349aeccea` are already present in `
 | `ebb6ee7a8a` | api/semantics | 1 | 0 | perf(server): share encoded chunk bodies across recipients (#18368) |
 | `c2ee7380c3` | api/semantics | 1 | 0 | perf(shaders): a shader pack's global of literals is initialized by the module, not stored again in every invocation (#19715) |
 | `211e07fc54` | api/semantics | 7 | 0 | perf(worldgen): bounded per-worker CompiledSurfaceRule variant cache and fast column writes (#20190) |
-| `f618858113` | files absent | 4 | 4 | bug(mods): a game with native mods keeps Play with Friends and Horizon's other official parts (#19408) |
+| `f618858113` | files absent | 4 | 4 | bug(mods): a game with native mods keeps Play with Friends and TML's other official parts (#19408) |
 | `937363f340` | files absent | 3 | 3 | fix(tooling): reading a .hzperf capture stops at a limit on what it inflates (#20350) |
 | `bf1294c568` | files absent | 7 | 7 | perf(carts): a cart takes the boxes of the carts near it once when its tick begins (#18043) |
 | `f82d68ab08` | files absent | 2 | 2 | perf(client): -48 MB peak RSS and per-item Remote backlog deadline preventing chunk-burst starvation (#19529) |

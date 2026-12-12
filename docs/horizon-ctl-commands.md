@@ -7,7 +7,7 @@ Every command `horizon-ctl` takes and its arguments. Positional arguments come f
 
 | Command | What it does | Arguments |
 | --- | --- | --- |
-| `launch [--world NAME] [--seed N] [--creative] [--version TAG] [--game PATH] [--wait] [GAME ARGS...]` | Start Horizon with the control socket and wait until it answers | `--world` (string): world folder to open or create<br>`--seed` (string): seed for a new world<br>`--creative` (boolean): creative mode for a new world<br>`--version` (string): an installed launcher version tag such as v2026.10.13<br>`--game` (string): path to a horizon-client binary<br>`--wait` (boolean): also wait until the world is ready<br>`--offscreen` (boolean): render without showing a window (screenshots still work): locked or headless sessions<br>`--headless` (boolean): no display, window or GPU: a player that plays through these commands only (no screenshots) |
+| `launch [--world NAME] [--seed N] [--creative] [--version TAG] [--game PATH] [--wait] [GAME ARGS...]` | Start TML with the control socket and wait until it answers | `--world` (string): world folder to open or create<br>`--seed` (string): seed for a new world<br>`--creative` (boolean): creative mode for a new world<br>`--version` (string): an installed launcher version tag such as v2026.10.13<br>`--game` (string): path to a horizon-client binary<br>`--wait` (boolean): also wait until the world is ready<br>`--offscreen` (boolean): render without showing a window (screenshots still work): locked or headless sessions<br>`--headless` (boolean): no display, window or GPU: a player that plays through these commands only (no screenshots) |
 | `wait-for screen NAME\|widget ID\|loaded\|chat TEXT\|event KIND [--timeout S] [--since SEQ]` | Wait until the game reaches a state, then reply | `--timeout` (number): seconds (default 30)<br>`--since` (integer): chat and event: count from this event seq<br>`condition` (screen, widget, loaded, chat, event, required): what to wait for<br>`value` (text): the screen name, widget id, chat text or event kind |
 | `wait-ready [SECONDS]` | Wait until the player has spawned and no chunks are pending | `seconds` (number): how long to wait (default 120) |
 | `logs [--lines N] [--crash]` | The end of the game's log, or its newest crash report | `--lines` (integer): how many lines of latest.log (default 100)<br>`--crash` (boolean): the newest crash report instead |
@@ -88,8 +88,8 @@ Every command `horizon-ctl` takes and its arguments. Positional arguments come f
 | `set ID VALUE` | Move a slider of ui to VALUE (0..1), as a click on its track | `id` (string, required): slider id from ui<br>`value` (number, required): 0..1 along the track |
 | `options-get [KEY...]` | The game's options (options.txt) by key, with their type and range or choices | `keys` (text): option keys (default: all) |
 | `options-set KEY VALUE` | Set one option, apply it at once and save options.txt, as the options screen does | `key` (string, required): option key from options-get<br>`value` (text, required): the new value |
-| `graphics-get [KEY...]` | Horizon's own graphics settings (graphics.txt) by key | `keys` (text): setting keys (default: all) |
-| `graphics-set KEY VALUE` | Set one of Horizon's graphics settings, apply it at once and save graphics.txt | `key` (string, required): setting key from graphics-get<br>`value` (text, required): the new value |
+| `graphics-get [KEY...]` | TML's own graphics settings (graphics.txt) by key | `keys` (text): setting keys (default: all) |
+| `graphics-set KEY VALUE` | Set one of TML's graphics settings, apply it at once and save graphics.txt | `key` (string, required): setting key from graphics-get<br>`value` (text, required): the new value |
 | `click-button LABEL` | Click a button of the open screen or title menu by its label | `label` (text, required): button label |
 | `click-at X Y [right]` | Click at GUI pixel X Y of the window (screen gives button rectangles) | `x` (number, required): GUI x<br>`y` (number, required): GUI y<br>`right` (boolean): right-click |
 | `drag-at [right] X Y X Y...` | Press at the first GUI point, move through the others, release at the last | `points` (text, required): right, then GUI x y pairs |
@@ -101,7 +101,7 @@ Every command `horizon-ctl` takes and its arguments. Positional arguments come f
 | `respawn` | Respawn from the death screen | none |
 | `pause` | Open the pause menu | none |
 | `resume` | Leave the pause menu | none |
-| `options [PAGE]` | Open the options screen, or one of its pages (Horizon's too) | `page` (main, video, sound, controls, keybinds, controller, controller-binds, mouse, chat, accessibility, language, font, packs, mods, shader-packs, graphics, graphics-advanced, graphics-hdr, extras, horizon, agent): the page (default: the main options) |
+| `options [PAGE]` | Open the options screen, or one of its pages (TML's too) | `page` (main, video, sound, controls, keybinds, controller, controller-binds, mouse, chat, accessibility, language, font, packs, mods, shader-packs, graphics, graphics-advanced, graphics-hdr, extras, horizon, agent): the page (default: the main options) |
 | `book [next\|back\|take\|done]` | The open book or lectern: its page text, or press one of its buttons | `action` (next, back, take, done): a button to press |
 | `signedit X Y Z [front\|back]` | Open the sign editor of the sign at X Y Z (then type and close) | `x` (integer, required): block X<br>`y` (integer, required): block Y<br>`z` (integer, required): block Z<br>`side` (front, back): which side |
 | `mount-menu` | Open the inventory of the horse, donkey, mule or llama being ridden | none |
@@ -115,7 +115,7 @@ Every command `horizon-ctl` takes and its arguments. Positional arguments come f
 | `disconnect` | Leave the server, back to the server list | none |
 | `servers` | The Multiplayer screen's server list: name and address | none |
 | `lan open [PORT] [commands] [force] \| lan close \| lan status` | Open the world to LAN (Open to LAN), stop, or see the guests | `action` (open, close, status, required): what to do<br>`port` (integer): port for open<br>`commands` (boolean): allow cheats<br>`force` (boolean): force the game mode |
-| `account status\|sign-in\|cancel\|sign-out\|files\|stop-files` | Starling's Microsoft account: sign in by device code, sign out, fetch the official game files | `action` (status, sign-in, cancel, sign-out, files, stop-files, required): what to do |
+| `account status\|sign-in\|cancel\|sign-out\|files\|stop-files` | TML's Microsoft account: sign in by device code, sign out, fetch the official game files | `action` (status, sign-in, cancel, sign-out, files, stop-files, required): what to do |
 
 ## World and cheats
 
@@ -143,7 +143,7 @@ Every command `horizon-ctl` takes and its arguments. Positional arguments come f
 | `sleep SECONDS` | Wait (in scripts) | none |
 | `bench SECONDS` | Reset frame stats, wait, reply with the summary | `seconds` (number, required): how long to measure |
 | `stats [reset] [raw]` | Frame-time summary since the last reset | `reset` (boolean): start counting again<br>`raw` (boolean): every frame time too (frame_ms, cpu_ms, gpu_ms) |
-| `gpu-passes [on\|off]` | Time Horizon's own render passes on the GPU, shown in F3 and in stats and bench | `mode` (on, off): on or off; without it, only reports |
+| `gpu-passes [on\|off]` | Time TML's own render passes on the GPU, shown in F3 and in stats and bench | `mode` (on, off): on or off; without it, only reports |
 | `perf` | The Stats overlay's numbers: fps with the 1% low, CPU and GPU time, memory, chunks, meshing, draws, temperatures, throttling | none |
 | `touch-layout [edit\|done\|reset]` | The touch controls' layout: show it, edit it in place on the phone, save, or go back to the default | `action` (edit, done, reset): what to do (nothing: show it) |
 | `overlay off\|fps\|graph\|stats` | Show a performance overlay; stats is the full panel (perf's numbers) | `mode` (off, fps, graph, stats, required): which overlay |

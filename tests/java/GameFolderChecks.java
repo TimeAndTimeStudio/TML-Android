@@ -58,7 +58,7 @@ public final class GameFolderChecks {
     /** Follows android.rs game_folder, and never makes the shared folder itself. */
     private static void choosing(File work) throws IOException {
         File own = new File(work, "files");
-        File shared = new File(work, "Starling");
+        File shared = new File(work, "TML");
         own.mkdirs();
         check(!GameFolder.choose(own, null).takesNew(GameFolder.ROOT), "not allowed: own files");
         check(!GameFolder.choose(own, shared.getPath()).takesNew(GameFolder.ROOT),
@@ -140,7 +140,7 @@ public final class GameFolderChecks {
         check(new GameFolder(root, true).idOf(new File(root, "accounts")) == null,
                 "the app's own sign-ins are not shown");
         check(new GameFolder(root, true).idOf(new File(root, "horizon-native-mods")) == null,
-                "nor its native mods' folder: the game offers the Starling folder for it");
+                "nor its native mods' folder: the game offers the TML folder for it");
     }
 
     /** The app's own files: their sign-ins and builds out of reach, the top's names fixed. */

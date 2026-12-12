@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """DataFixer differential test: worlds saved by older game versions, upgraded by
-vanilla 26.3 and by Horizon, must give the same data.
+vanilla 26.3 and by TML, must give the same data.
 
 For every sample world in datafix/worlds beside the shared vanilla data (made by
 tools/datafix_worlds.py with the official server jars of 1.18.2 to 26.2, and
@@ -150,7 +150,7 @@ def compare(vanilla, horizon):
     for rel in sorted(a | b, key=str):
         name = str(rel)
         if rel not in b:
-            report.append((name, 'present', 'missing from Horizon'))
+            report.append((name, 'present', 'missing from TML'))
             continue
         if rel not in a:
             report.append((name, 'missing from vanilla', 'present'))
@@ -161,7 +161,7 @@ def compare(vanilla, horizon):
             for key in sorted(set(vc) | set(hc)):
                 label = f'{name}{list(key)}'
                 if key not in hc:
-                    report.append((label, 'present', 'missing from Horizon'))
+                    report.append((label, 'present', 'missing from TML'))
                 elif key not in vc:
                     report.append((label, 'missing from vanilla', 'present'))
                 else:

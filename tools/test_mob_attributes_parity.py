@@ -11,8 +11,8 @@ except ImportError:
     import lab
     import test_rust_parity as base
 
-# Entity types that are not mobs (or are players): Horizon models them outside the mob table.
-# Horizon models these differently on purpose: slimes/magma/sulfur cubes are created already sized (size 1,
+# Entity types that are not mobs (or are players): TML models them outside the mob table.
+# TML models these differently on purpose: slimes/magma/sulfur cubes are created already sized (size 1,
 # vanilla applies setSize at spawn), and the phantom keeps its move control speed in attrs.speed.
 KNOWN = {('minecraft:slime', k) for k in ('max_health', 'movement_speed', 'attack_damage')} | \
     {('minecraft:magma_cube', k) for k in ('max_health', 'movement_speed', 'attack_damage')} | \
@@ -83,7 +83,7 @@ def main():
         for k, x in v.get('attrs', {}).items():
             if (id, k) not in KNOWN and k in r['attrs'] and not close(x, r['attrs'][k]):
                 problems.append(f'{id}: {k} vanilla={x} rust={r["attrs"][k]}')
-    print(f'vanilla types {len(vanilla)} (living {len(living)}), Horizon mob types {len(rust)}, not in mob table {len(missing)}: {" ".join(m.split(":")[1] for m in missing)}')
+    print(f'vanilla types {len(vanilla)} (living {len(living)}), TML mob types {len(rust)}, not in mob table {len(missing)}: {" ".join(m.split(":")[1] for m in missing)}')
     print('oracle could not instantiate:', ' '.join(f.split(':')[1] for f in failed))
     if problems:
         print('\n'.join(problems))

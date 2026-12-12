@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""`horizon-clients-only`, Horizon's own server.properties key, end to end on a dedicated server.
+"""`horizon-clients-only`, TML's own server.properties key, end to end on a dedicated server.
 
     python3 tools/server_horizon_only_e2e.py --bin-dir target/fast
 
 - off (the default): a client that sends no brand joins, as on vanilla.
 - on (`horizon-clients-only=true`): a client with no brand, or with vanilla's "vanilla", is disconnected during
-  configuration with "This server is for the Horizon client: playhorizon.dev", and the console says why; a
+  configuration with "This server is for the TML client: playhorizon.dev", and the console says why; a
   client whose `minecraft:brand` is "horizon" joins. (Any client can send that brand: the gate keeps out
-  players who didn't install Horizon, not cheaters.)
+  players who didn't install TML, not cheaters.)
 
 horizon-bots stand in for the clients (`--brand`). Each server runs in a fresh folder with fresh HORIZON_HOME
 and XDG folders (lab.game_env), on a free port. Build first:
@@ -28,7 +28,7 @@ import lab  # noqa: E402
 from server_bench import DONE, Server  # noqa: E402
 
 EXE = '.exe' if os.name == 'nt' else ''
-REASON = 'This server is for the Horizon client: playhorizon.dev'
+REASON = 'This server is for the TML client: playhorizon.dev'
 PROPERTIES = {
     'online-mode': 'false',
     'white-list': 'false',
@@ -82,7 +82,7 @@ def check(bins, scratch, out):
     s, port = server(bins, scratch / 'on', out, 'on', {'horizon-clients-only': 'true'})
     try:
         results = {name: bot(bins, port, out, name, *extra) for name, extra in
-                   [('None', ()), ('Vanilla', ('--brand', 'vanilla')), ('Horizon', ('--brand', 'horizon'))]}
+                   [('None', ()), ('Vanilla', ('--brand', 'vanilla')), ('TML', ('--brand', 'horizon'))]}
         lines = s.since(0)
     finally:
         s.stop()
@@ -92,8 +92,8 @@ def check(bins, scratch, out):
             raise Failed(f'on: {name} was not turned away with the reason: {entry["error"]}')
         if not any(f'Disconnecting {name}0' in l and 'horizon-clients-only' in l for l in lines):
             raise Failed(f'on: the console did not say why {name}0 was turned away')
-    if not joined(results['Horizon']):
-        raise Failed(f'on: the Horizon client was refused: {results["Horizon"]["error"]}')
+    if not joined(results['TML']):
+        raise Failed(f'on: the TML client was refused: {results["TML"]["error"]}')
     print('on: no brand and "vanilla" are turned away with the reason; "horizon" joins')
 
 

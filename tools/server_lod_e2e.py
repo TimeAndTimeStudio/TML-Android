@@ -3,7 +3,7 @@
 
     python3 tools/server_lod_e2e.py --bin-dir target/fast
 
-A real Horizon client (horizon-ctl, offscreen) with LOD Distance 32 joins a dedicated server:
+A real TML client (horizon-ctl, offscreen) with LOD Distance 32 joins a dedicated server:
 - `horizon-lod-distance=16`: the server samples the client's far terrain (`status`'s lod.source is "server"), no
   farther than 16 chunks (effective_distance 16), and far tiles are drawn (active_tiles > 0);
 - no `horizon-lod-distance` (off by default): the server offers none, so the client draws only the chunks it was

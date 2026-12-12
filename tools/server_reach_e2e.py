@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vanilla's attack reach on Horizon's dedicated server, end to end.
+"""Vanilla's attack reach on TML's dedicated server, end to end.
 
 ServerGamePacketListenerImpl.handleAttack drops an attack unless `Player.isWithinAttackRange(mainHandItem,
 targetBox, 3.0)`: without an `attack_range` item, the eyes within the entity interaction range (3, 5 in

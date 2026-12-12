@@ -107,7 +107,7 @@ install() {
   # The checks' share of the CI slice's memory: a build that runs out stops there, not the parity runner's jobs.
   cat > "$units/horizon-ci-checks.slice" <<EOF
 [Unit]
-Description=Horizon CI: the checks runners' jobs (tools/ci/checks-runners.sh)
+Description=TML CI: the checks runners' jobs (tools/ci/checks-runners.sh)
 [Slice]
 MemoryHigh=12G
 MemoryMax=16G

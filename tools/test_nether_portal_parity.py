@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare where vanilla's nether portals send an entity with Horizon's.
+"""Compare where vanilla's nether portals send an entity with TML's.
 
 Every case has an entity (an item, a mob, a minecart, an arrow) standing in a
 nether portal of one level (the overworld or the Nether), a random destination
@@ -9,7 +9,7 @@ a world border, sometimes tight enough to clamp the exit. Vanilla runs
 update oracle (`VanillaPortalOracle`): `PortalForcer.findClosestPortalPosition`
 over the destination's portal points of interest, `createPortal` when there is
 none, `BlockUtil.getLargestRectangleAround`, `PortalShape.getRelativePosition`
-and `findCollisionFreePosition`. Horizon runs `horizon_world::level::portal_travel`
+and `findCollisionFreePosition`. TML runs `horizon_world::level::portal_travel`
 (`portal_travel_fixture`). Both print the entity's size, the blocks the
 destination changed, and the arrival position (bits) and yaw.
 """

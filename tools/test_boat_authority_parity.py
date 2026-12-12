@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Compare actual vanilla and Horizon client boat ticks across ownership changes.
+"""Compare actual vanilla and TML client boat ticks across ownership changes.
 
 An empty stand-in vanilla client level isolates cached motion from block effects
-and displacement, while AbstractBoat.tick and floatBoat remain real. Horizon
+and displacement, while AbstractBoat.tick and floatBoat remain real. TML
 loads its resources headlessly and runs tick_boat plus the actual remote boat
 ticker. Both report velocity and angular-velocity bits after each tick, including
 controlled ticks and dismount/reboard transitions. Real ice/control/network

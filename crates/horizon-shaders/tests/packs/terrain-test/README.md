@@ -1,6 +1,6 @@
 # terrain-test
 
-Horizon's own shader pack for testing gbuffers terrain (written for Horizon, no other pack's code).
+TML's own shader pack for testing gbuffers terrain (written for TML, no other pack's code).
 `gbuffers_terrain` draws blocks from the atlas with their vertex colour and lightmap, tinted by
 the lightmap coordinate's sky light (cooler where the sky is hidden); `mc_midTexCoord` marks each
 face's centre with a dot; leaves (id 1 in `block.properties`) are yellow, and any stage but solid terrain (translucent terrain falls back to it)

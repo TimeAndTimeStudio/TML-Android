@@ -6,7 +6,7 @@ EntitySelector.findPlayers and EntityArgument's player targets: names, UUIDs, `@
 rotation, and into another level by `execute in`, the console's own level or the destination's), `effect give` and
 `effect clear`, and `kill`.
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each serve a copy of one flat world
+A vanilla dedicated server and TML's (`horizon-client --dedicated --nogui`) each serve a copy of one flat world
 vanilla generated first, with Alice and Bob as operators in creative. LocatorBarClient joins them both (players made
 of vanilla's protocol code) and records, step by step, the system chat each receives and what the server changes
 about it: game mode events, teleports, inventory slots, effects, its death (with the death message), the other

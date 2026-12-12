@@ -10,7 +10,7 @@ TextureAtlas.clearTextureData	skip:java		frees sprite and UBO memory; Rust owner
 TextureAtlas.releaseTextures	skip:java		frees GPU mip views; Rust ownership
 TextureAtlasSprite.getV	inline	crates/horizon-client-render/src/particles.rs::ParticleEngine::render	gap: minor: only the particle quad V lerp is here; other getV callers keep their own lerp
 TextureAtlasSprite.toString	skip:debug		debug string
-TextureAtlasSprite.uploadSpriteUbo	skip:other		GPU uniform block for the atlas blit; Horizon samples its layer array and SpriteAnimator computes frames, so no UBO is needed
+TextureAtlasSprite.uploadSpriteUbo	skip:other		GPU uniform block for the atlas blit; TML samples its layer array and SpriteAnimator computes frames, so no UBO is needed
 TextureContents.load	port	crates/horizon-client-render/src/sprites.rs::Sprites::load	reads the PNG and the .mcmeta animation section
 TextureManager.registerAndLoad	port	crates/horizon-client-render/src/sprites.rs::Sprites::insert	loads the texture into a layer and registers it by name
 TextureManager.loadContentsSafe	inline	crates/horizon-client-render/src/sprites.rs::Sprites::insert	missing texture fallback when a texture does not load
@@ -22,7 +22,7 @@ TextureManager.release	skip:java		drops one texture object; Rust ownership
 TextureManager.close	skip:java		drops all texture objects; Rust ownership
 TextureManager.reload	port	crates/horizon-client-render/src/assets.rs::Assets::reload	gap: minor: rebuilds every render asset synchronously; no pending futures
 TextureManager.dumpAllSheets	skip:debug		debug dump of every atlas
-TextureManager.scheduleLoad	skip:other		asynchronous texture preparation; Horizon loads each texture on the calling thread in Sprites::insert
+TextureManager.scheduleLoad	skip:other		asynchronous texture preparation; TML loads each texture on the calling thread in Sprites::insert
 SpriteSource.Output.add	port	crates/horizon-client-render/src/atlas_sources.rs::list	records a sprite id and its origin; a later source with the same id replaces it
 SpriteSourceList.load	port	crates/horizon-client-render/src/atlas_sources.rs::atlases	gap: minor: reads one resource root's atlases/*.json, not every pack's stacked definitions
 DirectoryLister.run	port	crates/horizon-client-render/src/atlas_sources.rs::list	Directory arm: textures under source/ get the prefix

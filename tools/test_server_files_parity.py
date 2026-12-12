@@ -7,7 +7,7 @@ and the UTF-8/ISO-8859-1 fallback) and stored back; eula.txt through Eula;
 ops.json, whitelist.json, banned-players.json and banned-ips.json through
 StoredUserList (Gson, Java HashMap order, ban dates, expiry, scripted adds and
 removals). VanillaServerFilesOracle runs on the pinned server JAR, the
-`server_files_probe` example on Horizon's port; the outputs must be identical.
+`server_files_probe` example on TML's port; the outputs must be identical.
 Random defaults (the management secret, an empty level seed) and the stored
 timestamps are placeholders on both sides."""
 import os

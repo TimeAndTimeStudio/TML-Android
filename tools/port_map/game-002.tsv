@@ -29,7 +29,7 @@ ServerChunkCache.onLightUpdate	port	crates/horizon-client/src/lan/hub.rs::Hub::b
 ServerChunkCache.addTicketAndLoadWithRadius	inline	crates/horizon-client-render/src/streaming.rs::Streaming::update	spawn search and guest placement wait for streaming to produce the columns; no ticket-with-radius future
 ServerChunkCache.MainThreadExecutor.pollTask	inline	crates/horizon-client-render/src/streaming.rs::Streaming::update	chunk-system updates run once per tick (streaming and ticket levels); there is no task queue to poll
 ServerEntity.isFullPrecisionEncodingRequired	port	crates/horizon-client/src/lan/entity.rs::full_precision_required	an item's box against a wall after a vertical or horizontal collision decides the full position sync; primed TNT and a happy ghast take the precise branch before it
-ServerEntity.handleMinecartPosRot	skip:other		only for the experimental minecart_improvements movement; Horizon has the old minecart movement only
+ServerEntity.handleMinecartPosRot	skip:other		only for the experimental minecart_improvements movement; TML has the old minecart movement only
 ServerEntity.addPairing	inline	crates/horizon-client/src/lan/entity.rs::Entities::tick	a viewer that starts tracking an entity gets ServerEntity::pairing bundled, and the entity is remembered per viewer
 ServerEntityGetter.getNearestPlayer	inline	crates/horizon-client/src/game/lan_mobs.rs::player_for	each mob is given one player (the host or a guest) per tick, then Mob::can_target_player and friends apply the TargetingConditions
 ServerEntityGetter.getNearestEntity	inline	crates/horizon-client/src/mobs/world.rs::MobWorld::nearby	nearest-first scan used by NearestTarget; the goal applies its own conditions
@@ -75,12 +75,12 @@ ServerLevel.dumpBlockEntityTickers	skip:debug
 ServerLevel.clearBlockEvents	skip:debug		test hook for game tests
 ServerLevel.getWatchdogStats	skip:server		server watchdog crash text
 ServerLevel.getTypeCount	skip:debug		
-ServerLevel.onStructureStartsAvailable	skip:other		Horizon computes structure starts from the seed (VanillaTerrain) instead of caching them in a StructureCheck
+ServerLevel.onStructureStartsAvailable	skip:other		TML computes structure starts from the seed (VanillaTerrain) instead of caching them in a StructureCheck
 ServerLevel.waitForEntities	skip:other		entities load together with their chunk, so a spawning player has nothing to wait for
 ServerLevel.areEntitiesActuallyLoadedAndTicking	skip:debug		only game tests call it
 ServerLevel.anyPlayerCloseEnoughForSpawning	port	crates/horizon-client/src/game/natural_spawning.rs::close_enough_for_spawning	
 ServerLevel.fillReportDetails	skip:debug		crash report detail
-ServerLevel.EntityCallbacks.onCreated	inline	crates/horizon-client/src/lan/waypoints.rs::Waypoints::track	players are the only waypoint transmitters Horizon has
+ServerLevel.EntityCallbacks.onCreated	inline	crates/horizon-client/src/lan/waypoints.rs::Waypoints::track	players are the only waypoint transmitters TML has
 ServerLevel.EntityCallbacks.onDestroyed	inline	crates/horizon-client/src/lan/waypoints.rs::Waypoints::untrack	a dead non-player entity also runs Scoreboard.entityRemoved (game/scoreboard.rs::score_entity_removed: its scores are reset and it leaves its team)
 ServerLevel.EntityCallbacks.onTrackingStart	inline	crates/horizon-client/src/lan/entity.rs::Entities::tick	an entity is tracked the first tick the level lists it; guests, waypoints and the sleep list are polled each tick, and there are no separate dragon part entities
 ServerLevel.EntityCallbacks.onTrackingEnd	inline	crates/horizon-client/src/lan/entity.rs::Entities::tick	an entity the level stops listing is removed from every viewer (RemoveEntities)

@@ -171,7 +171,7 @@ containers, weather-driven blocks. The library code lives in
   - Dispensers have no behaviour for fire charges, other projectiles,
     armour, shulker boxes, boats, minecarts or spawn eggs. Fire charges and
     most other items drop instead; projectiles, boats, minecarts and spawn
-    eggs are not entities in Horizon.
+    eggs are not entities in TML.
   - Turtle hatchlings and happy ghastlings are reported as `BlockEvent`s and
     not spawned.
   - Hoppers do not see minecart containers. Item entities do not trigger the

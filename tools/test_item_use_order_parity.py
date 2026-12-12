@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Item use must precede a later move, on real vanilla and Horizon servers.
+"""Item use must precede a later move, on real vanilla and TML servers.
 
 A vanilla-codec client writes UseItem, ClientTickEnd, MovePlayerPosRot and
 ClientTickEnd together. The wind charge must originate at the old position
@@ -86,7 +86,7 @@ def main():
     expected = {case: ['Alice wind source x=0 vx=0'] for case in net.CASES}
     assert shown(native) == expected, f'vanilla did not exercise the old source: {shown(native)}'
     assert any('step=gliding gliding true' in line for line in native), 'vanilla never started gliding'
-    assert any('step=gliding gliding true' in line for line in rust), 'Horizon never started gliding'
+    assert any('step=gliding gliding true' in line for line in rust), 'TML never started gliding'
     assert shown(rust) == expected, f'item use overtaken by a move: {shown(rust)}'
     lab.write_json(report, dict(schema=1, minecraft=lock['minecraft']['version'], cases=len(net.CASES),
                                scope=__doc__, output_sha256=lab.digest(build / 'horizon.txt', 'sha256')))

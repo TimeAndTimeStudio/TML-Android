@@ -33,7 +33,7 @@ OperationArgument.getSimpleOperation	port	crates/horizon-client/src/scoreboard_c
 ParticleArgument.readParticleType	port	crates/horizon-command/src/args.rs::ArgType::parse	ArgType::Particle arm: id, registry check, options
 ParticleArgument.listSuggestions	port	crates/horizon-command/src/args.rs::ArgType::suggest	ArgType::Particle arm
 ResourceArgument.getResource	port	crates/horizon-command/src/args.rs::ArgType::parse	ArgType::Resource arm checks the registry
-ResourceKeyArgument.key	skip:java		builder: Horizon names the registry in the ArgType::ResKey variant
+ResourceKeyArgument.key	skip:java		builder: TML names the registry in the ArgType::ResKey variant
 ResourceKeyArgument.getRegistryKey	port	crates/horizon-command/src/args.rs::ArgType::parse	gap: minor: ResKey arm does not check membership; consumers do
 ResourceKeyArgument.resolveKey	port	crates/horizon-command/src/args.rs::ArgType::parse	gap: minor: registry lookup is done by the consumer (cmd_recipe, cmd_advancement)
 ResourceKeyArgument.getRecipe	port	crates/horizon-client/src/game/commands/world_cmds.rs::Game::cmd_recipe	gap: minor: checks learnable recipes, not every non-special recipe
@@ -56,7 +56,7 @@ SwingAnimationArgument.parse	port	crates/horizon-command/src/args.rs::ArgType::p
 SwingAnimationArgument.listSuggestions	port	crates/horizon-command/src/args.rs::ArgType::suggest	StrEnum arm
 TeamArgument.getTeam	port	crates/horizon-client/src/scoreboard_cmd.rs::team_name	
 TeamArgument.listSuggestions	port	crates/horizon-command/src/args.rs::ArgType::suggest	ArgType::Team arm
-TimeArgument.time	skip:java		builder: Horizon names ArgType::Time in the command tree
+TimeArgument.time	skip:java		builder: TML names ArgType::Time in the command tree
 TimeArgument.listSuggestions	port	crates/horizon-command/src/args.rs::ArgType::suggest	ArgType::Time arm
 BlockInput.test	port	crates/horizon-client/src/game/commands.rs::Game::block_matches	gap: minor: block-entity NBT of the input is not compared
 BlockInput.overwriteWithDefinedProperties	port	crates/horizon-client/src/game/commands.rs::Game::block_input_state	/setblock normalizes neighbour shapes, then reapplies explicit properties; strict skips normalization; gap: /fill still places resolved input directly
@@ -87,7 +87,7 @@ ColumnPosArgument.listSuggestions	port	crates/horizon-command/src/args.rs::sugge
 LocalCoordinates.apply	port	crates/horizon-command/src/args.rs::Coordinates::position	Local arm: ^ offsets from the source position and rotation
 Vec2Argument.getVec2	port	crates/horizon-client/src/game/commands.rs::Game::resolve_coords	gap: minor: returns the 3D position; callers keep x and z
 Vec2Argument.listSuggestions	port	crates/horizon-command/src/args.rs::suggest_coordinates	2D coordinates
-Vec3Argument.vec3	skip:java		builder: Horizon names ArgType::Vec3 in the command tree
+Vec3Argument.vec3	skip:java		builder: TML names ArgType::Vec3 in the command tree
 Vec3Argument.parse	port	crates/horizon-command/src/args.rs::ArgType::parse	ArgType::Vec3 arm (local or world)
 Vec3Argument.listSuggestions	port	crates/horizon-command/src/args.rs::suggest_coordinates	3D coordinates
 WorldCoordinate.get	port	crates/horizon-command/src/args.rs::Coord::get	
@@ -96,7 +96,7 @@ WorldCoordinates.getPosition	port	crates/horizon-command/src/args.rs::Coordinate
 WorldCoordinates.getRotation	port	crates/horizon-command/src/args.rs::Coordinates::rotation	
 WorldCoordinates.parseInt	port	crates/horizon-command/src/args.rs::parse_world	block = true
 WorldCoordinates.parseDouble	port	crates/horizon-command/src/args.rs::parse_world	block = false, center per axis
-WorldCoordinates.absolute	skip:java		builder: Horizon constructs Coordinates::World with absolute Coord values
+WorldCoordinates.absolute	skip:java		builder: TML constructs Coordinates::World with absolute Coord values
 FunctionArgument.getFunction	port	crates/horizon-client/src/game/functions.rs::Game::functions_named	arguments.function.unknown
 FunctionArgument.getFunctionTag	port	crates/horizon-client/src/game/functions.rs::Game::functions_named	player: an unknown #tag is empty here, so /function says no functions; vanilla says arguments.function.tag.unknown
 ItemInput.createItemStack	port	crates/horizon-client/src/game/commands/items.rs::Game::item_from_input	
@@ -139,10 +139,10 @@ EntitySelectorOptions.rollbackAndThrow	port	crates/horizon-command/src/selector.
 EntitySelectorOptions.get	inline	crates/horizon-command/src/selector.rs::SelectorParser::parse_options	unknown and inapplicable option checks via can_use
 ChainModifiers.setFlag	inline	crates/horizon-client/src/game/commands/execute.rs::Game::run_execute	forked flag set while walking the chain
 CustomCommandExecutor.WithErrorHandling.run	port	crates/horizon-client/src/game/commands/execute.rs::Game::run_leaf	error sends failure to the store callbacks
-ExecutionContext.createTopFrame	skip:java		frame object of the queue; Horizon keeps the return value and depth in exec state
+ExecutionContext.createTopFrame	skip:java		frame object of the queue; TML keeps the return value and depth in exec state
 ExecutionContext.queueInitialFunctionCall	port	crates/horizon-client/src/game/functions.rs::Game::run_function_by_id	
 ExecutionContext.queueInitialCommandExecution	port	crates/horizon-client/src/game/commands.rs::Game::run_command	
-ExecutionContext.queueNext	skip:java		work queue of the 26.x engine; Horizon recurses through run_chain
+ExecutionContext.queueNext	skip:java		work queue of the 26.x engine; TML recurses through run_chain
 ExecutionContext.discardAtDepthOrHigher	port	crates/horizon-client/src/game/commands/execute.rs::Game::finish_return	return discards the rest of the frame
 ExecutionContext.runCommandQueue	port	crates/horizon-client/src/game/commands/execute.rs::Game::run_chain	gap: minor: stops with command.failed at max_command_sequence_length; no queue overflow limit
 ExecutionContext.pushNewCommands	skip:java		queue bookkeeping of the 26.x engine

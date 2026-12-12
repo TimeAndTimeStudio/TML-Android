@@ -1,11 +1,11 @@
-ZombieVillager.defineSynchedData	skip:java		SynchedEntityData definitions; Horizon keeps the fields on Mob and sets them at spawn
+ZombieVillager.defineSynchedData	skip:java		SynchedEntityData definitions; TML keeps the fields on Mob and sets them at spawn
 ZombieVillager.addAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::mob_to_nbt	zombie villager save arm; cure and gossip go through zombie_villager::write_nbt
 ZombieVillager.readAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::mob_from_nbt	load arm; cure and gossip go through zombie_villager::read_nbt
 ZombieVillager.finalizeSpawn	port	crates/horizon-client/src/mobs/finalize.rs::Ctx::finalize	ZombieVillager arm: villager type, then profession, then zombie spawn
 ZombieVillager.initializeZombieVillagerData	port	crates/horizon-client/src/mobs/finalize.rs::Ctx::finalize	profession drawn in the same arm, from a seeded fresh RNG rather than the mob random
 ZombieVillager.handleEntityEvent	port	crates/horizon-client/src/mobs/zombie_villager.rs::start_converting	cure sound (event 16) is queued when the cure starts
 ZombieVillager.setVillagerData	inline	crates/horizon-client/src/game/zombie_villagers.rs::carry_over	gap: minor: the cure path copies type and profession there; no setter for the implicit component path
-ZombieVillager.get	skip:other		DataComponents getter for the villager variant; Horizon has no entity component map
+ZombieVillager.get	skip:other		DataComponents getter for the villager variant; TML has no entity component map
 ZombieVillager.applyImplicitComponent	missing		an implicit component is applied only to a mob coming out of a bucket (`entity_nbt::bucket_components`), so a zombie villager spawned from an item carrying a villager variant component keeps a random type
 ZombifiedPiglin.createAttributes	skip:data		attribute defaults are entity-type data read in Mob::new (mobs.rs)
 ZombifiedPiglin.maybePlayFirstAngerSound	port	crates/horizon-client/src/mobs/undead.rs::zombified_piglin_step	first-anger counter and sound run in the step
@@ -32,8 +32,8 @@ Villager.resetSpecialPrices	port	crates/horizon-client/src/merchant.rs::update_s
 Villager.needsToRestock	inline	crates/horizon-client/src/merchant.rs::Trader::should_restock	any offer with uses left
 Villager.allowedToRestock	inline	crates/horizon-client/src/merchant.rs::Trader::should_restock	two restocks a day at most, 2400 ticks apart
 Villager.catchUpDemand	inline	crates/horizon-client/src/merchant.rs::Trader::should_restock	missed demand updates on a new day
-Villager.defineSynchedData	skip:java		synched data definitions; Horizon keeps the fields on Mob
-Villager.createDefaultVillagerData	skip:data		default type, profession and level; the spawn defaults of the Horizon mob fields
+Villager.defineSynchedData	skip:java		synched data definitions; TML keeps the fields on Mob
+Villager.createDefaultVillagerData	skip:data		default type, profession and level; the spawn defaults of the TML mob fields
 Villager.addAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::mob_to_nbt	villager arm: data, xp, restocks, offers; food, gossip and decay via villager::write_nbt
 Villager.readAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::read_villager	data and offers here; food, gossip, decay and inventory via villager::read_nbt
 Villager.getAmbientSound	port	crates/horizon-client/src/mobs/ai.rs::play_ambient	gap: minor: the trade ambient sound is not played while trading
@@ -52,12 +52,12 @@ Villager.countFoodPointsInInventory	port	crates/horizon-client/src/mobs/villager
 Villager.updateTrades	port	crates/horizon-client/src/game/trading.rs::Game::ensure_offers	generates the trade set for profession and level; the level-up reroll is in merchant.rs notify_trade
 Villager.maybeDecayGossip	port	crates/horizon-client/src/mobs/villager.rs::Ext::maybe_decay	
 Villager.golemSpawnConditionsMet	port	crates/horizon-client/src/mobs/villager.rs::Ext::wants_golem	sleep memory check; the golem cooldown is an extra check here
-Villager.get	skip:other		DataComponents getter for the villager variant; Horizon has no entity component map
+Villager.get	skip:other		DataComponents getter for the villager variant; TML has no entity component map
 Villager.applyImplicitComponent	missing		the same bucket-only path (`entity_nbt::bucket_components`), so a villager spawned from an item keeps the type its biome gives it
-VillagerData.withType	skip:java		immutable record copy; Horizon keeps type and profession as Mob fields
+VillagerData.withType	skip:java		immutable record copy; TML keeps type and profession as Mob fields
 VillagerData.withProfession	skip:java		immutable record copy; the profession change is villager::set_profession
-VillagerProfession.bootstrap	skip:data		registry bootstrap of professions; Horizon reads them from data tables
-VillagerType.bootstrap	skip:data		registry bootstrap of villager types; Horizon reads them from data tables
+VillagerProfession.bootstrap	skip:data		registry bootstrap of professions; TML reads them from data tables
+VillagerType.bootstrap	skip:data		registry bootstrap of villager types; TML reads them from data tables
 WanderingTrader.registerGoals	port	crates/horizon-client/src/mobs/trader.rs::register	the trader goal set; the shared register in mobs/ai.rs is not repeated here
 WanderingTrader.updateTrades	port	crates/horizon-client/src/game/trading.rs::Game::ensure_offers	the buying, uncommon and common sets of the wandering branch
 WanderingTrader.addAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::mob_to_nbt	DespawnDelay and wander_target are written with the trader
@@ -84,11 +84,11 @@ Inventory.isEmpty	port	crates/horizon-world/src/player_inventory.rs::PlayerInven
 Inventory.getItem	port	crates/horizon-world/src/player_inventory.rs::PlayerInventory::get	slots past the main inventory address equipment
 Inventory.replaceWith	port	crates/horizon-world/src/player_inventory.rs::PlayerInventory::replace_with	
 Inventory.removeFromSelected	port	crates/horizon-world/src/player_inventory.rs::PlayerInventory::remove_selected	
-Player.defineSynchedData	skip:java		synched data definitions; Horizon keeps the fields in game and player state
+Player.defineSynchedData	skip:java		synched data definitions; TML keeps the fields in game and player state
 Player.turtleHelmetTick	port	crates/horizon-client/src/game/potions.rs::Game::turtle_helmet_tick	
 Player.isEquipped	inline	crates/horizon-client/src/game/potions.rs::Game::turtle_helmet_tick	the head-slot check for the turtle helmet
 Player.canPlayerFitWithinBlocksAndEntitiesWhen	port	crates/horizon-client/src/pose.rs::MotionWorld::can_fit_pose	the box of the pose's dimensions at the player's position, deflated by 1e-7, tested against the player's collision; `update_player_pose` asks it for the swimming, the desired and the crouching pose in that order, as `updatePlayerPose` does
-Player.increaseScore	skip:other		the score is experience.total in Horizon (death screen); there is no separate score counter
+Player.increaseScore	skip:other		the score is experience.total in TML (death screen); there is no separate score counter
 Player.getWeaponItem	missing		the riptide spin attack keeps only `auto_spin_attack_ticks` and `auto_spin_attack_dmg`, not the stack it started with (`autoSpinAttackItemStack`), so there is no item to answer with mid-spin
 Player.destroyVanishingCursedItems	port	crates/horizon-client/src/game.rs::Game::drop_inventory	vanishing-curse stacks are removed from the death drops
 Player.hasCorrectToolForDrops	port	crates/horizon-client/src/game.rs::Game::tick_mining	the correct-tool test for harvest drops
@@ -99,7 +99,7 @@ Player.isAboveGround	inline	crates/horizon-world/src/edge_backoff.rs::back_off_f
 Player.canFallAtLeast	inline	crates/horizon-world/src/edge_backoff.rs::back_off_from_edge	the no-collision drop test at the edge
 Player.deflectProjectile	port	crates/horizon-client/src/game/deflect.rs::Game::attack_redirectable	
 Player.baseDamageScaleFactor	inline	crates/horizon-client/src/game/mace.rs::Game::sweep_damage	
-Player.isEffectiveAi	skip:other		client-side AI gate; Horizon has no effective-AI check in its loop
+Player.isEffectiveAi	skip:other		client-side AI gate; TML has no effective-AI check in its loop
 Player.hasContainerOpen	missing		no test for an open container menu: screens are `self.screen`, and nothing distinguishes a container menu from the inventory menu
 Player.startSleepInBed	port	crates/horizon-client/src/game.rs::Game::try_sleep	
 Player.isSleepingLongEnough	port	crates/horizon-client/src/game/lan_actions.rs::sleep_counts	100 ticks in bed is what counts a sleeper as deep for SleepStatus.update
@@ -111,7 +111,7 @@ Player.isSwimming	port	crates/horizon-client/src/motion.rs::MotionWorld::swimmin
 Player.decorateDisplayNameComponent	port	crates/horizon-client/src/game/commands.rs::player_display_name	click suggests /tell, hover shows the player entity, plus the insertion
 Player.getSlot	port	crates/horizon-client/src/game/commands/items.rs::Game::slots_named	gap: minor: numeric slots 499 (carried item) and 500-503 (crafting grid) are not addressed
 Player.extractParrotVariant	port	crates/horizon-client/src/game/shoulders.rs::shoulder_variants	the saved Variant of the shoulder parrot, clamped by Parrot.Variant.byId
-Player.convertParrotVariant	skip:java		Optional and OptionalInt conversion of the synched parrot variant; Horizon stores the id directly
+Player.convertParrotVariant	skip:java		Optional and OptionalInt conversion of the synched parrot variant; TML stores the id directly
 Player.getItemSwapScale	port	crates/horizon-client/src/attack_strength.rs::AttackStrength::swap_scale	
 Player.debugInfo	skip:debug		
 Player.printPlayerPermissions	skip:debug		
@@ -124,19 +124,19 @@ StackedContents.getUniqueAvailableIngredientItems	inline	crates/horizon-client/s
 StackedContents.anyIngredientMatches	inline	crates/horizon-client/src/menu/place.rs::Picker::new	the accepts test used to filter items
 StackedContents.RecipePicker.setInitialConnections	port	crates/horizon-client/src/menu/place.rs::Picker::new	the connection matrix is built in the constructor
 StackedContents.RecipePicker.findNewItemAssignmentPath	port	crates/horizon-client/src/menu/place.rs::Picker::find_path	
-StackedContents.RecipePicker.getSatisfiedIndex	skip:java		bitset index arithmetic; Horizon keeps satisfied as a plain bool vector
+StackedContents.RecipePicker.getSatisfiedIndex	skip:java		bitset index arithmetic; TML keeps satisfied as a plain bool vector
 StackedContents.RecipePicker.getConnectionIndex	port	crates/horizon-client/src/menu/place.rs::Picker::at	flat index of an item-ingredient pair
 StackedContents.RecipePicker.assign	inline	crates/horizon-client/src/menu/place.rs::Picker::try_pick	the assigned flag set along a successful path
 StackedContents.RecipePicker.unassign	inline	crates/horizon-client/src/menu/place.rs::Picker::try_pick	the assigned flag cleared when a path is undone
 StackedContents.RecipePicker.getResidualIndex	port	crates/horizon-client/src/menu/place.rs::Picker::at	flat index of the assignment, same layout as connections
-StackedContents.RecipePicker.getVisitedIngredientIndex	skip:java		bitset index arithmetic; plain bool vectors in Horizon
-StackedContents.RecipePicker.getVisitiedItemIndex	skip:java		bitset index arithmetic; plain bool vectors in Horizon
+StackedContents.RecipePicker.getVisitedIngredientIndex	skip:java		bitset index arithmetic; plain bool vectors in TML
+StackedContents.RecipePicker.getVisitiedItemIndex	skip:java		bitset index arithmetic; plain bool vectors in TML
 StackedContents.RecipePicker.clearAllVisited	port	crates/horizon-client/src/menu/place.rs::Picker::clear_visited	
 StackedItemContents.getBiggestCraftableStack	port	crates/horizon-client/src/menu/place.rs::Stacked::try_pick_all	the largest craftable count, found by a bounded search
 EvokerFangs.readAdditionalSaveData	missing		fangs are not saved: `entity_nbt.rs` has no evoker fangs writer, so a save in mid-bite drops them
 EvokerFangs.addAdditionalSaveData	missing		no writer for the warmup delay or the owner either
 EvokerFangs.getAnimationProgress	port	crates/horizon-client/src/game/fangs.rs::Game::fangs_geometry	the bite progress that positions the fang model
-EyeOfEnder.setItem	skip:ui		the item sprite a flying eye shows; Horizon draws the eye itself
+EyeOfEnder.setItem	skip:ui		the item sprite a flying eye shows; TML draws the eye itself
 EyeOfEnder.shouldRenderAtSqrDistance	skip:ui		render distance culling only
 EyeOfEnder.spawnParticles	port	crates/horizon-client/src/game/end.rs::Game::eye_break_particles	the portal crumbs drawn in toward the eye
 EyeOfEnder.readAdditionalSaveData	missing		a flying eye of ender is not saved: `entity_nbt.rs` has no writer for it (nor `saved_with_chunk` a kind for it), so a save mid-flight loses it

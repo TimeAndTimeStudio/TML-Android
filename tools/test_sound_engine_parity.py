@@ -10,7 +10,7 @@ pauses, minecart states and client ticks.
 After every step it prints each instance's `isActive` and the AL source the
 engine configured (state, gain, pitch, position, relative, looping, distance
 model, max distance, rolloff, reference distance), the subtitle notifications
-and the channel pool counts. Horizon's `SoundEngine` replays the scripts
+and the channel pool counts. TML's `SoundEngine` replays the scripts
 against a backend that records the same AL source fields.
 """
 import json

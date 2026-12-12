@@ -22,7 +22,7 @@ struct Globals {
     // Atlas rect of the current destroy stage (read by entity.wgsl).
     crumbling_sprite: vec4<f32>,
     outline_params: vec4<f32>,
-    // Horizon Extras' dynamic lights: camera-relative position and level (dynamic_light.rs).
+    // TML Extras' dynamic lights: camera-relative position and level (dynamic_light.rs).
     dynamic_lights: array<vec4<f32>, 16>,
     colored_lights: array<vec4<f32>, 32>,
     colored_count: vec4<u32>,
@@ -274,7 +274,7 @@ fn fade_depth(clip: vec4<f32>, w: f32) -> vec4<f32> {
     }
     return vec4(clip.xy, clip.z * scale, clip.w);
 }
-// Horizon Extras' dynamic lights (dynamic_light.rs): the block light, in the vertex's units
+// TML Extras' dynamic lights (dynamic_light.rs): the block light, in the vertex's units
 // (16 per level), a vertex at camera-relative `pos` gets from the frame's light sources, one
 // level less per block. time.z of them are set: none when the extra is off, so no loop runs.
 fn dynamic_block_light(pos: vec3<f32>) -> f32 {

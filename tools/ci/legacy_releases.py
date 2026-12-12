@@ -5,7 +5,7 @@
     python3 tools/ci/legacy_releases.py --check   # exit 1 if the file is out of date
 
 Releases from before signing carry no SHA256SUMS.sig, so the launcher and `horizon-server update` can't check them
-against Horizon's key. Their archives' SHA-256s, as GitHub computed them at upload, are built into the binaries
+against TML's key. Their archives' SHA-256s, as GitHub computed them at upload, are built into the binaries
 instead, so a rollback to one stays possible and nobody can swap its files later. Every release with a
 SHA256SUMS.sig is left out: its signature is what counts. Run it once, just before the launcher starts refusing
 unsigned releases, when every release since the first signed one is signed; after that the file never changes.

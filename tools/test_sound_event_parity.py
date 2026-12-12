@@ -6,7 +6,7 @@ The oracle builds the real `SoundManager` registry from the client asset root
 subtitles, file validation against the listed .ogg resources, event references
 weighing as much as their event) and resolves seeded `SimpleSoundInstance`s:
 `getOrResolve`, `getVolume`, `getPitch`, `Sound.getAttenuationDistance`, the
-stream/preload/type fields and the instance random's next draw. Horizon's
+stream/preload/type fields and the instance random's next draw. TML's
 `SoundRegistry` + `SoundEngine::resolve` replay the same inputs.
 """
 import json

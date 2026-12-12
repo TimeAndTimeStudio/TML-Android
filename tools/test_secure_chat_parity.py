@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Secure chat on vanilla's dedicated server and Horizon's, with no real account.
+"""Secure chat on vanilla's dedicated server and TML's, with no real account.
 
 A mock of the Minecraft services stands in for Mojang's: its key set (the
 `authentication` / `getPublicKeys` endpoint) holds a key pair the harness
 makes, so the profile keys it signs are as good as Mojang's to both servers.
 Vanilla finds the mock through authlib's `-Dminecraft.api.discovery.host`,
-Horizon through `HORIZON_API_DISCOVERY`. SecureChatClient (vanilla's own
+TML through `HORIZON_API_DISCOVERY`. SecureChatClient (vanilla's own
 codecs and chat classes) plays several players at once: each signs its chat
 with a profile key the mock signed, acknowledges what it saw, and checks the
 signature of every chat it receives against the sender's session from the
 player list, as vanilla's client does.
 
-Two servers, each run on vanilla then on Horizon:
+Two servers, each run on vanilla then on TML:
 - offline mode (enforce-secure-profile is then off): signed chat with the
   last-seen window and the signature cache, unsigned chat beside it, /say,
   /me and /msg with signed and unsigned arguments, a signed argument under

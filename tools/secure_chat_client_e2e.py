@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Horizon's client signing its chat for vanilla's dedicated server, with no real account.
+"""TML's client signing its chat for vanilla's dedicated server, with no real account.
 
 A mock of the Minecraft services stands in for Mojang's: its key set holds a key pair made here, its
 session service lets the player join, and its certificates endpoint (`player` / `getCertificates`) hands
 out a fresh chat key pair whose public key the mock signs (publicKeySignatureV2: SHA1withRSA over the
 profile id, the expiry and the key), as Mojang's does. Vanilla's server finds the mock through
-`-Dminecraft.api.discovery.host`, Horizon's client through `HORIZON_API_DISCOVERY`; the client signs in
+`-Dminecraft.api.discovery.host`, TML's client through `HORIZON_API_DISCOVERY`; the client signs in
 with a session file naming a made-up access token, as the launcher would hand it over.
 
-Horizon's headless client (`HORIZON_NET_REPORT`, the net harness) joins, sends two chat messages, a
+TML's headless client (`HORIZON_NET_REPORT`, the net harness) joins, sends two chat messages, a
 `/msg` to itself (a signed command argument) and `/list`, then leaves. Two servers:
 
 - online mode with enforce-secure-profile: the client sends its chat session, the server logs the chat

@@ -15,7 +15,7 @@ fixes to its GLSL frontend that shader packs need, each applied in the commit th
 are in that folder (`LICENSE.MIT`, `LICENSE.APACHE`).
 
 The SPIR-V backend leaves out the counter and exit it adds to every loop (`force_loop_bounding`) where
-`back/bounded_loop.rs`, a module of Horizon's, proves that the loop ends by itself: a local integer
+`back/bounded_loop.rs`, a module of TML's, proves that the loop ends by itself: a local integer
 counter that only the loop's own step changes, compared with a bound it cannot wrap past.
 
 ## libmimalloc-sys and mimalloc
@@ -49,8 +49,8 @@ repository: a shared port fetches them from Modrinth on the player's device.
 ## Iris Features
 
 The shape of the horizon a shader pack's sky draws (`gfx/pack_sky.rs`) comes from
-[Iris Features](https://github.com/FatulDev/Horizon-Iris-Compatibility-Mod), a native mod for
-Horizon, Copyright (c) 2026 Riley-Neeb, under the MIT license (`licenses/iris-features-MIT.txt`).
+[Iris Features](https://github.com/FatulDev/TML-Iris-Compatibility-Mod), a native mod for
+TML, Copyright (c) 2026 Riley-Neeb, under the MIT license (`licenses/iris-features-MIT.txt`).
 
 ## Pixelify Sans
 
@@ -62,7 +62,7 @@ by The Pixelify Sans Project Authors, licensed under the SIL Open Font License 1
 
 `crates/horizon-theme/icons/pixel/*.svg` are icons from
 [Pixelarticons](https://github.com/halfmage/pixelarticons) by Gerrit Halfmann, under the MIT
-license (`crates/horizon-theme/icons/pixel/LICENSE-pixelarticons.txt`). `star.svg` is Horizon's own, drawn on
+license (`crates/horizon-theme/icons/pixel/LICENSE-pixelarticons.txt`). `star.svg` is TML's own, drawn on
 the same grid.
 
 ## Hugeicons
@@ -74,7 +74,7 @@ stroke in `currentColor`.
 
 `crates/horizon-theme/icons/glass/discord.svg` is Discord's logo as drawn by
 [Simple Icons](https://github.com/simple-icons/simple-icons) 13.21.0 (CC0 1.0). The logo is Discord's
-trademark, used only on the button that opens Horizon's Discord server.
+trademark, used only on the button that opens TML's Discord server.
 
 ## AMD FidelityFX SDK (FSR 3.1 frame generation)
 
@@ -86,7 +86,7 @@ ports to WGSL of the optical flow and frame interpolation shaders of the
 and `optical_flow.rs` follows the SDK's `sdk/src/components/opticalflow/ffx_opticalflow.cpp`
 (its passes, their order and their dispatch sizes). Copyright (C) 2024 Advanced Micro Devices,
 Inc., under the MIT license, whose text heads each file. AMD and FidelityFX are AMD's
-trademarks; Horizon is not affiliated with AMD.
+trademarks; TML is not affiliated with AMD.
 
 ## Mod loader logos
 
@@ -103,7 +103,7 @@ instance icons.
   [Minecraft Forge](https://minecraftforge.net/). They name the loader an instance runs.
 
 Each logo belongs to its project. Showing it says which loader an instance runs; it does not mean
-the project endorses Horizon.
+the project endorses TML.
 
 ## Sign in with Microsoft
 
@@ -112,7 +112,7 @@ with Microsoft accounts
 ([Sign in with Microsoft branding](https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-branding-in-apps)).
 The four-square Microsoft symbol in `launcher/src/microsoft.rs` reproduces the squares, positions and
 colours of Microsoft's official `ms-symbollockup_mssymbol_19.svg` from that page, unmodified. Microsoft
-and its logo are trademarks of the Microsoft group of companies; Horizon is not endorsed by Microsoft.
+and its logo are trademarks of the Microsoft group of companies; TML is not endorsed by Microsoft.
 
 ## CIT Resewn
 
@@ -196,28 +196,28 @@ BlueMap is licensed under the MIT license:
 > THE SOFTWARE.
 ## OpenJDK for Android (fetched on the phone, not shipped)
 
-To prepare the game files on a phone, Starling downloads OpenJDK 25 built for Android.
+To prepare the game files on a phone, TML downloads OpenJDK 25 built for Android.
 ARM64 and x86_64 use OpenJDK 25.0.5 from
 AngelAuraMC ([angelauramc-openjdk-build](https://github.com/AngelAuraMC/angelauramc-openjdk-build),
 release `download_jre25`). ARM32 uses OpenJDK 25.0.4 from
 [EclipseJRE](https://github.com/SouhardyaMaybe/EclipseJRE/releases/tag/jres-v1.0.0),
 release `jres-v1.0.0`, archive `jre25-arm-20261009-release.tar.xz`.
 Each archive is checked against the SHA-256 in `crates/starling-account/src/java.rs`;
-Starling runs it for preparation and deletes it after. OpenJDK is licensed under the GNU General Public
+TML runs it for preparation and deletes it after. OpenJDK is licensed under the GNU General Public
 License version 2 with the Classpath Exception; its sources are at
 [openjdk/jdk](https://github.com/openjdk/jdk), with build scripts and patches in the
 respective publisher's repository. Only the published runtimes are executed;
-no JDK source is copied into Starling. Starling's launcher for it
+no JDK source is copied into TML. TML's launcher for it
 (`packaging/android/native/java_launcher.c`) is MIT.
 
 ## Bedrock's touch buttons (fetched on the phone, not shipped)
 
-The touch controls wear Minecraft: Bedrock Edition's own buttons, which Starling downloads on the
+The touch controls wear Minecraft: Bedrock Edition's own buttons, which TML downloads on the
 phone from Mojang's [bedrock-samples](https://github.com/Mojang/bedrock-samples) repository (the
 revision and each file's git blob SHA-1 in `crates/horizon-client/assets/bedrock-touch.json`, which
 `tools/bedrock_touch_manifest.py` writes) into the player's resources, Mojang's `LICENSE.md` beside
 them. They are © Mojang AB, under the Minecraft End User License Agreement the download is subject
-to; Starling carries none of them. Where they are missing, Starling's own buttons
+to; TML carries none of them. Where they are missing, TML's own buttons
 (`crates/horizon-client/assets/touch`, drawn by `packaging/touch/make.py`) are MIT.
 
 ## Horizon Android legacy GLES compatibility
@@ -230,10 +230,10 @@ the repository LICENSE retains its license text.
 
 The explicit panorama cube vertex buffer and preservation of GUI sprites while
 fitting a small atlas are adapted from the same revision's `gfx/panorama.rs`,
-`gfx/panorama.wgsl` and `hud.rs`. Starling's lazy panorama loading is retained;
+`gfx/panorama.wgsl` and `hud.rs`. TML's lazy panorama loading is retained;
 Android OpenGL panoramas use the fork's 256-pixel box-filtered faces. The small-atlas skyline packing and fitting policy are also ported from that revision.
 
-The adaptation preserves Starling's RGSS tiled-face argument, HDR scene varying
+The adaptation preserves TML's RGSS tiled-face argument, HDR scene varying
 and all 128 emissive entries. The emissive search uses flat early returns to keep
 shader parser/validator stack depth bounded. Vulkan terrain WGSL remains unchanged.
 
@@ -244,7 +244,7 @@ performance recording code is adapted from [Vasysik/horizon-android at
 fa548eb7abe91c194d3780e4580b9746323cd606](https://github.com/Vasysik/horizon-android/tree/fa548eb7abe91c194d3780e4580b9746323cd606/crates/horizon-client/src/android),
 under the MIT license (the same [LICENSE](LICENSE) as this repository).
 Copyright (c) 2026 Ludovic Marie and the Horizon contributors.
-The port uses Starling's existing logger, crash hook and GPU timers and exposes
+The port uses TML's existing logger, crash hook and GPU timers and exposes
 reports through the game's Diagnostics settings and an Android launcher shortcut,
 with a renderer-independent recovery window for interrupted startup.
 
@@ -261,10 +261,10 @@ after solid terrain (`gfx/late_sky.rs` and the far-plane vertex entries in `terr
 9771fbce2b).
 
 The fork takes them on every Android Vulkan GPU it allows; here they follow `splits_solid`, which
-holds on Adreno. Starling's sunrise fan is geometry, so it has a far-plane entry of its own. The
+holds on Adreno. TML's sunrise fan is geometry, so it has a far-plane entry of its own. The
 fork's two specialization constants are one here, which also leaves out the distant tiles' sampling,
 and its terrain shaders also cover flat frames. The indirect offset fix in 1a115395f8 doesn't apply:
-Starling's solid passes don't rebase the indirect buffer.
+TML's solid passes don't rebase the indirect buffer.
 
 ## Horizon Android documents provider
 
@@ -273,7 +273,7 @@ and `GameFolder.java`) is adapted from the documents provider in [Vasysik/horizo
 fa548eb7abe91c194d3780e4580b9746323cd606](https://github.com/Vasysik/horizon-android/tree/fa548eb7abe91c194d3780e4580b9746323cd606/packaging/android/java/dev/horizon/android)
 and its `crates/horizon-client/src/android/document_store.rs`, under the MIT license (the same
 [LICENSE](LICENSE) as this repository). Copyright (c) 2026 Ludovic Marie and the Horizon contributors.
-The port is plain Java over Starling's one game folder, in place of the fork's Rust store of
+The port is plain Java over TML's one game folder, in place of the fork's Rust store of
 profiles and fixed folders that its launcher screens share.
 
 ## Horizon Android control system and editor
@@ -288,23 +288,23 @@ integration in `game/android_input.rs`, `game/pad.rs` and `game.rs`. The
 physical D-pad/keypad profile is from `horizon-client-render/src/keypad.rs`
 and its editable bindings in `options_ui.rs`.
 
-The port uses Starling's input, IME, inventory, controller and renderer interfaces.
-Its UI rasterization shares Starling's existing runtime atlas allocator; it does
-not add a second font texture. Starling's chat shortcuts and slot gestures are
+The port uses TML's input, IME, inventory, controller and renderer interfaces.
+Its UI rasterization shares TML's existing runtime atlas allocator; it does
+not add a second font texture. TML's chat shortcuts and slot gestures are
 retained. No Minecraft textures or prepared resources are included by this port.
 
 ## Horizon Android account profiles and Ely.by
 
-Provider-aware profile selection and Ely.by authentication, refresh, 2FA and session routing are adapted from [Vasysik/horizon-android at fa548eb7abe91c194d3780e4580b9746323cd606](https://github.com/Vasysik/horizon-android/tree/fa548eb7abe91c194d3780e4580b9746323cd606), specifically `launcher/src/account.rs`, `launcher/src/account/ely.rs`, `crates/horizon-client/src/android/login.rs` (behavior reference) and `crates/horizon-client-render/src/auth.rs`. MIT, copyright (c) 2026 Ludovic Marie and the Horizon contributors; the repository LICENSE retains the license text. The integration preserves Starling's Microsoft public client and sealed secret store, adds provider-separated keys and offline profile metadata, and uses Starling's existing title widgets rather than the Android launcher's panel.
+Provider-aware profile selection and Ely.by authentication, refresh, 2FA and session routing are adapted from [Vasysik/horizon-android at fa548eb7abe91c194d3780e4580b9746323cd606](https://github.com/Vasysik/horizon-android/tree/fa548eb7abe91c194d3780e4580b9746323cd606), specifically `launcher/src/account.rs`, `launcher/src/account/ely.rs`, `crates/horizon-client/src/android/login.rs` (behavior reference) and `crates/horizon-client-render/src/auth.rs`. MIT, copyright (c) 2026 Ludovic Marie and the Horizon contributors; the repository LICENSE retains the license text. The integration preserves TML's Microsoft public client and sealed secret store, adds provider-separated keys and offline profile metadata, and uses TML's existing title widgets rather than the Android launcher's panel.
 ## Horizon Android wardrobe
 
-Per-account skin selection and the Microsoft profile skin upload are adapted from [Vasysik/horizon-android at fa548eb7abe91c194d3780e4580b9746323cd606](https://github.com/Vasysik/horizon-android/tree/fa548eb7abe91c194d3780e4580b9746323cd606), specifically `launcher/src/skins.rs`, `launcher/src/skins/library.rs`, `launcher/src/skins/cloud.rs` and `crates/horizon-client/src/android/wardrobe.rs` (behavior reference). MIT, copyright (c) 2026 Ludovic Marie and the Horizon contributors; the repository LICENSE retains the license text. Starling keeps its `skins/` folder and Skin Customization page in place of the wardrobe's image store and launcher panel, keys each choice by the profile, uploads through its own sealed session, and sends Ely.by accounts to ely.by as Horizon Android does.
+Per-account skin selection and the Microsoft profile skin upload are adapted from [Vasysik/horizon-android at fa548eb7abe91c194d3780e4580b9746323cd606](https://github.com/Vasysik/horizon-android/tree/fa548eb7abe91c194d3780e4580b9746323cd606), specifically `launcher/src/skins.rs`, `launcher/src/skins/library.rs`, `launcher/src/skins/cloud.rs` and `crates/horizon-client/src/android/wardrobe.rs` (behavior reference). MIT, copyright (c) 2026 Ludovic Marie and the Horizon contributors; the repository LICENSE retains the license text. TML keeps its `skins/` folder and Skin Customization page in place of the wardrobe's image store and launcher panel, keys each choice by the profile, uploads through its own sealed session, and sends Ely.by accounts to ely.by as Horizon Android does.
 
 The mobile attack gauge side and offhand spacing in `crates/horizon-client-render/src/hud_layout.rs` are adapted from the same Horizon Android commit fa548eb7abe91c194d3780e4580b9746323cd606 under MIT.
 
 ## TML Visuals Lite
 
-`packaging/shaderpacks/tml-visuals-lite` is derived from Starling Visuals, the shader pack of
-[Starling](https://github.com/starling-client/starling), MIT, copyright (c) 2026 Ludovic Marie and
+`packaging/shaderpacks/tml-visuals-lite` is derived from TML Visuals, the shader pack of
+[TML](https://github.com/starling-client/starling), MIT, copyright (c) 2026 Ludovic Marie and
 the Horizon contributors. It is renamed for TML and kept under the MIT license (see
 `packaging/shaderpacks/tml-visuals-lite/LICENSE`).

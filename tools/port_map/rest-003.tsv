@@ -1,4 +1,4 @@
-PlayerHurtEntityTrigger.TriggerInstance.playerHurtEntityWithDamage	skip:data		criterion factory; Horizon reads the criterion from the advancement JSON
+PlayerHurtEntityTrigger.TriggerInstance.playerHurtEntityWithDamage	skip:data		criterion factory; TML reads the criterion from the advancement JSON
 PlayerHurtEntityTrigger.TriggerInstance.matches	port	crates/horizon-client/src/game/advancements.rs::Game::trigger_player_hurt_entity	player, damage and victim predicates through advancements.rs damage and conditions
 PlayerInteractTrigger.trigger	port	crates/horizon-client/src/game/advancements.rs::Game::trigger_item_entity	gap: player: fires player_interacted_with_entity only; player_sheared_equipment (remove_wolf_armor) is never fired
 PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity	skip:data		criterion factory
@@ -68,7 +68,7 @@ KeyboardHandler.textEditing	port	crates/horizon-client/src/game/ime.rs::Game::im
 KeyboardHandler.submitPreeditEvent	inline	crates/horizon-client-render/src/preedit.rs::set_preedit	the preedit reaches the screen's field directly, and Commit types the text
 Minecraft.<init>	inline	crates/horizon-client/src/game.rs::run_loading	gap: minor: no unclean-start recovery; startedCleanly is only a default in options_file.rs
 Minecraft.onGameLoadFinished	missing		minor: startedCleanly is never written after load
-Minecraft.createTitle	missing		minor: the window title is always Horizon (with_title in game.rs), no version or world type
+Minecraft.createTitle	missing		minor: the window title is always TML (with_title in game.rs), no version or world type
 Minecraft.createUserApiService	skip:service		
 Minecraft.abortResourcePackRecovery	missing		minor: no automatic abort when a pack keeps failing; errors stay on the Packs page
 Minecraft.addResourcePackLoadFailToast	port	crates/horizon-client/src/game/packs.rs::Game::reload_packs	gap: minor: the failure is a Packs-page error, not a toast
@@ -93,8 +93,8 @@ Minecraft.getQuickActionsDialog	port	crates/horizon-client/src/game/quick_action
 Minecraft.disconnectFromWorld	port	crates/horizon-client/src/game/remote.rs::Game::leave_server	gap: minor: only the remote exit; local worlds exit via close_world
 Minecraft.disconnectWithProgressScreen	inline	crates/horizon-client/src/game.rs::Game::close_world	the exit is folded into the world close
 Minecraft.clearClientLevel	inline	crates/horizon-client/src/game/remote.rs::Game::leave_server	level teardown is part of leave_server
-Minecraft.setScreenAndShow	skip:other		Horizon switches the screen field; no forced frame render needed
-Minecraft.updateLevelInEngines	skip:other		one world state in Horizon; no engines to update
+Minecraft.setScreenAndShow	skip:other		TML switches the screen field; no forced frame render needed
+Minecraft.updateLevelInEngines	skip:other		one world state in TML; no engines to update
 Minecraft.telemetryOptInExtra	skip:service		
 Minecraft.extraTelemetryAvailable	skip:service		
 Minecraft.allowsTelemetry	skip:service		
@@ -114,7 +114,7 @@ Minecraft.formatSeconds	skip:debug		report helper
 Minecraft.fillUptime	skip:debug		report helper
 Minecraft.fillSystemReport	skip:debug		system report text
 Minecraft.updateReportEnvironment	skip:service		reporting context for chat reports
-Minecraft.getGameProfile	skip:service		Mojang profile fetch; Horizon's account is local (auth.rs)
+Minecraft.getGameProfile	skip:service		Mojang profile fetch; TML's account is local (auth.rs)
 Minecraft.showOnlyReducedInfo	port	crates/horizon-client/src/game/debug_keys.rs::Game::reduced_debug_info	
 Minecraft.grabPanoramixScreenshot	skip:debug		only runs with SharedConstants.DEBUG_PANORAMA_SCREENSHOT
 Minecraft.onTextInputFocusChange	inline	crates/horizon-client/src/game/ime.rs::Game::sync_ime	the IME is synced to the focused widget each frame

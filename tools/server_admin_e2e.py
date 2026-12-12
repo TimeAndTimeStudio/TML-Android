@@ -3,7 +3,7 @@
 
     python3 tools/server_admin_e2e.py --bin-dir target/fast
 
-`horizon-server run` supervises Horizon's dedicated server (offline mode, a flat world); two horizon-bots
+`horizon-server run` supervises TML's dedicated server (offline mode, a flat world); two horizon-bots
 players join. Through the control API, with the token from .horizon/api.json, the run lists the players, then
 ops and deops, whitelists, bans and pardons by name and by address, kicks, and turns the whitelist on and off,
 checking each reply (`changed`, the console's lines), vanilla's files, the server's log and `GET players`.

@@ -5,7 +5,7 @@ Each harness writes an input file, runs a Java oracle against the pinned
 client (the real SoundManager / SoundEngine / MusicManager / ambient handlers;
 OpenAL runs on OpenAL Soft's "No Output" device so channel parameters can be
 read back from real AL sources) and a Rust example replaying the same inputs
-through Horizon's audio code, then requires byte-identical output.
+through TML's audio code, then requires byte-identical output.
 """
 import json
 import os

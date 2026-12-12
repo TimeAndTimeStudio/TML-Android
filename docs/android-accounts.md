@@ -4,8 +4,8 @@ Open the account button in the title screen to add or switch profiles. The choic
 is kept across restarts. Remove asks for confirmation and removes only that
 profile and its saved sign-in; worlds and other profiles stay in place.
 
-- **Microsoft** uses Starling's existing browser device-code sign-in. Follow the
-  browser's account creation link if you need a Microsoft account. Starling shows
+- **Microsoft** uses TML's existing browser device-code sign-in. Follow the
+  browser's account creation link if you need a Microsoft account. TML shows
   the current sign-in stage after browser authorization and keeps the result
   visible until **Done** is pressed. A Minecraft
   Java entitlement is required for authenticated Microsoft play.
@@ -25,10 +25,10 @@ Skin Customization directs name changes to Accounts instead of editing the old
 offline alias.
 A failed sign-in or activation leaves the previous profile selected. Cancelling
 an in-flight sign-in prevents its late completion from replacing a later choice.
-**Game files** still opens Starling's existing resumable official-file download.
+**Game files** still opens TML's existing resumable official-file download.
 
 Profile names, UUIDs, providers and the selection are stored as metadata in the
-app's private `accounts/accounts.json`. Refresh/access tokens use Starling's
+app's private `accounts/accounts.json`. Refresh/access tokens use TML's
 existing Android Keystore-backed sealed store. Passwords and two-factor codes
 are used for one request and are not saved. Legacy Microsoft profiles and their
 existing secret keys remain readable. Equal UUIDs from different providers have
@@ -53,7 +53,7 @@ the account's own skin (Mojang's profile for Microsoft, ely.by for Ely.by),
 which the title screen's player also wears.
 
 - **Microsoft**: **Upload to Microsoft profile** sends the chosen skin and its
-  arms (classic or slim) to the account's Minecraft profile, the way Horizon
+  arms (classic or slim) to the account's Minecraft profile, the way TML
   Android's wardrobe does (`POST /minecraft/profile/skins`), so servers show it
   to every player. The PNG is written anew before it leaves the device (no text
   or other chunks of the file go with it). The profile Mojang answers with is
@@ -64,12 +64,12 @@ which the title screen's player also wears.
 
 Capes are not chosen here yet.
 
-On a fresh installation, **Set up Starling** offers Microsoft, Ely.by, offline
+On a fresh installation, **Set up TML** offers Microsoft, Ely.by, offline
 profiles and importing prepared files. Ely.by and offline forms use the setup's
 resource-independent card and Android keyboard: no game assets are needed to
 sign in. Registration, password visibility and optional 2FA are available there
 too. Errors retry the chosen provider; Cancel or Back returns to the choice.
 Microsoft's actual authorization stages are shown in setup as in the title menu.
 After authentication (or a saved offline name), downloading and preparation
-continue through Starling's existing installer. Ely.by does not grant Microsoft
+continue through TML's existing installer. Ely.by does not grant Microsoft
 server access or establish Minecraft ownership.

@@ -1,5 +1,5 @@
-Axis.rotateDegrees	skip:other		the degrees overload of the axis rotation; Horizon's `math.rs::quaternion_from_axis_angle` takes the angle in radians and each call site converts
-Divisor.nextInt	skip:ui		even-spacing helper for GridLayout and EqualSpacingLayout; Horizon lays out its UI with its own code
+Axis.rotateDegrees	skip:other		the degrees overload of the axis rotation; TML's `math.rs::quaternion_from_axis_angle` takes the angle in radians and each call site converts
+Divisor.nextInt	skip:ui		even-spacing helper for GridLayout and EqualSpacingLayout; TML lays out its UI with its own code
 GivensParameters.fromUnnormalized	port	crates/horizon-assets/src/math.rs::Givens::unnormalized	the half angle divided by its own length
 GivensParameters.fromPositiveAngle	inline	crates/horizon-assets/src/math.rs::Givens::quarter_pi	only the pi/4 case is built (MatrixUtil.PI_4): the half angle's sine, and its cosine from cos = sqrt(1 - sin^2)
 GivensParameters.aroundX	inline	crates/horizon-assets/src/math.rs::Givens::quaternion	axis 0 of the one per-axis builder; matrix() is the Matrix3f form of the same three
@@ -15,8 +15,8 @@ MatrixUtil.similarityTransform	inline	crates/horizon-assets/src/math.rs::step_ja
 MatrixUtil.stepJacobi	port	crates/horizon-assets/src/math.rs::step_jacobi	the xy, xz and yz pairs, each past its 1e-6 test
 MatrixUtil.eigenvalueJacobi	inline	crates/horizon-assets/src/math.rs::svd_decompose	the five step_jacobi passes over a^T * a, then the quaternion normalised
 MatrixUtil.svdDecompose	port	crates/horizon-assets/src/math.rs::svd_decompose	translation, left rotation, scale and right rotation from the matrix; new Transformation(matrix) splits it this way
-MatrixUtil.checkProperty	skip:java		JOML matrix property cache check; Horizon's affine matrices are plain values
-OctahedralGroup.trace	skip:java		group enumeration index for the Cayley table; Horizon indexes block rotations by quarter turns
+MatrixUtil.checkProperty	skip:java		JOML matrix property cache check; TML's affine matrices are plain values
+OctahedralGroup.trace	skip:java		group enumeration index for the Cayley table; TML indexes block rotations by quarter turns
 OctahedralGroup.rotate	port	crates/horizon-assets/src/bake/transform.rs::BlockModelTransform::direction	rotates a face direction through the blockstate's quarter-turn matrix (nearest axis)
 OctahedralGroup.inverts	inline	crates/horizon-assets/src/bake/transform.rs::BlockModelTransform::direction	the axis sign is read from the matrix inside direction()
 Quadrant.parseJson	port	crates/horizon-assets/src/model.rs::Face::decode	face rotation must be a multiple of 90, reduced mod 360 to quarter turns
@@ -24,7 +24,7 @@ SymmetricGroup3.permute	inline	crates/horizon-assets/src/bake/transform.rs::Bloc
 SymmetricGroup3.permuteVector	inline	crates/horizon-assets/src/bake/transform.rs::BlockModelTransform::position	applies the axis permutation to float vectors; the Vector3i overload has no separate port
 Transformation.compose	port	crates/horizon-assets/src/bake/transform.rs::Affine::mul	matrix product of two transforms
 Transformation.inverse	port	crates/horizon-assets/src/bake/transform.rs::Affine::inverse	gap: minor: no null result for a non-finite inverse
-Transformation.ensureDecomposed	skip:other		SVD split of a matrix-built transform; Horizon never needs it (text displays store decomposed parts)
+Transformation.ensureDecomposed	skip:other		SVD split of a matrix-built transform; TML never needs it (text displays store decomposed parts)
 Transformation.equals	skip:java		value equality of a Java wrapper
 Transformation.slerp	port	crates/horizon-client/src/text_display.rs::TextDisplayData::blend	gap: player: only text displays ease their transform; item and block displays have no renderer here, so their transform changes snap
 CharPredicate.and	skip:java		Java functional combinator
@@ -36,9 +36,9 @@ CrashReport.copyProperties	skip:debug		rebuilds a Throwable for a message rewrit
 CrashReport.replaceMessage	skip:debug		rewrites a null NPE, SOE or OOM message to the title; Rust panics carry messages
 CrashReport.getFriendlyReport	port	crates/horizon-client-render/src/crash.rs::Report::text	the friendly report: header, time, description, exception, details
 CrashReport.saveToFile	port	crates/horizon-client-render/src/crash.rs::Report::save	writes the report under crash-reports/
-CrashReport.addCategory	skip:debug		crash-report category sections; Horizon's report is a flat detail list (crash.rs set_detail)
+CrashReport.addCategory	skip:debug		crash-report category sections; TML's report is a flat detail list (crash.rs set_detail)
 CrashReport.forThrowable	port	crates/horizon-client-render/src/crash.rs::report_error	gap: minor: report_error also writes and delivers the file; forThrowable only builds the object
-CrashReport.preload	skip:java		reserves memory and warms the report code so a later crash can be written; Horizon's panic path needs no reserve
+CrashReport.preload	skip:java		reserves memory and warms the report code so a later crash can be written; TML's panic path needs no reserve
 CrashReportCategory.formatLocation	missing		minor: crash details never print world coordinates or chunk and region locations
 CrashReportCategory.setDetail	port	crates/horizon-client-render/src/crash.rs::set_detail	gap: minor: flat detail list with no category section
 CrashReportCategory.fillInStackTrace	skip:debug		stack trimming for a crash category; Rust panic backtraces are filtered in stack_lines
@@ -59,7 +59,7 @@ SharedConstants.debugFlag	skip:debug		debug flag reader
 SharedConstants.debugIntValue	skip:debug		debug value reader
 SharedConstants.setVersion	skip:data		version is a compiled constant
 SharedConstants.debugVoidTerrain	skip:debug		debug world generation switch
-SystemReport.<init>	port	crates/horizon-client-render/src/crash.rs::system_details	the report's detail rows: Horizon and Minecraft version, operating system, CPU and memory, then what the game set as it ran; gap: minor: no storage, process or JVM lines
+SystemReport.<init>	port	crates/horizon-client-render/src/crash.rs::system_details	the report's detail rows: TML and Minecraft version, operating system, CPU and memory, then what the game set as it ran; gap: minor: no storage, process or JVM lines
 SystemReport.printMemoryUsage	skip:other		JVM heap usage text; a Rust build has no JVM heap
 SystemReport.printJvmFlags	skip:other		JVM input arguments; a Rust build has none
 SystemReport.setDetail	port	crates/horizon-client-render/src/crash.rs::set_detail	gap: minor: flat detail list
@@ -81,13 +81,13 @@ TracingExecutor.shutdownAndAwait	skip:debug		executor shutdown for the profiler 
 TracingExecutor.wrapUnnamed	skip:debug		Tracy zone wrapper
 WorldVersion.Simple.packVersion	skip:data		pack format per pack type; the version tables carry it
 Advancement.validate	missing		minor: shipped advancement JSON is already valid; no validation of background or requirements
-Advancement.Builder.parent	skip:data		datagen builder; Horizon reads advancement JSON in Tree::load and parse
-Advancement.Builder.rootDisplay	skip:data		datagen builder; Horizon reads advancement JSON
-Advancement.Builder.display	skip:data		datagen builder; Horizon reads advancement JSON
-Advancement.Builder.rewards	skip:data		datagen builder; Horizon reads advancement JSON
-Advancement.Builder.requirements	skip:data		datagen builder; Horizon reads advancement JSON
+Advancement.Builder.parent	skip:data		datagen builder; TML reads advancement JSON in Tree::load and parse
+Advancement.Builder.rootDisplay	skip:data		datagen builder; TML reads advancement JSON
+Advancement.Builder.display	skip:data		datagen builder; TML reads advancement JSON
+Advancement.Builder.rewards	skip:data		datagen builder; TML reads advancement JSON
+Advancement.Builder.requirements	skip:data		datagen builder; TML reads advancement JSON
 AdvancementHolder.equals	skip:java		Java equality by id
-AdvancementNode.getRoot	skip:other		no upward root walk: Horizon walks down from each root (Tree::visible, Tree::layout, advancements_screen tabs)
+AdvancementNode.getRoot	skip:other		no upward root walk: TML walks down from each root (Tree::visible, Tree::layout, advancements_screen tabs)
 AdvancementNode.equals	skip:java		Java equality by holder
 AdvancementProgress.hasProgress	inline	crates/horizon-client/src/advancements.rs::Progress::to_json	the save keeps only advancements with a criterion obtained (empty entries are skipped)
 AdvancementProgress.grantProgress	port	crates/horizon-client/src/advancements.rs::Progress::grant	records the criterion date; false when already obtained
@@ -103,7 +103,7 @@ AdvancementRequirements.test	port	crates/horizon-client/src/advancements.rs::Pro
 AdvancementRequirements.count	port	crates/horizon-client/src/advancements.rs::Progress::counts	groups with a criterion obtained
 AdvancementRequirements.anyMatch	inline	crates/horizon-client/src/advancements.rs::Progress::done	the any() over one group
 AdvancementRequirements.validate	missing		minor: shipped advancement requirements are already valid
-AdvancementRequirements.names	skip:java		builds a name set to pre-create progress entries; Horizon creates them on grant
+AdvancementRequirements.names	skip:java		builds a name set to pre-create progress entries; TML creates them on grant
 AdvancementRewards.Builder.build	skip:data		datagen builder; rewards come from advancement JSON
 AdvancementTree.remove	inline	crates/horizon-client/src/game/advancements.rs::Game::remote_advancements	gap: minor: removes the ids the server lists; children are not walked here
 AdvancementTree.tryInsert	inline	crates/horizon-client/src/advancements.rs::Tree::children	the pass that inserts an advancement once its parent is in
@@ -131,7 +131,7 @@ net/minecraft/advancements/predicates/BlockPredicate#matchesBlockEntityData	miss
 net/minecraft/advancements/predicates/BlockPredicate#matchesComponents	missing		minor: block-entity components are not read; no vanilla advancement uses them
 BlockPredicate.Builder.of	skip:data		datagen builder
 BlockPredicate.Builder.build	skip:data		datagen builder
-CollectionContentsPredicate.of	skip:java		factory that picks a Zero, Single or Multiple strategy; Horizon checks the JSON in potions()
+CollectionContentsPredicate.of	skip:java		factory that picks a Zero, Single or Multiple strategy; TML checks the JSON in potions()
 CollectionContentsPredicate.Multiple.test	port	crates/horizon-client/src/advancements.rs::potions	contains: each listed predicate matched by an effect
 CollectionCountsPredicate.of	skip:java		factory that picks a strategy class
 CollectionCountsPredicate.Entry.codec	skip:data		codec

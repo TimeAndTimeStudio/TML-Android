@@ -1,9 +1,9 @@
-BlockDestructionProgress.equals	skip:java		identity by breaker id; Horizon keys cracks by breaker id in a map
+BlockDestructionProgress.equals	skip:java		identity by breaker id; TML keys cracks by breaker id in a map
 BlockDestructionProgress.compareTo	inline	crates/horizon-client/src/game.rs::Game::cracks	the furthest progress on a block wins (max per position)
 ChunkGenerationTask.create	inline	crates/horizon-client-render/src/streaming.rs::Streaming::schedule_generation	a Job::Generate per column; neighbours are held as protos, not a claimed holder cache
 ChunkGenerationTask.runUntilWait	inline	crates/horizon-client-render/src/streaming.rs::Streaming::update	stages advance as worker results come back, not by waiting on futures
 ChunkGenerationTask.scheduleNextLayer	inline	crates/horizon-client-render/src/streaming.rs::Streaming::update	next stage is generate, then decorate, then finish
-ChunkGenerationTask.releaseClaim	skip:other		generation claims keep a chunk from unloading while a task reads it; Horizon checks protos out (None) to the job instead
+ChunkGenerationTask.releaseClaim	skip:other		generation claims keep a chunk from unloading while a task reads it; TML checks protos out (None) to the job instead
 ChunkGenerationTask.canLoadWithoutGeneration	inline	crates/horizon-client-render/src/streaming.rs::ChunkGenerator::load	the worker tries a saved final chunk first, else makes (or restores) a proto
 ChunkGenerationTask.getCenter	skip:java		accessor
 ChunkGenerationTask.scheduleLayer	inline	crates/horizon-client-render/src/streaming.rs::Streaming::update	one stage over the 3x3 neighbourhoods
@@ -17,10 +17,10 @@ ChunkHolder.sectionLightChanged	port	crates/horizon-client-render/src/streaming.
 ChunkHolder.hasChangesToBroadcast	inline	crates/horizon-client/src/lan/hub.rs::Hub::broadcast_block_changes	both broadcast fns return early when their log is empty
 ChunkHolder.broadcastBlockEntity	port	crates/horizon-client/src/lan/hub.rs::Hub::broadcast_block_changes	BlockEntityData for changed positions with data the client shows
 ChunkHolder.scheduleFullChunkPromotion	inline	crates/horizon-client/src/game.rs::Game::start_ticking_chunks	ticking promotion unpacks saved ticks; ticket levels are read directly
-ChunkHolder.demoteFullChunk	skip:other		only tells the status listener (loading map), which Horizon reads from Streaming::latest_status
+ChunkHolder.demoteFullChunk	skip:other		only tells the status listener (loading map), which TML reads from Streaming::latest_status
 ChunkHolder.updateFutures	inline	crates/horizon-client/src/game.rs::Game::start_ticking_chunks	promotion to ticking on level change; demotion needs no work as Levels is read each tick
 ChunkLevel.getStatusAroundFullChunk	inline	crates/horizon-client-render/src/streaming.rs::Ranges::margins	fixed margins around the view instead of a status per distance
-ChunkLevel.byStatus	skip:other		per status ticket levels; Horizon streams by distance (Ranges), not by level
+ChunkLevel.byStatus	skip:other		per status ticket levels; TML streams by distance (Ranges), not by level
 ChunkLevel.fullStatus	port	crates/horizon-client/src/ticket_levels.rs::Levels::loaded_ticking	31 entity ticking, 32 block ticking, 33 full as predicates on Levels
 ChunkLoadCounter.track	inline	crates/horizon-client/src/game/integrated.rs::Game::publish_load_view	gap: minor: counts only the spawn's 7x7 chunks, not the initial forced or ticketed chunks
 ChunkLoadCounter.pendingChunks	inline	crates/horizon-client/src/game/integrated.rs::Game::publish_load_view	counts lit chunks in the 7x7 around the spawn
@@ -39,7 +39,7 @@ ChunkMap.hasWork	port	crates/horizon-client-render/src/streaming.rs::Streaming::
 ChunkMap.processUnloads	inline	crates/horizon-client/src/game.rs::Game::update_world	unloaded columns: modified ones saved, entities and block entities dropped
 ChunkMap.saveChunksEagerly	inline	crates/horizon-client-render/src/streaming.rs::Streaming::receive_generated	gap: minor: fresh chunks are marked modified and written at the next autosave or unload, not within a few ticks
 ChunkMap.scheduleUnload	inline	crates/horizon-client/src/game.rs::Game::update_world	save if modified, unload entities and block entities
-ChunkMap.promoteChunkMap	skip:java		copy of the holder map for the main thread; Horizon has one chunk map
+ChunkMap.promoteChunkMap	skip:java		copy of the holder map for the main thread; TML has one chunk map
 ChunkMap.scheduleChunkLoad	port	crates/horizon-client-render/src/streaming.rs::ChunkGenerator::load	the Generate job loads a saved final chunk, else a proto is made
 ChunkMap.handleChunkLoadFailure	inline	crates/horizon-client/src/save.rs::SaveDir::load	gap: minor: an unreadable record gives None and the column is generated again with no failure report
 ChunkMap.createEmptyChunk	inline	crates/horizon-client-render/src/streaming.rs::Streaming::schedule_generation	no saved data: the Generate job makes a fresh proto
@@ -77,7 +77,7 @@ ChunkMap.forEachEntityTrackedBy	skip:debug		only the debug synchronizers ask
 ChunkMap.resendBiomesForChunks	inline	crates/horizon-client/src/game/commands/terrain_cmds.rs::Game::cmd_fillbiome	/fillbiome sends the changed columns' biomes to the guests that have them (Hub::resend_biomes, a ChunksBiomes packet), in the order the columns were gathered
 ChunkMap.waitForLightBeforeSending	inline	crates/horizon-client/src/lan/hub.rs::Hub::next_batch	columns are sent only once lit
 ChunkMap.forEachReadyToSendChunk	skip:debug		only the debug synchronizers ask
-ChunkMap.TrackedEntity.equals	skip:java		identity by entity id; Horizon keys tracked entities by id
+ChunkMap.TrackedEntity.equals	skip:java		identity by entity id; TML keys tracked entities by id
 ChunkMap.TrackedEntity.sendToTrackingPlayers	port	crates/horizon-client/src/lan/containers.rs::Hub::broadcast_near	gap: minor: distance based, see ChunkMap.sendToTrackingPlayers
 ChunkMap.TrackedEntity.sendToTrackingPlayersAndSelf	port	crates/horizon-client/src/lan/containers.rs::Hub::critical_hit	the attacker plus clients tracking them
 ChunkMap.TrackedEntity.sendToTrackingPlayersFiltered	port	crates/horizon-client/src/lan/containers.rs::Hub::broadcast_near	gap: minor: only an except-one-guest filter
@@ -128,11 +128,11 @@ GenerationChunkHolder.completeFuture	skip:java		future bookkeeping
 GenerationChunkHolder.findHighestStatusWithPendingFuture	skip:java		future bookkeeping
 GenerationChunkHolder.acquireStatusBump	skip:java		future bookkeeping
 GenerationChunkHolder.isStatusDisallowed	inline	crates/horizon-client-render/src/streaming.rs::Ranges::requested	
-GenerationChunkHolder.increaseGenerationRefCount	skip:other		keeps a chunk from saving or unloading under a task; Horizon checks protos out to the job instead
+GenerationChunkHolder.increaseGenerationRefCount	skip:other		keeps a chunk from saving or unloading under a task; TML checks protos out to the job instead
 GenerationChunkHolder.decreaseGenerationRefCount	skip:other		see increaseGenerationRefCount
-GenerationChunkHolder.getChunkIfPresentUnchecked	skip:java		future lookup; Horizon reads protos and world.chunks
-GenerationChunkHolder.getLatestChunk	skip:java		future lookup; Horizon reads protos and world.chunks
-GenerationChunkHolder.getPersistedStatus	skip:other		Horizon tells proto and final apart by type (SavedProto or Chunk)
+GenerationChunkHolder.getChunkIfPresentUnchecked	skip:java		future lookup; TML reads protos and world.chunks
+GenerationChunkHolder.getLatestChunk	skip:java		future lookup; TML reads protos and world.chunks
+GenerationChunkHolder.getPersistedStatus	skip:other		TML tells proto and final apart by type (SavedProto or Chunk)
 GenerationChunkHolder.getAllFutures	skip:debug		
 GenerationChunkHolder.getLatestStatus	port	crates/horizon-client-render/src/streaming.rs::Streaming::latest_status	furthest step reached, for the loading map
 LoadingChunkTracker.getLevel	port	crates/horizon-client/src/ticket_levels.rs::Levels::get	the loading half of the pair

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Players in different dimensions on a dedicated server, against vanilla's, seen by vanilla clients.
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and TML's (`horizon-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first, with Alice and Bob as operators in creative. LocatorBarClient joins them both
 (players made of vanilla's protocol code) and records, step by step, the other players each is sent and loses
 (ClientboundAddEntityPacket, ClientboundRemoveEntitiesPacket) and the dimensions it respawns into

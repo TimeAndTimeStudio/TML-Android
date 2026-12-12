@@ -1,4 +1,4 @@
-# The catalog on Starling
+# The catalog on TML
 
 The **Catalog** button finds and installs mods, resource packs and shader packs from inside the game
 (`game/mod_catalog.rs`). The Mods, Resource Packs and Shader Packs pages of Options each have one, and each opens on its
@@ -12,7 +12,7 @@ again.
 
 | Shelf | Where from | Goes to | Then |
 |---|---|---|---|
-| Mods | Horizon's registry of reviewed mods | `horizon-native-mods/` or `horizon-mods/` | A native mod gets its Compile button ([starling-native-mods.md](starling-native-mods.md)); a content mod loads at the next start |
+| Mods | TML's registry of reviewed mods | `horizon-native-mods/` or `horizon-mods/` | A native mod gets its Compile button ([starling-native-mods.md](starling-native-mods.md)); a content mod loads at the next start |
 | Resource packs | Modrinth | `resourcepacks/` | The Resource Packs page lists it at once; the player turns it on |
 | Shader packs | Modrinth's Iris and OptiFine packs; a search also finds the registry's | `shaderpacks/` | The player chooses it |
 

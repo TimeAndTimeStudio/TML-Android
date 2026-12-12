@@ -1,7 +1,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Minecraft-Java%2026.3-5D9C3F" alt="Minecraft Java 26.3">
   <img src="https://img.shields.io/badge/Rust-stable-B7410E?logo=rust&logoColor=white" alt="Rust">
-  <a href="https://github.com/ludovic111/horizon"><img src="https://img.shields.io/badge/fork%20of-Horizon-F0795A" alt="Fork of Horizon"></a>
+  <a href="https://github.com/ludovic111/horizon"><img src="https://img.shields.io/badge/fork%20of-TML-F0795A" alt="Fork of TML"></a>
   <img src="https://img.shields.io/badge/platform-Android-2A2470" alt="Android">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3B2F7E" alt="MIT license"></a>
 </p>
@@ -17,7 +17,7 @@
 # TML Android
 
 **TML is a lightweight, smoothness-first port of Minecraft: Java Edition 26.3 to Android.** It is a
-fork of the Horizon rewrite of the Java game (via Starling / Horizon Android): it reads the same
+fork of the TML rewrite of the Java game (via TML / Horizon Android): it reads the same
 worlds, follows the same rules and generates the same terrain as Java Edition, and runs natively —
 no Java virtual machine, no OpenGL translation — so it starts fast and stays smooth on a phone.
 
@@ -112,11 +112,11 @@ published as releases.
   on-phone preparation pipeline), and the rest.
 - `packaging/android/` — `build_apk.py`, signing and release assets.
 - `docs/` — architecture, controls, diagnostics and the port ledger.
-- `SYNC.md` — the log of what has been ported from upstream Horizon.
+- `SYNC.md` — the log of what has been ported from upstream TML.
 
 ## Licence
 
-[MIT](LICENSE), for the project's original work only, as Horizon's. Dependencies keep their own
+[MIT](LICENSE), for the project's original work only, as TML's. Dependencies keep their own
 licences. Minecraft is a trademark of Mojang Synergies AB; Minecraft code and assets belong to
 Mojang and Microsoft and are covered by the
 [Minecraft EULA](https://www.minecraft.net/en-us/eula). Prepared resources stay on your devices and
@@ -126,7 +126,7 @@ Third-party credits and licenses: [Third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Credits
 
-The Android port lineage: Starling by [JuanLuci](https://github.com/JuanLuci) and Horizon Android
-by [Vasysik](https://github.com/Vasysik). Horizon made by
+The Android port lineage: TML by [JuanLuci](https://github.com/JuanLuci) and Horizon Android
+by [Vasysik](https://github.com/Vasysik). TML made by
 [Ludovic Marie](https://lu4ovic.com) ([@ludovic111](https://github.com/ludovic111)). TML continues
 that work as its own project.

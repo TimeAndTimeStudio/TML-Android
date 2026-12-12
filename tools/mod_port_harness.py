@@ -4,15 +4,15 @@
     mod_port_harness.py --work WORK [--resources PREPARED] [--jars DIR --deps DIR] [MOD ...]
 
 WORK is a `horizon-port-pack` work folder whose mods were carried over. With --jars the NeoForge
-oracle (tools/neoforge_oracle.py, dev-only) first exports WORK/oracle/facts.json. The Horizon side
+oracle (tools/neoforge_oracle.py, dev-only) first exports WORK/oracle/facts.json. The TML side
 is crates/horizon-client/examples/mod_port_probe.rs: the content root built from WORK/mods/*/carry
 and what the game's loaders make of it. For every block and item the mod registers, compared:
 
-- blocks: declared in Horizon at all; per state hardness, explosion resistance, light, tool need,
+- blocks: declared in TML at all; per state hardness, explosion resistance, light, tool need,
   friction, map colour, sounds, outline and collision shapes;
 - drops: the loot of each sampled state for hand, diamond tools, shears and silk touch;
 - placement: the state the block takes when placed, against its template's in the same oracle
-  (Horizon places the template as vanilla does, which the vanilla harnesses check);
+  (TML places the template as vanilla does, which the vanilla harnesses check);
 - tags: the vanilla block tags (tool and mining tags) holding the mod's blocks;
 - recipes: each recipe's result, count and ingredients;
 - items: present, and their stack size;
@@ -149,13 +149,13 @@ def compare_mod(mod, oracle, horizon, carry, upgrades, old_items, carry_dir=None
         if not name.startswith(prefix):
             continue
         hb = horizon['blocks'].get(name)
-        checks['blocks'].record(hb is not None, f'{name}: not in Horizon ({carry.get("blocks_unknown", {}).get(name[len(prefix):], "left out")})')
+        checks['blocks'].record(hb is not None, f'{name}: not in TML ({carry.get("blocks_unknown", {}).get(name[len(prefix):], "left out")})')
         if hb is None:
             continue
         for k, os_ in ob['states'].items():
             hs = hb['states'].get(k)
             if hs is None:
-                checks['properties'].record(False, f'{name}[{k}]: no such state in Horizon')
+                checks['properties'].record(False, f'{name}[{k}]: no such state in TML')
                 continue
             props = [('hardness', os_['hardness'], hs['hardness']),
                      ('explosion_resistance', ob['explosion_resistance'], hs['explosion_resistance']),

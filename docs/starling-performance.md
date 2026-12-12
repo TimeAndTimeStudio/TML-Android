@@ -1,12 +1,12 @@
-# Starling performance: what was measured, what was ruled out, what is left
+# TML performance: what was measured, what was ruled out, what is left
 
-Notes from a session of measurements on 2026-10-28, for whoever looks for a way to make Starling (the
+Notes from a session of measurements on 2026-10-28, for whoever looks for a way to make TML (the
 Android port, branch `android`) draw faster. Read this before measuring again: it says what the numbers
 are, which ideas they already ruled out, and how to build and try a change on the phone in minutes.
 
 ## The phone and how the numbers were taken
 
-- POCO F6 Pro (Snapdragon 8 Gen 2, Adreno 740, 3200x1440, 120 Hz), Android 16, Starling 0.1.2 release
+- POCO F6 Pro (Snapdragon 8 Gen 2, Adreno 740, 3200x1440, 120 Hz), Android 16, TML 0.1.2 release
   (`--profile fast`), Vulkan, Mailbox present mode.
 - Numbers are the in-game overlay's (F3-style stats in the corner): fps, frame, `cpu` (render thread's
   work per frame), `gpu` (the frame's GPU time from the timestamp queries), chunks, draw calls, CPU MHz.
@@ -71,7 +71,7 @@ spikes, not looked into yet.
   because LTO ran the runner out of memory before the swap step): a few percent of CPU.
 - `apply_mobile_defaults` (graphics.rs) caps phones at **60 fps** on purpose (cooler). A player who
   changes nothing plays at 60 even on a 144 Hz screen: the likely reason another Android fork was
-  reported at 144 fps "with the same settings" against Starling's 60-70.
+  reported at 144 fps "with the same settings" against TML's 60-70.
 
 ## Ideas not tried, for the GPU at distance 16
 
@@ -87,16 +87,16 @@ spikes, not looked into yet.
 
 ## What another Android fork does (Vasysik/horizon-android, MIT, read 2026-10-29)
 
-Nothing there cuts the terrain's GPU work (no LOD rings, no merged faces). What differs from Starling:
+Nothing there cuts the terrain's GPU work (no LOD rings, no merged faces). What differs from TML:
 
 - **Public APKs use the release profile** (opt-level 3, ThinLTO, codegen-units 1; commit 44998be5),
-  where Starling's releases use `fast`.
-- **No 60 fps cap on phones**: it has no `apply_mobile_defaults`, so a phone starts with Horizon's
+  where TML's releases use `fast`.
+- **No 60 fps cap on phones**: it has no `apply_mobile_defaults`, so a phone starts with TML's
   defaults. With this and LTO, its "144 fps against 60-70" needs no faster renderer.
 - **Whole-frame resolution by the window's buffer** (`android/display.rs`, commit b302a6e9): the
   native window's buffer itself is made smaller (presets 100/85/75/67/50/25, default 100), so Android's
   compositor scales it to the screen in its hardware and the GPU draws everything smaller, the HUD too.
-  Starling's resolution scale renders the world smaller, then upscales it on the GPU to 3200x1440 and
+  TML's resolution scale renders the world smaller, then upscales it on the GPU to 3200x1440 and
   draws the HUD at full size: part of the ~6 ms that do not follow the resolution may be that.
 - **Bounded per-frame work against spikes**: overdue chunk packets get at most 4 ms a frame on
   Android instead of the whole burst at once (`game/remote.rs` `poll_remote`, commit 57723c4d), and
@@ -111,13 +111,13 @@ Nothing there cuts the terrain's GPU work (no LOD rings, no merged faces). What 
   with the release key and builds with the fast profile, does not publish, and the artifact is kept one
   day (`gh run download <id> -R starling-client/starling -n starling-apk`). About 11 minutes. Only the
   `starling` branch and v* tags reach the key's `release` environment: a branch of its own is tried as a
-  Starling Preview (any push or `workflow_dispatch`), which installs beside the release.
+  TML Preview (any push or `workflow_dispatch`), which installs beside the release.
 - **adb**: wireless debugging, the phone at home on 192.168.1.x (its address changes; the port too, the
   owner reads it off Developer options); `adb connect <ip>:<port>`, `adb install -r <apk>`. Xiaomi's
   "Install via USB" sometimes refuses an install without asking (`INSTALL_FAILED_USER_RESTRICTED`):
   try again, or push the APK to `/sdcard/Download` for the owner to open. Warn the owner before
   installing anything; the phone is theirs and in use.
-- **Logs**: `/storage/emulated/0/Starling/logs/latest.log` (and `previous.log`) over adb.
+- **Logs**: `/storage/emulated/0/TML/logs/latest.log` (and `previous.log`) over adb.
 - **Measuring**: the same place, the same direction, the same settings, a screenshot of the overlay
   before and after; one change at a time. The island shots above are at a river with a small wooded
   island in a world the owner has.

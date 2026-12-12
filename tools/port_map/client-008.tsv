@@ -5,7 +5,7 @@ Variant.SimpleModelState.withZ	skip:java		copy-with setter of an immutable recor
 Variant.SimpleModelState.withUvLock	skip:java		copy-with setter of an immutable record; Variant::decode reads uvlock directly
 VariantMutator.then	skip:java		composes JSON field setters; Variant::decode reads all fields in one pass
 VariantSelector.predicate	port	crates/horizon-assets/src/blockstate/bind.rs::variant_predicate	parses the property clauses; matching against states is in BlockStateDefinition::bind
-WeightedVariants.computeMaterialFlags	skip:java		OR of per-model render flags; Horizon keeps translucency per face (BakedFace in models/catalog.rs)
+WeightedVariants.computeMaterialFlags	skip:java		OR of per-model render flags; TML keeps translucency per face (BakedFace in models/catalog.rs)
 WeightedVariants.Unbaked.bake	inline	crates/horizon-client-render/src/models/catalog.rs::StateModels::load	each weighted variant baked once with its transform; the choice is kept in CompiledChoices
 WeightedVariants.Unbaked.resolveDependencies	inline	crates/horizon-client-render/src/models/catalog.rs::StateModels::load	model names gathered from all definitions before the block library loads
 CombinedCondition.instantiate	port	crates/horizon-assets/src/blockstate/bind.rs::BoundCondition::bind	AND and OR branches; the test itself is BoundCondition::matches
@@ -18,15 +18,15 @@ MultiPartModel.collectParts	port	crates/horizon-assets/src/blockstate/choice.rs:
 MultiPartModel.SharedBakedState.getFirstModel	port	crates/horizon-assets/src/blockstate/choice.rs::CompiledChoices::particle_variant	first selector's variant, whether or not it applies
 MultiPartModel.SharedBakedState.computeMaterialFlags	skip:java		same OR of render flags as WeightedVariants; translucency is kept per face
 MultiPartModel.SharedBakedState.selectModels	port	crates/horizon-assets/src/blockstate/bind.rs::BlockStateDefinition::bind	selected selector indices per state, computed once at load
-MultiPartModel.Unbaked.visualEqualityGroup	skip:java		key for sharing identical visual states; Horizon keys block states by id
+MultiPartModel.Unbaked.visualEqualityGroup	skip:java		key for sharing identical visual states; TML keys block states by id
 MultiPartModel.Unbaked.resolveDependencies	inline	crates/horizon-client-render/src/models/catalog.rs::StateModels::load	model names gathered from every multipart selector
 MultiPartModel.Unbaked.bake	inline	crates/horizon-client-render/src/models/catalog.rs::StateModels::load	shared bake per definition; per-state selection stored in states
 Selector.instantiate	port	crates/horizon-assets/src/blockstate/bind.rs::BlockStateDefinition::bind	a selector without a condition applies to every state
 BlockStateModelWrapper.update	port	crates/horizon-client/src/game/minecarts.rs::Game::block_model_vertices	gap: player: no tint layers, so carried or cart blocks with tint sources (grass, leaves) are drawn untinted
 BlockStateModelWrapper.updateTints	port	crates/horizon-client/src/game/minecarts.rs::Game::block_model_vertices	each face's tint index is multiplied by its default tint, then drawn by tinted_block_model_vertices
-BlockStateModelWrapper.Unbaked.bake	skip:java		builds the wrapper object; Horizon passes the transform straight to block_model_vertices
+BlockStateModelWrapper.Unbaked.bake	skip:java		builds the wrapper object; TML passes the transform straight to block_model_vertices
 CompositeBlockModel.update	port	crates/horizon-client/src/game/minecarts.rs::Game::special_block_model	the special model of a chest, head, banner and the like comes on top of the block model
-CompositeBlockModel.Unbaked.bake	skip:java		builds the composite object; no separate step in Horizon
+CompositeBlockModel.Unbaked.bake	skip:java		builds the composite object; no separate step in TML
 ConditionalBlockModel.update	inline	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	Christmas chest texture chosen in the chest branch by extended_christmas()
 ConditionalBlockModel.Unbaked.bake	skip:java		builds the conditional object; the chest branch picks the texture when drawing
 SpecialBlockModelWrapper.Unbaked.bake	skip:data		special models come from exported model data in BlockEntityRenderer::load; no baking step
@@ -51,7 +51,7 @@ BlockEntityRenderDispatcher.getRenderer	port	crates/horizon-client-render/src/bl
 BlockEntityRenderDispatcher.tryExtractRenderState	port	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render	gap: minor: distance cull only (256 for gateways); no frustum, type-validity or off-screen test here
 BlockEntityRenderDispatcher.submit	port	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	draws each kind; no crash report wrapper
 BlockEntityRenderDispatcher.onResourceManagerReload	missing		minor: block entity models load once in BlockEntityRenderer::load; no reload path found
-BlockEntityRenderers.createEntityRenderers	skip:data		renderer registration table; Horizon's classify table replaces it
+BlockEntityRenderers.createEntityRenderers	skip:data		renderer registration table; TML's classify table replaces it
 BlockEntityWithBoundingBoxRenderer.extractRenderState	port	crates/horizon-client/src/game/structure_blocks.rs::Game::bounding_box_gizmos	for a game-master or spectator: each structure block's box and, with Show Invisible Blocks on, its invisible-block markers, all within getViewDistance (96)
 BlockEntityWithBoundingBoxRenderer.extract	port	crates/horizon-client/src/game/structure_blocks.rs::Game::bounding_box_gizmos	the renderable box comes from the block's own render mode and offset/size, and a box past the view distance or in RenderMode::None is skipped
 BlockEntityWithBoundingBoxRenderer.submit	port	crates/horizon-client/src/gizmos.rs::Gizmos::bounding_box	the box on top and the invisible-block markers, indexed by position
@@ -64,16 +64,16 @@ BrushableBlockRenderer.translations	inline	crates/horizon-client/src/game/brush.
 CampfireRenderer.extractRenderState	inline	crates/horizon-client/src/game/campfire.rs::Game::campfire_geometry	facing and per-slot item seed read there
 CampfireRenderer.submit	port	crates/horizon-client/src/game/campfire.rs::Game::campfire_geometry	items on the four sides, drawn within 64 blocks
 ChestRenderer.createModelTransformation	inline	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	chest turn about its centre in the chest branch
-ConduitRenderer.createEyeLayer	skip:data		model layer; Horizon loads the conduit parts from exported model data in BlockEntityRenderer::load
-ConduitRenderer.createWindLayer	skip:data		model layer; Horizon loads the conduit parts from exported model data in BlockEntityRenderer::load
-ConduitRenderer.createShellLayer	skip:data		model layer; Horizon loads the conduit parts from exported model data in BlockEntityRenderer::load
-ConduitRenderer.createCageLayer	skip:data		model layer; Horizon loads the conduit parts from exported model data in BlockEntityRenderer::load
+ConduitRenderer.createEyeLayer	skip:data		model layer; TML loads the conduit parts from exported model data in BlockEntityRenderer::load
+ConduitRenderer.createWindLayer	skip:data		model layer; TML loads the conduit parts from exported model data in BlockEntityRenderer::load
+ConduitRenderer.createShellLayer	skip:data		model layer; TML loads the conduit parts from exported model data in BlockEntityRenderer::load
+ConduitRenderer.createCageLayer	skip:data		model layer; TML loads the conduit parts from exported model data in BlockEntityRenderer::load
 ConduitRenderer.submit	port	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	gap: player: no crack overlay on the conduit (render_breaking draws only banners and chests)
 CopperGolemStatueBlockRenderer.extractRenderState	inline	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	facing, pose and oxidation texture read in the golem branch
 CopperGolemStatueBlockRenderer.submit	port	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	gap: player: no crack overlay on the statue (render_breaking draws only banners and chests)
 CopperGolemStatueBlockRenderer.createModelTransformation	inline	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	rotation from the opposite facing in the golem branch
-DecoratedPotRenderer.createBaseLayer	skip:data		pot base model; Horizon loads it from exported model data in BlockEntityRenderer::load
-DecoratedPotRenderer.createSidesLayer	skip:data		pot side models; Horizon loads them from exported model data in BlockEntityRenderer::load
+DecoratedPotRenderer.createBaseLayer	skip:data		pot base model; TML loads it from exported model data in BlockEntityRenderer::load
+DecoratedPotRenderer.createSidesLayer	skip:data		pot side models; TML loads them from exported model data in BlockEntityRenderer::load
 DecoratedPotRenderer.getSideSprite	inline	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	sherd pattern texture per side from pot_patterns, blank side otherwise
 DecoratedPotRenderer.createModelTransformation	inline	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	pot turn about its centre in the decorated pot branch
 DecoratedPotRenderer.getExtents	port	crates/horizon-client/src/item_render/special.rs::extents	decorated pot part extents for the item model bounds
@@ -89,7 +89,7 @@ ShulkerBoxRenderer.extractRenderState	inline	crates/horizon-client-render/src/bl
 ShulkerBoxRenderer.submit	port	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	gap: player: no crack overlay on shulker boxes (render_breaking draws only banners and chests)
 ShulkerBoxRenderer.createModelTransform	inline	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	facing transform in the shulker branch
 ShulkerBoxRenderer.getExtents	port	crates/horizon-client/src/item_render/special.rs::extents	shulker lid pose extents for the item model bounds
-SkullBlockRenderer.createModel	skip:data		skull models; Horizon loads them from exported model data in BlockEntityRenderer::load
+SkullBlockRenderer.createModel	skip:data		skull models; TML loads them from exported model data in BlockEntityRenderer::load
 SkullBlockRenderer.extractRenderState	inline	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	type, wall facing and turn read from the skull kind; player skin via scene.skull
 SkullBlockRenderer.submit	port	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	gap: player: no crack overlay on skulls and heads (render_breaking draws only banners and chests)
 SkullBlockRenderer.submitSkull	port	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	gap: player: no crack overlay on skulls and heads (render_breaking draws only banners and chests)
@@ -103,13 +103,13 @@ StandingSignRenderer.createTransformations	inline	crates/horizon-client-render/s
 TestInstanceRenderer.extractRenderState	port	crates/horizon-client/src/game/structure_blocks.rs::Game::bounding_box_gizmos	the block's box as a game-master gizmo (TestInstanceBlockEntity.renderMode is BOX); the beacon beam is beacon.rs::test_instance_beam and the error marker text test_instances.rs::test_instance_marker_geometry
 TestInstanceRenderer.submit	port	crates/horizon-client/src/game/test_instances.rs::Game::test_instance_marker_geometry	the per-block loop drawing the error markers and their billboards; the beam sections come from Game::test_instance_beam and the box from Game::bounding_box_gizmos, both drawn per frame
 TestInstanceRenderer.submitErrorMarker	port	crates/horizon-client/src/gizmos.rs::error_marker_shape	the red box and its text, drawn by Game::test_instance_marker_geometry
-TestInstanceRenderer.shouldRenderOffScreen	missing		minor: culling policy of a renderer Horizon lacks
-TestInstanceRenderer.shouldRender	missing		minor: culling policy of a renderer Horizon lacks
+TestInstanceRenderer.shouldRenderOffScreen	missing		minor: culling policy of a renderer TML lacks
+TestInstanceRenderer.shouldRender	missing		minor: culling policy of a renderer TML lacks
 TheEndGatewayRenderer.submit	port	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	beam and visible cube faces in the end gateway branch
 TheEndPortalRenderer.submit	port	crates/horizon-client-render/src/block_entity_render.rs::BlockEntityRenderer::render_one	portal slab in the end portal branch
 TrialSpawnerRenderer.extractRenderState	port	crates/horizon-client/src/mobs/spawner.rs::display_pose	same spin and scale rule as spawners
 TrialSpawnerRenderer.submit	port	crates/horizon-client/src/game/spawner.rs::Game::spawner_geometry	trial spawner display mob drawn in the same pass
 VaultRenderer.extractRenderState	inline	crates/horizon-client/src/game/vault.rs::Game::vault_geometry	display item and spin read there
 VaultRenderer.submit	port	crates/horizon-client/src/game/vault.rs::Game::vault_geometry	item cluster at the vault centre with spin
-BlockEntityRenderState.extractBase	skip:java		copies position, state, light and crack progress; Horizon passes these as arguments
+BlockEntityRenderState.extractBase	skip:java		copies position, state, light and crack progress; TML passes these as arguments
 BlockEntityRenderState.fillCrashReportCategory	skip:debug		crash report detail

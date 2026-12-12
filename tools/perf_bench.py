@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fair Horizon vs vanilla 26.3 benchmark (methodology: docs/benchmark.md).
+"""Fair TML vs vanilla 26.3 benchmark (methodology: docs/benchmark.md).
 
 Runs one game per render distance, each from a fresh world (seed 1234,
 creative), through the same steps: start to the title screen, create the
@@ -36,7 +36,7 @@ containers, signs, banners, particles), built by the same vanilla commands in ev
     python3 tools/perf_bench.py --game horizon --scenes stress --distances 16 --label stress-horizon
 
 --port-work loads the mods a horizon-port-pack work folder carried over into
-Horizon as dev mods.
+TML as dev mods.
 
 Results: benchmarks/perf/<label>-rd<N>.json, one benchmark report per render
 distance (docs/benchmark-report.md), over --repeats games. Games run with no
@@ -84,12 +84,12 @@ SCENES = [
     ("ocean", (-300.0, 85.0, -420.0), (-300.0, 85.0, -228.0), 10.0),
     ("mountain", (560.0, 260.0, 860.0), (752.0, 260.0, 860.0), 30.0),
 ]
-# One options.txt for every game: vanilla's own keys, which Horizon reads too.
+# One options.txt for every game: vanilla's own keys, which TML reads too.
 # The graphics settings are those of vanilla's default preset (Fancy) with the
 # preset set to Custom, so the render distance is the one asked for (a preset
 # would replace it on load). maxFps 260 is "Unlimited"; inactivityFpsLimit
 # minimized turns off the 30 FPS limit vanilla applies after a minute without
-# input (Horizon applies no inactivity limit). Everything not listed stays at
+# input (TML applies no inactivity limit). Everything not listed stays at
 # vanilla's default.
 OPTIONS = {
     "version": "{data_version}",
@@ -363,7 +363,7 @@ def yaw(start, end):
     return math.degrees(math.atan2(-(end[0] - start[0]), end[2] - start[2]))
 
 
-# Horizon -------------------------------------------------------------------
+# TML -------------------------------------------------------------------
 
 def control_path():
     """Where the game opens its control endpoint (crates/horizon-client/src/control.rs): a Unix socket, or,
@@ -428,14 +428,14 @@ def poll(control, check, limit, interval=0.05):
 # Fewer section meshes than this in a second is the game remeshing blocks that change (random
 # ticks), not loading.
 QUIET_MESHES_PER_S = 100
-# PERF_BENCH_TRACE=<file>: where a load spends its time, one JSON line each: every status Horizon's wait_loaded
+# PERF_BENCH_TRACE=<file>: where a load spends its time, one JSON line each: every status TML's wait_loaded
 # reads, after a {"tp", "scene"} line per teleport; the vanilla driver's "progress" every 50 ms while it loads
 # (its loaded chunk count, and "around": the chunks within the render distance minus one it holds, of all).
 TRACE = os.environ.get("PERF_BENCH_TRACE")
 
 
 def view_chunks(distance):
-    """80% of the view circle (pi x RD^2): Horizon keeps 637 columns at RD 12 and 3725 at RD 32."""
+    """80% of the view circle (pi x RD^2): TML keeps 637 columns at RD 12 and 3725 at RD 32."""
     return int(0.8 * math.pi * distance ** 2)
 
 
@@ -452,7 +452,7 @@ def wait_loaded(control, near, limit, min_chunks=0):
     already taken, and sections waiting for their neighbours' light.)"""
     deadline = time.time() + limit
     last, changed, previous, meshing = None, time.time(), None, time.time()
-    # Right after a teleport (and at spawn) Horizon reports nothing queued and steady counts for over a second
+    # Right after a teleport (and at spawn) TML reports nothing queued and steady counts for over a second
     # before it starts loading: the counts must change once, or stay full for 5 s, and the resident chunks reach
     # min_chunks, before "steady" means loaded.
     first, moved, began = None, False, time.time()
@@ -605,7 +605,7 @@ def run_horizon(args, distance):
     command = [str(client), "--resources", str(Path(args.resources).resolve()),
                "--control-socket", str(sock), "--no-pause", "--weather", "clear", "--time", "6000"]
     if (args.width, args.height) != SIZES[0]:
-        # 1280x720 is Horizon's own window; builds before --width open only that one.
+        # 1280x720 is TML's own window; builds before --width open only that one.
         command += ["--width", str(args.width), "--height", str(args.height)]
     if args.offscreen:
         command.append("--offscreen")
@@ -660,7 +660,7 @@ def run_horizon(args, distance):
             control(f"look {yaw(start, end):.3f} {pitch}")
             near = lambda p: sum((a - b) ** 2 for a, b in zip(p, start)) < 4.0
             scene = {"load_s": wait_loaded(control, near, args.timeout, view_chunks(distance)) - tp}
-            # Section meshes built while loading and while flying (Horizon only).
+            # Section meshes built while loading and while flying (TML only).
             loaded_meshes = control("status")["meshed_sections"]
             scene["meshes_load"] = loaded_meshes - meshed
             if name in stress_scenes.NAMES:
@@ -705,10 +705,10 @@ def run_horizon(args, distance):
 
 
 def release_version(log):
-    """A release's or nightly's version, from the first line it logs ("Horizon v0.2.97"); None for a dev build
-    ("Horizon 0.1.0", or "Horizon v0.2.97 (client 0.1.0)" in a release's folder)."""
+    """A release's or nightly's version, from the first line it logs ("TML v0.2.97"); None for a dev build
+    ("TML 0.1.0", or "TML v0.2.97 (client 0.1.0)" in a release's folder)."""
     first = log.read_text(errors="replace").partition("\n")[0].strip() if log.exists() else ""
-    m = re.fullmatch(r"Horizon ((?:v\d|nightly-)\S*)", first)
+    m = re.fullmatch(r"TML ((?:v\d|nightly-)\S*)", first)
     return m and m.group(1)
 
 
@@ -723,7 +723,7 @@ def dev_mods(args):
 
 def vanilla_manifest():
     if not (VANILLA / "manifest.json").exists():
-        sys.exit(f"{VANILLA} missing: prepare Horizon first (tools/prepare_native_client.py)")
+        sys.exit(f"{VANILLA} missing: prepare TML first (tools/prepare_native_client.py)")
     return json.loads((VANILLA / "manifest.json").read_text())
 
 
@@ -1176,7 +1176,7 @@ def main():
                    help="window sizes, each a set of reports (default 1280x720 and 1920x1080)")
     p.add_argument("--heap", default="2G", help="vanilla -Xmx (the official launcher's default is 2G)")
     p.add_argument("--offscreen", action="store_true",
-                   help="Horizon renders into a texture and does not wait for the window (locked macOS sessions)")
+                   help="TML renders into a texture and does not wait for the window (locked macOS sessions)")
     p.add_argument("--resources", default=str(lab.RESOURCES))
     p.add_argument("--build", default=str(ROOT / "target/release"))
     p.add_argument("--repeats", type=int, default=3, help="games per render distance; the report gives means and 95%% CIs")
@@ -1186,7 +1186,7 @@ def main():
     p.add_argument("--mod-jars", help="neoforge: the mod jars to load (the user's own; never committed)")
     p.add_argument("--deps", help="neoforge: their required libraries")
     p.add_argument("--server", choices=["horizon", "vanilla"],
-                   help="join a local dedicated server (Horizon's, or your own 26.3 server.jar) instead of creating "
+                   help="join a local dedicated server (TML's, or your own 26.3 server.jar) instead of creating "
                         "a world: startup.join_ms is connect to loaded")
     p.add_argument("--server-build", help="--server horizon: the server's binary folder (default --build)")
     p.add_argument("--server-bots", type=int, default=0,

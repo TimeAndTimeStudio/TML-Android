@@ -12,7 +12,7 @@ ServerGamePacketListenerImpl.handleBundleItemSelectedPacket	port	crates/horizon-
 ServerGamePacketListenerImpl.handleSeenAdvancements	missing		minor: the advancement tab a player last opened is not stored on the host (SEEN_ADVANCEMENTS has no handler)
 ServerGamePacketListenerImpl.handleSetCommandMinecart	port	crates/horizon-client/src/game/command_minecarts.rs::Game::lan_set_command_minecart	SET_COMMAND_MINECART from a guest writes the minecart's command block, as the host's own edit does
 ServerGamePacketListenerImpl.handlePickItemFromBlock	port	crates/horizon-client/src/game/lan_actions.rs::Game::lan_guest_packet	the reach check and block pick are in the PickItemFromBlock arm; the pick itself is guest_pick_item
-ServerGamePacketListenerImpl.handlePickItemFromEntity	port	crates/horizon-client/src/game/lan_actions.rs::Game::lan_guest_packet	gap: minor: the op's fetchprofile printout with includeData is not sent; Horizon prints no profiles
+ServerGamePacketListenerImpl.handlePickItemFromEntity	port	crates/horizon-client/src/game/lan_actions.rs::Game::lan_guest_packet	gap: minor: the op's fetchprofile printout with includeData is not sent; TML prints no profiles
 ServerGamePacketListenerImpl.handleSetGameRule	port	crates/horizon-client/src/game/lan_actions.rs::Game::lan_guest_packet	SetGameRule arm: permission 2 or more, unknown rules ignored, rules synced
 ServerGamePacketListenerImpl.setGameRuleValue	inline	crates/horizon-client/src/game/lan_actions.rs::Game::lan_guest_packet	the rule set and the op broadcast are in the SetGameRule arm
 ServerGamePacketListenerImpl.broadcastGameRuleChangeToOperators	inline	crates/horizon-client/src/game/lan_actions.rs::Game::lan_guest_packet	the operator message is sent in the SetGameRule arm to guests with permission 2 or more
@@ -94,54 +94,54 @@ SynchronizeRegistriesTask.handleResponse	port	crates/horizon-client/src/lan/conn
 NotificationManager.setServer	skip:service		external notification services for dedicated servers
 NotificationManager.onGameRuleChanged	skip:service		external notification services for dedicated servers
 ServerActivityMonitor.processWithRateLimit	port	crates/horizon-server/src/management.rs::activity_due	the thirty-second limit around the server-activity notification (the monitor's minimum time between notifications)
-AbstractPackMetadataResources.getMetadataSection	skip:data		pack file access; Horizon reads its data from tables and files
-AbstractPackMetadataResources.loadMetadata	skip:data		pack file access; Horizon reads its data from tables and files
+AbstractPackMetadataResources.getMetadataSection	skip:data		pack file access; TML reads its data from tables and files
+AbstractPackMetadataResources.loadMetadata	skip:data		pack file access; TML reads its data from tables and files
 DownloadCacheCleaner.listFilesWithModificationTimes	inline	crates/horizon-client/src/server_packs/download.rs::vacuum	the folder walk and modification times are in vacuum
 DownloadCacheCleaner.prioritizeFilesInDirs	inline	crates/horizon-client/src/server_packs/download.rs::vacuum	the per-folder rank is in vacuum
 DownloadQueue.getFileInfo	port	crates/horizon-client/src/server_packs/download.rs::run	the size and relative name of each downloaded file are in the log entry built by run
 DownloadQueue.downloadBatch	port	crates/horizon-client/src/server_packs/download.rs::Queue::download	queues the batch for the download thread, which runs run
-FilePackResources.getPathFromLocation	skip:data		pack file access; Horizon reads its data from tables and files
+FilePackResources.getPathFromLocation	skip:data		pack file access; TML reads its data from tables and files
 FilePackResources.getResource	port	crates/horizon-client-render/src/datapack.rs::DataPack::read	the prefixed path through the pack's source: `Zip::index` looks the entry up (folder entries included), a folder pack reads the file
-FilePackResources.addPrefix	skip:data		pack file access; Horizon reads its data from tables and files
-FilePackResources.getNamespaces	skip:data		pack file access; Horizon reads its data from tables and files
-FilePackResources.extractNamespace	skip:data		pack file access; Horizon reads its data from tables and files
+FilePackResources.addPrefix	skip:data		pack file access; TML reads its data from tables and files
+FilePackResources.getNamespaces	skip:data		pack file access; TML reads its data from tables and files
+FilePackResources.extractNamespace	skip:data		pack file access; TML reads its data from tables and files
 FilePackResources.listResources	port	crates/horizon-client-render/src/datapack.rs::DataPack::list	the pack's files under a prefix: zip entry names or a folder walk, folder entries and directories skipped
-FilePackResources.FileResourcesSupplier.openMetadata	skip:data		pack file access; Horizon reads its data from tables and files
-FilePackResources.FileResourcesSupplier.openResources	skip:data		pack file access; Horizon reads its data from tables and files
+FilePackResources.FileResourcesSupplier.openMetadata	skip:data		pack file access; TML reads its data from tables and files
+FilePackResources.FileResourcesSupplier.openResources	skip:data		pack file access; TML reads its data from tables and files
 FilePackResources.SharedZipFileAccess.getOrCreateZipFile	skip:java		lazily opened zip cache
-FixedPathPackResources.getRootResource	skip:data		pack file access; Horizon reads its data from tables and files
-FixedPathPackResources.listRawPaths	skip:data		pack file access; Horizon reads its data from tables and files
-FixedPathPackResources.listResources	skip:data		pack file access; Horizon reads its data from tables and files
-FixedPathPackResources.getResource	skip:data		pack file access; Horizon reads its data from tables and files
-FixedPathPackResources.getMetadataSection	skip:data		pack file access; Horizon reads its data from tables and files
-FixedPathPackResources.Builder.validateDirPath	skip:java		builder step; Horizon has no pack builder
-FixedPathPackResources.Builder.pushPathForType	skip:java		builder step; Horizon has no pack builder
-FixedPathPackResources.Builder.build	skip:java		builder step; Horizon has no pack builder
+FixedPathPackResources.getRootResource	skip:data		pack file access; TML reads its data from tables and files
+FixedPathPackResources.listRawPaths	skip:data		pack file access; TML reads its data from tables and files
+FixedPathPackResources.listResources	skip:data		pack file access; TML reads its data from tables and files
+FixedPathPackResources.getResource	skip:data		pack file access; TML reads its data from tables and files
+FixedPathPackResources.getMetadataSection	skip:data		pack file access; TML reads its data from tables and files
+FixedPathPackResources.Builder.validateDirPath	skip:java		builder step; TML has no pack builder
+FixedPathPackResources.Builder.pushPathForType	skip:java		builder step; TML has no pack builder
+FixedPathPackResources.Builder.build	skip:java		builder step; TML has no pack builder
 OverlayMetadataSection.validateOverlayDir	skip:java		codec validator for overlay directory names
 OverlayMetadataSection.codecForPackType	skip:java		codec construction
 OverlayMetadataSection.forPackType	skip:java		codec type lookup
-OverlayMetadataSection.overlaysForVersion	skip:data		overlay selection by pack format; no pack stack in Horizon
+OverlayMetadataSection.overlaysForVersion	skip:data		overlay selection by pack format; no pack stack in TML
 OverlayMetadataSection.OverlayEntry.listCodecForPackType	skip:java		codec construction
-OverlayedPackResources.getResource	skip:data		pack file access; Horizon reads its data from tables and files
-OverlayedPackResources.listResources	skip:data		pack file access; Horizon reads its data from tables and files
-OverlayedPackResources.getNamespaces	skip:data		pack file access; Horizon reads its data from tables and files
-PathPackResources.getRootResource	skip:data		pack file access; Horizon reads its data from tables and files
+OverlayedPackResources.getResource	skip:data		pack file access; TML reads its data from tables and files
+OverlayedPackResources.listResources	skip:data		pack file access; TML reads its data from tables and files
+OverlayedPackResources.getNamespaces	skip:data		pack file access; TML reads its data from tables and files
+PathPackResources.getRootResource	skip:data		pack file access; TML reads its data from tables and files
 PathPackResources.validatePath	skip:debug		DEBUG_VALIDATE_RESOURCE_PATH_CASE check
-PathPackResources.getResource	skip:data		pack file access; Horizon reads its data from tables and files
-PathPackResources.returnFileIfExists	skip:data		pack file access; Horizon reads its data from tables and files
-PathPackResources.listResources	skip:data		pack file access; Horizon reads its data from tables and files
-PathPackResources.listPath	skip:data		pack file access; Horizon reads its data from tables and files
+PathPackResources.getResource	skip:data		pack file access; TML reads its data from tables and files
+PathPackResources.returnFileIfExists	skip:data		pack file access; TML reads its data from tables and files
+PathPackResources.listResources	skip:data		pack file access; TML reads its data from tables and files
+PathPackResources.listPath	skip:data		pack file access; TML reads its data from tables and files
 PathPackResources.isRegularFile	skip:debug		IDE-only .DS_Store filter
-PathPackResources.getNamespaces	skip:data		pack file access; Horizon reads its data from tables and files
-PathPackResources.PathResourcesSupplier.openResources	skip:data		pack file access; Horizon reads its data from tables and files
-VanillaPackResources.asResourceManager	skip:data		pack file access; Horizon reads its data from tables and files
-VanillaPackResourcesBuilder.forLastLayer	skip:java		builder step; Horizon has no pack builder
-VanillaPackResourcesBuilder.forAllLayers	skip:java		builder step; Horizon has no pack builder
-VanillaPackResourcesBuilder.pushPathForType	skip:java		builder step; Horizon has no pack builder
-VanillaPackResourcesBuilder.pushJarResources	skip:data		resource roots from the jar or classpath; Horizon reads its data from tables and files
-VanillaPackResourcesBuilder.pushClasspathResources	skip:data		resource roots from the jar or classpath; Horizon reads its data from tables and files
-VanillaPackResourcesBuilder.pushUniversalPath	skip:data		resource roots from the jar or classpath; Horizon reads its data from tables and files
-VanillaPackResourcesBuilder.setMetadata	skip:java		builder step; Horizon has no pack builder
-VanillaPackResourcesBuilder.exposeNamespace	skip:java		builder step; Horizon has no pack builder
-VanillaPackResourcesBuilder.pushLayer	skip:java		builder step; Horizon has no pack builder
-VanillaPackResourcesBuilder.build	skip:java		builder step; Horizon has no pack builder
+PathPackResources.getNamespaces	skip:data		pack file access; TML reads its data from tables and files
+PathPackResources.PathResourcesSupplier.openResources	skip:data		pack file access; TML reads its data from tables and files
+VanillaPackResources.asResourceManager	skip:data		pack file access; TML reads its data from tables and files
+VanillaPackResourcesBuilder.forLastLayer	skip:java		builder step; TML has no pack builder
+VanillaPackResourcesBuilder.forAllLayers	skip:java		builder step; TML has no pack builder
+VanillaPackResourcesBuilder.pushPathForType	skip:java		builder step; TML has no pack builder
+VanillaPackResourcesBuilder.pushJarResources	skip:data		resource roots from the jar or classpath; TML reads its data from tables and files
+VanillaPackResourcesBuilder.pushClasspathResources	skip:data		resource roots from the jar or classpath; TML reads its data from tables and files
+VanillaPackResourcesBuilder.pushUniversalPath	skip:data		resource roots from the jar or classpath; TML reads its data from tables and files
+VanillaPackResourcesBuilder.setMetadata	skip:java		builder step; TML has no pack builder
+VanillaPackResourcesBuilder.exposeNamespace	skip:java		builder step; TML has no pack builder
+VanillaPackResourcesBuilder.pushLayer	skip:java		builder step; TML has no pack builder
+VanillaPackResourcesBuilder.build	skip:java		builder step; TML has no pack builder

@@ -2,7 +2,7 @@ import re
 import unittest
 from pathlib import Path
 
-# Horizon's audit, kept beside Starling's README (docs/horizon-parity.md).
+# TML's audit, kept beside TML's README (docs/horizon-parity.md).
 README = Path(__file__).resolve().parents[1] / 'docs' / 'horizon-parity.md'
 
 

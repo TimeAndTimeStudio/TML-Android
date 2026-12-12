@@ -11,7 +11,7 @@ extractRenderState, printing the fields, the level calls the tick made
 (neighbour updates, entity pushes/queries, sounds, particles) and the render
 state. `examples/probe/block_entity_anim_fixture` replays the steps through
 `horizon_client::block_entity_anim` and derives the render state from the
-`BlockAnim` Horizon's renderer reads. Lines must match exactly (floats as bits).
+`BlockAnim` TML's renderer reads. Lines must match exactly (floats as bits).
 
   test_block_entity_anim_parity.py [--filter SUBSTRING] [--detail N]
 """

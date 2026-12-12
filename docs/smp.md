@@ -1,12 +1,12 @@
 # Survival multiplayer (SMP): the official server's mod
 
-The official Horizon server (play.playhorizon.dev) wants an organised survival game: a currency players earn in
+The official TML server (play.playhorizon.dev) wants an organised survival game: a currency players earn in
 game, a server market, safe player-to-player trades, small games of chance with that currency, and spawn, homes,
 teleport requests, warps, land claims and rules.
 
-**None of it is in Horizon.** The server people download stays a plain server, like vanilla's server jar: no SMP
+**None of it is in TML.** The server people download stays a plain server, like vanilla's server jar: no SMP
 command, no SMP setting in `server.toml`, nothing in the release build. The SMP is a **native mod**, `smp`, that
-only the official server builds into its engine. What Horizon gains are general **server hook points** any native
+only the official server builds into its engine. What TML gains are general **server hook points** any native
 mod can use (commands, players, messages, inventories, the world folder, then interactions, damage, menus): the
 mod API grows, and a server owner who wants their own SMP, shop or claims mod can write it on the same points.
 
@@ -14,7 +14,7 @@ Status: design (this page); built in phases below.
 
 ## Players install nothing
 
-Everything works with a stock Horizon client: no mod, no resource pack, nothing on the player's side. The SMP speaks
+Everything works with a stock TML client: no mod, no resource pack, nothing on the player's side. The SMP speaks
 only what vanilla's protocol already carries and the Horizon client already renders:
 
 - chat commands with completions (the server's command tree), and chat lines;
@@ -22,7 +22,7 @@ only what vanilla's protocol already carries and the Horizon client already rend
   buttons and displays; the server rules every click, the client only shows them;
 - vanilla sounds, titles, the action bar, boss bars and the scoreboard sidebar for what a player should notice.
 
-Only the Horizon client may join the official server; that gate is anticheat-1's work, not the SMP's. The SMP may rely
+Only the TML client may join the official server; that gate is anticheat-1's work, not the SMP's. The SMP may rely
 on what the stock client renders, never on a client mod.
 
 ## Architecture
@@ -31,11 +31,11 @@ on what the stock client renders, never on a client mod.
 |---|---|---|
 | Server hook points | this repository, `crates/horizon-client/src/game/native_hooks.rs` ([native-mods.md](native-mods.md)) | stable, versioned (`NATIVE_HOOKS_API`), empty when no mod hooks them |
 | The `smp` mod | [horizon-rust/horizon-mods](https://github.com/horizon-rust/horizon-mods), `native/smp/` | a horizon-mixins bundle: `smp_store.rs`, `smp_economy.rs`, `smp_market.rs`... hold the rules and data (also the mod's own crate, with its tests, no game types), `glue.rs` and small helpers hook the points |
-| The official server's engine | built from a Horizon release's commit with the bundle applied | `horizon-server`'s `[engine] path` points at it; the rest of the server is unchanged |
+| The official server's engine | built from a TML release's commit with the bundle applied | `horizon-server`'s `[engine] path` points at it; the rest of the server is unchanged |
 
-Why a native mod: it is the mod system Horizon has now, it runs on the server
+Why a native mod: it is the mod system TML has now, it runs on the server
 that simulates the world, and it keeps the SMP out of everyone else's game. Why hook points rather than reaching into
-the game's private code: a mod on the hook points builds on any later Horizon (`"hooks": N`), so the official server
+the game's private code: a mod on the hook points builds on any later TML (`"hooks": N`), so the official server
 updates with each release without the mod being ported again.
 
 Why not a datapack: no command arguments, no inventory transactions, no trade window, no way to refuse an action in a

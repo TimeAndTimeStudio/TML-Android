@@ -410,7 +410,7 @@ def main():
             continue
         key = (left['row'], left.get('id') or left.get('name'))
         vanilla_keys.add(key)
-        assert key in rust_offsets, f'Horizon produced no row for {key}'
+        assert key in rust_offsets, f'TML produced no row for {key}'
         right = rust_row(key)
         if key[0] == 'components':
             assert left['names'] == right['names'], 'Data component registry differs'
@@ -426,7 +426,7 @@ def main():
             skipped += 1
             continue
         compared += 1
-        left.pop('derived', None)  # an input Horizon received, not an output
+        left.pop('derived', None)  # an input TML received, not an output
         for side in (left, right):
             for layer in side['layers']:
                 layer['matrix'] = matrix(layer['matrix'])

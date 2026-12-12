@@ -4,7 +4,7 @@ LoomMenu.isValidPatternIndex	inline	crates/horizon-client/src/menu.rs::Menu::but
 LoomMenu.quickMoveStack	inline	crates/horizon-client/src/menu.rs::Menu::quick_move	the Kind::Loom arm
 LoomMenu.removed	port	crates/horizon-client/src/game/stations.rs::Game::close_station	input stacks are given back or dropped when the station closes
 MenuType.register	skip:data		menu type registry bootstrap
-MerchantContainer.isEmpty	skip:java		container emptiness helper; Horizon checks the stacks it needs directly
+MerchantContainer.isEmpty	skip:java		container emptiness helper; TML checks the stacks it needs directly
 MerchantContainer.setItem	inline	crates/horizon-client/src/menu.rs::Menu::slot_changed	the store is the generic put; the payment update is merchant_update, run from slot_changed for every merchant slot
 MerchantMenu.quickMoveStack	inline	crates/horizon-client/src/menu.rs::Menu::quick_move	the Kind::Merchant arm; a result shift-click also queues the trade sound event
 MerchantMenu.playTradeSound	port	crates/horizon-client/src/game/trading.rs::Game::merchant_apply	the TradeSound event plays entity.villager.yes or the wandering trader yes
@@ -67,7 +67,7 @@ Item.mineBlock	port	crates/horizon-client/src/game.rs::Game::mine_block_with_hel
 Item.isCorrectToolForDrops	port	crates/horizon-items/src/items.rs::Items::correct_for_drops	
 Item.getUseAnimation	port	crates/horizon-items/src/use_animation.rs::consumable_animation	consumable animation; the block and spear poses are handled by the item pose code
 Item.getPlayerPOVHitResult	port	crates/horizon-client/src/game.rs::Game::pick	the view ray from the eyes; the fluid variant is Game::pick_fluid
-Item.Properties.food	skip:data		registration builder; Horizon reads item data from tables
+Item.Properties.food	skip:data		registration builder; TML reads item data from tables
 Item.Properties.usingConvertsTo	skip:data		registration builder
 Item.Properties.durability	skip:data		registration builder
 Item.Properties.craftRemainder	skip:data		registration builder
@@ -86,12 +86,12 @@ Item.Properties.requiredFeatures	skip:data		registration builder
 Item.Properties.delayedHolderComponent	skip:data		registration builder
 Item.Properties.loweredMobVisibility	missing		the `mob_visibility` component is parsed (it is in `item_model.rs`'s component table and the protocol's item hash), but no mob targeting reads it
 Item.Properties.finalizeInitializer	skip:data		registration builder
-Item.TooltipContext.of	skip:java		tooltip context factory; Horizon passes the level and player to the tooltip functions
+Item.TooltipContext.of	skip:java		tooltip context factory; TML passes the level and player to the tooltip functions
 ItemStack.validateStrict	skip:java		codec-side validation of components and stack size
-ItemStack.hasNonDefault	skip:other		component presence query; Horizon reads stack fields directly
+ItemStack.hasNonDefault	skip:other		component presence query; TML reads stack fields directly
 ItemStack.validateComponents	skip:java		codec-side validation
 ItemStack.validateContainedItemSizes	skip:java		codec-side validation
-ItemStack.getDamageValue	skip:other		field accessor; Horizon keeps damage on the stack
+ItemStack.getDamageValue	skip:other		field accessor; TML keeps damage on the stack
 ItemStack.setDamageValue	skip:other		field write
 ItemStack.isBroken	inline	crates/horizon-client/src/game.rs::Game::damage_held	the break test (damage at or over max) is in damage_held
 ItemStack.nextDamageWillBreak	inline	crates/horizon-client/src/game/trident.rs::Game::use_trident	gap: minor: only the trident's check is ported here
@@ -103,13 +103,13 @@ ItemStack.interactLivingEntity	port	crates/horizon-client/src/game.rs::Game::int
 ItemStack.copy	skip:java		value copy
 ItemStack.copyWithCount	skip:java		value copy with a count
 ItemStack.transmuteCopyIgnoreEmpty	port	crates/horizon-items/src/item_data.rs::ItemStack::transmute	keeps the components, changes the item
-ItemStack.listMatches	skip:java		element-wise list equality for CraftingInput; Horizon compares recipe inputs directly
+ItemStack.listMatches	skip:java		element-wise list equality for CraftingInput; TML compares recipe inputs directly
 ItemStack.matchesIgnoringComponents	port	crates/horizon-items/src/item_data.rs::ItemStack::same_item_same_components	gap: minor: no predicate for ignored component types
 ItemStack.lenientOptionalFieldOf	skip:java		codec helper
 ItemStack.hashItemAndComponents	skip:java		hash for collections
 ItemStack.hashStackList	skip:java		hash for collections
 ItemStack.onCraftedBy	inline	crates/horizon-client/src/game.rs::Game::click_inventory	gap: minor: the crafted statistic is added only on the inventory grid craft path here
-ItemStack.set	skip:other		component write; Horizon stores component data in typed fields
+ItemStack.set	skip:other		component write; TML stores component data in typed fields
 ItemStack.update	skip:java		functional update helper
 ItemStack.applyComponentsAndValidate	missing		a validated component patch has no single counterpart: `/item modify` goes through its own path
 ItemStack.getStyledHoverName	port	crates/horizon-client/src/game/stations.rs::Game::stack_hover_name	gap: minor: plain text; the rarity colour and italic style are not applied here

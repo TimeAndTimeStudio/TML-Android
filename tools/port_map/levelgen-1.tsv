@@ -36,9 +36,9 @@ NoiseBasedChunkGenerator.getBiomeGenerationSettingsForCarver	port	crates/horizon
 NoiseBasedChunkGenerator.buildTerrain	port	crates/horizon-world/src/worldgen/generator.rs::Pipeline::generate_with_context	fill, surface, carvers in order
 NoiseBasedChunkGenerator.doFill	port	crates/horizon-world/src/worldgen/terrain.rs::fill_noise	
 NoiseBasedChunkGenerator.debugPreliminarySurfaceLevel	skip:debug		DEBUG_AQUIFERS slime and honey markers
-NoiseGeneratorSettings	skip:data		Horizon reads worldgen/noise_settings JSON
+NoiseGeneratorSettings	skip:data		TML reads worldgen/noise_settings JSON
 NoiseRouter.createClimateSampler	port	crates/horizon-world/src/worldgen/router.rs::RouterSamplers::climate_sampler	
-NoiseRouterData	skip:data		density function and router bootstraps; Horizon reads worldgen/density_function JSON
+NoiseRouterData	skip:data		density function and router bootstraps; TML reads worldgen/density_function JSON
 NoiseRouterData.QuantizedSpaghettiRarity	skip:data		builds density functions for the density_function JSON
 NoiseSettings.guardY	inline	crates/horizon-world/src/worldgen/settings.rs::NoiseSettings::create	upper bound, height and min Y multiples of 16
 Noises.instantiate	inline	crates/horizon-core/src/density/graph/seeded.rs::SeededContext::noise	noise created from the hash of its name
@@ -60,16 +60,16 @@ ThreadSafeLegacyRandomSource.next	skip:java		atomic copy of LegacyRandom::bits; 
 VerticalAnchor.merge	skip:java		codec glue; VerticalAnchor::from_json decodes
 VerticalAnchor.split	skip:java		codec glue
 VerticalAnchor.BelowTop.resolveY	port	crates/horizon-world/src/worldgen/anchor.rs::VerticalAnchor::resolve	BelowTop arm
-WorldDimensions.keysInOrder	skip:other		orders the dimension registry; Horizon has the preset's fixed overworld, nether and end
+WorldDimensions.keysInOrder	skip:other		orders the dimension registry; TML has the preset's fixed overworld, nether and end
 WorldDimensions.replaceOverworldGenerator	inline	crates/horizon-client/src/save.rs::write_world_gen_settings_with	a flat generator replaces the overworld when world_gen_settings is written
 WorldDimensions.withOverworld	inline	crates/horizon-client/src/save.rs::write_world_gen_settings_with	same as replaceOverworldGenerator
 WorldDimensions.overworld	inline	crates/horizon-client/src/flatgen.rs::FlatTerrain::from_settings	reads the overworld generator from world_gen_settings; a normal one is OverworldGenerator::for_world
 WorldDimensions.specialWorldProperty	inline	crates/horizon-client/src/save.rs::WorldGen::read	the preset from the overworld generator: Flat for minecraft:flat, Debug for minecraft:debug, else Normal
-WorldDimensions.isVanillaLike	skip:other		stability only picks the experimental-settings warning; Horizon's preset dimensions are stable
+WorldDimensions.isVanillaLike	skip:other		stability only picks the experimental-settings warning; TML's preset dimensions are stable
 WorldDimensions.isStableOverworld	skip:other		same as isVanillaLike
 WorldDimensions.isStableNether	skip:other		same as isVanillaLike
 WorldDimensions.isStableEnd	skip:other		same as isVanillaLike
-WorldDimensions.bake	skip:other		builds the dimension registry; Horizon has the preset's fixed dimensions
+WorldDimensions.bake	skip:other		builds the dimension registry; TML has the preset's fixed dimensions
 WorldGenSettings.of	inline	crates/horizon-client/src/save.rs::write_world_gen_settings_with	seed, options and dimensions written together
 WorldGenSettings.hashCode	skip:java		
 WorldGenerationContext.of	port	crates/horizon-world/src/worldgen/anchor.rs::WorldGenerationContext::with_generator	the plain-level branch is WorldGenerationContext::new
@@ -93,8 +93,8 @@ Blender.blendDensity	port	crates/horizon-world/src/worldgen/blending.rs::Blender
 Blender.getBlendingDataValue	inline	crates/horizon-world/src/worldgen/blending.rs::Blender::blending_value	
 Blender.getBiomeResolver	inline	crates/horizon-world/src/worldgen/blending.rs::Blender::blend_biome	the generator asks `blend_biome` before its own biome source
 Blender.blendBiome	port	crates/horizon-world/src/worldgen/blending.rs::Blender::blend_biome	
-Blender.generateBorderTicks	skip:other		does something only for a chunk that has blending data and is being generated again (retrogen); Horizon never regenerates an old chunk
-Blender.generateBorderTick	skip:other		does something only for a chunk that has blending data and is being generated again (retrogen); Horizon never regenerates an old chunk
+Blender.generateBorderTicks	skip:other		does something only for a chunk that has blending data and is being generated again (retrogen); TML never regenerates an old chunk
+Blender.generateBorderTick	skip:other		does something only for a chunk that has blending data and is being generated again (retrogen); TML never regenerates an old chunk
 Blender.createAroundOldChunksCarvingMaskFilter	inline	crates/horizon-world/src/worldgen/blending.rs::OldChunkDistance::around	the carving filter is `Blender::carving_filter`
 Blender.makeOldChunkDistanceGetter	inline	crates/horizon-world/src/worldgen/blending.rs::OldChunkDistance::distance	
 Blender.makeOffsetOldChunkDistanceGetter	inline	crates/horizon-world/src/worldgen/blending.rs::OldChunkDistance::around	

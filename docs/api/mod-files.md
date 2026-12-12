@@ -42,7 +42,7 @@ A JSON object. Unknown fields refuse the file.
 | `id` | string | the mod id, `[a-z0-9_]{1,64}`, the same as `mixins/<id>/` and its `horizon-mixin.toml` `[mod] id` |
 | `version` | string | not empty, the same as `horizon-mixin.toml` `[mod] version` |
 | `game` | string | not empty, the Minecraft version (`"26.3"`) |
-| `horizon` | string | the exact Horizon commit, 40 lowercase hex characters, the same as `[compatibility] horizon_revision` |
+| `horizon` | string | the exact TML commit, 40 lowercase hex characters, the same as `[compatibility] horizon_revision` |
 | `mixins` | string | the exact horizon-mixins commit, 40 lowercase hex characters |
 | `hooks` | number, optional | the native hook points' version it needs, at least `1` ([native-mods.md](../native-mods.md#mods-on-the-hook-points)) |
 

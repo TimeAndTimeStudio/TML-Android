@@ -3,7 +3,7 @@
 
 Vanilla's integrated server unloads every entity with the level when the player saves
 and quits (`MinecraftServer.stopServer`), so a world reopened in the same session holds
-each entity once. Horizon kept non-mob entities (minecarts, boats, armor stands...) in
+each entity once. TML kept non-mob entities (minecarts, boats, armor stands...) in
 memory after Save and Quit to Title; opening the world loaded them again from disk and
 the next save wrote both copies, doubling them each time, until the game crawled.
 

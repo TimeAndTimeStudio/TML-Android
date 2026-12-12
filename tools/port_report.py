@@ -7,9 +7,9 @@ Ranks:
      formats, generated tables to regenerate
   2  a harness newly fails against the new version, or its oracle no longer compiles (version_port.py
      harnesses, or --results), else changed vanilla code a harness proves: rerun it
-  3  changed vanilla code Horizon ports and no harness proves
-  4  new content: registry entries, and new classes in the vanilla packages Horizon ports
-  5  changed and new vanilla code Horizon doesn't port (two summary items)
+  3  changed vanilla code TML ports and no harness proves
+  4  new content: registry entries, and new classes in the vanilla packages TML ports
+  5  changed and new vanilla code TML doesn't port (two summary items)
 
 Used through `version_port.py report OLD NEW`; the functions here take plain data so tests can build it.
 """
@@ -81,7 +81,7 @@ def snake(name):
 
 
 def primary_file(entry, members, cls):
-    """The Horizon file that ports a changed class: the one whose comments name the most of its changed
+    """The TML file that ports a changed class: the one whose comments name the most of its changed
     methods, else the one named after it, else one of the few files that name it. None for a class many
     files name in passing (Entity, BlockPos) when none names a changed method."""
     files = entry["rust"]
@@ -173,7 +173,7 @@ def item_harnesses(path, classes, mapping, limit=8):
 
 
 def code_items(diff, mapping, results=None):
-    """Ranks 2, 3 and 5 from the changed and removed vanilla classes, one item per Horizon file that ports
+    """Ranks 2, 3 and 5 from the changed and removed vanilla classes, one item per TML file that ports
     them (classes many files name in passing go by vanilla package)."""
     classes = diff["classes"]
     groups = defaultdict(lambda: {"classes": {}, "files": set(), "precise": 0, "methods": 0})
@@ -206,19 +206,19 @@ def code_items(diff, mapping, results=None):
         oracle = sorted(h for h in failed if results[h] == "oracle")
         top = sorted(group["classes"], key=lambda c: (-group["classes"][c]["methods"], c))
         title = (f"{key}: {len(group['classes'])} vanilla classes changed "
-                 f"({group['methods']} methods, {group['precise']} named in Horizon)")
+                 f"({group['methods']} methods, {group['precise']} named in TML)")
         items.append(item(rank, kind, title, module=key, files=sorted(group["files"]), harnesses=harnesses,
                           failed=failed, oracle=oracle, classes={c: group["classes"][c] for c in top},
                           score=group["methods"] + 10 * group["precise"] + (1000 if failed else 0)))
     if unported:
-        items.append(item(5, "unported", f"{sum(unported.values())} changed or removed vanilla classes Horizon "
+        items.append(item(5, "unported", f"{sum(unported.values())} changed or removed vanilla classes TML "
                           f"doesn't port, in {len(unported)} packages", packages=dict(unported.most_common())))
     return items
 
 
 def content_items(diff, mapping):
-    """Rank 4: new registry entries, and new classes by vanilla package where Horizon ports other classes of
-    that package (with those Horizon already names, after a port); new classes elsewhere go in one summary."""
+    """Rank 4: new registry entries, and new classes by vanilla package where TML ports other classes of
+    that package (with those TML already names, after a port); new classes elsewhere go in one summary."""
     items = []
     for registry in CONTENT:
         entries = diff["registries"]["changed"].get(registry, {}).get("added", [])
@@ -238,11 +238,11 @@ def content_items(diff, mapping):
         nearby = Counter(f for c, e in mapping["classes"].items() if c.rsplit("/", 1)[0] == package for f in e["rust"])
         files = sorted({f for c in ported for f in mapping["classes"][c]["rust"]}) or [f for f, _ in nearby.most_common(5)]
         items.append(item(4, "new-classes", f"New in {package.removeprefix('net/minecraft/')}: {len(names)} classes"
-                          f" ({len(ported)} already named in Horizon)", classes=sorted(names), ported=ported,
+                          f" ({len(ported)} already named in TML)", classes=sorted(names), ported=ported,
                           files=files, score=len(names)))
     if elsewhere:
         items.append(item(5, "new-unported", f"{sum(elsewhere.values())} new vanilla classes in {len(elsewhere)} "
-                          f"packages Horizon doesn't port", packages=dict(elsewhere.most_common())))
+                          f"packages TML doesn't port", packages=dict(elsewhere.most_common())))
     return items
 
 
@@ -313,7 +313,7 @@ def markdown(report, limit=12):
         lines.append(f"- {key}: {a} -> {b}")
     c = summary["classes"]
     lines.append(f"- classes: +{c['added']} -{c['removed']}, {c['moved']} moved, {c['changed']} changed; "
-                 f"{c['horizon']} changed or removed classes concern Horizon code or harnesses")
+                 f"{c['horizon']} changed or removed classes concern TML code or harnesses")
     lines.append(f"- work items by rank: " + ", ".join(f"{r}: {n}" for r, n in summary["ranks"].items()))
     if report["clean"]:
         lines.append(f"- unchanged: {', '.join(report['clean'])}")
@@ -347,7 +347,7 @@ def markdown(report, limit=12):
                 lines.append(f"- harnesses: {', '.join(entry['harnesses'][:limit])}"
                              + (f" (+{len(entry['harnesses']) - limit})" if len(entry["harnesses"]) > limit else ""))
             if entry.get("files"):
-                lines.append(f"- Horizon: {', '.join(f'`{f}`' for f in entry['files'][:limit])}"
+                lines.append(f"- TML: {', '.join(f'`{f}`' for f in entry['files'][:limit])}"
                              + (f" (+{len(entry['files']) - limit})" if len(entry["files"]) > limit else ""))
             if entry.get("classes") and isinstance(entry["classes"], dict):
                 shown = list(entry["classes"].items())[:limit]
@@ -362,7 +362,7 @@ def markdown(report, limit=12):
                 lines.append(f"- entries: {', '.join(n.split(':')[-1] for n in entry['entries'][:limit])}"
                              + (f" (+{len(entry['entries']) - limit})" if len(entry["entries"]) > limit else ""))
             if entry.get("ported"):
-                lines.append(f"- already in Horizon: {', '.join(short(n) for n in entry['ported'][:limit])}")
+                lines.append(f"- already in TML: {', '.join(short(n) for n in entry['ported'][:limit])}")
             details = entry.get("details", {})
             for key in ("schemas", "fixes"):
                 if details.get(key):

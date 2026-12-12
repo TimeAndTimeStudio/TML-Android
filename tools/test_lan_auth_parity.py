@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LAN authentication failure: real vanilla login listener versus Horizon's network thread."""
+"""LAN authentication failure: real vanilla login listener versus TML's network thread."""
 import json
 import re
 from pathlib import Path
@@ -30,7 +30,7 @@ def main():
     expected = re.findall(pattern, (build / 'vanilla.log').read_text(encoding='utf-8'))
     actual = re.findall(pattern, (build / 'rust.log').read_text(encoding='utf-8'))
     if len(expected) != 2 or actual != expected:
-        raise AssertionError(f'vanilla: {expected!r}; Horizon: {actual!r}')
+        raise AssertionError(f'vanilla: {expected!r}; TML: {actual!r}')
     report.write_text(json.dumps({'passed': True, 'cases': expected,
         'tested_source_hashes': base.source_hashes([
             Path(__file__), oracle, lab.ROOT / 'crates/horizon-client/src/net.rs'])}, indent=2) + '\n',

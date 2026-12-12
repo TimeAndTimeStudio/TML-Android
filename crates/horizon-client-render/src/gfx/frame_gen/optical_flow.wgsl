@@ -21,7 +21,7 @@
 // THE SOFTWARE.
 
 // FidelityFX SDK 1.1.4's optical flow (ffx_opticalflow_*.h, the GLSL path), ported to WGSL
-// for Horizon. What differs from AMD's (optical_flow.rs lists why):
+// for TML. What differs from AMD's (optical_flow.rs lists why):
 // - luma levels are r32float (AMD: r8ui); loads truncate to the same integers;
 // - the luma pyramid is one pass per level instead of SPD's single pass;
 // - wave sums and minimums are workgroup atomics, and the reductions AMD leaves to a
@@ -153,7 +153,7 @@ fn is_scene_changed() -> bool {
     return (atomicLoad(&scd_output[SCD_OUTPUT_HISTORY_BITS_SLOT]) & 0xfu) != 0u;
 }
 
-// ffx_opticalflow_prepare_luma.h, for an SDR back buffer (transfer function 0: Horizon's
+// ffx_opticalflow_prepare_luma.h, for an SDR back buffer (transfer function 0: TML's
 // frames); the HDR transfer functions follow AMD's.
 fn luminance_to_perceived(luminance: f32) -> f32 {
     var perceived: f32;

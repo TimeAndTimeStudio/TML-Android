@@ -21,7 +21,7 @@ MultilineTextField.truncateFullText	port	crates/horizon-client-render/src/ui.rs:
 MultilineTextField.truncateInsertionText	inline	crates/horizon-client-render/src/ui.rs::EditBox::insert_text	room left under max_length
 MultilineTextField.overflowsLineLimit	port	crates/horizon-client/src/game/books.rs::Game::page_keep	counts page_rows, which adds the row after a trailing newline as vanilla does
 ObjectSelectionList.nextFocusPath	inline	crates/horizon-client/src/title.rs::Title::arrow_key	arrow keys move the world list's selection; multiplayer.rs::Screen::arrow does the server list; pack lists take no keyboard
-ObjectSelectionList.updateWidgetNarration	skip:other		screen-reader narration; Horizon has no narration output
+ObjectSelectionList.updateWidgetNarration	skip:other		screen-reader narration; TML has no narration output
 OptionsList.addBig	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::layout	Row::Big: 310 wide at width/2 - 155
 OptionsList.addHeader	port	crates/horizon-client-render/src/options_ui.rs::OptionsUi::layout	gap: minor: the header is centred text, not a focusable widget
 OptionsList.findOption	skip:ui		widget lookup only; rows are rebuilt from Settings in OptionsUi::layout each frame
@@ -42,10 +42,10 @@ PopupScreen.init	port	crates/horizon-client/src/game/lan_screen.rs::Popup::new	g
 PopupScreen.buildButtonRow	inline	crates/horizon-client/src/game/lan_screen.rs::Popup::new	two buttons min((214 - 6) / 2, 150) wide, 6 apart
 PopupScreen.repositionElements	inline	crates/horizon-client/src/game/lan_screen.rs::Popup::new	centres the popup on the screen
 PopupScreen.extractBackground	port	crates/horizon-client/src/game/lan_screen.rs::Game::draw_lock_question	dimmed gradient, then the popup background sprite
-PopupScreen.getNarrationMessage	skip:other		screen-reader text; Horizon has no narration output
+PopupScreen.getNarrationMessage	skip:other		screen-reader text; TML has no narration output
 PopupScreen.onClose	port	crates/horizon-client/src/game/lan_screen.rs::Game::world_options_escape	Escape on the lock question returns to the options page
-PopupScreen.Builder.addButton	skip:java		builder setter; Horizon's lock popup has fixed Yes and No buttons
-PopupScreen.Builder.build	skip:java		builder; Horizon constructs the popup directly
+PopupScreen.Builder.addButton	skip:java		builder setter; TML's lock popup has fixed Yes and No buttons
+PopupScreen.Builder.build	skip:java		builder; TML constructs the popup directly
 RealmsButton.extractContents	skip:service		Realms button
 ScrollableLayout.setMinWidth	skip:ui		sizing only; each screen sizes its own scroll area (dialog_screen.rs, server_links.rs, lan_screen.rs)
 ScrollableLayout.setMinHeight	skip:ui		sizing only; same screens
@@ -69,16 +69,16 @@ SplashRenderer.extractRenderState	inline	crates/horizon-client/src/title.rs::Tit
 SpriteIconButton.setLoading	skip:service		the loading state is used only by the friends buttons (AddFriendWidget, FriendEntry)
 SpriteIconButton.extractSprite	port	crates/horizon-client/src/title.rs::Title::draw	draws the title's icon buttons (language, accessibility); the loading state is service-only
 SpriteIconButton.extractLoadingStateIfLoading	skip:service		loading spinner only for the friends buttons
-SpriteIconButton.Builder.sprite	skip:java		builder setter; Horizon draws its icon buttons with fixed sprites
+SpriteIconButton.Builder.sprite	skip:java		builder setter; TML draws its icon buttons with fixed sprites
 SpriteIconButton.Builder.build	skip:java		builder; no object is needed
 SpriteIconButton.CenteredIcon.extractContents	skip:service		FriendsButton (social)
 SpriteIconButton.TextAndIcon.extractContents	port	crates/horizon-client/src/title.rs::Button::draw_label_at	the Accessibility screen's Music & Sounds, Accessibility Settings and Language buttons (AccessibilityOnboardingScreen): the label in x + 2 .. x + width - icon - 4 centred on the button's middle, the icon drawn in Title::draw
 StringWidget.setMaxWidth	port	crates/horizon-client-render/src/screen_draw.rs::string_widget	clips at max_width (CLAMPED)
 StringWidget.getWidth	port	crates/horizon-client-render/src/screen_draw.rs::label_width	the smaller of max width and text width
 StringWidget.visitLines	port	crates/horizon-client-render/src/screen_draw.rs::string_widget	gap: minor: SCROLLING overflow (scrolling text) is not ported; CLAMPED draws "..."
-TabButton.updateWidgetNarration	skip:other		screen-reader text; Horizon has no narration output
+TabButton.updateWidgetNarration	skip:other		screen-reader text; TML has no narration output
 TextCursorUtils.extractInsertCursor	port	crates/horizon-client-render/src/ui.rs::EditBox::draw	insert caret is a 1 px bar; blinks every 300 ms
-Tooltip.create	skip:java		factory; Horizon passes the lines to ui::tooltip
+Tooltip.create	skip:java		factory; TML passes the lines to ui::tooltip
 Tooltip.toCharSequence	port	crates/horizon-client-render/src/screen_draw.rs::tooltip	wraps at 170 px as splitTooltip does; no per-language cache
 WidgetSprites.get	port	crates/horizon-client-render/src/ui.rs::button	disabled and hovered pick the sprite; gap: minor: keyboard focus does not pick the highlighted sprite
 WidgetTooltipHolder.refreshTooltipForNextRenderPass	port	crates/horizon-client-render/src/ui.rs::tooltip	gap: minor: tooltips show only under the pointer, not for keyboard focus
@@ -95,7 +95,7 @@ DebugEntryFps.display	port	crates/horizon-client/src/game/debug_keys.rs::Game::d
 DebugEntryFps.presentModeName	port	crates/horizon-client/src/game/debug_keys.rs::Game::draw_debug_overlay	present mode suffix (immediate, mailbox, fifo)
 DebugEntryGpuUtilization.display	inline	crates/horizon-client/src/debug_overlay.rs::gpu_line	the rounded percentage, red past 100
 DebugEntryHeightmap.display	port	crates/horizon-client/src/game/debug_lines.rs::Game::debug_heightmap_lines	the client chunk's heightmaps at the feet and the server chunk's
-DebugEntryLight.display	inline	crates/horizon-client/src/debug_overlay.rs::light_line	gap: minor: the client's line only; Horizon draws no server light values
+DebugEntryLight.display	inline	crates/horizon-client/src/debug_overlay.rs::light_line	gap: minor: the client's line only; TML draws no server light values
 DebugEntryLocalDifficulty.display	inline	crates/horizon-client/src/game/debug_lines.rs::Game::debug_entry_lines	the server thread's difficulty line
 DebugEntryLookingAt.display	port	crates/horizon-client/src/game/debug_lines.rs::Game::debug_looking_at_block	the targeted block's state or its tags
 DebugEntryLookingAt.addTagEntries	inline	crates/horizon-client/src/debug_overlay.rs::tag_lines	the block's tags, one line each
@@ -118,8 +118,8 @@ DebugEntrySystemSpecs.getCpuInfo	port	crates/horizon-client/src/game/debug_keys.
 DebugEntrySystemSpecs.display	port	crates/horizon-client/src/game/debug_keys.rs::Game::draw_debug_overlay	gap: minor: no Java version line; CPU, display, window and GPU lines are drawn
 DebugEntrySystemSpecs.typeName	port	crates/horizon-client/src/game/debug_keys.rs::Game::draw_debug_overlay	GPU type suffix (iGPU, dGPU, vGPU, software)
 DebugEntryTps.display	port	crates/horizon-client/src/game/debug_keys.rs::Game::draw_debug_overlay	integrated or remote server line: tick ms against target, sprinting or frozen, tx and rx
-DebugScreenEntries.register	skip:debug		registry of F3 entries; Horizon's overlay has a fixed profile
-DebugScreenEntryList.load	skip:debug		reads the F3 profile file; F3 profile editing is developer tooling (Horizon's F3 hint says To edit but has no editor)
+DebugScreenEntries.register	skip:debug		registry of F3 entries; TML's overlay has a fixed profile
+DebugScreenEntryList.load	skip:debug		reads the F3 profile file; F3 profile editing is developer tooling (TML's F3 hint says To edit but has no editor)
 DebugScreenEntryList.setStatus	skip:debug		F3 profile editor (developer tooling)
 DebugScreenEntryList.toggleStatus	skip:debug		F3 profile editor (developer tooling)
 DebugScreenEntryList.rebuildCurrentList	skip:debug		F3 profile editor (developer tooling)

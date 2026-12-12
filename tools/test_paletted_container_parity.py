@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Horizon's resident PalettedContainer with the client's own.
+"""Compare TML's resident PalettedContainer with the client's own.
 
 Scripted edits run through vanilla's PalettedContainer (block-state and biome
 strategies: single-value, linear, hash-map and global palettes, resizing, network

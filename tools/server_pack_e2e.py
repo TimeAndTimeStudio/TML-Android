@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Server resource packs end to end: a real Horizon client joins a real dedicated server (vanilla 26.3's, or
-Horizon's with --horizon-server BIN) that offers a test pack from a local HTTP server, through tools/net_capture.py,
+"""Server resource packs end to end: a real TML client joins a real dedicated server (vanilla 26.3's, or
+TML's with --horizon-server BIN) that offers a test pack from a local HTTP server, through tools/net_capture.py,
 which records the statuses the client sends back.
 
 The pack is built here: dirt recoloured blue, and three lang strings (dirt's name, the pause menu's "Back to Game",
@@ -90,7 +90,7 @@ def build_pack(path):
     def blue(x, y):
         return (40, 90, 230, 255) if (x // 4 + y // 4) % 2 else (20, 50, 170, 255)
     files = {
-        'pack.mcmeta': json.dumps({'pack': {'description': 'Horizon server pack test',
+        'pack.mcmeta': json.dumps({'pack': {'description': 'TML server pack test',
                                             'min_format': 97, 'max_format': 97}}).encode(),
         'assets/minecraft/textures/block/dirt.png': png(16, 16, blue),
         'assets/minecraft/lang/en_us.json': json.dumps({

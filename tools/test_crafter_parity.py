@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare vanilla's crafter with Horizon's, one redstone-triggered craft per case.
+"""Compare vanilla's crafter with TML's, one redstone-triggered craft per case.
 
 A crafter at the origin, in one of its twelve orientations, holds a grid
 filled from a random vanilla crafting recipe (any recipe of the datapack, the
@@ -9,7 +9,7 @@ hopper, barrel, dropper, furnace, shulker box, another crafter with its own
 grid and disabled slots, sometimes nearly full), a solid block, water or air.
 Vanilla `CrafterBlock.dispenseFrom` runs over the headless level of the block
 update oracle (`VanillaDispenserOracle`), followed by a few
-`CrafterBlockEntity.serverTick`s; Horizon runs its game glue in a headless
+`CrafterBlockEntity.serverTick`s; TML runs its game glue in a headless
 game (`HORIZON_DISPENSE_FIXTURE`). Both print block changes (the crafting
 flag set and cleared), every container's contents, each crafter's animation
 ticks, triggered flag, comparator signal and disabled slots, the items shot

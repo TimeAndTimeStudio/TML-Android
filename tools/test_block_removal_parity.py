@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare what vanilla and Horizon do when a block with a block entity goes away.
+"""Compare what vanilla and TML do when a block with a block entity goes away.
 
 A container, jukebox, lectern, campfire, decorated pot, chiseled bookshelf,
 shelf, shulker box or another block entity holder at the origin holds random
@@ -9,7 +9,7 @@ destroys it with `Level.destroyBlock` (with or without drops), removes it with
 `Level.removeBlock`, or a survival player mines it (`ServerPlayerGameMode.destroyBlock`,
 holding a tool or nothing, #844). Vanilla runs over the headless level of the dispenser oracle
 (`VanillaDispenserOracle`, "remove" cases), which replays `LevelChunk.setBlockState`'s
-`BlockEntity.preRemoveSideEffects`; Horizon runs its game glue in a headless game
+`BlockEntity.preRemoveSideEffects`; TML runs its game glue in a headless game
 (`HORIZON_DISPENSE_FIXTURE`). Both print the block changes, the contents left,
 every item entity (position, motion, stack), level events, sounds, game events
 and the level random. Motions from an item's own unseeded random ("~") are
@@ -56,7 +56,7 @@ HOLDERS = {
     'ender_chest': (0, []), 'enchanting_table': (0, []), 'oak_sign': (0, []), 'white_banner': (0, []), 'beacon': (0, []),
     'bell': (0, []), 'skeleton_skull': (0, []), 'daylight_detector': (0, []), 'comparator': (0, []), 'spawner': (0, []),
 }
-# Blocks whose block entity Horizon models with its slots, which vanilla lists
+# Blocks whose block entity TML models with its slots, which vanilla lists
 # when the block entity survives (the others are only ever replaced).
 LISTED = {'chest', 'trapped_chest', 'barrel', 'hopper', 'dispenser', 'dropper', 'crafter', 'furnace', 'blast_furnace',
           'smoker', 'brewing_stand', 'shulker_box', 'red_shulker_box', 'lime_shulker_box', 'copper_chest', 'exposed_copper_chest',

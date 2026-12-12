@@ -1,4 +1,4 @@
-# Running Horizon from another launcher
+# Running TML from another launcher
 
 From picking a build to playing, for a launcher that isn't `horizon-launcher` (Prism Launcher, MultiMC,
 ATLauncher, Modrinth App, HMCL or your own). The contract it relies on is the [Launch API](launch.md); the options
@@ -7,9 +7,9 @@ implementation.
 
 ## 0. Only for an owner
 
-Horizon contains none of Minecraft's code, textures or sounds: it prepares them from the player's own copy. So
+TML contains none of Minecraft's code, textures or sounds: it prepares them from the player's own copy. So
 every step below is for a player signed in with a Microsoft account that **owns Minecraft: Java Edition**, the
-same gate `horizon-launcher` applies before every start. Horizon never downloads Mojang's files; when your
+same gate `horizon-launcher` applies before every start. TML never downloads Mojang's files; when your
 launcher downloads them (step 3), it does so only for that owner, as it would for vanilla.
 
 ## 1. Pick a build
@@ -104,7 +104,7 @@ horizon-client --resources PREPARED --game-dir INSTANCE --home INSTANCE --width 
 - `--game-dir` holds saves, `options.txt`, resource packs, mods and screenshots; `--home` holds `logs/latest.log`
   and `crash-reports/`. `--quickPlaySingleplayer WORLD` or `--quickPlayMultiplayer HOST[:PORT]` opens a world or a
   server at once.
-- A session the game can't read is reported on stderr (`Horizon: not signed in: …`); the game still starts, and
+- A session the game can't read is reported on stderr (`TML: not signed in: …`); the game still starts, and
   online-mode servers refuse the player.
 
 ## 7. When it ends
@@ -112,8 +112,8 @@ horizon-client --resources PREPARED --game-dir INSTANCE --home INSTANCE --width 
 | Exit code | Meaning | What your launcher does |
 | --- | --- | --- |
 | 0 | The player quit | Nothing |
-| 1 | Stopped on an error | Show the last stderr line: `Horizon: crash report saved to <path>` |
-| 2 | Refused command line | Show stderr: it names the option (`Horizon: --width: …`); a bug in your launcher |
+| 1 | Stopped on an error | Show the last stderr line: `TML: crash report saved to <path>` |
+| 2 | Refused command line | Show stderr: it names the option (`TML: --width: …`); a bug in your launcher |
 | 101 | Panicked | As 1 |
 
 ## Updating

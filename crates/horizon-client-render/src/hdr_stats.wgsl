@@ -1,4 +1,4 @@
-// Horizon's HDR emission thresholds (gfx/hdr_stats.rs), drawn when HDR output
+// TML's HDR emission thresholds (gfx/hdr_stats.rs), drawn when HDR output
 // turns on: for every block sprite, the brightness its pixels must reach to
 // shine, measured against the sprite itself rather than a fixed level, so a
 // resource pack's light sources shine where they are bright in their own

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Map vanilla classes to the Horizon code that ports them and the harnesses that prove it
+"""Map vanilla classes to the TML code that ports them and the harnesses that prove it
 (docs/version-ports.md).
 
 Three sources, all in the repository:

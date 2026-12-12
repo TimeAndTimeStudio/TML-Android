@@ -23,18 +23,18 @@ Identifier.validPathChar	inline	crates/horizon-world/src/identifier.rs::Identifi
 Identifier.validNamespaceChar	port	crates/horizon-world/src/identifier.rs::valid	same character set for namespaces
 Identifier.assertValidPath	inline	crates/horizon-world/src/identifier.rs::Identifier::from_parts	returns Err(Path) instead of throwing
 NetworkRegistryLoadTask.load	port	crates/horizon-protocol/src/registry.rs::Dynamic::add	gap: minor: keeps the raw entries of a RegistryData packet; no codec decode, no known-pack fallback, no tag binding
-RegistryDataLoader.load	skip:data		loads registries from resources; Horizon reads its data from tables and files
+RegistryDataLoader.load	skip:data		loads registries from resources; TML reads its data from tables and files
 RegistryDataLoader.createContext	skip:data		registry lookup context for data loading
 RegistryDataLoader.printFullDetailsToLog	skip:debug		logs registry load errors
 RegistryDataLoader.createReportWithBriefInfo	skip:debug		crash report text for registry load errors
-RegistryLoadTask.readOnlyRegistry	skip:data		registry loading step; Horizon builds its registries from tables
-RegistryLoadTask.registerElements	skip:data		registry loading step; Horizon builds its registries from tables
-RegistryLoadTask.registerTags	skip:data		registry loading step; Horizon builds its registries from tables
-RegistryLoadTask.freezeRegistry	skip:data		registry loading step; Horizon builds its registries from tables
-RegistryLoadTask.validateRegistry	skip:data		registry loading step; Horizon builds its registries from tables
-RegistryLoadTask.PendingRegistration.loadFromResource	skip:data		parses one registry entry during loading; Horizon reads its data from tables
-RegistryLoadTask.PendingRegistration.findAndLoadFromResource	skip:data		parses one registry entry during loading; Horizon reads its data from tables
-RegistryLoadTask.PendingRegistration.loadFromNetwork	skip:data		parses one registry entry during loading; Horizon reads its data from tables
+RegistryLoadTask.readOnlyRegistry	skip:data		registry loading step; TML builds its registries from tables
+RegistryLoadTask.registerElements	skip:data		registry loading step; TML builds its registries from tables
+RegistryLoadTask.registerTags	skip:data		registry loading step; TML builds its registries from tables
+RegistryLoadTask.freezeRegistry	skip:data		registry loading step; TML builds its registries from tables
+RegistryLoadTask.validateRegistry	skip:data		registry loading step; TML builds its registries from tables
+RegistryLoadTask.PendingRegistration.loadFromResource	skip:data		parses one registry entry during loading; TML reads its data from tables
+RegistryLoadTask.PendingRegistration.findAndLoadFromResource	skip:data		parses one registry entry during loading; TML reads its data from tables
+RegistryLoadTask.PendingRegistration.loadFromNetwork	skip:data		parses one registry entry during loading; TML reads its data from tables
 RegistryOps.create	skip:data		codec context for registry lookups during data decoding
 RegistryOps.withParent	skip:data		codec context for registry lookups during data decoding
 RegistryOps.equals	skip:data		codec context for registry lookups during data decoding
@@ -42,8 +42,8 @@ RegistryOps.retrieveGetter	skip:data		codec context for registry lookups during 
 RegistryOps.retrieveElement	skip:data		codec context for registry lookups during data decoding
 RegistryOps.HolderLookupAdapter.lookup	skip:data		registry lookup adapter for data decoding
 RegistryOps.HolderLookupAdapter.equals	skip:data		registry lookup adapter for data decoding
-ResourceKey.create	skip:java		interned key; Horizon uses plain identifiers
-ResourceKey.dependent	skip:data		derived registry key; the ids come from Horizon's tables
+ResourceKey.create	skip:java		interned key; TML uses plain identifiers
+ResourceKey.dependent	skip:data		derived registry key; the ids come from TML's tables
 ResourceManagerRegistryLoadTask.load	inline	crates/horizon-client/src/lan/data.rs::file_order	the registry's files are read from the prepared folder (walk) with a world's pack files over them (pack_entries), registered in the file order listMatchingResources keys them by (file_order); the element codec read is a serde_json parse
 Bootstrap.bootStrap	skip:data		startup bootstrap of the registries and data
 Bootstrap.checkTranslations	skip:debug		IDE-only translation check
@@ -128,8 +128,8 @@ PlayerAdvancements.startProgress	skip:java		initialises progress for an advancem
 PlayerAdvancements.updateTreeVisibility	port	crates/horizon-client/src/advancements.rs::Tree::visible	gap: minor: returns the visible flags; the added and removed lists are built in lan/advancements.rs
 PlayerAdvancements.removeListener	skip:other		no per-criterion listener map; trigger() tests every criterion when an event fires
 PlayerAdvancements.Data.forEach	skip:java		sorted iteration over loaded progress; no game behaviour of its own
-RegistryLayer.createRegistryAccess	skip:data		registry layers; Horizon's registries come from its tables
-ReloadableServerRegistries.reload	skip:data		reloadable registry loading; Horizon's data comes from tables and files
+RegistryLayer.createRegistryAccess	skip:data		registry layers; TML's registries come from its tables
+ReloadableServerRegistries.reload	skip:data		reloadable registry loading; TML's data comes from tables and files
 ReloadableServerRegistries.createAndValidateFullContext	skip:data		registry context assembly and validation at load
 ReloadableServerRegistries.validateLootRegistries	skip:data		loot table validation at load
 ReloadableServerResources.loadResources	skip:data		server resource loading

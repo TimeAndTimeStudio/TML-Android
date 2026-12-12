@@ -1,6 +1,6 @@
 #!/bin/bash
 # Daily on the Mac mini, from launchd (tools/ci/dev.horizon.version-port.plist; docs/version-ports.md, "Detect"):
-# when Mojang releases a Minecraft version Horizon doesn't pin, port it as far as the report: prepare, diff,
+# when Mojang releases a Minecraft version TML doesn't pin, port it as far as the report: prepare, diff,
 # regen (ports/NEW on the local branch port/NEW), every harness against it, the report, and publish's dry run.
 # It never publishes (version_port.py publish --yes stays a person's call) and never pushes.
 #
@@ -54,7 +54,7 @@ else
   new=$(sed -n "s/^New $kind: \([^ ]*\) .*/\1/p" "$root/.local/detect.txt" | head -1)
 fi
 old=$(python3 -c 'import json; print(json.load(open("research-lock.json"))["minecraft"]["version"])')
-log "Minecraft $new ($kind) is out; Horizon pins $old"
+log "Minecraft $new ($kind) is out; TML pins $old"
 
 if [ "$kind" = snapshot ]; then
   python3 tools/version_port.py port "$new" --no-regen
