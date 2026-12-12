@@ -245,20 +245,28 @@ pub fn setup_fog(tables: &FogTables, state: &FogState, input: &FogInputs) -> Fog
                     fog = std::array::from_fn(|i| fog[i] + (sky.sunrise_color[i] - fog[i]) * t);
                 }
             }
-            let mut sky_color = sky.sky_color;
-            if input.rain > 0.0 {
-                let m = 1.0 - input.rain * 0.5;
-                let mb = 1.0 - input.rain * 0.4;
-                sky_color = [sky_color[0] * m, sky_color[1] * m, sky_color[2] * mb];
+            // The sky-colour distance mix is the Overworld's haze. A dimension
+            // without a sky (the Nether, the End) keeps its own fog colour:
+            // mixing the Nether's red fog with the blue sky colour turned the
+            // fog -- and the clear colour behind unloaded chunks -- blue.
+            if input.skybox {
+                let mut sky_color = sky.sky_color;
+                if input.rain > 0.0 {
+                    let m = 1.0 - input.rain * 0.5;
+                    let mb = 1.0 - input.rain * 0.4;
+                    sky_color = [sky_color[0] * m, sky_color[1] * m, sky_color[2] * mb];
+                }
+                if input.thunder > 0.0 {
+                    let m = 1.0 - input.thunder * 0.5;
+                    sky_color = sky_color.map(|c| c * m);
+                }
+                let sky_fog_end = (512.0f32 / 16.0).min(input.render_distance_chunks as f32);
+                let mix = (sky_fog_end / 32.0).clamp(0.0, 1.0).mul_add(0.75, 0.25);
+                let mix = 1.0 - mix.powf(0.25);
+                std::array::from_fn(|i| fog[i] + (sky_color[i] - fog[i]) * mix)
+            } else {
+                fog
             }
-            if input.thunder > 0.0 {
-                let m = 1.0 - input.thunder * 0.5;
-                sky_color = sky_color.map(|c| c * m);
-            }
-            let sky_fog_end = (512.0f32 / 16.0).min(input.render_distance_chunks as f32);
-            let mix = (sky_fog_end / 32.0).clamp(0.0, 1.0).mul_add(0.75, 0.25);
-            let mix = 1.0 - mix.powf(0.25);
-            std::array::from_fn(|i| fog[i] + (sky_color[i] - fog[i]) * mix)
         }
     };
     // Void darkness and blindness.
