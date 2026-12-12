@@ -23,25 +23,25 @@ Options.pixelValueLabel	port	crates/horizon-client-render/src/options_ui.rs::cha
 Options.percentValueLabel	port	crates/horizon-client-render/src/options_ui.rs::percent	
 Options.genericValueLabel	port	crates/horizon-client-render/src/options_ui.rs::generic	
 Options.percentValueOrOffLabel	port	crates/horizon-client-render/src/options_ui.rs::Opt::value_text	gap: minor: OFF text is only drawn for sound volumes
-PeriodicNotificationManager.prepare	skip:other		regional play-time notices (REGIONAL_COMPLIANCIES, country check); none ship with the 26.3 assets and Horizon has no equivalent
-PeriodicNotificationManager.apply	skip:other		regional play-time notices (REGIONAL_COMPLIANCIES, country check); none ship with the 26.3 assets and Horizon has no equivalent
-PeriodicNotificationManager.calculateOptimalPeriod	skip:other		regional play-time notices (REGIONAL_COMPLIANCIES, country check); none ship with the 26.3 assets and Horizon has no equivalent
-PeriodicNotificationManager.calculateInitialDelay	skip:other		regional play-time notices (REGIONAL_COMPLIANCIES, country check); none ship with the 26.3 assets and Horizon has no equivalent
+PeriodicNotificationManager.prepare	skip:other		regional play-time notices (REGIONAL_COMPLIANCIES, country check); none ship with the 26.3 assets and TML has no equivalent
+PeriodicNotificationManager.apply	skip:other		regional play-time notices (REGIONAL_COMPLIANCIES, country check); none ship with the 26.3 assets and TML has no equivalent
+PeriodicNotificationManager.calculateOptimalPeriod	skip:other		regional play-time notices (REGIONAL_COMPLIANCIES, country check); none ship with the 26.3 assets and TML has no equivalent
+PeriodicNotificationManager.calculateInitialDelay	skip:other		regional play-time notices (REGIONAL_COMPLIANCIES, country check); none ship with the 26.3 assets and TML has no equivalent
 PeriodicNotificationManager.NotificationTask.reset	skip:other		regional play-time notices; see the manager
 PeriodicNotificationManager.NotificationTask.run	skip:other		regional play-time notices; see the manager
-PreferredGraphicsApi.getBackendsToTry	skip:other		GL is not a Horizon backend; the Vulkan then DX12 order lives in launcher/src/backend.rs
+PreferredGraphicsApi.getBackendsToTry	skip:other		GL is not a TML backend; the Vulkan then DX12 order lives in launcher/src/backend.rs
 ResourceLoadStateTracker.startReload	skip:debug		crash-report state of the last resource reload
 ResourceLoadStateTracker.startRecovery	skip:debug		crash-report state of the last resource reload
 ResourceLoadStateTracker.finishReload	skip:debug		crash-report state of the last resource reload
 ResourceLoadStateTracker.fillCrashReport	skip:debug		crash-report state of the last resource reload
 ResourceLoadStateTracker.RecoveryInfo.fillCrashInfo	skip:debug		crash report detail
 ResourceLoadStateTracker.ReloadState.fillCrashInfo	skip:debug		crash report detail
-RotatingSectionStorage.<init>	skip:java		ring of section nodes; Horizon keys dirty sections by coordinates (DirtySections)
-RotatingSectionStorage.repositionCenter	skip:java		ring of section nodes; Horizon keys dirty sections by coordinates (DirtySections)
-RotatingSectionStorage.getValue	skip:java		ring of section nodes; Horizon keys dirty sections by coordinates (DirtySections)
-RotatingSectionStorage.containsSection	skip:java		ring of section nodes; Horizon keys dirty sections by coordinates (DirtySections)
-RotatingSectionStorage.getSectionIndex	skip:java		ring of section nodes; Horizon keys dirty sections by coordinates (DirtySections)
-RotatingSectionStorage.forEach	skip:java		ring of section nodes; Horizon keys dirty sections by coordinates (DirtySections)
+RotatingSectionStorage.<init>	skip:java		ring of section nodes; TML keys dirty sections by coordinates (DirtySections)
+RotatingSectionStorage.repositionCenter	skip:java		ring of section nodes; TML keys dirty sections by coordinates (DirtySections)
+RotatingSectionStorage.getValue	skip:java		ring of section nodes; TML keys dirty sections by coordinates (DirtySections)
+RotatingSectionStorage.containsSection	skip:java		ring of section nodes; TML keys dirty sections by coordinates (DirtySections)
+RotatingSectionStorage.getSectionIndex	skip:java		ring of section nodes; TML keys dirty sections by coordinates (DirtySections)
+RotatingSectionStorage.forEach	skip:java		ring of section nodes; TML keys dirty sections by coordinates (DirtySections)
 Screenshot.grab	port	crates/horizon-client/src/game/chat.rs::Game::take_screenshot	gap: minor: no downscale factor and no callback; the result line comes from finish_screenshot
 Screenshot.takeScreenshot	port	crates/horizon-client-render/src/gfx.rs::Renderer::write_screenshot	gap: minor: full size only, no downscale factor
 Screenshot.getFile	port	crates/horizon-client/src/game/chat.rs::screenshot_name	minor: UTC instead of local time in the name
@@ -50,7 +50,7 @@ SectionUpdateTracker.setDirty	port	crates/horizon-client-render/src/world.rs::Di
 SectionUpdateTracker.hasAllNeighbors	inline	crates/horizon-client-render/src/streaming.rs::Streaming::update	the meshing loop waits until all eight neighbouring columns are lit and not lighting, and Streaming::region yields None unless all nine chunks are there, as doesChunkExistAt's chunk-at-FULL test
 SectionUpdateTracker.doesChunkExistAt	inline	crates/horizon-client-render/src/streaming.rs::Streaming::region	region() looks up each of the 3x3 chunks and gives None if one is absent; the light-on-in-column half is the `lit` set the update loop waits on
 SectionUpdateTracker.SectionDirtyState.setDirty	port	crates/horizon-client-render/src/world.rs::DirtySections::insert	gap: minor: the from-player flag is not kept
-SectionUpdateTracker.SectionDirtyState.setSectionNode	skip:java		section node exists only for the rotating storage; Horizon keys sections by coordinates
+SectionUpdateTracker.SectionDirtyState.setSectionNode	skip:java		section node exists only for the rotating storage; TML keys sections by coordinates
 StringSplitter.stringWidth	port	crates/horizon-client-render/src/font.rs::Font::width	
 StringSplitter.plainIndexAtWidth	port	crates/horizon-client-render/src/screen_draw.rs::Measure::plain	gap: minor: measures without the style (bold widths)
 StringSplitter.plainTailByWidth	port	crates/horizon-client-render/src/screen_draw.rs::Measure::plain	gap: minor: same as plainIndexAtWidth, from the end
@@ -60,16 +60,16 @@ StringSplitter.FlatComponents.getRemainder	inline	crates/horizon-client-render/s
 StringSplitter.LineBreakFinder.accept	port	crates/horizon-client-render/src/font.rs::Font::split_lines	
 StringSplitter.LineComponent.visit	skip:java		visitor plumbing over FormattedText
 StringSplitter.WidthLimitedCharSink.accept	port	crates/horizon-client-render/src/screen_draw.rs::Measure::head	
-AnimationDefinition.Builder.addAnimation	skip:java		builder for code-made animations; Horizon parses animation JSON
+AnimationDefinition.Builder.addAnimation	skip:java		builder for code-made animations; TML parses animation JSON
 KeyframeAnimation.bake	inline	crates/horizon-client/src/mobs/keyframes.rs::Animation::apply	gap: minor: bones are looked up per frame; no check that a bone exists
 KeyframeAnimation.getElapsedSeconds	inline	crates/horizon-client/src/mobs/keyframes.rs::Animation::apply	seconds modulo the length when looping
-KeyframeAnimations.degreeVec	inline	crates/horizon-client/src/mobs/keyframes.rs::Animation::apply	the vanilla animation definitions call degreeVec when they build their keyframes, so the pre/post targets the exporter writes and Horizon parses are already radians; apply adds them straight into the pose
+KeyframeAnimations.degreeVec	inline	crates/horizon-client/src/mobs/keyframes.rs::Animation::apply	the vanilla animation definitions call degreeVec when they build their keyframes, so the pre/post targets the exporter writes and TML parses are already radians; apply adds them straight into the pose
 KeyframeAnimations.scaleVec	inline	crates/horizon-client/src/mobs/keyframes.rs::Animation::apply	the definitions call scaleVec first, so a keyframe scale arrives with 1 already subtracted and adds onto the part's scale, as ModelPart.offsetScale does
 ColorLerper.getLerpedColor	port	crates/horizon-client/src/mobs/render.rs::jeb_wool_rgb	a sheep whose custom name is exactly jeb_ cycles through the dye colours by age, as MobRenderer.checkMagicName does
 ColorLerper.getModifiedColor	inline	crates/horizon-client/src/mobs/render.rs::jeb_wool_rgb	the same table walk, inlined for the jeb_ name
 BlockColors.getTintSource	port	crates/horizon-client-render/src/mesher.rs::Mesher::tint	
-BlockColors.register	skip:data		tint sources come from block data in Horizon
-BlockColors.getColoringProperties	skip:other		only ModelGroupCollector uses it to group block states; Horizon bakes each state
+BlockColors.register	skip:data		tint sources come from block data in TML
+BlockColors.getColoringProperties	skip:other		only ModelGroupCollector uses it to group block states; TML bakes each state
 BlockTintCache.getColor	port	crates/horizon-client-render/src/mesher.rs::Tints::get	
 BlockTintCache.invalidateForChunk	skip:java		the tint cache lives per section job (Tints::new); nothing to invalidate
 BlockTintCache.invalidateAll	skip:java		see invalidateForChunk
@@ -82,7 +82,7 @@ ItemTintSources.bootstrap	skip:data		item tint ids are registered from data
 net/minecraft/client/color/item/Potion#calculate	port	crates/horizon-assets/src/item_model.rs::Resolve::tint	
 net/minecraft/client/color/item/TeamColor#calculate	port	crates/horizon-assets/src/item_model.rs::Resolve::tint	
 ClientAvatarState.moveCloak	port	crates/horizon-client-render/src/camera.rs::AvatarBob::tick	the cloak point eases a quarter of the way to the player each tick, or jumps to it from 10 blocks away; the cape layer leans from it
-ClientMannequin.registerOverrides	skip:other		client-side constructor override; Horizon creates mannequins from the species table
+ClientMannequin.registerOverrides	skip:other		client-side constructor override; TML creates mannequins from the species table
 ClientMannequin.tick	missing		minor: unsure: the mannequin avatar state (walk bob, cloak) is not ticked; skins come from skins.rs
 AbstractSelectionList.getRowLeft	port	crates/horizon-client-render/src/pack_screen.rs::List::row_left	
 CycleButton.setValue	skip:ui		widgets read the settings each frame; no separate value setter
@@ -95,10 +95,10 @@ InputWithModifiers.isPaste	port	crates/horizon-client-input/src/clipboard.rs::ed
 InputWithModifiers.isCut	port	crates/horizon-client-input/src/clipboard.rs::edit_shortcut	
 PreeditEvent.fromSdlTextEditing	port	crates/horizon-client-render/src/preedit.rs::PreeditEvent::from_sdl_text_editing	WindowEvent::Ime(Preedit) feeds the composition text to the focused field
 PreeditEvent.toFormattedText	inline	crates/horizon-client-render/src/preedit.rs::PreeditEvent::to_formatted_text	the composing text is drawn as the field's preedit, not as formatted chat
-GameConfig.FolderData.getExternalAssetSource	skip:data		Horizon reads assets from the prepared resources folder
+GameConfig.FolderData.getExternalAssetSource	skip:data		TML reads assets from the prepared resources folder
 net/minecraft/client/main/Main#getQuickPlayVariant	port	crates/horizon-client/src/game.rs::Options::read	gap: minor: only the quick play flags of the launch parser; realms branch not checked
 net/minecraft/client/main/Main#parseArgument	inline	crates/horizon-client/src/game.rs::Options::parse	the argument loop itself (Options::read is the wrapper that feeds it std::env::args)
-net/minecraft/client/main/Main#hasValidUuid	skip:other		the --uuid argument is what reaches it, and Horizon's client parses none (game.rs::Options::parse takes its own flags)
+net/minecraft/client/main/Main#hasValidUuid	skip:other		the --uuid argument is what reaches it, and TML's client parses none (game.rs::Options::parse takes its own flags)
 net/minecraft/client/main/Main#isUuidValid	skip:other		the check behind hasValidUuid, which no --uuid argument reaches
 AbstractClientPlayer.getPlayerInfo	inline	crates/horizon-client/src/game/remote.rs::Game::remote_pushes	the entity id -> uuid -> tab entry lookups stand in for the PlayerInfo; the name, team and game mode are read from that entry
 AbstractClientPlayer.getSkin	port	crates/horizon-client/src/game/remote.rs::Game::update_remote_skins	the downloaded skin and slim flag, else DefaultPlayerSkin by uuid, as PlayerInfo.getSkin

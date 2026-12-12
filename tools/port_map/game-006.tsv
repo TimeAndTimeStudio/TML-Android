@@ -1,6 +1,6 @@
 Interaction.defineSynchedData	port	crates/horizon-client/src/game/interactions.rs::RemoteInteraction::new	width 1.0, height 1.0, response false
-Interaction.readAdditionalSaveData	missing		server side: Horizon's own server has no interaction entity, and a client never saves a remote one
-Interaction.addAdditionalSaveData	missing		server side: Horizon's own server has no interaction entity, and a client never saves a remote one
+Interaction.readAdditionalSaveData	missing		server side: TML's own server has no interaction entity, and a client never saves a remote one
+Interaction.addAdditionalSaveData	missing		server side: TML's own server has no interaction entity, and a client never saves a remote one
 Interaction.onSyncedDataUpdated	port	crates/horizon-client/src/game/interactions.rs::RemoteInteraction::metadata	DATA_WIDTH 8, DATA_HEIGHT 9, DATA_RESPONSE 10
 Interaction.skipAttackInteraction	inline	crates/horizon-client/src/game/remote_vehicles.rs::Game::remote_object_hit	false: an attack click picks the box like any entity, and the box ignores the hurt on the server
 Interaction.interact	port	crates/horizon-client/src/game/remote.rs::Game::remote_use_entity	SUCCESS when the response is set (the arm swings), CONSUME otherwise; both end the click and nothing behind the box is used
@@ -37,7 +37,7 @@ LivingEntity.shouldDropLoot	inline	crates/horizon-client/src/mobs/drops.rs::die	
 LivingEntity.decreaseAirSupply	port	crates/horizon-client/src/motion/environment.rs::MotionWorld::tick_environment_damage	gap: minor: only the player reads oxygen_bonus (Respiration); a mob loses one air per tick in ai.rs::base_tick
 LivingEntity.setLastHurtByPlayer	inline	crates/horizon-client/src/mobs.rs::Mob::damage_with	ai.last_hurt_by_player = 100 on a player's hit; Game::last_hurt_by_player records which guest
 LivingEntity.onRemoval	skip:other		waypoint tracking is per player (game/lan_waypoints.rs); no mob has a transmit range
-LivingEntity.updateDirtyEffects	skip:java		dirty flag; Horizon reads invisibility and swirls from the effect list when needed
+LivingEntity.updateDirtyEffects	skip:java		dirty flag; TML reads invisibility and swirls from the effect list when needed
 LivingEntity.updateInvisibilityStatus	inline	crates/horizon-client/src/mobs/trader.rs::is_invisible	the Invisibility effect hides the model (render_with) and sets flag 0x20 in lan.rs::mob_meta
 LivingEntity.areAllEffectsAmbient	inline	crates/horizon-client/src/game/client_ambient.rs::Game::effect_swirls	a server's flag is kept in Extra::effect_ambient; a mob's own effects are never ambient
 LivingEntity.removeAllEffects	port	crates/horizon-client-render/src/effects.rs::PlayerEffects::clear	player; a mob's list is cleared in commands/effects.rs::cmd_effect_clear
@@ -123,7 +123,7 @@ Mob.compareWeapons	port	crates/horizon-client/src/mobs/equip.rs::compare_weapons
 Mob.getApproximateAttributeWith	port	crates/horizon-client/src/mobs/equip.rs::attribute_with	the item's modifiers for the attribute that apply in the slot, on the mob's own base value, in the order the item lists them
 Mob.canReplaceEqualItem	port	crates/horizon-client/src/mobs/equip.rs::can_replace_equal_item	more enchantments, then less damage, then a custom name the current stack lacks
 Mob.checkSpawnObstruction	port	crates/horizon-client/src/mobs/spawn_selection.rs::spawn_obstruction	no liquid in the box and no blocking entity
-Mob.hasValidEquippableItemForSlot	skip:other		Horizon stores only items that fit a slot, so there is nothing to validate
+Mob.hasValidEquippableItemForSlot	skip:other		TML stores only items that fit a slot, so there is nothing to validate
 Mob.createEquipmentParams	inline	crates/horizon-client/src/game/mob_gear.rs::Game::equip_from_table	EntityLootParams with the mob as `this`
 Mob.getEquipmentForSlot	inline	crates/horizon-client/src/mobs/finalize.rs::Ctx::armor	the material table leather, copper, golden, chainmail, iron, diamond by piece
 Mob.enchantSpawnedEquipment	port	crates/horizon-client/src/game/mob_gear.rs::Game::enchant_slot	chance times the local difficulty's special multiplier

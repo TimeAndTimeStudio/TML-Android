@@ -1,4 +1,4 @@
-"""What horizon-mixins refuses in the functions native mods hook, kept out of Starling's own changes.
+"""What horizon-mixins refuses in the functions native mods hook, kept out of TML's own changes.
 
 The upstream game has none of this in these places, and each one failed every mod hooking there.
 """

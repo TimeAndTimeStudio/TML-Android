@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Horizon's client on a vanilla 26.3 dedicated server, end to end.
+"""TML's client on a vanilla 26.3 dedicated server, end to end.
 
-A vanilla server (the pinned server jar, offline mode, a flat world) and one Horizon game joined to it,
+A vanilla server (the pinned server jar, offline mode, a flat world) and one TML game joined to it,
 driven by horizon-ctl. The server's console does what a server or its plugins do; the checks read what
 the game shows and what reaches the server (its console and, for custom click actions, its debug log).
 

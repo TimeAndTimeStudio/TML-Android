@@ -26,9 +26,9 @@ except ImportError:
 
 # Living entity types with an entity loot table that the corpus skips: players
 # and stands are not mobs, the dragon dies over 200 ticks, and the giant is
-# not a Horizon mob type.
+# not a TML mob type.
 SKIPPED = {'player', 'mannequin', 'armor_stand', 'ender_dragon', 'giant'}
-# Types Horizon keeps body armour for in the head slot: their corpus wears
+# Types TML keeps body armour for in the head slot: their corpus wears
 # body items instead of helmets.
 BODY = {'horse', 'donkey', 'mule', 'skeleton_horse', 'zombie_horse', 'camel', 'camel_husk', 'llama', 'trader_llama',
         'happy_ghast', 'nautilus', 'zombie_nautilus', 'sulfur_cube', 'wolf'}

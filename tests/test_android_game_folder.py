@@ -32,7 +32,7 @@ class GameFolderManifest(unittest.TestCase):
         self.assertEqual(action.get(NS + "name"), "android.content.action.DOCUMENTS_PROVIDER")
 
     def test_authority_follows_the_package(self):
-        # Starling and Starling Preview can't install together with one authority.
+        # TML and TML Preview can't install together with one authority.
         self.assertEqual(provider().get(NS + "authorities"), "@APPLICATION_ID@.documents")
 
     def test_the_game_ending_does_not_end_it(self):

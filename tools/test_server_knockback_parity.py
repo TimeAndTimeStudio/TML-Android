@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Knockback on a dedicated server, against vanilla's, seen by vanilla clients.
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and TML's (`horizon-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first, in survival on Normal, with Alice and Bob as operators. KnockbackClient, two
 players made of vanilla's protocol code, joins them both and runs one script on each:
 
@@ -23,7 +23,7 @@ before and after, so each client holds what the server sent), `tickstep` is one 
 a frozen game that has stopped, and `hit` a hit that has landed (a frozen server still ticks its players, so a hit
 lands in Alice's next tick). A server that stalls under load gets the same ticks as an idle one.
 
-Each case is compared on its own. KNOWN lists the cases Horizon still gets wrong and why; one that matches
+Each case is compared on its own. KNOWN lists the cases TML still gets wrong and why; one that matches
 again is reported, and should leave the list.
 """
 import os
@@ -61,7 +61,7 @@ PROPERTIES = {
     'max-players': '5',
     'pause-when-empty-seconds': '-1',
 }
-# Cases Horizon still gets wrong, and why.
+# Cases TML still gets wrong, and why.
 KNOWN = {
     'pvp-mace': "a smash on a player runs none of MaceItem.hurtEnemy (the attacker's fall goes on)",
 }

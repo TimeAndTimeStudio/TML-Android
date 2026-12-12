@@ -2,7 +2,7 @@
 """The dedicated server against vanilla's, seen from a vanilla client.
 
 The pinned server JAR first generates a world (offline mode, a fixed seed,
-respawn_radius 0) and stops; a vanilla dedicated server and Horizon's
+respawn_radius 0) and stops; a vanilla dedicated server and TML's
 (`horizon-client --dedicated --nogui`) then serve copies of it with the same
 server.properties, server-icon.png and lists. VanillaProtocolClient, a
 headless client made of vanilla's own codecs (any byte vanilla would not
@@ -27,7 +27,7 @@ exactly:
 - the status response (MOTD, players, version, favicon) and the ping;
 - the legacy (pre-1.7, 0xFE) ping reply;
 - the login and configuration packets in order (compression, profile,
-  brand (Horizon's server says "horizon", vanilla's "vanilla"), features,
+  brand (TML's server says "horizon", vanilla's "vanilla"), features,
   known packs, every registry, tags);
 - the play packets up to the first chunk batch, in order, with entity ids,
   keep-alive ids and times and the anticheat's pings left out (the recipe property sets and
@@ -39,7 +39,7 @@ exactly:
 - after /kill, the packets from the death screen to the respawned
   inventory (PlayerList.respawn; chat, chunk data, light and keep-alives
   left out, runs of a packet counted), then that the level loads where the
-  player respawned (guests' death messages aren't Horizon's yet: left out);
+  player respawned (guests' death messages aren't TML's yet: left out);
 - the furnace menu: its type and title, its contents, the slots each
   shift-click changes and its lit and cooking totals;
 - the snowballs each right click throws: one, though the client sends the
@@ -243,7 +243,7 @@ PLAY_PING = re.compile(r'play-\S* minecraft:ping\b')
 KEPT = re.compile(r'Tester|\[Server\]|\[Not Secure\]|There are|Stopping|Saving|ThreadedAnvilChunkStorage|All dimensions|Unknown or incomplete')
 
 
-# Guests' death messages and advancement announcements aren't Horizon's yet (the client's
+# Guests' death messages and advancement announcements aren't TML's yet (the client's
 # own transcript leaves the death message out as well).
 NOT_YET = re.compile(r'Tester was killed|Tester has made the advancement')
 
@@ -355,7 +355,7 @@ def run_side(label, command, directory, client):
     finally:
         server.stop()
     transcript = (directory.parent / f'{label}-client.txt').read_text(encoding='utf-8').splitlines()
-    # Horizon's anticheat, on by default, ends each server tick with a play ping for its movement
+    # TML's anticheat, on by default, ends each server tick with a play ping for its movement
     # prediction (docs/anticheat.md); vanilla's server sends none, and a client only answers them.
     transcript = [l for l in transcript if not PLAY_PING.match(l)]
     return (['legacy-ping ' + legacy] + transcript + ['console ' + l for l in console_lines(server.lines)]
@@ -366,7 +366,7 @@ PROPERTIES_PORTS = {}
 
 
 def horizon_client_joins(vanilla_server, binary, world, build, reference):
-    """Horizon's client joins a vanilla dedicated server headless: it must
+    """TML's client joins a vanilla dedicated server headless: it must
     land where the vanilla client did, receive as many chunks, see its chat
     and /list reply, and leave as a vanilla client does (the server's log)."""
     label = 'vanilla-for-horizon-client'
@@ -482,10 +482,10 @@ def main():
         (build / f'{label}.txt').write_text('\n'.join(results[label]) + '\n', encoding='utf-8')
     client_checks = horizon_client_joins(vanilla_server, binary, world, build, results['vanilla'])
     vanilla, horizon = results['vanilla'], results['horizon']
-    # The one intended difference: MinecraftServer.getServerModName is "vanilla" there, and Horizon's server names
+    # The one intended difference: MinecraftServer.getServerModName is "vanilla" there, and TML's server names
     # itself "horizon" as a modded server does (#3756). Check that, then compare the rest as vanilla's.
     brand = 'config minecraft:custom_payload BrandPayload[brand={}]'
-    errors_brand = [] if brand.format('horizon') in horizon else ['error: Horizon\'s server did not send the brand "horizon"']
+    errors_brand = [] if brand.format('horizon') in horizon else ['error: TML\'s server did not send the brand "horizon"']
     horizon = [brand.format('vanilla') if l == brand.format('horizon') else l for l in horizon]
     errors = [l for l in vanilla + horizon if l.startswith('error')] + [l for l in client_checks if not l.endswith(': ok')] + errors_brand
     for line in client_checks:

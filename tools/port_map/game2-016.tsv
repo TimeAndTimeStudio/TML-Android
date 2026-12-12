@@ -145,6 +145,6 @@ BeehiveBlockEntity.loadAdditional	port	crates/horizon-client/src/beehive.rs::Bee
 BeehiveBlockEntity.saveAdditional	port	crates/horizon-client/src/beehive.rs::Beehive::to_nbt	
 BeehiveBlockEntity.applyImplicitComponents	port	crates/horizon-client/src/block_entity_item.rs::place	bees from item components
 BeehiveBlockEntity.collectImplicitComponents	port	crates/horizon-client/src/block_entity_item.rs::collect	bees to item components
-BeehiveBlockEntity.BeeData.toOccupant	skip:java		BeeData is a wrapper; Horizon stores the Occupant itself in the hive.
+BeehiveBlockEntity.BeeData.toOccupant	skip:java		BeeData is a wrapper; TML stores the Occupant itself in the hive.
 BeehiveBlockEntity.Occupant.setBeeReleaseData	inline	crates/horizon-client/src/beehive.rs::release	Ticks inside the hive count towards age and love, inside release.
 BeehiveBlockEntity.Occupant.updateBeeAge	inline	crates/horizon-client/src/beehive.rs::release	Age moves towards zero inside release.

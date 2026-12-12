@@ -75,8 +75,8 @@ SuspiciousEffectHolder.tryGet	port	crates/horizon-items/src/flowers.rs::stew_eff
 TallSeagrassBlock.canSurvive	port	crates/horizon-world/src/level/survive.rs::Sim::can_survive_class	
 TallSeagrassBlock.getStateForPlacement	port	crates/horizon-world/src/level/place.rs::Sim::placement_class	
 TallSeagrassBlock.mayPlaceOn	port	crates/horizon-world/src/level/survive.rs::Sim::may_place_on	
-TestBlock	skip:debug		game-test tooling: an operator's test block runs a structure when triggered and Horizon keeps only its block entity NBT
-TestInstanceBlock	skip:debug		game-test tooling: the instance block runs and exports a test structure; Horizon keeps its NBT
+TestBlock	skip:debug		game-test tooling: an operator's test block runs a structure when triggered and TML keeps only its block entity NBT
+TestInstanceBlock	skip:debug		game-test tooling: the instance block runs and exports a test structure; TML keeps its NBT
 TintedParticleLeavesBlock.spawnFallingLeavesParticle	port	crates/horizon-client/src/animate_tick.rs::block_animate_tick	falling tinted leaf particle
 TorchBlock.animateTick	port	crates/horizon-client/src/animate_tick.rs::block_animate_tick	torch flame
 TorchflowerCropBlock.randomTick	port	crates/horizon-world/src/level/tick.rs::Sim::random_tick_block	growth arm
@@ -132,12 +132,12 @@ BannerPatternLayers.removeLast	inline	crates/horizon-client/src/cauldron.rs::int
 BannerPatternLayers.Builder	skip:java		builder for banner pattern layers
 BannerPatterns	skip:data		registry bootstrap
 BarrelBlockEntity.loadAdditional	port	crates/horizon-client-core/src/block_entity_nbt.rs::canonical	gap: minor: canonical NBT form only, no load step of its own
-BarrelBlockEntity.recheckOpen	missing		the lid's periodic recheck of whether its viewers are still there; Horizon draws no barrel lid at all (containers.rs holds its 27 slots), so nothing rechecks one, where a golem's openers are rechecked on a timer
+BarrelBlockEntity.recheckOpen	missing		the lid's periodic recheck of whether its viewers are still there; TML draws no barrel lid at all (containers.rs holds its 27 slots), so nothing rechecks one, where a golem's openers are rechecked on a timer
 BarrelBlockEntity.saveAdditional	port	crates/horizon-client-core/src/block_entity_nbt.rs::canonical	gap: minor: canonical NBT form only
 BarrelBlockEntity.startOpen	port	crates/horizon-client/src/game/block_entity_anims.rs::Game::barrel_openers_changed	
 BarrelBlockEntity.stopOpen	port	crates/horizon-client/src/game/block_entity_anims.rs::Game::barrel_openers_changed	
 BarrelBlockEntity.updateBlockState	inline	crates/horizon-client/src/game/block_entity_anims.rs::Game::barrel_openers_changed	sets the open property when the count crosses zero
-BlockEntityTicker	skip:java		ticker combinator; Horizon ticks each block entity directly
+BlockEntityTicker	skip:java		ticker combinator; TML ticks each block entity directly
 BlockEntityType.getBlockEntity	skip:java		factory that makes the block entity object for a state
 BlockEntityTypes	skip:data		registry
 BoundingBoxRenderable.RenderableBox	skip:debug		test box outline renderer
@@ -169,8 +169,8 @@ SculkSensorBlockEntity.loadAdditional	port	crates/horizon-client-render/src/scul
 SculkSensorBlockEntity.saveAdditional	port	crates/horizon-client-render/src/sculk.rs::SculkEntity::to_nbt	
 SculkSensorBlockEntity.VibrationUser.canReceiveVibration	port	crates/horizon-client-render/src/sculk.rs::valid_vibration	
 SculkSensorBlockEntity.VibrationUser.onReceiveVibration	port	crates/horizon-client-render/src/sculk.rs::Data::schedule	
-TestBlockEntity	skip:debug		game-test tooling: reset, trigger and logging belong to the test runner, which Horizon does not have; its NBT is kept
-TestInstanceBlockEntity	skip:debug		game-test tooling: export and chunk forcing belong to the test runner, which Horizon does not have
+TestBlockEntity	skip:debug		game-test tooling: reset, trigger and logging belong to the test runner, which TML does not have; its NBT is kept
+TestInstanceBlockEntity	skip:debug		game-test tooling: export and chunk forcing belong to the test runner, which TML does not have
 TrialSpawnerConfig.calculateTargetSimultaneousMobs	port	crates/horizon-client/src/mobs/trial_spawner.rs::TrialConfig::target_simultaneous_mobs	
 TrialSpawnerConfig.calculateTargetTotalMobs	port	crates/horizon-client/src/mobs/trial_spawner.rs::TrialConfig::target_total_mobs	
 TrialSpawnerConfig.withSpawning	skip:java		builder-style setter on the config record
@@ -191,22 +191,22 @@ BooleanProperty	skip:java		property accessor
 ChestType	skip:java		enum helper
 EnumProperty	skip:java		property factory and hashing
 IntegerProperty	skip:java		property accessor
-BlockMatcher	skip:java		block scan helpers; Horizon scans with direct loops
-BoxBlockMatcher	skip:java		block scan helpers; Horizon scans with direct loops
+BlockMatcher	skip:java		block scan helpers; TML scans with direct loops
+BoxBlockMatcher	skip:java		block scan helpers; TML scans with direct loops
 FilteredSectionCache	skip:java		section cache for block scans
-OrderedBlockMatcher	skip:java		block scan helpers; Horizon scans with direct loops
+OrderedBlockMatcher	skip:java		block scan helpers; TML scans with direct loops
 BulkSectionAccess	skip:java		section cache for bulk writes
 ChunkGenerators	skip:data		bootstrap
 ChunkSource.hasChunk	port	crates/horizon-client/src/game.rs::GameLevel::is_loaded	
-GlobalPalette	skip:java		palette storage; Horizon's chunk.rs keeps block ids in plain arrays
-HashMapPalette	skip:java		palette storage; Horizon's chunk.rs keeps block ids in plain arrays
+GlobalPalette	skip:java		palette storage; TML's chunk.rs keeps block ids in plain arrays
+HashMapPalette	skip:java		palette storage; TML's chunk.rs keeps block ids in plain arrays
 ImposterProtoChunk	skip:other		wrapper so the vanilla status pipeline can read a loaded chunk; streaming keeps its own protos
-LinearPalette	skip:java		palette storage; Horizon's chunk.rs keeps block ids in plain arrays
-PalettedContainerFactory	skip:java		factory for palette storage; Horizon's chunk.rs keeps block ids in plain arrays
-SingleValuePalette	skip:java		palette storage; Horizon's chunk.rs keeps block ids in plain arrays
+LinearPalette	skip:java		palette storage; TML's chunk.rs keeps block ids in plain arrays
+PalettedContainerFactory	skip:java		factory for palette storage; TML's chunk.rs keeps block ids in plain arrays
+SingleValuePalette	skip:java		palette storage; TML's chunk.rs keeps block ids in plain arrays
 UpgradeData	missing		the block upgrades an old chunk takes when it loads (the Sides bits a save carries); the datafix writes and keeps UpgradeData (datafix/chunk_leaves.rs) but no load path applies the upgrades
 ChunkDependencies.getRadiusOf	inline	crates/horizon-client-render/src/streaming.rs::Ranges::margins	fixed margins instead of a per-status radius
-ChunkPyramid.Builder	skip:java		builder for the status pyramid; Horizon uses fixed margins
+ChunkPyramid.Builder	skip:java		builder for the status pyramid; TML uses fixed margins
 ChunkStatusTasks.buildTerrain	inline	crates/horizon-world/src/worldgen/generator.rs::Pipeline::generate_with_context	terrain pass
 ChunkStatusTasks.collectPossibleBiomes	inline	crates/horizon-world/src/worldgen/generator.rs::Pipeline::biome_chunk	biome set folded into the biome pass
 ChunkStatusTasks.full	skip:other		turns the proto into the finished chunk; the generator returns the finished chunk
@@ -221,7 +221,7 @@ ChunkStep.apply	inline	crates/horizon-client-render/src/streaming.rs::Streaming:
 ChunkStep.completeChunkGeneration	inline	crates/horizon-client-render/src/streaming.rs::Streaming::update	final stage hand-over
 ChunkStep.getAccumulatedRadiusOf	inline	crates/horizon-client-render/src/streaming.rs::Ranges::margins	fixed margins
 ChunkStep.Builder	skip:java		builder for chunk steps
-ChunkIOErrorReporter.createMisplacedChunkReport	skip:other		report text for a chunk saved at another position; Horizon logs its own load error
+ChunkIOErrorReporter.createMisplacedChunkReport	skip:other		report text for a chunk saved at another position; TML logs its own load error
 RecreatingSimpleRegionStorage	skip:java		close: Rust closes the file on drop
 RegionFileStorage.cache	port	crates/horizon-client/src/save.rs::cached_region	
 RegionFileStorage.close	skip:java		files close on drop

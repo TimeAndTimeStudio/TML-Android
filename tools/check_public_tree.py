@@ -9,7 +9,7 @@ import sys
 PRIVATE_ROOTS = {".local", "decompiled", "minecraft", "assets", "run", "logs"}
 PRIVATE_EXTENSIONS = {".jar", ".class", ".jfr", ".hprof", ".java"}
 ORIGINAL_JDK_TOOLS = {"tools/JfrSummary.java", "tests/java/JfrFixture.java", "tests/java/GameFolderChecks.java"}
-# The Android app's own classes (packaging/android/build_apk.py), Horizon's code like the above.
+# The Android app's own classes (packaging/android/build_apk.py), TML's code like the above.
 ORIGINAL_ANDROID = {
     "packaging/android/java/io/github/juanluci/starling/StarlingActivity.java",
     "packaging/android/java/io/github/juanluci/starling/GameActivity.java",
@@ -23,7 +23,7 @@ ORIGINAL_ANDROID = {
     "packaging/android/java/io/github/juanluci/starling/HorizonImport.java",
     "packaging/android/java/io/github/juanluci/starling/GameFolder.java",
     "packaging/android/java/io/github/juanluci/starling/GameFolderProvider.java",
-    # The same activity before the app was named Starling, in the history.
+    # The same activity before the app was named TML, in the history.
     "packaging/android/java/dev/horizon/android/HorizonActivity.java",
 }
 # The prepared folder's files in one file (crates/horizon-core/src/prepared_files.rs): Mojang's data.
@@ -35,7 +35,7 @@ def prohibited(path):
     # Original JDK-only tools are an exact allowlist; recovered game Java stays private.
     if path in ORIGINAL_JDK_TOOLS or path in ORIGINAL_ANDROID:
         return False
-    # Original Horizon mod sources may also be tracked.
+    # Original TML mod sources may also be tracked.
     if parsed.suffix == ".java" and path.startswith(("mods/horizon/src/", "mods/horizon-lab/src/")):
         return not ("/dev/horizonlab/" in path)
     return (

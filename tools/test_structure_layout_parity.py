@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Horizon's structure starts, piece by piece, with the starts a real server saved.
+"""Compare TML's structure starts, piece by piece, with the starts a real server saved.
 
 Expected side: the clean-room structure oracle (horizon-parity `cleanroom/structures/oracle/`), which ran
 vanilla 1.21.1 servers and kept every saved start. Its `base_pieces` are the no-mod world's start of each
@@ -7,15 +7,15 @@ located structure (villages, outposts, trial chambers, shipwrecks, ruined portal
 vanilla layout. Its results live outside the repository; put them (or link them) under
 `.local/structure-oracle/<profile>/seed-<seed>.json.gz`, or point HORIZON_STRUCTURE_ORACLE at that folder.
 
-Horizon side: the structure_pieces probe generates the same seed and lists the starts each chunk owns.
+TML side: the structure_pieces probe generates the same seed and lists the starts each chunk owns.
 Jigsaw pieces must match exactly: element (template location), rotation, position, ground level delta and
 bounding box, in saved order. Other pieces (shipwrecks, ruined portals, desert pyramids) match by type and
 horizontal box: their height is settled when they are placed, after the start is created, and the oracle
 saved them placed.
 
-The oracle's game is 1.21.1 and Horizon's 26.3. KNOWN lists the starts where 26.3 itself differs from
+The oracle's game is 1.21.1 and TML's 26.3. KNOWN lists the starts where 26.3 itself differs from
 1.21.1, each checked against 26.3 vanilla (VanillaChunkGenerationOracle's `scan`, HORIZON_PIECES=1), whose
-pieces equal Horizon's there; they are reported, not failed.
+pieces equal TML's there; they are reported, not failed.
 
 Mod profiles compare the mod world's `pieces` instead, through the path players' packs take: the mod jars
 (`.local/structure-oracle/jars/`, or HORIZON_STRUCTURE_JARS) are carried by `horizon-port-pack carry` into
@@ -25,9 +25,9 @@ repository. A profile whose oracle run added a data pack of the spec team's own 
 carries that pack as one more mod, built at run time from the oracle's profile file
 (`.local/structure-oracle/profiles/<profile>.json`).
 
-Lithostitched lays jigsaws out its own way (spec-lithostitched OPEN-L5) and Horizon keeps vanilla's
+Lithostitched lays jigsaws out its own way (spec-lithostitched OPEN-L5) and TML keeps vanilla's
 layouts, so the `lithostitched-probe` profile checks its pool elements' limits instead of the layout: in
-every start Horizon builds, no `limited` or `guaranteed` element's template appears more often than its
+every start TML builds, no `limited` or `guaranteed` element's template appears more often than its
 limit, and how many starts hold one is printed beside the oracle's count.
 
 The `yung-probe` profiles check YUNG's API's draws with a data pack of the spec team's own (spec-yungsapi
@@ -84,11 +84,11 @@ PROFILES = {
 BUNDLES = {'structure': 'structures', 'structure_set': 'structure_sets', 'template_pool': 'template_pools',
            'processor_list': 'processor_lists'}
 # (profile, seed, structure id, start chunk x, z) -> how 26.3 vanilla differs from 1.21.1 there.
-TRIAL_CHAMBERS = '26.3 vanilla lays it out as Horizon does, unlike 1.21.1'
+TRIAL_CHAMBERS = '26.3 vanilla lays it out as TML does, unlike 1.21.1'
 SULFUR_CAVES = "the start is in 26.3's sulfur_caves, a biome the mod's 1.21.1 tag cannot list"
-RUINED_PORTAL = "26.3 vanilla's portal is Horizon's; 1.21.1 picked another"
+RUINED_PORTAL = "26.3 vanilla's portal is TML's; 1.21.1 picked another"
 KNOWN = {
-    ('lithostitched', 1234, 'minecraft:village_plains', -24, 47): 'no start in 26.3 vanilla (nor in Horizon)',
+    ('lithostitched', 1234, 'minecraft:village_plains', -24, 47): 'no start in 26.3 vanilla (nor in TML)',
     ('lithostitched', 1234, 'minecraft:ruined_portal', -16, 51): RUINED_PORTAL,
     ('lithostitched', 42, 'minecraft:ruined_portal', -19, -38): RUINED_PORTAL,
     ('betterdungeons', 1234, 'betterdungeons:small_dungeon', 162, 10): SULFUR_CAVES,
@@ -252,7 +252,7 @@ def compare(expected, actual):
 
 
 def check_limits(binary, resources, results, profile, pattern):
-    """Each limited template at most its limit in every start Horizon builds; starts holding it, Horizon
+    """Each limited template at most its limit in every start TML builds; starts holding it, TML
     beside the oracle."""
     limits, failed = profile['limits'], []
     holding = {template: [0, 0] for template in limits}
@@ -267,7 +267,7 @@ def check_limits(binary, resources, results, profile, pattern):
         for start in wanted:
             got = actual.get((start['id'], *start['start_chunk']))
             if got is None:
-                print(f'skip  seed {seed} {start["id"]} chunk {start["start_chunk"]}: no start in Horizon')
+                print(f'skip  seed {seed} {start["id"]} chunk {start["start_chunk"]}: no start in TML')
                 continue
             starts += 1
             for template, limit in limits.items():
@@ -281,7 +281,7 @@ def check_limits(binary, resources, results, profile, pattern):
     for line in failed:
         print(f'FAIL  {line} (over its limit)')
     for template, (ours, theirs) in holding.items():
-        print(f'{template} (limit {limits[template]}): in {ours} of {starts} Horizon starts; the oracle: {theirs}')
+        print(f'{template} (limit {limits[template]}): in {ours} of {starts} TML starts; the oracle: {theirs}')
     return 1 if failed or not starts else 0
 
 
@@ -336,7 +336,7 @@ def main():
                 expected = [expected_piece(p) for p in start[profile['side']]]
                 got = actual.get(key)
                 label = f'seed {seed} {start["id"]} chunk {start["start_chunk"]}'
-                difference = (0, {'start': 'missing in Horizon'}) if got is None else compare(expected, got)
+                difference = (0, {'start': 'missing in TML'}) if got is None else compare(expected, got)
                 reason = KNOWN.get((args.profile, seed, *key))
                 if difference is None:
                     matched += 1

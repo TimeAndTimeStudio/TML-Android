@@ -31,7 +31,7 @@ GameRuleCommand.queryRule	port	crates/horizon-client/src/game/commands.rs::Game:
 GiveCommand.register	port	crates/horizon-command/src/vanilla.rs::registered	give literal with targets, item and count
 GiveCommand.giveItem	port	crates/horizon-client/src/game/commands.rs::Game::cmd_give	stack limit x100, overflow dropped at the player, pickup sound
 HelpCommand.register	port	crates/horizon-command/src/vanilla.rs::registered	help literal; usage text is Game::cmd_help
-JfrCommand.startJfr	skip:server		JVM flight recorder profiler; Horizon has its own /jfr in extra.rs
+JfrCommand.startJfr	skip:server		JVM flight recorder profiler; TML has its own /jfr in extra.rs
 KillCommand.register	port	crates/horizon-command/src/vanilla.rs::registered	kill literal with optional targets
 KillCommand.kill	port	crates/horizon-client/src/game/commands.rs::Game::cmd_kill	kills each target and reports the count
 ListPlayersCommand.register	port	crates/horizon-command/src/vanilla.rs::registered	list literal with uuids branch

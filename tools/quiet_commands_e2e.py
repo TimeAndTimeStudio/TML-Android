@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Mods' quiet commands on Horizon's dedicated server, end to end (horizon_protocol::quiet).
+"""Mods' quiet commands on TML's dedicated server, end to end (horizon_protocol::quiet).
 
-Horizon's dedicated server (a flat world) and Horizon's headless client (`HORIZON_NET_REPORT`, the net
+TML's dedicated server (a flat world) and TML's headless client (`HORIZON_NET_REPORT`, the net
 harness), which joins, then sends a batch of quiet commands as a mod would (`HORIZON_NET_QUIET`):
 
 - as a player who isn't an operator: `setblock` is refused (the block stays air), as it would be typed;

@@ -12,7 +12,7 @@ beside the block.
 The vanilla side is `VanillaArrowOracle`: the block phase it ticks is
 `AbstractArrow`'s, shared verbatim with `ThrownTrident` (the trident only adds
 the `inGroundTime > 4`/Loyalty pre-step before `super.tick()`), so we do not
-duplicate the oracle for the trident entity. Horizon's side is
+duplicate the oracle for the trident entity. TML's side is
 `examples/probe/trident_probe.rs`, which calls `arrows::clip_block_stop`, the
 same function the game's trident tick calls.
 

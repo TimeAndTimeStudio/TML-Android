@@ -2,7 +2,7 @@ LocationPredicate.matches	port	crates/horizon-client/src/advancements.rs::locati
 MultiLineEditBox.setValue	port	crates/horizon-client-render/src/multiline_edit.rs::MultiLineEdit::set_value	the multiline box's own text setter: truncates at the character limit and keeps the old text when the value would overflow the line limit
 TransferableSelectionList.PackEntry.mouseClicked	inline	crates/horizon-client-render/src/pack_screen.rs::PackScreen::click	entry select, move arrows and double-click transfer
 CompoundTag.getIntArray	skip:java		typed NBT accessor; Rust matches Tag::IntArray where it reads one
-Component.toFlatList	skip:java		Horizon Text already keeps flat styled spans
+Component.toFlatList	skip:java		TML Text already keeps flat styled spans
 Style.withColor	port	crates/horizon-client-core/src/text.rs::Text::with_color	colour on the text span
 MinecraftServer.halt	port	crates/horizon-client/src/game/integrated.rs::Integrated::halt	stop the integrated server and wait for it
 DedicatedPlayerList.loadOps	inline	crates/horizon-server-files/src/user_lists.rs::UserList::load	ops.json through the shared user-list loader

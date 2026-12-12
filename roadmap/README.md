@@ -17,7 +17,7 @@ focus = true                     # optional: one of the 3 to 5 Now items in the 
 ongoing = true                   # optional: a workstream that goes on after its pull requests merge
 owner = "levzzz5154"             # Now items: the GitHub login who leads it (a person, or the account an agent works as)
 issue = "#3911"                  # Now items: the tracking issue that holds the checklist
-plain = """Servers that show dialogs ... will work in Horizon."""   # players' words, at most 240 characters
+plain = """Servers that show dialogs ... will work in TML."""   # players' words, at most 240 characters
 dev = """26.3's dialog packets and model (#1720), ..."""             # crates, approach, what is left
 links = ["#1720", "#1734", "docs/hosting.md"]                       # #N, a repository path, or https://
 shipped_in = "v0.2.58"           # shipped items only: a game tag, launcher@x.y.z, or "website"
@@ -110,7 +110,7 @@ Kira uses the same endpoints, so a bug goes the same way from the site and from 
 | `POST /hub/report` | `{"title", "did", "happened", "expected", "version"?, "system", "name"?}` | 201 `{"id", "issue": "<GitHub URL>"}`; 202 `{"id", "issue": null}` when GitHub was down (opened later) |
 
 - A report becomes an issue at once, labels `bug` and `from-website`, in the `#horizon-bugs` template (What I did,
-  What happened, What I expected, Horizon version, OS, CPU, GPU) with "Reported on playhorizon.dev". Every field
+  What happened, What I expected, TML version, OS, CPU, GPU) with "Reported on playhorizon.dev". Every field
   but the version and the name is required; mentions, `#123` references and HTML in people's text are made inert.
 - Errors are `{"error": "…"}`: 400 names the field (`"did: 3 to 2000 characters"`), 429 means too many from that
   address, 503 a full day or reports turned off (no GitHub token on the server).

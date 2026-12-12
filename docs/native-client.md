@@ -1,4 +1,4 @@
-# Horizon native client
+# TML native client
 
 `horizon-client` is the playable Rust client for Minecraft Java Edition 26.3.
 It streams a world around the player on worker threads, renders every vanilla
@@ -59,7 +59,7 @@ A launcher whose files are laid out its own way names them one by one instead of
 with `indexes/` and `objects/`); each replaces only what it names, and every file is still
 checked against `research-lock.json`'s pins. When an earlier import beside `--root` is still
 verified, it is reused and the named files aren't read. Two things no such launcher keeps:
-- **The server jar.** The first `--prepare` needs `--server-jar`. Horizon never downloads it; a
+- **The server jar.** The first `--prepare` needs `--server-jar`. TML never downloads it; a
   launcher downloads it (the version JSON's `downloads.server`) only for a signed-in account that
   owns Minecraft: Java Edition, as `horizon-launcher` does.
 - **Java 25.** `--java-home PATH` names a runtime the launcher manages. The preparer takes the first
@@ -102,18 +102,18 @@ Worlds autosave every 6000 ticks (5 minutes), when chunks unload and on quit.
 On headless Linux use `vscreen start ./target/release/horizon-client` and
 `vscreen shot`.
 
-Sound: the game prints the output it opened (`Horizon: audio output ...`) or
-why it has none (`Horizon: no sound: ...`). It opens none with
+Sound: the game prints the output it opened (`TML: audio output ...`) or
+why it has none (`TML: no sound: ...`). It opens none with
 `HORIZON_NO_AUDIO` set, nor on a `vscreen`, where tests run beside someone
 listening; `HORIZON_AUDIO=1` opens it there anyway, so send it to a null sink
 (`PIPEWIRE_PROPS='{ target.object=<sink> node.dont-fallback=true }'`). Don't
 mute a test run's stream in the mixer: PipeWire remembers the mute for every
-later `horizon-client`. The launcher starts the game as "Horizon" for that
+later `horizon-client`. The launcher starts the game as "TML" for that
 reason.
 
 ### Agent control (`horizon-ctl` and MCP)
 
-AI agents and scripts play Horizon through `horizon-ctl`, a command line that
+AI agents and scripts play TML through `horizon-ctl`, a command line that
 reads the game as JSON and acts like a player, and `horizon-ctl mcp`, an MCP
 server with the same commands. `--control` makes the game accept them on a
 local socket; under control, losing window focus does not pause the game or
@@ -258,10 +258,10 @@ while faulting hard, elsewhere 20 seconds over the limit with nothing left to gi
 ### Discord Rich Presence
 
 While Discord runs on the same computer, the player's Discord profile shows
-"Playing Horizon" and what they are doing: "In the menus", "Singleplayer",
+"Playing TML" and what they are doing: "In the menus", "Singleplayer",
 "Multiplayer" or "Hosting a world" (with the party size, of 8), the dimension
 ("In the Nether") and the time since they entered the world. It never shows a
-world's name or a server's address. Horizon Settings has the switch
+world's name or a server's address. TML Settings has the switch
 (**Discord Rich Presence**, on by default; `discordPresence` in
 `horizon-extras.txt`), and `HORIZON_NO_DISCORD=1` turns it off for one run.
 
@@ -274,12 +274,12 @@ only talk to a fake Discord: `lab.game_env` sets `HORIZON_NO_DISCORD=1`, and
 `tools/discord_presence_e2e.py` points games at a fake server with
 `HORIZON_DISCORD_IPC_DIR` (title, world, Nether and quit on both single-player
 paths; a LAN host and guest; the switch; a Discord started after the game).
-`DISCORD_APP_ID` is Discord's "Horizon" application, whose `horizon` image is
+`DISCORD_APP_ID` is Discord's "TML" application, whose `horizon` image is
 the large one; there are no game-mode images yet.
 
 ### Play on another of your machines
 
-Horizon targets Linux on x86-64 with an NVIDIA GPU (Vulkan); macOS and Windows
+TML targets Linux on x86-64 with an NVIDIA GPU (Vulkan); macOS and Windows
 are out of scope. To play on another Linux machine
 without Rust, JDK or prepared resources, package a release build where they exist:
 

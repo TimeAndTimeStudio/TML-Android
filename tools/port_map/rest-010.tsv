@@ -8,25 +8,25 @@ SnbtGrammar.ArrayPrefix.isAllowed	inline	crates/horizon-command/src/snbt.rs::arr
 SnbtGrammar.ArrayPrefix.buildNumber	inline	crates/horizon-command/src/snbt.rs::array	element type check, then the value
 SnbtGrammar.ArrayPrefix.computeType	inline	crates/horizon-command/src/snbt.rs::array	default type when the element has no suffix
 SnbtGrammar.IntegerLiteral.cleanupDigits	port	crates/horizon-command/src/snbt.rs::IntLit::cleaned	sign and underscores
-SnbtPrinterTagVisitor.visitByteArray	skip:data		datagen .snbt writer only (NbtUtils.structureToSnbt); Horizon writes no .snbt
-SnbtPrinterTagVisitor.visitIntArray	skip:data		datagen .snbt writer only (NbtUtils.structureToSnbt); Horizon writes no .snbt
-SnbtPrinterTagVisitor.visitLongArray	skip:data		datagen .snbt writer only (NbtUtils.structureToSnbt); Horizon writes no .snbt
-SnbtPrinterTagVisitor.visitList	skip:data		datagen .snbt writer only (NbtUtils.structureToSnbt); Horizon writes no .snbt
-SnbtPrinterTagVisitor.visitCompound	skip:data		datagen .snbt writer only (NbtUtils.structureToSnbt); Horizon writes no .snbt
-SnbtPrinterTagVisitor.getKeys	skip:data		structure key order for .snbt files; Horizon writes no .snbt
+SnbtPrinterTagVisitor.visitByteArray	skip:data		datagen .snbt writer only (NbtUtils.structureToSnbt); TML writes no .snbt
+SnbtPrinterTagVisitor.visitIntArray	skip:data		datagen .snbt writer only (NbtUtils.structureToSnbt); TML writes no .snbt
+SnbtPrinterTagVisitor.visitLongArray	skip:data		datagen .snbt writer only (NbtUtils.structureToSnbt); TML writes no .snbt
+SnbtPrinterTagVisitor.visitList	skip:data		datagen .snbt writer only (NbtUtils.structureToSnbt); TML writes no .snbt
+SnbtPrinterTagVisitor.visitCompound	skip:data		datagen .snbt writer only (NbtUtils.structureToSnbt); TML writes no .snbt
+SnbtPrinterTagVisitor.getKeys	skip:data		structure key order for .snbt files; TML writes no .snbt
 StringTagVisitor.visitByteArray	inline	crates/horizon-client-core/src/snbt.rs::visit	compact [B;..B] form
 StringTagVisitor.visitIntArray	inline	crates/horizon-client-core/src/snbt.rs::visit	compact [I;..] form
 StringTagVisitor.visitLongArray	inline	crates/horizon-client-core/src/snbt.rs::visit	compact [L;..L] form
 StringTagVisitor.visitList	inline	crates/horizon-client-core/src/snbt.rs::visit	compact list form
 StringTagVisitor.visitCompound	inline	crates/horizon-client-core/src/snbt.rs::visit	compact form; keys sorted
 StringTagVisitor.handleKeyEscape	inline	crates/horizon-client-core/src/snbt.rs::Pretty::compound	decides bare or quoted key; quote_and_escape does the quoting
-Tag.acceptAsRoot	skip:java		streaming visitor entry point; Horizon reads whole trees
+Tag.acceptAsRoot	skip:java		streaming visitor entry point; TML reads whole trees
 Tag.asBoolean	port	crates/horizon-world/src/datafix/dynamic.rs::as_bool_opt	non-zero number is true
 TagParser.castToCompoundOrThrow	inline	crates/horizon-command/src/snbt.rs::parse_compound_argument	expected-compound error
 TagParser.parseCompoundFully	port	crates/horizon-command/src/snbt.rs::parse_fully	gap: minor: returns any tag; callers check for a compound
-TagType.parseRoot	skip:java		streaming root parse; Horizon reads whole trees
-TagType.StaticSize.skip	skip:java		streaming skip; Horizon reads whole trees
-TagType.VariableSize.skip	skip:java		streaming skip; Horizon reads whole trees
+TagType.parseRoot	skip:java		streaming root parse; TML reads whole trees
+TagType.StaticSize.skip	skip:java		streaming skip; TML reads whole trees
+TagType.VariableSize.skip	skip:java		streaming skip; TML reads whole trees
 TagTypes.getType	inline	crates/horizon-world/src/nbt.rs::Reader::payload	tag id dispatch; unknown id is an error
 TextComponentTagVisitor.visitByte	inline	crates/horizon-client-core/src/snbt.rs::Pretty::visit	number arm: gold value, red suffix
 TextComponentTagVisitor.visitShort	inline	crates/horizon-client-core/src/snbt.rs::Pretty::visit	number arm: gold value, red suffix
@@ -39,15 +39,15 @@ TextComponentTagVisitor.visitLongArray	port	crates/horizon-client-core/src/snbt.
 TextComponentTagVisitor.shouldWrapListElements	inline	crates/horizon-client-core/src/snbt.rs::Pretty::list	wrap when under 8 elements and one is not numeric
 TextComponentTagVisitor.appendSubTag	port	crates/horizon-client-core/src/snbt.rs::Pretty::sub	depth and indent tracking
 TextComponentTagVisitor.RichStyling.overrideToken	inline	crates/horizon-client-core/src/snbt.rs::Pretty::number	token colours are fixed in code; nothing to override
-CollectFields.visitEntry	skip:java		streaming field filter for speed; Horizon reads whole tags
-CollectFields.visitContainerEnd	skip:java		streaming field filter for speed; Horizon reads whole tags
-CollectToTag.visit	skip:java		streaming tag builder; Horizon parses to a tree directly
-CollectToTag.visitEntry	skip:java		streaming tag builder; Horizon parses to a tree directly
-CollectToTag.enterContainerIfNeeded	skip:java		streaming tag builder; Horizon parses to a tree directly
-CollectToTag.visitContainerEnd	skip:java		streaming tag builder; Horizon parses to a tree directly
+CollectFields.visitEntry	skip:java		streaming field filter for speed; TML reads whole tags
+CollectFields.visitContainerEnd	skip:java		streaming field filter for speed; TML reads whole tags
+CollectToTag.visit	skip:java		streaming tag builder; TML parses to a tree directly
+CollectToTag.visitEntry	skip:java		streaming tag builder; TML parses to a tree directly
+CollectToTag.enterContainerIfNeeded	skip:java		streaming tag builder; TML parses to a tree directly
+CollectToTag.visitContainerEnd	skip:java		streaming tag builder; TML parses to a tree directly
 FieldTree.addEntry	skip:java		field selection tree for streaming reads
-SkipFields.visitEntry	skip:java		streaming field skip for speed; Horizon reads whole tags
-SkipFields.visitContainerEnd	skip:java		streaming field skip for speed; Horizon reads whole tags
+SkipFields.visitEntry	skip:java		streaming field skip for speed; TML reads whole tags
+SkipFields.visitContainerEnd	skip:java		streaming field skip for speed; TML reads whole tags
 CipherBase.bufToByte	skip:java		Netty buffer to byte array
 CipherBase.decipher	port	crates/horizon-protocol/src/crypto.rs::Cfb8::decrypt	inbound CFB8; applied in ConnReader::recv
 CipherBase.encipher	port	crates/horizon-protocol/src/crypto.rs::Cfb8::encrypt	outbound CFB8; applied in ConnWriter::send_contents
@@ -85,8 +85,8 @@ net/minecraft/network/Connection#setEncryptionKey	port	crates/horizon-protocol/s
 net/minecraft/network/Connection#isConnected	inline	crates/horizon-client/src/net.rs::Session::send	no connected flag: sends stop once the writer is gone
 net/minecraft/network/Connection#setupCompression	port	crates/horizon-protocol/src/connection.rs::Connection::set_compression	negative threshold turns compression off
 net/minecraft/network/Connection#handleDisconnection	inline	crates/horizon-client/src/net.rs::Session::start	the thread ends and reports Disconnected with the reason
-FriendlyByteBuf.readWithCodec	skip:java		DataFixer codec plumbing; Horizon has its typed Codec trait
-FriendlyByteBuf.writeWithCodec	skip:java		DataFixer codec plumbing; Horizon has its typed Codec trait
+FriendlyByteBuf.readWithCodec	skip:java		DataFixer codec plumbing; TML has its typed Codec trait
+FriendlyByteBuf.writeWithCodec	skip:java		DataFixer codec plumbing; TML has its typed Codec trait
 FriendlyByteBuf.readLenientJsonWithCodec	skip:java		codec plumbing for lenient JSON
 FriendlyByteBuf.writeJsonWithCodec	skip:java		codec plumbing for JSON
 FriendlyByteBuf.readWithCount	skip:java		count loop; the List codec does it

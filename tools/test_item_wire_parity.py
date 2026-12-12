@@ -9,7 +9,7 @@ block predicates with component matchers, the mob variants) and patches
 built in Java (components without a persistent codec, removals). The Rust
 probe decodes each with horizon_protocol::item::Slot and must consume every
 byte and find the same component ids in the same order; a stack whose
-components Horizon only reads past must also encode back to the same bytes.
+components TML only reads past must also encode back to the same bytes.
 Every id in DataComponents must be covered."""
 import argparse
 import json

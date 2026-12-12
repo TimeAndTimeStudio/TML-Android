@@ -143,7 +143,7 @@ Also landed with P1: `requeue` ranks the generation queue at most every 250 ms
     Post 0.88, HUD 0.49), then at a 50 % resolution scale 8.41 of 11.60 ms with the frame at
     13.3 ms — a quarter of the pixels took two thirds of the `World` time, and what is left is
     mostly per-section cost, which is why the fewer-draws trials lost. The per-pass medians
-    remain behind the F3 overlay's "Horizon GPU" lines (`own_pass_times`, timed while the
+    remain behind the F3 overlay's "TML GPU" lines (`own_pass_times`, timed while the
     debug overlay or `gpu-passes on` is in force); nothing logs them on its own any more.
 
 ### P3 — explicitly not in this plan
@@ -182,7 +182,7 @@ If work ever resumes, the instruments that remain are enough to start from data:
 
 1. Turn the performance overlay on (`overlay stats`, or the setting) and read
    `cpu` and `gpu` milliseconds while flying, and again while a world loads.
-2. With `gpu` the larger one, the per-pass split is on the F3 screen ("Horizon
+2. With `gpu` the larger one, the per-pass split is on the F3 screen ("TML
    GPU" lines, `own_pass_times`) while the debug overlay or `gpu-passes on` is in
    force; the flat/indirect question is answered for this device (dropped, item 9)
    and re-asked only through the manual A/B (`section-draws`,

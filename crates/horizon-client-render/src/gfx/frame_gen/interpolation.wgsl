@@ -21,7 +21,7 @@
 // THE SOFTWARE.
 
 // FidelityFX SDK 1.1.4's frame interpolation (ffx_frameinterpolation_*.h), ported to WGSL
-// for Horizon, for an SDR back buffer, inverted finite depth, the whole screen as the
+// for TML, for an SDR back buffer, inverted finite depth, the whole screen as the
 // interpolation rect and no distortion field. What differs from AMD's (interpolation.rs
 // lists why):
 // - the motion vectors are the camera's, from the depth (`prepare`), already unjittered,
@@ -764,7 +764,7 @@ fn inpainting_pyramid_pass(@builtin(global_invocation_id) gid: vec3<u32>) {
     textureStore(pyramid_out, p, reduce_inpainting(v));
 }
 
-// ffx_frameinterpolation_inpainting.h (no HUD-less source: Horizon draws its HUD over
+// ffx_frameinterpolation_inpainting.h (no HUD-less source: TML draws its HUD over
 // the made frame itself).
 fn compute_inpainting_level(uv: vec2<f32>, level: i32, size: vec2<i32>) -> vec4<f32> {
     let b = bilinear(uv, size);

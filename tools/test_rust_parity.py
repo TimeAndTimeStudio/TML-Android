@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Horizon core operations with both checksum-pinned vanilla game JARs."""
+"""Compare TML core operations with both checksum-pinned vanilla game JARs."""
 
 import argparse
 from collections import Counter
@@ -46,7 +46,7 @@ def corpus():
         for length in sorted({0, 1, per_word - 1, per_word, per_word + 1, 63, 64, 65, 4096}):
             yield f"storage {bits} {length} {rng.randrange(-2**63, 2**63)}"
     names = [[], [0], [0xffff], [0xd800], [0xdc00], [0xd800, 0x61, 0xdc00], [0xd83d, 0xde00], [0xdbff, 0xdfff],
-             *[[ord(c) for c in text] for text in ["minecraft:temperature", "octave_-3", "Aa", "BB", "Horizon", "àé中"]],
+             *[[ord(c) for c in text] for text in ["minecraft:temperature", "octave_-3", "Aa", "BB", "TML", "àé中"]],
              *[[0x61] * n for n in [55, 56, 63, 64, 65, 119, 120, 127, 128, 129, 1024]]]
     for scenario in range(2200):
         name = names[scenario % len(names)] if scenario % 3 else [rng.randrange(65536) for _ in range(rng.randrange(160))]

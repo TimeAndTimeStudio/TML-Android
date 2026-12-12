@@ -18,7 +18,7 @@ OUT = ROOT / "crates" / "horizon-client" / "assets" / "bedrock-touch.json"
 REPO = "Mojang/bedrock-samples"
 BASE = "resource_pack/textures/"
 
-# Starling's sprite (starling:touch/<name>) and the Bedrock texture that is it, up and pressed.
+# TML's sprite (starling:touch/<name>) and the Bedrock texture that is it, up and pressed.
 WHOLE = {
     "attack": "ui/attack.png",
     "attack_pressed": "ui/attack_pressed.png",

@@ -28,7 +28,7 @@ KINDS = [
     ("bug", "bug", "Something isn't working"),
     ("perf", "perf", "Kind: faster, or less memory"),
     ("feature", "feature", "A new feature: listed under New in the release notes (Kira pings for it)"),
-    ("extra", "extra", "Kind: Horizon-only, off by default"),
+    ("extra", "extra", "Kind: TML-only, off by default"),
     ("tooling", "tooling", "Kind: tools, CI, tests, harnesses"),
     ("docs", "documentation", "Improvements or additions to documentation"),
 ]

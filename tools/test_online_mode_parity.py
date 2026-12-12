@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Horizon's client joins vanilla's online-mode server and Horizon's, with no real account.
+"""TML's client joins vanilla's online-mode server and TML's, with no real account.
 
 A small mock of the Minecraft services (dev only: the discovery document and
 the session service's join and hasJoined endpoints) stands in for Mojang's.
 The pinned vanilla 26.3 dedicated server runs in online mode and finds the
 mock through authlib's own override, `-Dminecraft.api.discovery.host`;
-Horizon's client finds it through `HORIZON_API_DISCOVERY` and signs in with a
+TML's client finds it through `HORIZON_API_DISCOVERY` and signs in with a
 session file holding a mock token, as the launcher hands it over.
 
 The client must answer the server's encryption request: generate the shared
@@ -26,7 +26,7 @@ Also checked, with vanilla's messages:
   and let in; another name is looked up through the services' profile lookup,
   and one with no account is refused ("That player does not exist").
 
-Horizon's dedicated server then runs the same steps in online mode
+TML's dedicated server then runs the same steps in online mode
 (`HORIZON_API_DISCOVERY` points it at the mock too): it must give the client
 the same answers and log the same lines about the player as vanilla's
 ("UUID of player ...", "Disconnecting ...", "... lost connection: ...").
@@ -313,7 +313,7 @@ def run_side(label, command, binary, build, services, discovery):
         # 4. No account: refused by the client before anything is sent to the services.
         got = login('no-account', None)
         check('no account: client message', got['error'] or '', 'disconnected: This server is in online mode. '
-              'Sign in with your Microsoft account in the Horizon launcher to join it.')
+              'Sign in with your Microsoft account in the TML launcher to join it.')
         check('no account: no service calls', services.take_log(), [])
         check('no player joined after the first', 'joined the game' in '\n'.join(server.lines[mark:]), False)
 
@@ -390,7 +390,7 @@ def main():
     lab.write_json(report, dict(
         schema=1, minecraft=lock['minecraft']['version'], platform=platform.platform(),
         java=subprocess.check_output(['java', '--version'], text=True).splitlines()[0], checks=len(checks),
-        scope='Online-mode login against vanilla\'s dedicated server and Horizon\'s, with a mock session service: '
+        scope='Online-mode login against vanilla\'s dedicated server and TML\'s, with a mock session service: '
               'server hash, RSA key packet, AES/CFB8, session join and verify, play; rejected token, forgotten '
               'join, no account, whitelist, whitelist add by account name; the servers\' log lines about the player.'))
     print(f'online mode: {len(checks)} checks ok')

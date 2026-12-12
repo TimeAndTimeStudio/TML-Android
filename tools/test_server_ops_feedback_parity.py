@@ -5,7 +5,7 @@ CommandSourceStack.broadcastToAdmins: a command's success that vanilla sends wit
 italic as `[name: message]`, to every other operator while `send_command_feedback` is on, including the
 console's own commands when `broadcast-console-to-ops` is (DedicatedServer.shouldInformAdmins).
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and TML's (`horizon-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first, with the same server.properties and Alice and Bob as operators. LocatorBarClient
 joins them both (players made of vanilla's protocol code) and records the system chat each receives while, step
 by step, the console sets the time, asks for the difficulty (a query, told to nobody), whitelists a player,

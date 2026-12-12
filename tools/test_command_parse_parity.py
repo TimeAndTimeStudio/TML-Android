@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Horizon's command parser with vanilla's real Brigadier command tree.
+"""Compare TML's command parser with vanilla's real Brigadier command tree.
 
 Java (VanillaCommandParseOracle) builds vanilla's `Commands` dispatcher with
 the real registries and data-pack loaded tags, exports the whole tree, and

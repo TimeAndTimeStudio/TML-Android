@@ -1,7 +1,7 @@
 PortalProcessor.processPortalTeleportation	port	crates/horizon-client/src/nether_portal.rs::process	decayTick when not inside, else counts up to the transition time; the time comes from the players_nether_portal_* rules for the player
-PositionMoveRotation.of	skip:java		record factory for teleport packets; Horizon builds the packet fields directly (lan/hub.rs teleport_relative)
+PositionMoveRotation.of	skip:java		record factory for teleport packets; TML builds the packet fields directly (lan/hub.rs teleport_relative)
 PostSpawnProcessor.andThen	skip:java		closure chaining
-Relative.rotation	skip:java		EnumSet builder; Horizon uses the bit constants in horizon-protocol packets/play.rs relative
+Relative.rotation	skip:java		EnumSet builder; TML uses the bit constants in horizon-protocol packets/play.rs relative
 Relative.position	skip:java		EnumSet builder; bit constants
 Relative.direction	skip:java		EnumSet builder; bit constants
 Relative.isSet	skip:java		bit test; callers test the flag bits with &

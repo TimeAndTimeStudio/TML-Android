@@ -6,7 +6,7 @@ The oracle calls the real `Minecraft.getSituationalMusic` and
 overlay's bars (none, darkening, music), the player (absent, or in a dimension
 with creative abilities and an underwater state) and a real camera
 `EnvironmentAttributeProbe` over the dimension and biome attribute layers of
-the vanilla data pack. Horizon's `Situation` with `MusicTables` answers the
+the vanilla data pack. TML's `Situation` with `MusicTables` answers the
 same, for every dimension type x biome and every combination of the rest.
 """
 import itertools

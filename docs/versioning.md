@@ -1,10 +1,10 @@
 # Versioning
 
-How Horizon's releases are numbered from 0.2 on, how that maps onto the release workflows, and how every install
+How TML's releases are numbered from 0.2 on, how that maps onto the release workflows, and how every install
 made before 0.2 gets there. The workflows themselves are in [release-flow.md](release-flow.md).
 
 Until 0.2 the game was tagged by date (`v2026.10.19.15`) and the launcher counted on its own (`launcher-v0.16.0`).
-From 0.2 both follow [semantic versioning](https://semver.org) and share one release line: **Horizon 0.2.x** is the
+From 0.2 both follow [semantic versioning](https://semver.org) and share one release line: **TML 0.2.x** is the
 game and the launcher of the 0.2 line.
 
 **Since 2026-10-28 the game ships only Nightlies** ([release-flow.md](release-flow.md#nightly-only)): no new `vX.Y.Z`
@@ -18,7 +18,7 @@ the release line. What follows describes the `vX.Y.Z` game tags as they were.
 | --- | --- | --- |
 | From 0.2 | `v0.2.0`, `v0.2.1`, … | `launcher@0.2.0`, `launcher@0.2.1`, … |
 | Before 0.2 | `v2026.10.19`, `v2026.10.19.15`, … | `launcher-v0.1.1` … `launcher-v0.16.0` (and the bridge, `launcher-v0.17.0`) |
-| Release title | `Horizon 0.2.3: <what changed>` | `Horizon launcher 0.2.1` |
+| Release title | `TML 0.2.3: <what changed>` | `TML launcher 0.2.1` |
 | The program says | `horizon-server 0.2.3`, `v0.2.3` in crash reports and telemetry | `horizon-launcher 0.2.1` |
 
 - **The line** (`MAJOR.MINOR`) is in `.github/release-line.txt`, one line such as `0.2`. Ludovic decides when it

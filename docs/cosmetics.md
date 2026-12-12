@@ -1,12 +1,12 @@
 # Cosmetics
 
-Small items Horizon players wear: a hat, something on the back, a pet on the shoulder. They are
-drawn by Horizon clients only and change nothing in the game. **Off by default**: nothing below
+Small items TML players wear: a hat, something on the back, a pet on the shoulder. They are
+drawn by TML clients only and change nothing in the game. **Off by default**: nothing below
 runs until the feature flag is turned on.
 
 ## Rules
 
-- **Only Horizon clients see them.** Other Horizon players learn what someone wears from Horizon's
+- **Only TML clients see them.** Other TML players learn what someone wears from TML's
   cosmetics service, keyed by the Minecraft UUID. The game protocol doesn't change: servers, vanilla
   clients and anticheats receive nothing.
 - **No gameplay effect of any kind**, no capes or anything that looks or acts like one, no random
@@ -62,7 +62,7 @@ Unknown fields are refused, so a file never carries anything the game would sile
 
 ## What other players wear (`horizon_cosmetics::Cosmetics`)
 
-The game asks Horizon's cosmetics service (HTTPS, JSON) what the players in view wear, and draws
+The game asks TML's cosmetics service (HTTPS, JSON) what the players in view wear, and draws
 from its answers. The frame never waits on the network: it reads a cache, and a thread of its own
 does the asking.
 

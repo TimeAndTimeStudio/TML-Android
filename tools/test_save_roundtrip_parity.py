@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Save-format differential test: vanilla 26.3 world -> Horizon -> vanilla.
+"""Save-format differential test: vanilla 26.3 world -> TML -> vanilla.
 
 1. A headless vanilla server (flat world, offline) is filled with one of every block
    entity type and many entity types (tools/save_roundtrip_scene.py), a bot player
    joins so a player file exists, and the world is saved (world V0).
-2. Horizon opens a copy of V0 under a virtual screen, rewrites every resident chunk and
+2. TML opens a copy of V0 under a virtual screen, rewrites every resident chunk and
    entity section (`save-all`) and quits; this is world H.
 3. The NBT of V0 and H is compared: chunks (block states and biomes decoded, so palette
    order does not matter), block entities, entities, heightmaps, light, ticks, structure
@@ -13,12 +13,12 @@
    fails.
 4. The vanilla server loads H: its log must show no errors, upgrades or DataFixer
    activity, and `data get` of every block entity and entity must print the same
-   data as the server that loaded V0 (so vanilla reads Horizon's files as it reads its own).
+   data as the server that loaded V0 (so vanilla reads TML's files as it reads its own).
 
   test_save_roundtrip_parity.py [--keep] [--skip-horizon] [--bin-dir DIR] [--stage gen|resave|compare|all]
                                 [--world DIR] (compare an existing V0/H pair: --vanilla DIR --horizon DIR)
 
-Run files stay under .local/save-roundtrip/run. On Linux the Horizon client runs on the
+Run files stay under .local/save-roundtrip/run. On Linux the TML client runs on the
 virtual screen (`vscreen`), never on a real monitor, with a null ALSA device; on macOS it
 renders offscreen (`--offscreen`, no window) without audio, from the logged-in session.
 """
@@ -52,31 +52,31 @@ RESOURCES = lab.RESOURCES
 SERVER = lab.GAME / 'jars' / 'server.jar'
 RUN = LOCAL / 'save-roundtrip' / 'run'
 
-# Game rules Horizon's player changes before saving: rule -> (vanilla's value, Horizon's).
-# The new value must be in Horizon's save, and nothing else may differ (#74).
+# Game rules TML's player changes before saving: rule -> (vanilla's value, TML's).
+# The new value must be in TML's save, and nothing else may differ (#74).
 HORIZON_RULES = {'max_entity_cramming': (24, 30)}
 
 # Differences that do not change what vanilla reads: path pattern (list indices as [])
 # -> reason. Anything else is a failure.
 IGNORED = {
-    r'^chunk\.LastUpdate$': 'game time of the save (Horizon saves at its own time)',
-    r'^chunk\.InhabitedTime$': 'ticks the chunk was loaded; differs by the time Horizon ran',
+    r'^chunk\.LastUpdate$': 'game time of the save (TML saves at its own time)',
+    r'^chunk\.InhabitedTime$': 'ticks the chunk was loaded; differs by the time TML ran',
     r'^chunk\.isLightOn$': 'light is recomputed by vanilla when absent',
-    # Vanilla's server (view distance 4) leaves a border of proto chunks; Horizon's
+    # Vanilla's server (view distance 4) leaves a border of proto chunks; TML's
     # render distance 6 may finish some, as vanilla does when it loads the world at
     # that distance. Their blocks are still compared; only what a full chunk saves
     # differently (no worldgen heightmaps, entities in entities/) is accepted.
     r'^chunk\.promoted\.(Status|Heightmaps\.(OCEAN_FLOOR_WG|WORLD_SURFACE_WG)|entities)$':
-        'a proto chunk vanilla left at its view distance, finished by Horizon',
+        'a proto chunk vanilla left at its view distance, finished by TML',
     # Single player's server thread sends the chunks its player tracks (view distance 6
     # and its outer ring), as vanilla's integrated server does, so it finishes some that
     # vanilla's server (view distance 4) left before their terrain: those had no blocks,
     # light or heightmaps to compare yet.
     r'^chunk\.blank\.':
-        'a chunk vanilla left before its terrain (no blocks yet), finished by Horizon',
+        'a chunk vanilla left before its terrain (no blocks yet), finished by TML',
     r'^chunk\.unlit\.':
-        'a chunk vanilla left before its light, finished (and lit) by Horizon',
-    # Horizon keeps simulating between loading and saving (it needs a few seconds of
+        'a chunk vanilla left before its light, finished (and lit) by TML',
+    # TML keeps simulating between loading and saving (it needs a few seconds of
     # chunk generation first), so counters and positions of live things move on.
     r'^chunk\.block_entities\.\(2, -60, 5\)\.(cooking_time_spent|lit_time_remaining|Items\[\]\.count)$':
         'the lit furnace keeps smelting',
@@ -290,7 +290,7 @@ def build_world(directory):
         if command_failed(out):
             failed.append((command, out))
     # A scoreboard with every kind of saved field (scoreboard.dat). No criteria that
-    # Horizon's own player (not the bot) would update while it runs.
+    # TML's own player (not the bot) would update while it runs.
     for command in SCOREBOARD:
         out = server.run(command.replace('{uuid0}', entity_uuid_text(0)))
         if command_failed(out):
@@ -337,7 +337,7 @@ def entity_uuid_text(i):
     return f'{u(UUID_BASE)}-{u(0)[:4]}-{u(0)[4:]}-{u(0)[:4]}-{u(0)[4:]}{u(i)}'
 
 
-# ---------------------------------------------------------------- Horizon
+# ---------------------------------------------------------------- TML
 
 def vscreen_env():
     text = subprocess.run(['vscreen', 'env'], capture_output=True, text=True, check=True).stdout
@@ -488,7 +488,7 @@ LIT_STATUSES = {'minecraft:light', 'minecraft:spawn', 'minecraft:full'}
 def compare_chunks(vanilla, horizon, report):
     for key in sorted(set(vanilla) | set(horizon)):
         if key not in horizon:
-            report.append((f'chunk {key}', 'present', 'missing from Horizon'))
+            report.append((f'chunk {key}', 'present', 'missing from TML'))
             continue
         if key not in vanilla:
             report.append((f'chunk {key}', 'missing from vanilla', 'present'))
@@ -520,7 +520,7 @@ def compare_chunks(vanilla, horizon, report):
             blank = re.compile(r'^chunk\.(Heightmaps|sections)\.')
             out = [(path.replace('chunk.', 'chunk.blank.', 1) if blank.match(path) else path, p, q)
                    for path, p, q in out]
-        # Before its light step a chunk saves no light; Horizon lights what it finishes.
+        # Before its light step a chunk saves no light; TML lights what it finishes.
         elif promoted and va.get('Status') not in LIT_STATUSES:
             unlit = re.compile(r'^chunk\.sections\.(SkyLight|BlockLight)\[')
             out = [(path.replace('chunk.', 'chunk.unlit.', 1) if unlit.match(path) else path, p, q)
@@ -549,18 +549,18 @@ def compare_entities(vanilla, horizon, report, chunks=None):
     leads = sum('leash' in e for e in a.values())
     if leads != scene.LEADS:
         report.append(('vanilla kept leads in the scene', scene.LEADS, leads))
-    # Entities Horizon adds in the chunks vanilla never generated (chunk-generation
+    # Entities TML adds in the chunks vanilla never generated (chunk-generation
     # spawns) are not part of the scene; anywhere else they are a difference.
     vanilla_chunks = {chunk_of(e) for e in a.values()} | set(chunks or ())
     extra = [u for u in b if u not in a and not (u and u[0] == UUID_BASE)
              and chunk_of(b[u]) not in vanilla_chunks]
     if extra:
-        print(f'  note: Horizon saved {len(extra)} entities in chunks vanilla never generated')
+        print(f'  note: TML saved {len(extra)} entities in chunks vanilla never generated')
     for uuid in extra:
         del b[uuid]
     for uuid in sorted(set(a) | set(b), key=str):
         if uuid not in b:
-            report.append((f'entity {uuid} {a[uuid].get("id")}', 'present', 'missing from Horizon'))
+            report.append((f'entity {uuid} {a[uuid].get("id")}', 'present', 'missing from TML'))
         elif uuid not in a:
             report.append((f'entity {uuid} {b[uuid].get("id")}', 'missing from vanilla', 'present'))
         else:
@@ -600,7 +600,7 @@ def compare_worlds(vanilla, horizon):
             for p in vanilla.glob(pattern)):
         a, b = vanilla / rel, horizon / rel
         if not b.exists():
-            report.append((rel, 'present', 'missing from Horizon'))
+            report.append((rel, 'present', 'missing from TML'))
         elif a.exists():
             va, hb = anvil_dump.read_dat(str(a)), anvil_dump.read_dat(str(b))
             if rel.endswith('scoreboard.dat'):
@@ -611,7 +611,7 @@ def compare_worlds(vanilla, horizon):
         if changed in report:
             report.remove(changed)
         else:
-            report.append((changed[0], f'{new} set in Horizon', 'not saved'))
+            report.append((changed[0], f'{new} set in TML', 'not saved'))
     return report
 
 
@@ -642,7 +642,7 @@ def main():
     parser.add_argument('--keep', action='store_true')
     parser.add_argument('--bin-dir', help='prebuilt horizon-client and horizon-ctl (default: build them with the fast profile)')
     parser.add_argument('--vanilla', help='an existing vanilla world folder (skips generation)')
-    parser.add_argument('--horizon', help='an existing Horizon-saved world folder (skips the Horizon run)')
+    parser.add_argument('--horizon', help='an existing TML-saved world folder (skips the TML run)')
     parser.add_argument('--skip-vanilla-load', action='store_true')
     parser.add_argument('--gen-only', action='store_true', help='stop after building the vanilla world')
     args = parser.parse_args()
@@ -682,13 +682,13 @@ def main():
         seen0 = {untimed.sub('', line) for line in problems0}
         for line in problems1:
             if untimed.sub('', line) not in seen0:
-                print('vanilla log (Horizon save):', line)
+                print('vanilla log (TML save):', line)
                 failures += 1
         volatile = re.compile(r'(cooking_time_spent|lit_time_remaining|ticks_since_song_started|Age|BrewTime|'
                               r'ticks_in_hive|triggered|state_updating_resumes_at|LastExecution|last_vibration_frequency|warning_level): -?[0-9]+[a-zA-Z]?')
         # A lit campfire keeps cooking while each server runs before `data get`: its
         # progress counters advance by however many ticks that took (stage 3 checks
-        # that Horizon saves them exactly as loaded).
+        # that TML saves them exactly as loaded).
         volatile2 = re.compile(r'(RecipesUsed: \{[^}]*\}|listener: \{.*\}(?=, x)|CookingTimes: \[I;[^\]]*\])')
         # The lit furnace keeps smelting while each game runs: its slots move on.
         volatile_items = re.compile(r'Items: \[[^\]]*\]')
@@ -696,9 +696,9 @@ def main():
             if label.startswith('entity'):
                 # Entity data moves with the simulation: only require vanilla to load it.
                 if 'falling_block' in label:
-                    continue  # lands in Horizon (known gap above)
+                    continue  # lands in TML (known gap above)
                 if 'No entity was found' in views1.get(label, '') and 'No entity was found' not in views0[label]:
-                    print(f'VANILLA cannot find {label} in the Horizon save')
+                    print(f'VANILLA cannot find {label} in the TML save')
                     failures += 1
                 continue
             def stable(text):

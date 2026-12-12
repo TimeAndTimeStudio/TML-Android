@@ -3,7 +3,7 @@ ListOperation.ReplaceSection.apply	port	crates/horizon-client/src/game/commands/
 ListOperation.StandAlone.codec	skip:java		codec
 SetNameFunction.getReferencedContextParams	skip:other		loot table validation only: the context params a function reads; no runtime effect
 SetNameFunction.createResolver	missing		minor: a set_name with an entity target keeps its raw text; vanilla resolves selectors and scores against the entity (loot.rs:1230 notes no table uses it)
-SetNameFunction.setName	skip:data		datagen builder for loot tables; Horizon reads the loot JSON
+SetNameFunction.setName	skip:data		datagen builder for loot tables; TML reads the loot JSON
 SetNameFunction.Target.component	port	crates/horizon-world/src/loot.rs::Context::run	target becomes the component id minecraft:custom_name or minecraft:item_name
 ContextFloatProvider.getFloat	port	crates/horizon-client/src/game/commands/compute.rs::Game::provider_float	gap: minor: the 0.0 fallback for a non-finite result or arithmetic error is not applied; Game::cmd_compute rejects non-finite values instead
 ContextFloatProvider.getFloatOrThrow	port	crates/horizon-client/src/game/commands/compute.rs::Game::provider_float	the non-finite throw is in Game::cmd_compute (compute.rs:119)
@@ -31,7 +31,7 @@ AABB.getDirection	port	crates/horizon-core/src/geometry/mod.rs::Aabb::clip_direc
 AABB.clipPoint	inline	crates/horizon-core/src/geometry/mod.rs::Aabb::clip_direction	the per-face plane test is folded into the axis loop
 AABB.toString	skip:java		String form
 AABB.hasNaN	port	crates/horizon-core/src/geometry/mod.rs::Aabb::has_nan	-
-AABB.Builder.include	skip:java		builder: Horizon folds points into min and max directly
+AABB.Builder.include	skip:java		builder: TML folds points into min and max directly
 AABB.Builder.build	skip:java		builder
 Vec3.dot	port	crates/horizon-core/src/geometry/mod.rs::Vec3::dot	-
 Vec3.add	port	crates/horizon-core/src/geometry/mod.rs::Vec3::add_vector	all three add overloads
@@ -43,9 +43,9 @@ Vec3.horizontalDistanceSqr	port	crates/horizon-core/src/geometry/mod.rs::Vec3::h
 Vec3.hashCode	skip:java		Hashing
 Vec3.zRot	port	crates/horizon-core/src/geometry/mod.rs::Vec3::rotate_z	-
 Vec3.with	port	crates/horizon-core/src/geometry/mod.rs::Vec3::with_component	-
-Vec3.toVector3f	skip:java		float copy; Horizon keeps f64 vectors and the renderer converts its own
+Vec3.toVector3f	skip:java		float copy; TML keeps f64 vectors and the renderer converts its own
 CollisionContext.placementContext	port	crates/horizon-world/src/collision_context.rs::CollisionContext::placement	-
-DiscreteVoxelShape.rotate	skip:data		block shape rotation used only in static block shape definitions; Horizon reads block shapes from the collision table
+DiscreteVoxelShape.rotate	skip:data		block shape rotation used only in static block shape definitions; TML reads block shapes from the collision table
 DiscreteVoxelShape.fixupCoordinate	skip:data		helper of rotate; block shape definitions only
 DiscreteVoxelShape.isFullWide	port	crates/horizon-core/src/geometry/shape.rs::VoxelShape::is_full	both overloads; out-of-range cells are empty
 DiscreteVoxelShape.isFull	port	crates/horizon-core/src/geometry/shape.rs::VoxelShape::is_full	the AxisCycle overload is index mapping only
@@ -59,7 +59,7 @@ Shapes.box	port	crates/horizon-core/src/geometry/shape/create.rs::VoxelShape::fr
 Shapes.or	port	crates/horizon-core/src/geometry/shape/create.rs::VoxelShape::join	OR operation
 Shapes.collide	port	crates/horizon-core/src/geometry/shape.rs::VoxelShape::collide_all	same early exit when the distance is tiny
 Shapes.createIndexMerger	skip:java		choice of merge representation for speed; the join gives the same result
-Shapes.rotate	skip:data		block shape definitions only; Horizon reads block shapes from the collision table
+Shapes.rotate	skip:data		block shape definitions only; TML reads block shapes from the collision table
 Shapes.flipAxisIfNeeded	skip:data		helper of rotate; block shape definitions only
 Shapes.rotateHorizontalAxis	skip:data		block shape definitions only
 Shapes.rotateAllAxis	skip:data		block shape definitions only
@@ -70,7 +70,7 @@ SliceShape.makeSlice	inline	crates/horizon-world/src/level/fluids.rs::merged_fac
 SliceShape.getCoords	inline	crates/horizon-world/src/level/fluids.rs::merged_face_occludes	same as makeSlice
 VoxelShape.min	port	crates/horizon-core/src/geometry/shape.rs::VoxelShape::min	-
 VoxelShape.max	port	crates/horizon-core/src/geometry/shape.rs::VoxelShape::max	-
-VoxelShape.singleEncompassing	skip:data		block shape definition (SegmentableBlock); Horizon reads block shapes from the collision table
+VoxelShape.singleEncompassing	skip:data		block shape definition (SegmentableBlock); TML reads block shapes from the collision table
 VoxelShape.move	port	crates/horizon-core/src/geometry/shape.rs::VoxelShape::moved	all three overloads
 VoxelShape.forAllEdges	skip:data		edge outline is precomputed in the outline table (game.rs outline_boxes)
 VoxelShape.forAllBoxes	port	crates/horizon-core/src/geometry/shape.rs::VoxelShape::boxes	the same box decomposition
@@ -97,8 +97,8 @@ Scoreboard.loadPlayerScore	port	crates/horizon-client-core/src/scoreboard.rs::Sc
 Scoreboard.loadPlayerTeam	port	crates/horizon-client-core/src/scoreboard.rs::Scoreboard::unpack	-
 Scoreboard.loadObjective	port	crates/horizon-client-core/src/scoreboard.rs::Scoreboard::unpack	-
 Scoreboard.packDisplaySlots	port	crates/horizon-client-core/src/scoreboard.rs::Scoreboard::pack	display slots are written inside the saved scoreboard
-ObjectiveCriteria.registerForEveryTeamColor	skip:data		criteria registry; Horizon resolves criteria names in criteria_by_name
-ObjectiveCriteria.registerCustom	skip:data		criteria registry; Horizon resolves criteria names in criteria_by_name
+ObjectiveCriteria.registerForEveryTeamColor	skip:data		criteria registry; TML resolves criteria names in criteria_by_name
+ObjectiveCriteria.registerCustom	skip:data		criteria registry; TML resolves criteria names in criteria_by_name
 ObjectiveCriteria.getStat	port	crates/horizon-client-core/src/scoreboard.rs::stat_criteria	-
 LevelTicks.addContainer	port	crates/horizon-core/src/ticks/mod.rs::LevelTicks::add_chunk	-
 LevelTicks.removeContainer	port	crates/horizon-core/src/ticks/mod.rs::LevelTicks::remove_chunk	-
@@ -116,7 +116,7 @@ LevelTicks.copyAreaFrom	port	crates/horizon-core/src/ticks/mod.rs::LevelTicks::c
 ProtoChunkTicks.load	port	crates/horizon-core/src/ticks/generation.rs::ProtoChunkTicks::from_saved	-
 SavedTick.codec	skip:java		codec
 ScheduledTick.toSavedTick	port	crates/horizon-core/src/ticks/mod.rs::ScheduledTick::saved	-
-Timeline.filterSyncableTracks	skip:other		network filter for environment attribute tracks; Horizon has no attribute tracks to sync
+Timeline.filterSyncableTracks	skip:other		network filter for environment attribute tracks; TML has no attribute tracks to sync
 Timeline.validateRegistry	skip:data		registry validation
 Timeline.validateInternal	skip:data		data validation of timeline files
 Timeline.getPeriodCount	missing		minor: no day count from a clock period; the day number of /time query and the F3 Day line is not computed

@@ -26,7 +26,7 @@ LOCAL = ROOT / '.local'
 SKIP = {'classes', 'client-classes', 'export.log', 'model-state-export.log'}
 
 LAUNCHER = r'''#!/bin/sh
-# Starts Horizon. Saves and options.txt live in $HORIZON_HOME
+# Starts TML. Saves and options.txt live in $HORIZON_HOME
 # (default ~/.local/share/horizon), so unpacking an update keeps them.
 here=$(cd "$(dirname "$0")" && pwd)
 if [ "$1" = "--install" ]; then
@@ -35,14 +35,14 @@ if [ "$1" = "--install" ]; then
     cat > "$apps/horizon.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Horizon
+Name=TML
 Comment=Minecraft Java Edition @MINECRAFT@ in Rust
 Exec="$here/horizon.sh"
 Icon=$here/horizon.png
 Terminal=false
 Categories=Game;
 EOF
-    echo "Added Horizon to the application menu ($apps/horizon.desktop)"
+    echo "Added TML to the application menu ($apps/horizon.desktop)"
     exit 0
 fi
 home="${HORIZON_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/horizon}"
@@ -51,10 +51,10 @@ cd "$home" || exit 1
 exec "$here/horizon-client" "$@"
 '''
 
-README = '''Horizon {version} ({commit}) for {platform}
+README = '''TML {version} ({commit}) for {platform}
 
 Run ./horizon.sh (add --help for options, e.g. --render-distance 24 or --creative).
-./horizon.sh --install adds Horizon to the application menu.
+./horizon.sh --install adds TML to the application menu.
 
 Saves and options.txt are kept in ~/.local/share/horizon (override with HORIZON_HOME).
 Esc pauses and releases the mouse; F3 shows the debug screen.
@@ -96,7 +96,7 @@ def main():
 
     system = {'Linux': 'linux', 'Darwin': 'macos'}.get(platform.system())
     if system is None:
-        raise SystemExit(f'unsupported platform {platform.system()}: Horizon targets Linux and macOS')
+        raise SystemExit(f'unsupported platform {platform.system()}: TML targets Linux and macOS')
     machine = {'AMD64': 'x86_64', 'arm64': 'aarch64'}.get(platform.machine(), platform.machine())
     plat = f'{system}-{machine}'
     commit = git('rev-parse', '--short', 'HEAD') + ('-dirty' if git('status', '--porcelain', '--untracked-files=no') else '')

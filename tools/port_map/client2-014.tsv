@@ -77,18 +77,18 @@ LoadingOverlay.extractRenderState	port	crates/horizon-client/src/game.rs::Game::
 LoadingOverlay.tick	port	crates/horizon-client/src/game/server_packs.rs::Game::tick_server_packs	finishes the reload; gap: minor: no fade-out before it finishes
 LoadingOverlay.isReadyToFadeOut	missing		minor: no one-second fade-in before the reload can finish
 LoadingOverlay.extractProgressBar	port	crates/horizon-client-render/src/level_loading.rs::draw_progress	200 by 2 bar; gap: minor: no fade alpha
-LoadingOverlay.LogoTexture.loadContents	skip:other		Horizon ships no Mojang logo (title_edition.rs)
+LoadingOverlay.LogoTexture.loadContents	skip:other		TML ships no Mojang logo (title_edition.rs)
 ManageServerScreen.init	port	crates/horizon-client/src/multiplayer.rs::Screen::buttons	name and address fields, resource packs cycle, Done and Cancel (Screen::Edit arm)
 ManageServerScreen.resize	skip:ui		layout only; Screen::Edit keeps its fields
 ManageServerScreen.onAdd	port	crates/horizon-client/src/multiplayer.rs::Screen::click	Done saves the name (default if empty) and the address
 ManageServerScreen.extractRenderState	port	crates/horizon-client/src/multiplayer.rs::Screen::draw	labels and fields (Screen::Edit arm)
 MenuScreens.create	port	crates/horizon-client/src/game/remote.rs::Game::remote_open_screen	server-opened menus; gap: minor: the screen is built from the packet title
-MenuScreens.register	skip:data		registry of menu types; Horizon reads them from tables
+MenuScreens.register	skip:data		registry of menu types; TML reads them from tables
 MenuScreens.selfTest	skip:debug		startup check that every menu has a screen
 MenuScreens.ScreenConstructor.fromPacket	port	crates/horizon-client/src/game/remote.rs::Game::remote_open_screen	builds the screen from the open-screen packet and sets the container menu
 NoticeWithLinkScreen.init	missing		minor: no symlink warning when a world or pack folder is a symlink
 NoticeWithLinkScreen.getNarrationMessage	missing		the symlink warning screen does not exist (see init), so nothing narrates it
-OutOfMemoryScreen.init	missing		minor: unsure: no out-of-memory screen; Horizon does not handle allocation failures this way
+OutOfMemoryScreen.init	missing		minor: unsure: no out-of-memory screen; TML does not handle allocation failures this way
 PauseScreen.added	skip:service		friend list listener on the pause screen (social)
 PauseScreen.init	port	crates/horizon-client/src/game/screens.rs::pause_buttons	button layout; the title is drawn in draw_pause_menu
 PauseScreen.createPauseMenu	port	crates/horizon-client/src/game/screens.rs::pause_buttons	gap: minor: no Mods button; the report bugs, feedback, friends and player reporting icons are all live (icon_active, screens.rs:144-151)
@@ -120,10 +120,10 @@ RecoverWorldDataScreen.collectIssue	port	crates/horizon-client/src/title.rs::rec
 RecoverWorldDataScreen.repositionElements	port	crates/horizon-client/src/title.rs::recover_buttons_top	the column of title, message, issues, the restore row and Back, 8 apart, centred; the widgets themselves are built in Title::buttons
 RecoverWorldDataScreen.getNarrationMessage	port	crates/horizon-client/src/title.rs::Title::narration	Mode::Recover: recover_world.title then recover_world.message with the folder name
 Screen.extractRenderStateWithTooltipAndSubtitles	port	crates/horizon-client/src/game.rs::Game::hud_layers	draws the current screen's layer and tooltips; unsure about subtitles
-Screen.setInitialFocus	skip:ui		keyboard focus starts on the first widget; Horizon draws its own focus
+Screen.setInitialFocus	skip:ui		keyboard focus starts on the first widget; TML draws its own focus
 Screen.isInputCaptured	port	crates/horizon-client/src/title.rs::Title::has_caret_field	gap: minor: only the title screen's text fields
-Screen.addWidget	skip:ui		widget list plumbing; Horizon draws each screen from its own state
-Screen.removeWidget	skip:ui		widget list plumbing; Horizon draws each screen from its own state
+Screen.addWidget	skip:ui		widget list plumbing; TML draws each screen from its own state
+Screen.removeWidget	skip:ui		widget list plumbing; TML draws each screen from its own state
 Screen.getTooltipFromItem	port	crates/horizon-client/src/item_tooltip.rs::lines	tooltip lines for an item
 Screen.defaultHandleGameClickEvent	port	crates/horizon-client/src/game/books.rs::Game::book_follow_link	gap: minor: ShowDialog and custom click events are not handled here
 Screen.fadeWidgets	inline	crates/horizon-client/src/title/onboarding.rs::Onboarding::fade	the onboarding screen's fade in on open and out on close, its alpha Mth.clampedMap(fade, 0.5, 1, 0, 1) in Onboarding::widget_alpha; the other screens draw their widgets at full alpha
@@ -143,7 +143,7 @@ TitleScreen.init	port	crates/horizon-client/src/title.rs::Title::buttons	main me
 TitleScreen.getHorizontalPosition	skip:ui		layout of the icon row only
 TitleScreen.createNormalMenuOptions	port	crates/horizon-client/src/title.rs::Title::buttons	gap: player: Minecraft Realms button is greyed out (service)
 TitleScreen.getMultiplayerDisabledReason	port	crates/horizon-client/src/title.rs::Title::buttons	the decision is the button's enabled flag from Title.allows_multiplayer (AccountStatus::allows_multiplayer: servers-allowed, a multiplayer ban, a forced name change); the reason component vanilla shows for it is not built
-TitleScreen.createDemoMenuOptions	skip:other		demo build only (isDemo); Horizon has no demo mode
+TitleScreen.createDemoMenuOptions	skip:other		demo build only (isDemo); TML has no demo mode
 TitleScreen.checkDemoWorldPresence	skip:other		demo world only
 TitleScreen.extractRenderState	port	crates/horizon-client/src/title.rs::Title::draw	version line and buttons
 TitleScreen.mouseClicked	port	crates/horizon-client/src/title.rs::Title::click	gap: minor: no Realms notification popup to click

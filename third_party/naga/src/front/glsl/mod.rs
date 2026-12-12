@@ -43,7 +43,7 @@ type Result<T> = core::result::Result<T, Error>;
 // loader/test thread stacks for the large debug-build lowering frames and the
 // uncounted calls between guarded steps.
 //
-// Horizon: shader packs chain their arithmetic to save calls (`pow32(x)` is 32
+// TML: shader packs chain their arithmetic to save calls (`pow32(x)` is 32
 // multiplications in a row, Solas v3.9 lib/common.glsl), and the chain is one
 // recursive step a level: 32 refused the pack. The pack's programs are translated
 // on a thread of its own with a 16 MiB stack (gfx.rs `start_shader_pack`), which

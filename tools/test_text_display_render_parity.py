@@ -8,7 +8,7 @@ options) and turns its submits into vertices as TextFeatureRenderer does, with g
 baked from the real font providers. `examples/probe/text_display_render_fixture`
 decodes the same entity data from vanilla's wire bytes and lays the text out with
 `horizon_client::text_display`. Each case's pose must agree, and its quads
-[x, y, z, ARGB] in text units as multisets (Horizon draws all shadows first): the
+[x, y, z, ARGB] in text units as multisets (TML draws all shadows first): the
 depths keep the background behind the shadow, behind the glyph and its bold copy.
 
   test_text_display_render_parity.py [--count N] [--detail N]
@@ -152,7 +152,7 @@ def main():
         a, b = canonical(v['quads']), canonical(r['quads'])
         only_v = [q for q in a if q not in b][:3]
         only_r = [q for q in b if q not in a][:3]
-        print(f'   {len(a)} vanilla quads, {len(b)} Horizon; only vanilla {only_v}; only Horizon {only_r}')
+        print(f'   {len(a)} vanilla quads, {len(b)} TML; only vanilla {only_v}; only TML {only_r}')
     print(f'{len(chosen) - len(bad) - len(errors)}/{len(chosen)} text display cases match ({quads} quads); '
           f'{len(errors)} oracle errors')
     if bad or errors:

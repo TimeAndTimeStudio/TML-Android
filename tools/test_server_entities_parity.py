@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Entities other than mobs and items, tracked to a vanilla client, against vanilla's dedicated server.
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and TML's (`horizon-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first, with the same server.properties (offline, view distance 4). A vanilla-codec
 client (VanillaProtocolClient in its entity mode) joins, and once its chunks are in it asks for the scene: the
 console freezes the ticks, builds a wall and a rail and summons, around the spawn, every kind of minecart (one
@@ -9,7 +9,7 @@ set rolling along the rail), boats and a raft (one falling onto the ground), arm
 arms, wearing a helmet, one falling), a chicken jockey, a slime, a pig whose scale `/attribute` sets, item
 frames (one holding a turned diamond), paintings, primed TNT (one falling), a floating falling block, sand
 falling into a cobweb, sand that falls onto a torch and breaks into an item (added after the tick's tracking pass in
-Horizon), an arrow that lands, a burning arrow and an end crystal. The client records for 20 seconds, the ticks
+TML), an arrow that lands, a burning arrow and an end crystal. The client records for 20 seconds, the ticks
 running for 200 more after 3, what ClientPacketListener would make of the packets (EntityTranscript): each
 entity's spawn
 packet (position, rotations, data, motion), the entity data it was paired with and all it was sent since, its

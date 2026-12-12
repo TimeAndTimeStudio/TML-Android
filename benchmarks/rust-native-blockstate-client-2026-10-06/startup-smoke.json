@@ -435,7 +435,7 @@
   "model_quads": 209,
   "os": "linux",
   "presented_frames": 30,
-  "project": "Horizon",
+  "project": "TML",
   "resident_chunks": 9,
   "schema": 1,
   "scope": "Native cube and cuboid-model renderer with binary cutouts, stepped sprite animation and free camera; no gameplay simulation",

@@ -4,7 +4,7 @@
 The Java oracle (VanillaMobAiOracle) runs vanilla mobs in a real, headless, flat vanilla server
 level: each scenario builds a scene, places a target player and mobs with seeded random sources
 and ticks the mobs the way ServerLevel.tick does. The Rust probe (mob_ai_probe) replays the same
-scenarios on Horizon's mob AI. Both print every mob's AI-visible state after every tick (position,
+scenarios on TML's mob AI. Both print every mob's AI-visible state after every tick (position,
 motion, rotations, running goals and target goals, attack target, navigation path, move and look
 controls, movement input, brain activities and memories) and the sounds played; this harness
 reports, per scenario and mob, how many ticks match before the first divergence and what differs.
@@ -12,7 +12,7 @@ reports, per scenario and mob, how many ticks match before the first divergence 
   python3 tools/test_mob_ai_parity.py [--only NAME ...] [--rust-only] [--java-only] [--report-only] [--trace]
 
 The oracle traces every mob random draw with its call stack; --trace builds the probe with
-the rng-trace feature and line tables so the report shows Horizon's draws next to vanilla's.
+the rng-trace feature and line tables so the report shows TML's draws next to vanilla's.
 """
 import argparse
 import os
@@ -267,7 +267,7 @@ def scenarios():
     # ZombieHorse.mobInteract make them mad (makeMad: rear, angry sound) instead of taking the
     # rider, not while one still stands; an untamed skeleton horse ignores it (SkeletonHorse).
     # The zombie horse goes at night (it burns by day), the skeleton horse stops before its
-    # first step sound (Horizon plays the block's).
+    # first step sound (TML plays the block's).
     for species, seed, babies, ticks, opts in [
             ('horse', 180, True, 80, ''), ('donkey', 181, True, 80, ''), ('mule', 182, False, 80, ''),
             ('zombie_horse', 183, False, 80, 'time=18000'), ('llama', 184, True, 80, ''),
@@ -585,7 +585,7 @@ def compare(vanilla, rust, fields=None):
         r = rust.get(name)
         totals['scenarios'] += 1
         if r is None:
-            report.append(f'{name}: missing from Horizon')
+            report.append(f'{name}: missing from TML')
             continue
         mobs = sorted({m for t in v['ticks'].values() for m in t})
         clean = True
@@ -650,7 +650,7 @@ def main():
     parser.add_argument('--rust-only', action='store_true', help='reuse the last vanilla output')
     parser.add_argument('--report-only', action='store_true', help='print divergences without failing')
     parser.add_argument('--trace', action='store_true',
-                        help="also trace Horizon's mob random draws (rng-trace probe with line tables)")
+                        help="also trace TML's mob random draws (rng-trace probe with line tables)")
     args = parser.parse_args()
     build = lab.LOCAL / 'mob-ai-parity'
     build.mkdir(parents=True, exist_ok=True)

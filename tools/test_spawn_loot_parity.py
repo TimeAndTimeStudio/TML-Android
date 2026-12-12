@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""A vanilla loot chest at spawn has its loot when Horizon opens the world.
+"""A vanilla loot chest at spawn has its loot when TML opens the world.
 
 Vanilla rolls a container's loot table when a player first opens it
-(`RandomizableContainer.unpackLootTable`). Horizon rolls a loaded container with a loot table
+(`RandomizableContainer.unpackLootTable`). TML rolls a loaded container with a loot table
 and no items as its chunk is read from disk (`save::roll_loaded_loot`), so a container nobody
 opens still saves as vanilla wrote it. The loot tables have to be loaded before the first chunks
 are read: the spawn chunks are read while the world opens, and a chest read before the tables
 came out empty, its loot table lost on the next save.
 
 The vanilla 26.3 server writes a flat world with a seeded loot chest beside the world spawn, then
-rolls the chest itself in a copy of that world (`execute if items` unpacks it). Horizon opens the
+rolls the chest itself in a copy of that world (`execute if items` unpacks it). TML opens the
 untouched world in a new process, so nothing was loaded before the world, and must hold the same
 items in the same slots.
 

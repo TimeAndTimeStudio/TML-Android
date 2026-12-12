@@ -13,7 +13,7 @@ the bamboo chest raft, the chest minecart and the hopper minecart.
 
 What it does not cover: the interaction itself (the right-click/sneak/riding
 paths - the live before/after runs cover those), the GUI drawing, and the
-custom name a renamed vehicle would show (Horizon's vehicles keep no custom
+custom name a renamed vehicle would show (TML's vehicles keep no custom
 name).
 """
 import argparse

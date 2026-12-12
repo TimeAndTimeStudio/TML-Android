@@ -118,7 +118,7 @@ ShulkerBoxBlock.rotate	port	crates/horizon-world/src/worldgen/structure.rs::Stat
 SideChainPartBlock.addBlocksConnectingTowards	inline	crates/horizon-world/src/level/shelf.rs::Sim::shelf_chain_size	the walk that counts connected shelves
 SideChainPartBlock.canConnect	inline	crates/horizon-world/src/level/shelf.rs::Sim::shelf_on_powering_up	chain length test before connecting
 SideChainPartBlock.isBeingUpdatedByNeighbor	inline	crates/horizon-world/src/level/shelf.rs::Sim::shelf_on_powering_up	checks for a connected neighbour before the power-up join
-SideChainPartBlock.getNeighbors	skip:java		neighbour cache object; Horizon builds its Neighbors struct at each caller
+SideChainPartBlock.getNeighbors	skip:java		neighbour cache object; TML builds its Neighbors struct at each caller
 SideChainPartBlock.Neighbors.isConnectableToThisBlock	inline	crates/horizon-world/src/level/shelf.rs::Sim::chain_neighbor	connectable and same facing test
 SideChainPartBlock.Neighbors.createNewNeighbor	port	crates/horizon-world/src/level/shelf.rs::Sim::chain_neighbor	
 SideChainPartBlock.Neighbors.getOrCreateNeighbor	port	crates/horizon-world/src/level/shelf.rs::Sim::chain_neighbor	cached lookup per position

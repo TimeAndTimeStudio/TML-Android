@@ -9,7 +9,7 @@ QuickPlay.connect	port	crates/horizon-client/src/game.rs::Options::read	gap: min
 QuickPlay.getLatestSingleplayerWorld	missing		minor: a quick play with no world id does not pick the newest world
 QuickPlay.joinMultiplayerWorld	port	crates/horizon-client/src/game.rs::Options::read	gap: minor: the server is not added to the server list
 QuickPlay.joinRealmsWorld	skip:service		Realms
-QuickPlayLog.log	skip:other		writes the launcher's quick play session file; Horizon keeps none
+QuickPlayLog.log	skip:other		writes the launcher's quick play session file; TML keeps none
 FullTextSearchTree.searchIdentifier	port	crates/horizon-client/src/recipe_book.rs::Book::collection_matches	recipe-book namespace:path search; the creative search is Creative::search_results
 IdSearchTree.search	port	crates/horizon-client/src/creative.rs::Creative::search_results	# tag branch; plain text goes to the name search
 IdSearchTree.searchIdentifier	port	crates/horizon-client/src/creative.rs::Creative::search_results	#namespace:path tag search
@@ -17,8 +17,8 @@ IdentifierSearchTree.create	inline	crates/horizon-client/src/creative.rs::Creati
 IntersectionIterator.computeNext	inline	crates/horizon-client/src/creative.rs::Creative::search_results	namespace and path matches intersected by filter
 MergingUniqueIterator.computeNext	inline	crates/horizon-client/src/creative.rs::Creative::search_results	one match per item, found by any/filter
 SearchTree.plainText	inline	crates/horizon-client/src/creative.rs::Creative::search_results	name search over tooltip lines
-SuffixArray.add	skip:java		suffix array index build; Horizon scans the item list
-SuffixArray.generate	skip:java		suffix array construction; Horizon scans the item list
+SuffixArray.add	skip:java		suffix array index build; TML scans the item list
+SuffixArray.generate	skip:java		suffix array construction; TML scans the item list
 SuffixArray.print	skip:debug		suffix array debug dump
 SuffixArray.getString	skip:debug		suffix array debug text
 SuffixArray.compare	skip:java		binary-search helper of the suffix array
@@ -42,8 +42,8 @@ LanServerPinger.run	port	crates/horizon-client/src/lan/discovery.rs::Pinger::sta
 ChannelAccess.createHandle	port	crates/horizon-client-render/src/audio.rs::MixerBackend::create	gap: minor: the streaming flag is ignored
 ChannelAccess.executeOnChannels	skip:other		sound executor thread; the mixer is shared under a lock
 ChannelAccess.ChannelHandle.execute	port	crates/horizon-client-render/src/audio.rs::MixerBackend::with	runs the action on the channel when it exists
-ChunkedSampleByteBuf.accept	skip:java		16-bit PCM buffer; Horizon mixes f32 samples
-ChunkedSampleByteBuf.get	skip:java		16-bit PCM buffer; Horizon mixes f32 samples
+ChunkedSampleByteBuf.accept	skip:java		16-bit PCM buffer; TML mixes f32 samples
+ChunkedSampleByteBuf.get	skip:java		16-bit PCM buffer; TML mixes f32 samples
 FloatSampleSource.read	inline	crates/horizon-client-render/src/audio.rs::decode	decoded buffer; decode reads the whole file
 FloatSampleSource.readAll	inline	crates/horizon-client-render/src/audio.rs::decode	decoded buffer; decode reads the whole file
 JOrbisAudioStream.<init>	port	crates/horizon-client-render/src/audio.rs::decode	Ogg decoded by symphonia, not JOrbis
@@ -70,9 +70,9 @@ SoundEngine.loadLibrary	port	crates/horizon-client-render/src/audio.rs::Audio::w
 SoundEngine.shouldChangeDevice	port	crates/horizon-client-render/src/audio.rs::Audio::tick	the device list is watched once a second and the output reopened when the default or the chosen device changes
 SoundEngine.notifyListeners	port	crates/horizon-client-render/src/sound_engine.rs::SoundEngine::notify	subtitle and listener notification with range
 SoundEngine.updateSource	port	crates/horizon-client-render/src/audio.rs::Audio::set_listener	listener position and orientation
-SoundEngineExecutor.createThread	skip:other		sound thread creation; Horizon's audio runs on the cpal callback
-SoundEngineExecutor.run	skip:other		sound thread loop; Horizon's audio runs on the cpal callback
-SoundEngineExecutor.shutDown	skip:other		sound thread shutdown; Horizon's audio runs on the cpal callback
+SoundEngineExecutor.createThread	skip:other		sound thread creation; TML's audio runs on the cpal callback
+SoundEngineExecutor.run	skip:other		sound thread loop; TML's audio runs on the cpal callback
+SoundEngineExecutor.shutDown	skip:other		sound thread shutdown; TML's audio runs on the cpal callback
 SoundManager.prepare	port	crates/horizon-client-render/src/sound_events.rs::SoundRegistry::load	reads sounds.json per namespace
 SoundManager.apply	port	crates/horizon-client-render/src/audio.rs::Audio::reload	applies the registry and reloads the engine
 SoundManager.validateSoundResource	inline	crates/horizon-client-render/src/sound_events.rs::SoundRegistry::add_file	file existence check through the exists closure
@@ -80,7 +80,7 @@ SoundManager.Preparations.handleRegistration	port	crates/horizon-client-render/s
 SoundManager.Preparations.apply	inline	crates/horizon-client-render/src/sound_events.rs::SoundRegistry::load	registry replaced with the prepared one
 SoundPreviewHandler.preview	port	crates/horizon-client-render/src/audio.rs::preview	the pack screen's sound preview
 SoundPreviewHandler.stopOtherCategoryPreview	port	crates/horizon-client-render/src/sound_preview.rs::SoundPreview::stop_other_category_preview	
-WeighedSoundEvents.preloadIfRequired	skip:java		preload is a cache; Horizon decodes on demand
+WeighedSoundEvents.preloadIfRequired	skip:java		preload is a cache; TML decodes on demand
 CraftPlanksTutorialStep.tick	inline	crates/horizon-client/src/game/tutorial.rs::Tutorial::tick	the CraftPlanks arm: a plank already held or crafted on the first tick ends the step; its toast is Tutorial::hint
 CraftPlanksTutorialStep.hasCraftedPlanksPreviously	inline	crates/horizon-client/src/game/tutorial.rs::Game::tick_tutorial	Previous::crafted_plank: a planks item with a count in the player's minecraft:crafted stats
 FindTreeTutorialStepInstance.tick	inline	crates/horizon-client/src/game/tutorial.rs::Tutorial::tick	the FindTree arm: a tree item held or a tree already mined moves the step on to craft planks; its toast is Tutorial::hint
@@ -141,9 +141,9 @@ EntityArgument.parse	port	crates/horizon-command/src/args.rs::ArgType::parse	the
 EntityArgument.listSuggestions	port	crates/horizon-command/src/selector.rs::suggest	selector and player name suggestions
 EntityArgument.Info.serializeToNetwork	port	crates/horizon-client/src/lan/commands.rs::properties	entity flags: single and players only
 EntityArgument.Info.deserializeFromNetwork	port	crates/horizon-command/src/network.rs::argument_type	entity flags of a received command tree
-EntityArgument.Info.serializeToJson	skip:data		JSON of the argument template; Horizon reads tree data from files
+EntityArgument.Info.serializeToJson	skip:data		JSON of the argument template; TML reads tree data from files
 GameModeArgument.parse	port	crates/horizon-command/src/args.rs::ArgType::parse	game mode name
 GameModeArgument.listSuggestions	port	crates/horizon-command/src/args.rs::ArgType::suggest	game mode suggestions
 GameProfileArgument.listSuggestions	port	crates/horizon-command/src/args.rs::ArgType::suggest	player name suggestions
-GameProfileArgument.SelectorResult.getNames	missing		player: op, deop, ban and whitelist are not in Horizon's command tree (no such literal in horizon-command)
+GameProfileArgument.SelectorResult.getNames	missing		player: op, deop, ban and whitelist are not in TML's command tree (no such literal in horizon-command)
 HeightmapTypeArgument.keptTypes	port	crates/horizon-command/src/network.rs::argument_type	heightmap type choices

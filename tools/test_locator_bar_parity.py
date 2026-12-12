@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The locator bar on a dedicated server, against vanilla's, seen by vanilla clients.
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each serve a copy of one flat
+A vanilla dedicated server and TML's (`horizon-client --dedicated --nogui`) each serve a copy of one flat
 world vanilla generated first (players appear at its spawn), with the same server.properties (offline,
 creative, view distance 4) and two operators. LocatorBarClient, two
 players made of vanilla's protocol code (any byte vanilla would not read is an error), joins Alice and then
@@ -83,7 +83,7 @@ SCRIPT = [
 ]
 STEP_TICKS = 40
 # Vanilla's server moves a player who just joined on their own first ticks (a tiny step and back), which tracks
-# them where they spawned; Horizon does not simulate its guests. These steps compare what the bar shows at
+# them where they spawned; TML does not simulate its guests. These steps compare what the bar shows at
 # their end (Bob has moved by then) rather than every packet.
 SETTLING_STEPS = {'alice-joins', 'bob-joins'}
 
@@ -244,8 +244,8 @@ def run_side(label, server_command, client_command, build, world):
 
 
 def sides(name):
-    """The vanilla and Horizon dedicated servers and the LocatorBarClient that joins them, built for harness
-    `name`: (lock, build directory, vanilla server, Horizon server, client) commands."""
+    """The vanilla and TML dedicated servers and the LocatorBarClient that joins them, built for harness
+    `name`: (lock, build directory, vanilla server, TML server, client) commands."""
     lock, jars, libraries = base.verify_artifacts()
     build = lab.LOCAL / name
     build.mkdir(parents=True, exist_ok=True)

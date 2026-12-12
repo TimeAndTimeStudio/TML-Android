@@ -10,7 +10,7 @@ ThrowablePotionItem.createDispenseConfig	port	crates/horizon-client/src/game/dis
 ThrowablePotionItem.use	port	crates/horizon-client/src/game/potions.rs::Game::use_potion_item	throw at -20 degrees, one consumed
 StandingAndWallBlockItem.getPlacementState	port	crates/horizon-world/src/level/place.rs::Sim::placement	standing or wall state by nearest looking direction, with survival and unobstructed checks
 StandingAndWallBlockItem.registerBlocks	skip:data		wall block to item bindings come from the generated item table (level/data.rs)
-SwingAnimationType.byName	skip:data		swing names are data; Horizon hardcodes spear swings (spear.rs) and reads no swing_animation component
+SwingAnimationType.byName	skip:data		swing names are data; TML hardcodes spear swings (spear.rs) and reads no swing_animation component
 ToolMaterial.applyCommonProperties	skip:data		material numbers come from item data (items.rs), not built in code
 ToolMaterial.applySwordProperties	skip:data		sword properties come from item data (items.rs)
 ToolMaterial.applyToolProperties	skip:data		tool properties come from item data (items.rs)
@@ -18,8 +18,8 @@ ToolMaterial.createSwordAttributes	skip:data		sword attribute modifiers come fro
 ToolMaterial.createToolAttributes	skip:data		tool attribute modifiers come from item data (items.rs)
 TippedArrowItem.getDefaultInstance	skip:data		creative entries come from the exported creative list (creative.rs), not a default stack built in code
 TippedArrowItem.getName	port	crates/horizon-client/src/game/commands.rs::Game::stack_display_name	the hover name takes the potion's name key for a tipped arrow
-BlockTransformers.axe	skip:data		axe rules are built in code; Horizon loads block transforms from data (block_transform.rs)
-BlockTransformers.axeStrippables	skip:data		stripping table is data; Horizon loads it from block_transform.rs
+BlockTransformers.axe	skip:data		axe rules are built in code; TML loads block transforms from data (block_transform.rs)
+BlockTransformers.axeStrippables	skip:data		stripping table is data; TML loads it from block_transform.rs
 BlockTransformers.bootstrap	skip:data		registry bootstrap; transforms are read from data
 CustomData.equals	skip:java		
 CustomData.set	inline	crates/horizon-client/src/game/commands/items.rs::edit_components	gap: minor: does not remove the component when the tag ends up empty
@@ -35,7 +35,7 @@ ItemAttributeModifiers.Entry.matches	inline	crates/horizon-world/src/attributes/
 OminousBottleAmplifier.addToTooltip	port	crates/horizon-client/src/item_tooltip.rs::ominous_bottle_line	the Bad Omen line of an ominous bottle, listed in the stack tooltip (stack_tooltip_lines)
 SimpleMutableContainer.modifySlots	port	crates/horizon-client/src/game/commands/items.rs::Game::cmd_item_modify	each slot is visited and set
 SimpleMutableContainer.replaceSlotItems	port	crates/horizon-client/src/game/commands/items.rs::Game::cmd_item	/item replace fills slots from the item list
-SulfurCubeContent.addToTooltip	missing		minor: Horizon never writes sulfur_cube_content, so no item shows the absorbed block line
+SulfurCubeContent.addToTooltip	missing		minor: TML never writes sulfur_cube_content, so no item shows the absorbed block line
 SuspiciousStewEffects.addToTooltip	port	crates/horizon-client/src/item_tooltip.rs::stew_lines	the effects of a suspicious stew, in the stack tooltip (stack_tooltip_lines)
 TypedEntityData.addToTooltip	port	crates/horizon-client/src/item_tooltip.rs::spawn_egg_peaceful_line	in Peaceful, a spawn egg of a monster shows the red "Disabled in Peaceful" line
 TypedEntityData.equals	skip:java		
@@ -101,9 +101,9 @@ StonecutterRecipe.display	port	crates/horizon-client/src/stations.rs::StationRec
 TransmuteResult.fromTemplate	inline	crates/horizon-client/src/crafting.rs::Template::create	the transmute result is kept as the template
 TransmuteResult.resolve	port	crates/horizon-client/src/crafting.rs::Template::over	item from the input when the template has none; count and components from the template
 DisplayContentsFactory.ForStacks.forStack	skip:java		
-FurnaceRecipeDisplay.isEnabled	skip:data		feature flags: Horizon's recipe set is the pinned pack's, with no flags to check
-ShapedCraftingRecipeDisplay.isEnabled	skip:data		feature flags: Horizon's recipe set is the pinned pack's, with no flags to check
-ShapelessCraftingRecipeDisplay.isEnabled	skip:data		feature flags: Horizon's recipe set is the pinned pack's, with no flags to check
+FurnaceRecipeDisplay.isEnabled	skip:data		feature flags: TML's recipe set is the pinned pack's, with no flags to check
+ShapedCraftingRecipeDisplay.isEnabled	skip:data		feature flags: TML's recipe set is the pinned pack's, with no flags to check
+ShapelessCraftingRecipeDisplay.isEnabled	skip:data		feature flags: TML's recipe set is the pinned pack's, with no flags to check
 SlotDisplays.bootstrap	skip:data		registry bootstrap
 ConditionalEffect.codec	skip:java		
 ConditionalEffect.matches	inline	crates/horizon-client/src/game/enchant_effects.rs::Game::post_attack	the requirements check is repeated per hook: post_attack, post_attack_bursts, thorns_damage, bow_projectile_ignite

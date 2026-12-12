@@ -20,7 +20,7 @@ thinned by Breach in `CombatRules.getDamageAfterAbsorb`), then
 stopped fall, the waived fall damage, the smash sounds, the dust-pillar level
 event and the knockback around the target), the post-attack enchantments
 (Wind Burst's `ExplodeEffect` on the player) and `postHurtEnemy` (the fall
-reset and the weapon's wear with Unbreaking). Horizon runs the same steps
+reset and the weapon's wear with Unbreaking). TML runs the same steps
 through the helpers `Game::attack` uses (`smash_damage_bonus`,
 `hurt_by_player`, `weapon_hit`) in a headless game
 (`HORIZON_DISPENSE_FIXTURE`). Both print every target's health and
@@ -165,7 +165,7 @@ def weapon_part(lines):
 
     The weapon's part is what this harness compares: the smash, Wind Burst
     and the wear. The stand's wobble and break have their own effects, which
-    Horizon does not copy yet: the `entity_damage` / `entity_die` game events,
+    TML does not copy yet: the `entity_damage` / `entity_die` game events,
     the hit sound (vanilla's client plays it for entity event 32), the stand
     item the break pops (place, motion and random draws) and so the random
     stream after a break, which Unbreaking's roll for the weapon's wear

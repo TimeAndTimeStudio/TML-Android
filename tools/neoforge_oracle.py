@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dev-only NeoForge oracle for Horizon's mod-port harnesses (docs/modpacks.md).
+"""Dev-only NeoForge oracle for TML's mod-port harnesses (docs/modpacks.md).
 
     neoforge_oracle.py export --jars DIR [--deps DIR] [--namespaces a,b] --out FACTS.json
 

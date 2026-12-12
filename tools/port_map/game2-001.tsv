@@ -31,7 +31,7 @@ Wolf.addAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::mob_to_
 Wolf.readAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::mob_from_nbt	CollarColor, sound_variant and anger read
 Wolf.finalizeSpawn	port	crates/horizon-client/src/mobs/finalize.rs::Ctx::finalize	gap: minor: sound variant is stored but no sound uses it (see getSoundSet)
 Wolf.getAmbientSound	port	crates/horizon-client/src/mobs/ai.rs::ambient_sound	gap: minor: angry is taken as having a target, not the anger timer
-Wolf.die	missing		minor: a wolf that dies mid-shake keeps its shake state; Horizon never resets the wet and shake fields on death
+Wolf.die	missing		minor: a wolf that dies mid-shake keeps its shake state; TML never resets the wet and shake fields on death
 Wolf.getHeadRollAngle	port	crates/horizon-client/src/mobs/tame.rs::anim	
 Wolf.applyTamingSideEffects	port	crates/horizon-client/src/mobs/tame.rs::set_tame	
 Wolf.hurtArmor	port	crates/horizon-client/src/mobs.rs::Mob::hurt_wolf_armor	
@@ -41,7 +41,7 @@ Wolf.getLeashOffset	port	crates/horizon-client/src/mobs/leash.rs::leash_offset	g
 Wolf.checkWolfSpawnRules	port	crates/horizon-client/src/mobs/spawn_rules.rs::check_spawn_rules	S::Wolf arm: wolves_spawnable_on and bright
 Wolf.WolfAvoidEntityGoal.avoidLlama	port	crates/horizon-client/src/mobs/tame.rs::AvoidLlamas::can_use	strength check inside can_use
 WolfVariants.bootstrap	skip:data		registry bootstrap; variants are the WOLF_VARIANTS table in tame.rs
-DragonFlightHistory.copyFrom	skip:java		ring-buffer copy; Horizon keeps the flight history as fields of Dragon
+DragonFlightHistory.copyFrom	skip:java		ring-buffer copy; TML keeps the flight history as fields of Dragon
 EndCrystal.defineSynchedData	port	crates/horizon-client/src/game/lan_entities.rs::Game::lan_projectile_states	DATA_BEAM_TARGET (8) and DATA_SHOW_BOTTOM (9) are sent to a server's clients, with the beam's default listed so clearing it is sent; the client reads them (game/remote_projectiles.rs, the crystal's entity data)
 EndCrystal.addAdditionalSaveData	port	crates/horizon-client/src/game/dragon.rs::Crystal::to_nbt	
 EndCrystal.readAdditionalSaveData	port	crates/horizon-client/src/game/dragon.rs::Crystal::from_nbt	
@@ -70,7 +70,7 @@ DragonStrafePlayerPhase.doServerTick	inline	crates/horizon-client/src/game/drago
 DragonStrafePlayerPhase.findNewTarget	port	crates/horizon-client/src/game/dragon.rs::Game::ring_path	
 DragonStrafePlayerPhase.navigateToNextPathNode	port	crates/horizon-client/src/game/dragon.rs::Game::next_target	
 DragonStrafePlayerPhase.begin	inline	crates/horizon-client/src/game/dragon.rs::Game::tick_phase	fresh strafe state (charge 0, no path or target) when entered
-EnderDragonPhaseManager.getPhase	skip:java		lazy cache of phase instances; Horizon phases are enum values
+EnderDragonPhaseManager.getPhase	skip:java		lazy cache of phase instances; TML phases are enum values
 WitherBoss.createNavigation	port	crates/horizon-client/src/mobs/wither.rs::register	gap: minor: door and float flags are not set here
 WitherBoss.registerGoals	port	crates/horizon-client/src/mobs/wither.rs::register	
 WitherBoss.defineSynchedData	port	crates/horizon-client/src/game/lan.rs::mob_meta	gap: minor: only heads A and B are synced; the invulnerable counter is sent at index 19, the slot of target C
@@ -107,7 +107,7 @@ ArmorStand.setNoBasePlate	port	crates/horizon-client/src/entity_nbt.rs::armor_st
 ArmorStand.showBasePlate	skip:other		accessor; reads the no_base_plate field
 ArmorStand.setMarker	port	crates/horizon-client/src/entity_nbt.rs::armor_stand_from_nbt	Marker tag
 ArmorStand.isMarker	skip:other		accessor; reads the marker field
-ArmorStand.setBit	skip:other		packed-flag helper; Horizon keeps separate bools and packs them when sent
+ArmorStand.setBit	skip:other		packed-flag helper; TML keeps separate bools and packs them when sent
 ArmorStand.skipAttackInteraction	missing		minor: adventure-mode protection on stand hits is not checked
 ArmorStand.onSyncedDataUpdated	skip:other		client refresh when flags sync; bounds are computed on demand
 ArmorStand.getDimensionsMarker	inline	crates/horizon-client/src/game/armor_stands.rs::Game::armor_stand_hit	marker stands are skipped, so they have no box
@@ -132,7 +132,7 @@ Cushion.isCoveredBySuffocatingBlocks	inline	crates/horizon-client/src/cushion.rs
 Cushion.readAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::cushion_from_nbt	color tag read
 Cushion.get	port	crates/horizon-client/src/game/pick_entity.rs::Game::entity_pick_result	the pick gives the cushion item in its colour
 Cushion.applyImplicitComponent	port	crates/horizon-client/src/game/cushions.rs::Game::place_cushion	colour from the stack's cushion colour data
-HangingEntity.onSyncedDataUpdated	skip:other		client resync of the facing; Horizon keeps the facing as a field
+HangingEntity.onSyncedDataUpdated	skip:other		client resync of the facing; TML keeps the facing as a field
 HangingEntity.setDirection	skip:other		facing field write; bounds are derived on demand from the facing
 HangingEntity.recalculateBoundingBox	skip:other		bounds are derived on demand from the facing
 HangingEntity.calculateSupportBox	inline	crates/horizon-client/src/game/paintings.rs::Game::painting_survives	support box moved half a block into the wall

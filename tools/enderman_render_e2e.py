@@ -2,7 +2,7 @@
 """Capture real carried grass/cross models from a vanilla 26.3 server.
 
 Uses fresh scratch homes and a scratch flat world. The vanilla server supplies
-carriedBlockState metadata (including properties); Horizon renders the frames.
+carriedBlockState metadata (including properties); TML renders the frames.
 Screenshots are evidence for visual review, not an automatic framebuffer diff.
 """
 import argparse

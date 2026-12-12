@@ -147,7 +147,7 @@ pub struct PhysicalDeviceFeatures {
 
     shader_draw_parameters: Option<vk::PhysicalDeviceShaderDrawParametersFeatures<'static>>,
 
-    /// Starling: features provided by `VK_KHR_fragment_shading_rate`.
+    /// TML: features provided by `VK_KHR_fragment_shading_rate`.
     fragment_shading_rate: Option<vk::PhysicalDeviceFragmentShadingRateFeaturesKHR<'static>>,
 }
 
@@ -1323,7 +1323,7 @@ impl PhysicalDeviceProperties {
             //extensions.push(ext::sampler_filter_minmax::NAME);
         }
 
-        // Starling: only when asked, while it is being measured.
+        // TML: only when asked, while it is being measured.
         if self.device_api_version >= vk::API_VERSION_1_2
             && std::env::var_os("HORIZON_PACK_VRS").is_some()
             && self.supports_extension(khr::fragment_shading_rate::NAME)
@@ -2941,7 +2941,7 @@ impl super::Adapter {
                 .map_err(super::map_host_device_oom_err)?
         };
 
-        // Horizon: the pipelines an earlier run compiled, when the application keeps them
+        // TML: the pipelines an earlier run compiled, when the application keeps them
         // (`disk_cache::set_file`). Data the driver turns down starts an empty cache instead.
         let fallback_pipeline_cache = if super::disk_cache::enabled() {
             let seed = super::disk_cache::seed(&self.phd_capabilities.properties);

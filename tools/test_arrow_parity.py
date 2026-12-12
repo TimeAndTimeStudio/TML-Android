@@ -2,7 +2,7 @@
 """Compare arrows (AbstractArrow.tick) over the native client's resident scene.
 
 Real vanilla `Arrow` entities tick in an independently built copy of the
-scene (`VanillaArrowOracle`, client and server jars); Horizon's
+scene (`VanillaArrowOracle`, client and server jars); TML's
 `arrows::tick` runs over the scene itself (`examples/probe/arrow_probe.rs`). Every
 operation prints the arrow's position, motion, rotation, ground state, life,
 shake, stuck block, fire ticks, water flags, fluid heights, removal, crit flag,

@@ -33,7 +33,7 @@ WorkAtPoi.canStillUse	inline	crates/horizon-client/src/mobs/villager_brain.rs::B
 YieldJobSite.create	inline	crates/horizon-client/src/mobs/villager_brain.rs::B::try_start	gap: minor: the villager gives up its potential site but the nearby villager is not handed the walk and look target or the potential site; it finds the site through its own job search
 YieldJobSite.nearbyWantsJobsite	inline	crates/horizon-client/src/mobs/villager_brain.rs::B::try_start	tests the nearby villager's profession against the site type and its job site memory
 YieldJobSite.canReachPos	inline	crates/horizon-client/src/mobs/villager_brain.rs::B::try_start	gap: minor: no path test to the site for the nearby villager
-BehaviorBuilder.create	skip:java		declarative behaviour builder; Horizon codes each behaviour as an arm of B
+BehaviorBuilder.create	skip:java		declarative behaviour builder; TML codes each behaviour as an arm of B
 BehaviorBuilder.sequence	inline	crates/horizon-client/src/mobs/villager_brain.rs::B::try_start	RaidSequence arm is the only sequence the villager packages use
 BehaviorBuilder.triggerIf	skip:java		condition combinator; each use is ported in place (raid conditions in RaidSequence)
 BehaviorBuilder.Instance.point	skip:java		applicative plumbing of the behaviour DSL
@@ -122,4 +122,4 @@ GossipContainer.EntityGossips.weightedValue	port	crates/horizon-client/src/gossi
 GossipContainer.EntityGossips.makeSureValueIsntTooLowOrTooHigh	inline	crates/horizon-client/src/gossip.rs::Gossips::add	clamps to the max and forgets values below 2
 ExpirableValue.of	inline	crates/horizon-client/src/mobs/villager_brain.rs::Slot::set_ttl	Slot holds the value and its time to live (set or set_ttl)
 ExpirableValue.toString	skip:debug		
-ExpirableValue.codec	skip:java		memory serialisation; Horizon packs memories in its own save format
+ExpirableValue.codec	skip:java		memory serialisation; TML packs memories in its own save format

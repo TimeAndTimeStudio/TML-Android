@@ -11,7 +11,7 @@ Reports stay on the device; export and sharing are explicit actions.
   The report includes p50/p95/p99/max and completed sample counts from their
   rolling 15-sample window. It adds overhead and requires GPU timestamp support;
   absent timings mean unavailable data, not zero cost. Readback is asynchronous.
-- **Export diagnostic ZIP** packages bounded tails of Starling's existing
+- **Export diagnostic ZIP** packages bounded tails of TML's existing
   `logs/latest.log`, `logs/previous.log` and crash reports, session checkpoints,
   Android exit history and retained performance reports. It uses the same logger
   and panic reporter as the game.
@@ -69,7 +69,7 @@ is uploaded automatically. CPU spans nest, worker totals overlap and GPU timings
 arrive late: these numbers identify correlations, not proof of lock contention.
 
 This port reuses Horizon Android's existing diagnostics, exit-history, tombstone
-and performance recorder code. It adapts them to Starling's logging, streaming
+and performance recorder code. It adapts them to TML's logging, streaming
 workers, GPU timers, translation keys and in-game settings. It does not add an
 automatic backend benchmark, change the selected graphics API or add a 32-bit APK.
 
@@ -87,9 +87,9 @@ The installer checks the prepared schema, tables and auxiliary assets, including
 sounds, before activating resources. It keeps the previous resource folder until
 the new folder is published and restores it if publication fails. Retrying after
 a failed load resets the loader generation so the finished installation can reach
-the title screen instead of staying at **Starting Starling**.
+the title screen instead of staying at **Starting TML**.
 
-Starling generates its resource tables with Java exporters on the device. The
+TML generates its resource tables with Java exporters on the device. The
 older Android fork downloaded pre-generated engine tables instead, so their
 preparation times are not directly comparable. Download concurrency alone does
 not remove the exporter work. Public source trees and APKs do not contain

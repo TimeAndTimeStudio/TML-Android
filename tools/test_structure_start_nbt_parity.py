@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Compare the structure starts Horizon saves with the tags vanilla's StructureStart.createTag writes.
+"""Compare the structure starts TML saves with the tags vanilla's StructureStart.createTag writes.
 
 The oracle (VanillaStructureStartOracle with HORIZON_START_NBT) generates the start of each case's chunk with the
 pinned server's own classes and prints its tag; the probe (world_probe structure_start_nbt) prints the tag
-Horizon saves for the same chunk. Both print sorted keys and typed numbers, and the lines must be identical.
+TML saves for the same chunk. Both print sorted keys and typed numbers, and the lines must be identical.
 The cases are the start chunks of one site of every structure kind (seed 12345, and a badlands mineshaft of seed
 -7777), which between them use every StructurePieceType.
 """

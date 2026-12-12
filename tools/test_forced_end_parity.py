@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The End of a dedicated server nobody has entered, force-loaded from the console, against vanilla's.
 
-A vanilla dedicated server and Horizon's each open a copy of one world vanilla generated (its End not made yet).
+A vanilla dedicated server and TML's each open a copy of one world vanilla generated (its End not made yet).
 With no player online, the console force-loads the End's main island and its arena. A FORCED ticket keeps its level active
 (`ServerChunkCache.hasActiveTickets`, `TicketType.FORCED`), so the chunks are generated, loaded and ticked
 without a player in the dimension. With nobody in the fight, `EnderDragonFight.tick` neither scans the state nor

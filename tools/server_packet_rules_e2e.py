@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small rules of vanilla's ServerGamePacketListenerImpl on Horizon's dedicated server, end to end.
+"""Small rules of vanilla's ServerGamePacketListenerImpl on TML's dedicated server, end to end.
 
     python3 tools/server_packet_rules_e2e.py --bin-dir target/fast
 

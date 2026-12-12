@@ -1,5 +1,5 @@
 AbstractBoat.setInitialPos	port	crates/horizon-client/src/game/boats.rs::Boat::new	spawn sets the position and its previous copy; velocity and yaw start at zero
-AbstractBoat.defineSynchedData	skip:java		SynchedEntityData definitions; Horizon keeps paddle, hurt and input state on the Boat struct
+AbstractBoat.defineSynchedData	skip:java		SynchedEntityData definitions; TML keeps paddle, hurt and input state on the Boat struct
 AbstractBoat.getPassengerAttachmentPoint	port	crates/horizon-client/src/game/boats.rs::Boat::seat	seat height and the two-seat offsets, +0.2 for an animal; chest boat's 0.15 is included
 AbstractBoat.onAboveBubbleColumn	port	crates/horizon-client/src/game/boats.rs::Game::boat_above_bubble_column	a column whose surface the boat is over marks it above a column and starts the 60-tick bubble time, down or up; out of water, one roll in a hundred plays the swim splash sound and particle and posts the splash game event
 AbstractBoat.animateHurt	port	crates/horizon-client/src/game/boats.rs::Game::hurt_boat	sets the hurt wobble and time; gap: minor: uses the server damage x10, no separate client x11 wobble value
@@ -31,16 +31,16 @@ AbstractChestBoat.openCustomInventoryScreen	inline	crates/horizon-client/src/gam
 AbstractChestBoat.createMenu	inline	crates/horizon-client/src/game/boats.rs::Game::interact_boat	the chest container is set up there; gap: minor: no spectator or loot table check
 AbstractMinecart.setInitialPos	port	crates/horizon-client/src/game/minecarts.rs::Minecart::new	spawn sets the position and its previous copy
 AbstractMinecart.createMinecart	port	crates/horizon-client/src/game/minecarts.rs::Game::place_minecart	placing on a rail: the rail offset for slopes and the item's kind; gap: minor: no rail snap, which only the experimental behaviour does
-AbstractMinecart.defineSynchedData	skip:java		synched display block and offset; Horizon keeps the kind and its display offset on the Minecart struct
-AbstractMinecart.getPassengerAttachmentPoint	missing		minor: a villager or wandering trader in a cart sits at a lowered seat in vanilla; Horizon seats only the player in a cart
+AbstractMinecart.defineSynchedData	skip:java		synched display block and offset; TML keeps the kind and its display offset on the Minecart struct
+AbstractMinecart.getPassengerAttachmentPoint	missing		minor: a villager or wandering trader in a cart sits at a lowered seat in vanilla; TML seats only the player in a cart
 AbstractMinecart.getDismountLocationForPassenger	port	crates/horizon-client/src/game/minecarts.rs::Game::dismount_cart	beside the cart, else on top; gap: minor: the side comes from the yaw, and there is no pose or ceiling check
-AbstractMinecart.getBlockSpeedFactor	missing		minor: a cart that has left the rails takes no block speed factor (soul sand, honey); on rails the factor is 1.0 in vanilla and Horizon has no such slowdown
+AbstractMinecart.getBlockSpeedFactor	missing		minor: a cart that has left the rails takes no block speed factor (soul sand, honey); on rails the factor is 1.0 in vanilla and TML has no such slowdown
 AbstractMinecart.animateHurt	port	crates/horizon-client/src/game/minecarts.rs::Game::hurt_cart	sets the hurt wobble and time; gap: minor: the damage is the server x10, with no separate client wobble value
 AbstractMinecart.getCurrentBlockPosOrRailBelow	port	crates/horizon-client/src/game/minecarts.rs::Game::rail_block	the rail one block below counts; the experimental y offset is not used
 AbstractMinecart.comeOffTrack	port	crates/horizon-client/src/game/minecarts.rs::Game::come_off_track	clamps speed, halves it on the ground, moves and drags in the air
 AbstractMinecart.move	port	crates/horizon-client/src/game/minecarts.rs::Game::move_cart	collision movement only; gap: minor: no push or pickup during the move, which push_carts and the cart tick do instead
-AbstractMinecart.applyEffectsFromBlocks	inline	crates/horizon-client/src/game/minecarts.rs::Game::cart_lava_tick	lava is applied there; gap: minor: other block effects on a cart (cobweb, berry bush) are not applied; under minecart_improvements, NewMinecartBehavior.moveAlongTrack applies block effects twice per step, and Horizon keeps the old order
-AbstractMinecart.getRedstoneDirection	skip:other		used only by the experimental NewMinecartBehavior; Horizon runs the old track behaviour
+AbstractMinecart.applyEffectsFromBlocks	inline	crates/horizon-client/src/game/minecarts.rs::Game::cart_lava_tick	lava is applied there; gap: minor: other block effects on a cart (cobweb, berry bush) are not applied; under minecart_improvements, NewMinecartBehavior.moveAlongTrack applies block effects twice per step, and TML keeps the old order
+AbstractMinecart.getRedstoneDirection	skip:other		used only by the experimental NewMinecartBehavior; TML runs the old track behaviour
 AbstractMinecart.applyNaturalSlowdown	port	crates/horizon-client/src/game/minecarts.rs::Game::natural_slowdown	slowdown per ride state, the furnace push and water
 AbstractMinecart.readAdditionalSaveData	port	crates/horizon-client/src/game/minecarts.rs::Minecart::from_nbt	flipped and HasTicked read back; gap: minor: a custom display block and offset are not kept
 AbstractMinecart.addAdditionalSaveData	port	crates/horizon-client/src/game/minecarts.rs::Minecart::to_nbt	flipped and HasTicked written; gap: minor: a custom display block and offset are not saved
@@ -49,33 +49,33 @@ Minecart.interact	port	crates/horizon-client/src/game/minecarts.rs::Game::intera
 Minecart.activateMinecart	port	crates/horizon-client/src/game/minecarts.rs::Game::activate_cart	a powered activator rail ejects the rider and hurts a rideable cart
 Minecart.tick	port	crates/horizon-client/src/game/minecarts.rs::Game::tick_cart	the per-tick cart update; gap: minor: client rotation smoothing for experimental movement is not modelled
 Minecart.positionRider	port	crates/horizon-client/src/game/minecarts.rs::Game::tick_cart_riding	the rider sits at the cart seat; the rider's turn with the cart is experimental-only
-MinecartBehavior.setDeltaMovement	skip:other		behaviour forwarder; Horizon's Minecart struct holds the velocity directly
-MinecartBehavior.setPos	skip:other		behaviour forwarder; Horizon's Minecart struct holds the position directly
+MinecartBehavior.setDeltaMovement	skip:other		behaviour forwarder; TML's Minecart struct holds the velocity directly
+MinecartBehavior.setPos	skip:other		behaviour forwarder; TML's Minecart struct holds the position directly
 MinecartHopper.activateMinecart	port	crates/horizon-client/src/game/minecarts.rs::Game::activate_cart	an unpowered activator rail enables the hopper cart
 MinecartHopper.tryConsumeItems	inline	crates/horizon-client/src/game/minecarts.rs::Game::tick_carts	an enabled hopper cart sucks in once a tick
 MinecartHopper.suckInItems	port	crates/horizon-client/src/game/machines.rs::Game::hopper_cart_suck	container above first, then item entities at the hopper and the cart's box
 MinecartTNT.explode	port	crates/horizon-client/src/game/minecarts.rs::Game::explode_cart	power 4 plus speed, with the cart gone before the blast; gap: minor: the saved explosion power and speed factor are not applied
-MinecartTNT.handleEntityEvent	port	crates/horizon-client/src/game/minecarts.rs::Game::prime_cart	event 70 primes the fuse; Horizon primes locally with the same sound
+MinecartTNT.handleEntityEvent	port	crates/horizon-client/src/game/minecarts.rs::Game::prime_cart	event 70 primes the fuse; TML primes locally with the same sound
 MinecartTNT.primeFuse	port	crates/horizon-client/src/game/minecarts.rs::Game::prime_cart	fuse 80 and the primed sound; gap: minor: no ignition source is recorded for who caused the blast
-MinecartTNT.getBlockExplosionResistance	missing		minor: a primed TNT cart on rails gives rails zero blast resistance in vanilla; Horizon's blast uses the rail's normal resistance
-MinecartTNT.shouldBlockExplode	missing		minor: a primed TNT cart on rails does not block the blast in vanilla; Horizon's blast ray is not changed by a cart on rails
+MinecartTNT.getBlockExplosionResistance	missing		minor: a primed TNT cart on rails gives rails zero blast resistance in vanilla; TML's blast uses the rail's normal resistance
+MinecartTNT.shouldBlockExplode	missing		minor: a primed TNT cart on rails does not block the blast in vanilla; TML's blast ray is not changed by a cart on rails
 MinecartTNT.readAdditionalSaveData	port	crates/horizon-client/src/game/minecarts.rs::Minecart::from_nbt	fuse read back; gap: minor: explosion_power and explosion_speed_factor are not read
 MinecartTNT.addAdditionalSaveData	port	crates/horizon-client/src/game/minecarts.rs::Minecart::to_nbt	fuse written; gap: minor: explosion_power and explosion_speed_factor are not written
 MinecartTNT.damageSourceIgnitesTnt	port	crates/horizon-client/src/game/minecarts.rs::Game::hurt_cart	the fire flag from the caller primes the cart instead of breaking it
 OldMinecartBehavior.tick	port	crates/horizon-client/src/game/minecarts.rs::Game::tick_cart	gravity, track or off-track move, activator rail, yaw from motion and the flip
 OldMinecartBehavior.getMotionDirection	inline	crates/horizon-client/src/game/minecarts.rs::Game::dismount_cart	the dismount side is the cart's facing, taken from its yaw
-OldMinecartBehavior.getKnownMovement	skip:other		client-side clamp of the known movement for networking; Horizon simulates carts itself
+OldMinecartBehavior.getKnownMovement	skip:other		client-side clamp of the known movement for networking; TML simulates carts itself
 FoodData.add	port	crates/horizon-world/src/food.rs::FoodData::eat_properties	food points and saturation are added and clamped to 0..20 and to the food level
 FoodData.readAdditionalSaveData	port	crates/horizon-world/src/food_storage.rs::FoodData::read_nbt	food level, tick timer, saturation and exhaustion read back
 FoodData.addAdditionalSaveData	port	crates/horizon-world/src/food_storage.rs::FoodData::write_nbt	food level, tick timer, saturation and exhaustion written
 FoodProperties.Builder.build	skip:java		builder for the food component; the saturation rule (nutrition times modifier times 2) is in food.rs FoodData::eat
-AbstractContainerMenu.addInventoryHotbarSlots	skip:ui		slot layout and positions only; Horizon indexes the player's slots in Menu::new and draws them in draw_inventory_slots
-AbstractContainerMenu.addInventoryExtendedSlots	skip:ui		slot layout and positions only; Horizon indexes the player's slots in Menu::new and draws them in draw_inventory_slots
-AbstractContainerMenu.addStandardInventorySlots	skip:ui		slot layout and positions only; Horizon indexes the player's slots in Menu::new and draws them in draw_inventory_slots
+AbstractContainerMenu.addInventoryHotbarSlots	skip:ui		slot layout and positions only; TML indexes the player's slots in Menu::new and draws them in draw_inventory_slots
+AbstractContainerMenu.addInventoryExtendedSlots	skip:ui		slot layout and positions only; TML indexes the player's slots in Menu::new and draws them in draw_inventory_slots
+AbstractContainerMenu.addStandardInventorySlots	skip:ui		slot layout and positions only; TML indexes the player's slots in Menu::new and draws them in draw_inventory_slots
 AbstractContainerMenu.stillValid	port	crates/horizon-client/src/lan/menu.rs::Slots::still_valid	the container's block is still there and within 4 blocks of the player
 AbstractContainerMenu.getType	port	crates/horizon-client/src/menu.rs::Menu::kind	the menu's kind as its type
-AbstractContainerMenu.checkContainerSize	skip:other		construction sanity check; Horizon's container sizes come from fixed tables
-AbstractContainerMenu.checkContainerDataCount	skip:other		construction sanity check; Horizon's data counts come from fixed tables
+AbstractContainerMenu.checkContainerSize	skip:other		construction sanity check; TML's container sizes come from fixed tables
+AbstractContainerMenu.checkContainerDataCount	skip:other		construction sanity check; TML's data counts come from fixed tables
 AbstractContainerMenu.isValidSlotIndex	inline	crates/horizon-client/src/menu.rs::Menu::click	an index inside the menu or -999 for a click outside the window
 AbstractContainerMenu.addSlot	inline	crates/horizon-client/src/menu.rs::Menu::new	slots are built per kind when the menu is made
 AbstractContainerMenu.addDataSlot	skip:java		registers a DataSlot object; progress values are set directly by Menu::set_data
@@ -96,8 +96,8 @@ AbstractContainerMenu.tryItemClickBehaviourOverride	port	crates/horizon-client/s
 AbstractContainerMenu.initializeContents	port	crates/horizon-client/src/game/remote.rs::Game::set_menu_slot	the server's full content is applied to the open menu
 AbstractContainerMenu.isValidQuickcraftType	inline	crates/horizon-client/src/menu.rs::Menu::click	drag types 0 and 1 always, type 2 only in creative
 AbstractContainerMenu.canItemQuickReplace	port	crates/horizon-client/src/menu.rs::Menu::quick_replace	a slot takes the stack when empty or the same item with room
-AbstractContainerMenu.transferState	skip:other		copies the remote-slot cache back to the player's inventory on close; Horizon's guest inventory is the one copy
-AbstractContainerMenu.findSlot	skip:other		looks up a menu index for the held slot; Horizon's menus use fixed player slot indexes
+AbstractContainerMenu.transferState	skip:other		copies the remote-slot cache back to the player's inventory on close; TML's guest inventory is the one copy
+AbstractContainerMenu.findSlot	skip:other		looks up a menu index for the held slot; TML's menus use fixed player slot indexes
 AbstractContainerMenu.incrementStateId	inline	crates/horizon-client/src/lan/containers.rs::Hub::send_menu_content	the state id goes up with each content packet; sync_containers does the same per slot change
 AbstractFurnaceMenu.fillCraftSlotsStackedContents	port	crates/horizon-client/src/menu/place.rs::Menu::stacked_contents	the recipe book's stacked contents are counted from the menu; gap: minor: the furnace's own slots are not counted
 AbstractFurnaceMenu.quickMoveStack	port	crates/horizon-client/src/menu.rs::Menu::quick_move	shift-click for furnace slots, with the smeltable, fuel and inventory rules

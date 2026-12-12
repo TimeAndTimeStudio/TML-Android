@@ -8,15 +8,15 @@ NaturalSpawner.getRandomPosWithin	port	crates/horizon-client/src/mobs/spawn_sele
 NaturalSpawner.SpawnState.canSpawnForCategoryGlobal	port	crates/horizon-client/src/mobs/spawn_selection.rs::SpawnState::can_spawn_global	per chunk cap from the spawnable chunk count
 NaturalSpawner.SpawnState.canSpawnForCategoryLocal	port	crates/horizon-client/src/mobs/spawn_selection.rs::SpawnState::can_spawn_local	local cap per player near the chunk; the debug flag is not kept
 NoiseColumn.getBlock	port	crates/horizon-world/src/worldgen/structure/start.rs::NoiseColumn::get	air outside the column height
-NoiseColumn.setBlock	skip:other		no callers in vanilla; Horizon builds the column once and never writes it
+NoiseColumn.setBlock	skip:other		no callers in vanilla; TML builds the column once and never writes it
 PotentialCalculator.PointCharge.getPotentialChange	inline	crates/horizon-client/src/mobs/spawn_selection.rs::SpawnState::energy_change	one charge's term charge over distance, infinity at zero distance, summed in energy_change
 ServerExplosion.interactWithBlocks	inline	crates/horizon-client/src/game/explosion.rs::Game::server_explode_as	shuffles the targets, runs each block's explosion hit, then pops the merged drops
 ServerExplosion.createFire	inline	crates/horizon-client/src/game/explosion.rs::Game::server_explode_as	one in three chance on air above a solid block, with the block's fire state
 ServerExplosion.canTriggerBlocks	inline	crates/horizon-client/src/game/wind.rs::Game::wind_burst	breeze charges need mob griefing before the trigger pass; the trigger-only check is implicit because only wind bursts reach it
 ServerExplosion.StackCollector.tryMerge	port	crates/horizon-client/src/game/explosion.rs::add_or_append_stack	merges up to 16 of the same item and damage
 SignalGetter.getBestOwnOrNeighbourSignal	inline	crates/horizon-client/src/game/sulfur_cubes.rs::Game::sulfur_cube_power_priming	best_neighbor_signal at the cube; no block overrides ownSignal
-SpawnData.CustomSpawnRules.checkLightBoundaries	skip:java		codec validation of the light limit range; Horizon decodes the limits in spawner.rs
-StructureManager.forWorldGenRegion	skip:other		wraps the level as a worldgen region view; Horizon passes the level into worldgen fns, no manager object
+SpawnData.CustomSpawnRules.checkLightBoundaries	skip:java		codec validation of the light limit range; TML decodes the limits in spawner.rs
+StructureManager.forWorldGenRegion	skip:other		wraps the level as a worldgen region view; TML passes the level into worldgen fns, no manager object
 StructureManager.startsForStructure	inline	crates/horizon-client/src/game/structures.rs::Game::structures_reaching_where	gap: minor: returns starts whose box holds the position, not every start the section references
 StructureManager.fillStartsForStructure	inline	crates/horizon-client/src/game/structures.rs::Game::structures_reaching_where	the reference loop and the valid start check
 StructureManager.getStructureAt	port	crates/horizon-client/src/game/structures.rs::Game::structures_reaching	returns every start whose box holds the position; the caller takes the one it needs
@@ -32,8 +32,8 @@ Biome.getBaseGrassColor	inline	crates/horizon-client-render/src/biome.rs::Biomes
 Biome.getGrassColorFromTexture	port	crates/horizon-client-render/src/biome.rs::sample	grass colormap by clamped temperature and downfall
 Biome.getFoliageColorFromTexture	port	crates/horizon-client-render/src/biome.rs::sample	foliage colormap by clamped temperature and downfall
 Biome.getDryFoliageColorFromTexture	port	crates/horizon-client-render/src/biome.rs::sample	dry foliage colormap by clamped temperature and downfall
-Biome.BiomeBuilder.putAttributes	skip:java		builder for the biome bootstrap; Horizon reads biome data
-Biome.BiomeBuilder.build	skip:java		builder for the biome bootstrap; Horizon reads biome data
+Biome.BiomeBuilder.putAttributes	skip:java		builder for the biome bootstrap; TML reads biome data
+Biome.BiomeBuilder.build	skip:java		builder for the biome bootstrap; TML reads biome data
 Biome.BiomeBuilder.toString	skip:debug		debug text only
 BiomeGenerationSettings.Builder.addFeature	skip:java		builder for the biome bootstrap; feature lists come from data
 BiomeGenerationSettings.PlainBuilder.addFeature	skip:java		builder for the biome bootstrap
@@ -42,7 +42,7 @@ BiomeGenerationSettings.PlainBuilder.build	skip:java		builder for the biome boot
 BiomeManager.getFiddledDistance	inline	crates/horizon-core/src/biome.rs::BiomeZoom::quart_at_block	the eight corner distances with fiddled offsets; the nearest one is picked there
 BiomeManager.getFiddle	port	crates/horizon-core/src/biome.rs::fiddle	uniform offset of plus or minus 0.45
 BiomeResolver.getBiomesWithin	inline	crates/horizon-world/src/worldgen/structure/start.rs::try_generate	the monument's surrounding check walks the same quart box of radius 29 around the sea level
-Climate.parameters	skip:data		builds parameter points from float literals in the biome bootstrap; Horizon reads quantized points from data
+Climate.parameters	skip:data		builds parameter points from float literals in the biome bootstrap; TML reads quantized points from data
 Climate.Parameter.span	port	crates/horizon-world/src/worldgen/climate/index.rs::Parameter::span	union of two parameter ranges
 Climate.Parameter.toString	skip:debug		debug text only
 Climate.Parameter.distance	port	crates/horizon-world/src/worldgen/climate/index.rs::Parameter::distance	distance from a value to the range
@@ -75,7 +75,7 @@ AbstractBedBlock.updateShape	port	crates/horizon-world/src/level/shapes.rs::Sim:
 AbstractBedBlock.playerWillDestroy	port	crates/horizon-world/src/level/hooks.rs::Sim::player_destroy	creative breaking of the foot removes the head
 AbstractBedBlock.getStateForPlacement	port	crates/horizon-world/src/level/place.rs::Sim::placement_class	the cell in front must be replaceable; gap: minor: no world border check on that cell
 AbstractBedBlock.getConnectedDirection	port	crates/horizon-world/src/level/shapes.rs::Sim::bed_neighbour_direction	the way to the other half: facing from the foot, opposite from the head
-AbstractBedBlock.getBlockType	skip:other		chooses the block entity half for the combiner; Horizon keeps one bed block state with no combined block entity
+AbstractBedBlock.getBlockType	skip:other		chooses the block entity half for the combiner; TML keeps one bed block state with no combined block entity
 AbstractBedBlock.findBunkBedStandUpPosition	inline	crates/horizon-client/src/game/respawn_anchor.rs::Game::bed_stand_up	bunk bed branch: around the bed, a block lower, above, then the unsafe fallbacks
 AbstractBedBlock.findStandUpPositionAtOffset	inline	crates/horizon-client/src/game/respawn_anchor.rs::Game::bed_stand_up	the offset loop; each cell goes through safe_dismount_location
 AbstractBedBlock.createBlockStateDefinition	skip:data		state definition comes from the block data tables

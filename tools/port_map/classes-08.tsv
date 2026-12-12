@@ -11,7 +11,7 @@ Orientation.withFrontAdjustSideBias	port	crates/horizon-world/src/level/orientat
 Orientation.withFrontPreserveUp	port	crates/horizon-world/src/level/orientation.rs::Orientation::with_front_preserve_up	preserves the context for a front on the up axis
 RedstoneWireEvaluator.getIncomingWireSignal	port	crates/horizon-world/src/level/redstone.rs::Sim::wire_incoming_signal	
 RedstoneWireEvaluator.getWireSignal	port	crates/horizon-world/src/level/redstone.rs::Sim::wire_power_of	
-SavedDataType	skip:java		equals over the saved-data type record; Horizon keys saved data by name
+SavedDataType	skip:java		equals over the saved-data type record; TML keys saved data by name
 WanderingTraderData.setSpawnChance	inline	crates/horizon-client/src/game/wandering_trader.rs::Game::tick_wandering_trader	field write of spawn_chance inside the tick; no setter
 WanderingTraderData.setSpawnDelay	inline	crates/horizon-client/src/game/wandering_trader.rs::Game::tick_wandering_trader	field write of spawn_delay inside the tick; no setter
 MapBanner.fromWorld	port	crates/horizon-client/src/game/banners.rs::Game::map_banner_at	ticked in #3517; `MapBanner.fromWorld` is cited at crates/horizon-client/src/game/banners.rs:19
@@ -32,7 +32,7 @@ LevelStorageSource.levelExists	inline	crates/horizon-client/src/title.rs::Title:
 LevelStorageSource.loadLevelSummaries	port	crates/horizon-client/src/title.rs::list_worlds	
 LevelStorageSource.makeLevelSummary	inline	crates/horizon-client/src/title.rs::list_worlds	per-folder name, version, mode and last played
 LevelStorageSource.parseFeatureFlagsFromSummary	port	crates/horizon-client/src/save.rs::Level::read_summary	the summary read goes through read_root, which parses WorldDataConfiguration's enabled_features; gap: minor: the world list still shows no experimental marker for them
-LevelStorageSource.parseValidator	skip:other		symlink allow-list (allowed_symlinks.txt); Horizon does not read that file
+LevelStorageSource.parseValidator	skip:other		symlink allow-list (allowed_symlinks.txt); TML does not read that file
 LevelStorageSource.readDataConfig	port	crates/horizon-client/src/save.rs::Level::read	DataPacks and enabled_features are read with the level (data_packs, enabled_features), and datapack::enabled_ids layers the world's own packs over the bundle with them
 LevelSummary.backupStatus	inline	crates/horizon-client/src/title.rs::should_backup	FILE_FIXING_REQUIRED when the world needs its files fixed or comes from a newer version; UPGRADE_TO_SNAPSHOT never applies to a stable build
 LevelSummary.compareTo	inline	crates/horizon-client/src/title.rs::list_worlds	newest first by last played
@@ -48,18 +48,18 @@ PrimaryLevelData.writeLastPlayed	inline	crates/horizon-client/src/save.rs::Level
 PrimaryLevelData.writeVersionHistory	inline	crates/horizon-client/src/save.rs::Level::write	version_history
 PrimaryLevelData.writeVersionTag	inline	crates/horizon-client/src/save.rs::Level::write	Version compound
 ServerLevelData	skip:debug		crash report category
-TagValueInput	skip:java		NBT read helpers; Horizon reads Tag values directly
-TagValueInput.CompoundListWrapper	skip:java		NBT list wrapper; Horizon reads Tag values directly
-TagValueInput.ListWrapper	skip:java		NBT list wrapper; Horizon reads Tag values directly
-TagValueInput.TypedListWrapper	skip:java		NBT list wrapper; Horizon reads Tag values directly
-TagValueOutput	skip:java		NBT write helpers; Horizon writes Tag values directly
+TagValueInput	skip:java		NBT read helpers; TML reads Tag values directly
+TagValueInput.CompoundListWrapper	skip:java		NBT list wrapper; TML reads Tag values directly
+TagValueInput.ListWrapper	skip:java		NBT list wrapper; TML reads Tag values directly
+TagValueInput.TypedListWrapper	skip:java		NBT list wrapper; TML reads Tag values directly
+TagValueOutput	skip:java		NBT write helpers; TML writes Tag values directly
 TagValueOutput.ListWrapper	skip:java		NBT write wrapper
 TagValueOutput.TypedListWrapper	skip:java		NBT write wrapper
 WorldData	skip:debug		crash report category
-BuiltInLootTables.register	skip:data		registers built-in loot table keys; Horizon reads tables from data files
+BuiltInLootTables.register	skip:data		registers built-in loot table keys; TML reads tables from data files
 ContainerComponentManipulator	missing		minor: set_contents and modify_contents, which no vanilla loot table uses
 ContainerComponentManipulator.ComponentSlotCollection	missing		minor: slot helpers of set_contents and modify_contents, which no vanilla loot table uses
-FloatRangePredicate.Line.createPredicate	missing		minor: float range with number-provider bounds; Horizon does not evaluate these bounds
+FloatRangePredicate.Line.createPredicate	missing		minor: float range with number-provider bounds; TML does not evaluate these bounds
 FloatRangePredicate.Line.test	missing		minor: float range check with number-provider bounds
 FloatRangePredicate.Line.validate	skip:data		validation at datapack load
 IntLimit.createLimiter	port	crates/horizon-world/src/loot.rs::Context::run	gap: minor: limit_count arm reads literal min and max only
@@ -78,7 +78,7 @@ ValidationContextSource	skip:data		validation at datapack load
 AlternativesEntry.alternatives	skip:java		builder
 AlternativesEntry.compose	port	crates/horizon-world/src/loot.rs::Context::expand	alternatives arm
 AlternativesEntry.validate	skip:data		validation at datapack load
-ComposableEntryContainer	skip:java		container combinators; Horizon expands entries in Context::expand
+ComposableEntryContainer	skip:java		container combinators; TML expands entries in Context::expand
 CompositeEntryBase.createCodec	skip:java		codec
 CompositeEntryBase.validate	skip:data		validation at datapack load
 DynamicLoot.dynamicEntry	skip:java		builder

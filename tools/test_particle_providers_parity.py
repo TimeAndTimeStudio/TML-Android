@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Horizon's ParticleEngine with the pinned client's ParticleProviders:
+"""Compare TML's ParticleEngine with the pinned client's ParticleProviders:
 every supported particle type is built through its real registered provider
 (real ParticleResources, sprite sets bound to stand-in sprites named after the
 vanilla particles/*.json textures) in a stand-in ClientLevel (air, optionally a
@@ -22,7 +22,7 @@ except ImportError:
 
 STONE = 1  # Block.stateById(1) in 26.3
 
-# Types Horizon implements, with the options each is built with.
+# Types TML implements, with the options each is built with.
 SIMPLE = """angry_villager ash bubble bubble_column_up bubble_pop campfire_cosy_smoke campfire_signal_smoke
 cherry_leaves cloud composter crimson_spore crit current_down damage_indicator dolphin dripping_dripstone_lava
 dripping_dripstone_water dripping_honey dripping_lava dripping_obsidian_tear dripping_water egg_crack enchant
@@ -220,7 +220,7 @@ def main():
         sources_sha256=tested, input_sha256=lab.digest(cases_path, 'sha256'),
         client_jar_sha256=lab.digest(jars['client'], 'sha256'), matched_output_lines=matched,
         output_sha256=lab.digest(build / 'rust.txt', 'sha256'), libm_tolerated_lines=tolerance,
-        scope=('Real ParticleResources providers for every type Horizon implements, ticked in an air level with an optional '
+        scope=('Real ParticleResources providers for every type TML implements, ticked in an air level with an optional '
                'stone floor and, for the bubbles, still water: construction (provider, level, SpellParticle and particle-local random draws), per-tick '
                'position, previous position, motion, age, lifetime, removal, onGround, quad size at partial 0 and 0.5, '
                'colour, alpha, roll, sprite, UVs and light at partial 0.5 (unloaded chunk), and the particles and sounds '

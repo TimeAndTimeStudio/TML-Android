@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Horizon's scoreboard model and scoreboard.dat with vanilla's Scoreboard.
+"""Compare TML's scoreboard model and scoreboard.dat with vanilla's Scoreboard.
 
 The Java oracle (VanillaScoreboardOracle) runs vanilla's own Scoreboard class
 (what ServerScoreboard extends) on scripted cases: objectives with every kind of
@@ -15,7 +15,7 @@ players), and the ScoreboardSaveData.Packed codec output that
 data/minecraft/scoreboard.dat holds, before and after loading it back.
 `examples/probe/scoreboard_fixture` runs the same cases on
 `horizon_client::scoreboard`, reloads vanilla's NBT, and vanilla reloads
-Horizon's NBT; all must agree. The one order vanilla leaves to identity hash
+TML's NBT; all must agree. The one order vanilla leaves to identity hash
 codes (each holder's scores within PlayerScores) is compared as a set.
 
   test_scoreboard_parity.py [--count N] [--detail N]

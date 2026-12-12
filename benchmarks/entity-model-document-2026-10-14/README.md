@@ -33,7 +33,7 @@ optimization benchmarks ran during the measured calls.
 
 ## Input and limitations
 
-Prepared resources were unavailable in the repository and local Horizon asset
+Prepared resources were unavailable in the repository and local TML asset
 directories. This is a **synthetic** 2,473,695-byte document with 458 model layers,
 each containing 12 posed parts with six exported quads and normals. It selects 22
 boat/chest-boat layers, six minecart layers and 14 armor/player layers (42 total).

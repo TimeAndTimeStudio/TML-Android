@@ -93,7 +93,7 @@ CloneCommands.wrapWithCloneMode	port	crates/horizon-command/src/vanilla.rs::clon
 CommandResponseTracker.track	skip:java		result aggregation; each command counts its own targets
 CommandResponseTracker.firstElement	skip:java		single-target check; each command decides singular or plural text
 CommandResponseTracker.elementCount	skip:java		target count; each command counts its own targets
-CommandResponseTracker.messages	skip:java		message builder; Horizon writes each command's feedback inline
+CommandResponseTracker.messages	skip:java		message builder; TML writes each command's feedback inline
 CommandResponseTracker.dispatch	skip:java		singular or plural message choice; done per command
 CommandResponseTracker.sendFeedback	skip:java		zero-target failure and feedback are written per command
 CommandResponseTracker.MessagesWithArg.throwIfZero	skip:java		zero-target error; written per command

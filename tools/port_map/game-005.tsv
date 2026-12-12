@@ -26,7 +26,7 @@ Entity.isInClouds	missing		minor: a happy ghast above the cloud layer should hea
 Entity.updateSwimming	port	crates/horizon-world/src/swimming.rs::update	the player goes through update_player; mobs never swim in the player sense
 Entity.doWaterSplashEffect	port	crates/horizon-world/src/water_splash.rs::water_splash	sound, bubbles, splashes and the splash event; arrows, mobs and the player each supply a world
 Entity.spawnSprintParticle	port	crates/horizon-client/src/game/client_ambient.rs::Game::sprint_dust	gap: minor: players only; sprinting cats and ocelots raise no block dust
-Entity.absSnapTo	skip:other		plain position setter; Horizon writes position and previous position fields directly
+Entity.absSnapTo	skip:other		plain position setter; TML writes position and previous position fields directly
 Entity.absSnapRotationTo	skip:other		plain rotation setter with the pitch clamp; teleports clamp pitch where they set it
 Entity.snapTo	skip:other		plain position and rotation setter; spawns and teleports write the fields (Mob::new, teleport_to_in_level)
 Entity.setOldPos	skip:other		previous position is a field set where a move starts
@@ -122,7 +122,7 @@ EntityType.appendCustomEntityStackConfig	port	crates/horizon-client/src/game/cre
 EntityType.updateCustomEntityTag	port	crates/horizon-client/src/game/creatures.rs::Game::apply_spawn_egg_entity_data	the egg's minecraft:entity_data is merged over the mob's own compound and loaded back (TypedEntityData.loadInto), for a player's egg and a dispenser's
 EntityType.getDescription	inline	crates/horizon-client/src/game/commands.rs::Game::target_name	entity.<namespace>.<name> translated
 EntityType.toShortString	skip:debug		only a game test message uses it
-EntityType.loadPassengersRecursive	port	crates/horizon-client/src/game/persist.rs::Game::load_mob	riders under Passengers are loaded after the vehicle; gap: minor: only mobs Horizon simulates, the rest stay in the tag
+EntityType.loadPassengersRecursive	port	crates/horizon-client/src/game/persist.rs::Game::load_mob	riders under Passengers are loaded after the vehicle; gap: minor: only mobs TML simulates, the rest stay in the tag
 EntityType.loadEntitiesRecursive	inline	crates/horizon-client/src/game/persist.rs::Game::load_mob	chunk entity lists, spawner and structure entities load each tag through load_mob
 EntityType.loadStaticEntity	port	crates/horizon-client/src/entity_nbt.rs::mob_from_nbt	a bad tag gives None instead of an exception
 EntityType.Builder.passengerAttachments	inline	crates/horizon-client/src/mobs/riders.rs::passenger_attachment	per species heights for the vehicles that carry riders; others use the box top

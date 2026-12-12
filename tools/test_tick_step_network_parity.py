@@ -119,7 +119,7 @@ def main():
         raise AssertionError(f'vanilla scenario did not establish the contract: {reference}')
     actual = run_side('horizon', horizon, client, build, world)
     if actual != reference:
-        raise AssertionError(f'Horizon differs from vanilla:\n{actual}\nexpected:\n{reference}')
+        raise AssertionError(f'TML differs from vanilla:\n{actual}\nexpected:\n{reference}')
     base.ensure_sources_unchanged(sources, hashes)
     report = {'schema': 1, 'minecraft': lock['minecraft']['version'],
               'platform': platform.platform(), 'sources_sha256': hashes,

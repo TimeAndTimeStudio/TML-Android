@@ -9,8 +9,8 @@ sources) and selects them over the prepared vanilla resources. The Java oracle
 and MultiPackResourceManager and asks what each reload listener reads: which
 pack a file comes from, translations (ClientLanguage), sound events
 (SoundManager.prepare), font providers (FontManager) and atlas sources
-(SpriteSourceList). examples/probe/pack_resources_fixture builds Horizon's resource
-root for the same selection (packs::build_overlay) and reads it with Horizon's
+(SpriteSourceList). examples/probe/pack_resources_fixture builds TML's resource
+root for the same selection (packs::build_overlay) and reads it with TML's
 loaders. Every answer must agree.
 """
 import json

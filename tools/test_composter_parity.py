@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare vanilla composters with Horizon's: by hand, through hoppers and from droppers.
+"""Compare vanilla composters with TML's: by hand, through hoppers and from droppers.
 
 Every case has a composter at a random level and runs one action over the
 headless level of the dispenser harness (`VanillaDispenserOracle` against

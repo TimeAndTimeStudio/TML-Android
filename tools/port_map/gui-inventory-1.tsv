@@ -1,5 +1,5 @@
 AbstractCommandBlockEditScreen.getUsageNarration	skip:ui		narration text of the command suggestions
-AbstractCommandBlockEditScreen.resize	skip:ui		re-init on window resize; Horizon redraws the screen every frame and keeps the text
+AbstractCommandBlockEditScreen.resize	skip:ui		re-init on window resize; TML redraws the screen every frame and keeps the text
 AbstractCommandBlockEditScreen.updatePreviousOutput	port	crates/horizon-client/src/game/command_blocks.rs::CommandBlockScreen::show_previous	
 AbstractCommandBlockEditScreen.onDone	port	crates/horizon-client/src/game/command_blocks.rs::Game::set_command_block	sends the packet and clears last output when not tracking; close is close_command_block
 AbstractCommandBlockEditScreen.mouseScrolled	port	crates/horizon-client/src/game/command_blocks.rs::Game::command_block_scroll	the wheel over the command suggestions list scrolls it, as CommandSuggestions.mouseScrolled does
@@ -105,7 +105,7 @@ BrewingStandScreen.extractBackground	inline	crates/horizon-client/src/game/stati
 CartographyTableScreen.extractResultingMap	port	crates/horizon-client/src/game/cartography.rs::Game::draw_cartography	
 CartographyTableScreen.extractMap	inline	crates/horizon-client/src/game/cartography.rs::Game::draw_cartography	preview drawn from the map texture
 CommandBlockEditScreen.addExtraControls	port	crates/horizon-client/src/game/command_blocks.rs::CommandBlockScreen::buttons	mode, conditional and auto buttons
-CommandBlockEditScreen.enableControls	skip:other		Horizon opens the screen with the block data in hand, so the controls are never disabled while waiting for the server
+CommandBlockEditScreen.enableControls	skip:other		TML opens the screen with the block data in hand, so the controls are never disabled while waiting for the server
 CommandBlockEditScreen.updateGui	inline	crates/horizon-client/src/game/command_blocks.rs::Game::open_command_block	fills the box and buttons from the block entity
 CommandBlockEditScreen.populateAndSendPacket	port	crates/horizon-client/src/game/command_blocks.rs::Game::set_command_block	SetCommandBlock on a server, applied here otherwise
 ContainerScreen.extractBackground	port	crates/horizon-client/src/game/storage.rs::Game::draw_chest_screen	
@@ -123,7 +123,7 @@ CreativeModeInventoryScreen.refreshCurrentTabContents	inline	crates/horizon-clie
 CreativeModeInventoryScreen.containerTick	port	crates/horizon-client/src/game.rs::Game::tick	refresh_creative_tabs each tick, then a player without infinite materials gets the survival inventory
 CreativeModeInventoryScreen.init	port	crates/horizon-client/src/creative.rs::Creative::reopen	fresh search box and scrollbar when the screen opens
 CreativeModeInventoryScreen.resize	skip:ui		re-init on window resize keeping search text and scroll row
-CreativeModeInventoryScreen.removed	skip:other		unregisters the slot listener; Horizon sends the creative slots to the server from its own tick
+CreativeModeInventoryScreen.removed	skip:other		unregisters the slot listener; TML sends the creative slots to the server from its own tick
 CreativeModeInventoryScreen.charTyped	port	crates/horizon-client/src/game/clipboard.rs::Game::creative_search_edit	
 CreativeModeInventoryScreen.preeditUpdated	inline	crates/horizon-client/src/game/ime.rs::Game::ime_preedit	the search box is a focused field, so the composition shows under its caret
 CreativeModeInventoryScreen.isInputCaptured	inline	crates/horizon-client/src/game/debug_keys.rs::Game::debug_key	typing gate for the search tab; vanilla only uses it to stop the friends hotkey

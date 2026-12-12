@@ -22,7 +22,7 @@ except ImportError:
     import lab
     import test_rust_parity as base
 
-# Living types that are not Horizon mob types or not mobs at all.
+# Living types that are not TML mob types or not mobs at all.
 SKIPPED = {'player', 'mannequin', 'armor_stand', 'ender_dragon', 'giant', 'copper_golem'}
 
 SCENARIOS = {

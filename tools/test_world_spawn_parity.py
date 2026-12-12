@@ -11,9 +11,9 @@ A new overworld's spawn comes from two steps (MinecraftServer.setInitialSpawn):
    block under open sky, no liquid on top) gives the world spawn.
 
 Origins: VanillaWorldSpawnOracle calls NoiseSpawnFinder.findSpawnPosition and
-getOrigin for every seed; the spawn_origin example asks Horizon's generator.
+getOrigin for every seed; the spawn_origin example asks TML's generator.
 World spawns: the pinned vanilla dedicated server creates each world and
-stops; Horizon's (`horizon-client --dedicated --nogui`) creates its own from
+stops; TML's (`horizon-client --dedicated --nogui`) creates its own from
 the same server.properties and stops; the `spawn` position of both
 level.dat files is compared.
 
@@ -22,15 +22,15 @@ placed first depends on the order the chunks are decorated. With several
 worker threads vanilla's order changes from run to run (seed
 -2080727421395798566 spawned at Y 64, 66 or 72), so its server runs with one
 (`-Dmax.bg.threads`, Util.maxAllowedExecutorThreads): the chunks are then
-decorated in its scheduler's order, the one Horizon follows
+decorated in its scheduler's order, the one TML follows
 (decoration_order::vanilla_order), and every run gives the same spawn.
 
-Seeds: the player report's seed (1891623539983467248: Horizon spawned at
+Seeds: the player report's seed (1891623539983467248: TML spawned at
 -48 -48, vanilla at 152 145), the chunk generation harness's seeds and
 --random seeds from a fixed generator.
 
 tools/parity.py runs it in PARITY_SHARDS parts, each creating the worlds of
-every PARITY_SHARDS-th seed: each seed is a vanilla and a Horizon server start,
+every PARITY_SHARDS-th seed: each seed is a vanilla and a TML server start,
 ~15 s, and 60 seeds in one run were the longest harness (~25 min).
 
 Under tools/parity.py's oracle reuse (not --fresh or --all) a seed's vanilla

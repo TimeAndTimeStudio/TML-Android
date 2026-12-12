@@ -38,7 +38,7 @@ except ImportError:
 PARITY = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity'
 COLORS = ['black', 'dark_blue', 'dark_green', 'dark_aqua', 'dark_red', 'dark_purple', 'gold', 'gray', 'dark_gray',
           'blue', 'green', 'aqua', 'red', 'light_purple', 'yellow', 'white']
-WORDS = ['Welcome', 'to', 'the', 'server', 'Horizon', 'players', 'online', 'mc.example.net', 'Have', 'fun!',
+WORDS = ['Welcome', 'to', 'the', 'server', 'TML', 'players', 'online', 'mc.example.net', 'Have', 'fun!',
          'Supercalifragilisticexpialidocious', 'a', 'é', 'Ünïcödé', '§aGreen', '§lBold', '[VIP]', '1234567890']
 NAMES = ['Steve', 'Alex', 'Notch', 'jeb_', 'Dinnerbone', 'Grumm', 'xX_Pro_Xx', 'a', 'Zed', 'zebra', 'Émile', 'ÆON',
          'bob', 'Carl', '_under', '123', 'MMMMMMMMMMMMMMMM', 'iiiiiiii', 'Wide_W', 'ßtraße', 'Ⅻ', 'Mix3d_Case']
@@ -280,7 +280,7 @@ def main():
         print('ORACLE ERROR', e)
     for case, i, k, a, b, la, lb in bad[:args.detail]:
         print('MISMATCH', json.dumps(case)[:3000])
-        print(f'   frame {i}, call {k} ({la} vanilla, {lb} Horizon calls)\n   vanilla {a}\n   horizon {b}')
+        print(f'   frame {i}, call {k} ({la} vanilla, {lb} TML calls)\n   vanilla {a}\n   horizon {b}')
     print(f'{len(vanilla) - len(bad) - len(errors)}/{len(vanilla)} player lists match ({frames} frames, {calls} calls); '
           f'{len(errors)} oracle errors')
     if bad or errors or skin_bad:

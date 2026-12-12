@@ -142,7 +142,7 @@ def main():
         print('ORACLE ERROR', e)
     for case, i, a, b, la, lb in bad[:args.detail]:
         print('MISMATCH', json.dumps(case))
-        print(f'   at call {i} ({la} vanilla, {lb} Horizon calls)\n   vanilla {a}\n   horizon {b}')
+        print(f'   at call {i} ({la} vanilla, {lb} TML calls)\n   vanilla {a}\n   horizon {b}')
     for kind, (ok, n) in sorted(totals.items()):
         print(f'  {kind:12} {ok}/{n}')
     print(f'{len(vanilla) - len(bad) - len(errors)}/{len(vanilla)} HUD states match; {len(errors)} oracle errors')

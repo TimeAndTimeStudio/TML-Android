@@ -9,8 +9,8 @@ SectionStorage.writeChunk	port	crates/horizon-client/src/save.rs::SaveDir::save_
 SectionStorage.setDirty	inline	crates/horizon-client/src/game.rs::Game::update_world	the chunk modified list marks chunks to save together with their POI
 SectionStorage.PackedChunk.parse	missing		minor: POI region files are never read back, so POI ticket claims are not restored on load
 SerializableChunkData.parse	port	crates/horizon-client/src/save.rs::decode_column	gap: minor: entity tags are read by Persistent::load (load_entities), not here
-SerializableChunkData.logErrors	skip:debug		logs load problems; Horizon warns with log::warn where a problem is found
-SerializableChunkData.copyOf	skip:java		snapshot copy for the async writer; Horizon shares the chunk as Arc<Chunk> in Record::Chunk
+SerializableChunkData.logErrors	skip:debug		logs load problems; TML warns with log::warn where a problem is found
+SerializableChunkData.copyOf	skip:java		snapshot copy for the async writer; TML shares the chunk as Arc<Chunk> in Record::Chunk
 SerializableChunkData.saveTicks	port	crates/horizon-client/src/save.rs::tick_list	builds the block_ticks and fluid_ticks tags
 SerializableChunkData.getChunkStatusFromTag	inline	crates/horizon-client/src/save.rs::decode_with	gap: minor: decode_with only checks that Status is full and does not return the status; partial statuses go to decode_proto
 SerializableChunkData.postLoadChunk	inline	crates/horizon-client/src/save.rs::decode_column	gap: minor: decodes the block entities here; entity tags are attached by Persistent::load
@@ -19,13 +19,13 @@ SerializableChunkData.unpackStructureStart	skip:other		starts are written but no
 SerializableChunkData.unpackStructureReferences	inline	crates/horizon-client/src/save.rs::decode_column	gap: minor: reads the references but does not drop ones more than 8 chunks away
 SerializableChunkData.packOffsets	inline	crates/horizon-client/src/save.rs::encode_proto	packs the PostProcessing marks per section
 SimpleRegionStorage.write	port	crates/horizon-client/src/save.rs::SaveDir::queue	queues the record for the region writer thread
-DimensionType.<init>	skip:data		validates a dimension type's numbers when datapack data loads; Horizon uses fixed dimension data
+DimensionType.<init>	skip:data		validates a dimension type's numbers when datapack data loads; TML uses fixed dimension data
 DimensionType.createDirectCodec	skip:java		codec for the dimension type JSON
 EnderDragonFight.createDefault	inline	crates/horizon-client/src/game/dragon.rs::Game::load_fight	the defaults load_fight uses when no saved fight exists (scan on, no gateways yet)
 EnderDragonFight.<init>	inline	crates/horizon-client/src/game/dragon.rs::Game::load_fight	reads the saved fight fields
 EnderDragonFight.init	inline	crates/horizon-client/src/game/dragon.rs::Game::load_fight	gap: minor: the gateway shuffle is here; the boss bar object and player predicate are fight_has_players and dragon_boss_progress
 EnderDragonFight.scanState	inline	crates/horizon-client/src/game/dragon.rs::Game::tick_fight	gap: minor: sets previously_killed from end_portal_active; does not spawn the inactive portal or discard a stray dragon
-EnderDragonFight.findOrCreateDragon	inline	crates/horizon-client/src/game/dragon.rs::Game::tick_fight	gap: minor: no lookup for an existing dragon; Horizon holds one fight dragon
+EnderDragonFight.findOrCreateDragon	inline	crates/horizon-client/src/game/dragon.rs::Game::tick_fight	gap: minor: no lookup for an existing dragon; TML holds one fight dragon
 EnderDragonFight.setRespawnStage	port	crates/horizon-client/src/game/dragon.rs::Game::set_respawn	gap: minor: the END stage (new dragon, summoned-entity trigger) is not set here; finish_respawn ends the respawn and the trigger is not fired
 EnderDragonFight.hasActiveExitPortal	port	crates/horizon-client/src/game/dragon.rs::Game::end_portal_active	gap: minor: checks one column at the origin for bedrock and portal blocks, not portal block entities over 17x17 chunks
 EnderDragonFight.findExitPortal	port	crates/horizon-client/src/game/dragon.rs::Game::exit_portal	gap: minor: returns the remembered portal origin; there is no pattern search of the chunks
@@ -39,8 +39,8 @@ EnderDragonFight.updateDragon	port	crates/horizon-client/src/game/dragon.rs::Gam
 EnderDragonFight.abortRespawnSequence	port	crates/horizon-client/src/game/dragon.rs::Game::abort_respawn	clears the respawn, resets the spike crystals and reactivates the portal
 EnderDragonFight.respawnDragon	port	crates/horizon-client/src/game/dragon.rs::Game::try_respawn	turns the portal bedrock back to end stone, takes the crystals and starts the respawn
 EnderDragonFight.resetSpikeCrystals	port	crates/horizon-client/src/game/dragon.rs::Game::reset_spike_crystals	makes spike crystals vulnerable again and clears their beams
-Visibility.fromFullChunkStatus	missing		unsure: Horizon has entity_ticking checks in ticket_levels.rs but no TICKING/TRACKED/HIDDEN split; not clear whether entities in loaded, non-ticking chunks stay visible
-GameEvent.register	skip:data		registers a game event with its default radius; Horizon reads events from fixed tables (notification_radius)
+Visibility.fromFullChunkStatus	missing		unsure: TML has entity_ticking checks in ticket_levels.rs but no TICKING/TRACKED/HIDDEN split; not clear whether entities in loaded, non-ticking chunks stay visible
+GameEvent.register	skip:data		registers a game event with its default radius; TML reads events from fixed tables (notification_radius)
 GameEventDispatcher.post	port	crates/horizon-client/src/game/sculk.rs::Game::post_game_event	delivers the event to sensors, shriekers and wardens within the radius
 GameEventDispatcher.handleGameEventMessagesInQueue	inline	crates/horizon-client/src/game/sculk.rs::Game::post_game_event	gap: minor: no sort by distance before delivery; the selector keeps the nearest candidate, which only differs on ties
 VibrationSystem.Listener.forceScheduleVibration	port	crates/horizon-client/src/game/sculk.rs::Game::sculk_stand_on	a step on a sensor schedules the step event after the sensor's own checks
@@ -54,18 +54,18 @@ GameRules.get	port	crates/horizon-client-core/src/gamerules.rs::GameRules::get	r
 GameRules.set	port	crates/horizon-client-core/src/gamerules.rs::GameRules::set	gap: minor: the change is not sent to connected clients; GameRuleValues goes out only on a client's request
 GameRules.setAll	skip:debug		only the gametest framework copies whole rule sets
 GameRules.visitGameRuleTypes	skip:other		visits rules to build brigadier argument types; horizon-command builds its own command tree
-GameRules.registerBoolean	skip:data		registry registration of a boolean rule; Horizon's rules are a fixed table
-GameRules.registerInteger	skip:data		registry registration of an integer rule; Horizon's rules are a fixed table
-GameRules.register	skip:data		registry registration; Horizon's rules are a fixed table
-blockpredicates/BlockPredicate.allOf	skip:java		builder for a predicate; Horizon decodes predicate JSON into its enum (decode_with_blocks)
-blockpredicates/BlockPredicate.anyOf	skip:java		builder for a predicate; Horizon decodes predicate JSON into its enum (decode_with_blocks)
-blockpredicates/BlockPredicate.matchesBlocks	skip:java		builder for a predicate; Horizon decodes predicate JSON into its enum (decode_with_blocks)
-blockpredicates/BlockPredicate.matchesTag	skip:java		builder for a predicate; Horizon decodes predicate JSON into its enum (decode_with_blocks)
-blockpredicates/BlockPredicate.matchesFluids	skip:java		builder for a predicate; Horizon decodes predicate JSON into its enum (decode_with_blocks)
-blockpredicates/BlockPredicate.hasSturdyFace	skip:java		builder for a predicate; Horizon decodes predicate JSON into its enum (decode_with_blocks)
-blockpredicates/BlockPredicate.solid	skip:java		builder for a predicate; Horizon decodes predicate JSON into its enum (decode_with_blocks)
+GameRules.registerBoolean	skip:data		registry registration of a boolean rule; TML's rules are a fixed table
+GameRules.registerInteger	skip:data		registry registration of an integer rule; TML's rules are a fixed table
+GameRules.register	skip:data		registry registration; TML's rules are a fixed table
+blockpredicates/BlockPredicate.allOf	skip:java		builder for a predicate; TML decodes predicate JSON into its enum (decode_with_blocks)
+blockpredicates/BlockPredicate.anyOf	skip:java		builder for a predicate; TML decodes predicate JSON into its enum (decode_with_blocks)
+blockpredicates/BlockPredicate.matchesBlocks	skip:java		builder for a predicate; TML decodes predicate JSON into its enum (decode_with_blocks)
+blockpredicates/BlockPredicate.matchesTag	skip:java		builder for a predicate; TML decodes predicate JSON into its enum (decode_with_blocks)
+blockpredicates/BlockPredicate.matchesFluids	skip:java		builder for a predicate; TML decodes predicate JSON into its enum (decode_with_blocks)
+blockpredicates/BlockPredicate.hasSturdyFace	skip:java		builder for a predicate; TML decodes predicate JSON into its enum (decode_with_blocks)
+blockpredicates/BlockPredicate.solid	skip:java		builder for a predicate; TML decodes predicate JSON into its enum (decode_with_blocks)
 WorldCarver.canReach	port	crates/horizon-core/src/carving/ellipsoid.rs::can_reach	the same reach test for a carver step
-DensityVolume.indexUnchecked	port	crates/horizon-core/src/noise/volume.rs::DensityVolume::index	same index formula; Horizon's version is bounds-checked
+DensityVolume.indexUnchecked	port	crates/horizon-core/src/noise/volume.rs::DensityVolume::index	same index formula; TML's version is bounds-checked
 DensityVolume.maxBlockX	port	crates/horizon-core/src/noise/volume.rs::DensityVolume::maximum	the x component of maximum
 DensityVolume.maxBlockY	port	crates/horizon-core/src/noise/volume.rs::DensityVolume::maximum	the y component of maximum
 DensityVolume.maxBlockZ	port	crates/horizon-core/src/noise/volume.rs::DensityVolume::maximum	the z component of maximum
@@ -147,4 +147,4 @@ MaterialRuleContext.getMinSurfaceLevel	port	crates/horizon-world/src/worldgen/ma
 MaterialRuleContext.getNoiseSampler	port	crates/horizon-world/src/worldgen/material_condition.rs::Context::bind_noise	binds a noise by name and dimension, once
 MaterialRuleContext.createNoiseSampler2d	port	crates/horizon-world/src/worldgen/material_condition.rs::Context::noise	the 2D noise sample, cached per column
 MaterialRuleContext.createNoiseSampler3d	port	crates/horizon-world/src/worldgen/material_condition.rs::Context::noise	the 3D noise sample, cached per block
-MaterialRuleContext.getDensitiesInChunk	skip:java		prefill buffer for density sampling; Horizon samples the density per block
+MaterialRuleContext.getDensitiesInChunk	skip:java		prefill buffer for density sampling; TML samples the density per block

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Port a new Minecraft release to Horizon: detect it, prepare it, diff it against the pinned one
+"""Port a new Minecraft release to TML: detect it, prepare it, diff it against the pinned one
 (docs/version-ports.md).
 
-    version_port.py detect [--snapshots]          what Mojang released that Horizon doesn't pin
+    version_port.py detect [--snapshots]          what Mojang released that TML doesn't pin
     version_port.py prepare VERSION               download, verify, run the data generator, read its facts,
                                                   index its classes (tools/class_index.py)
     version_port.py diff OLD NEW                  facts, packets, registries, blocks, items, commands,
-                                                  data packs, assets, lang and classes, with the Horizon
+                                                  data packs, assets, lang and classes, with the TML
                                                   code each changed class concerns: diff-OLD-NEW/diff.json
     version_port.py regen NEW [--base REF]        a port/NEW worktree pinned to NEW with every generated table
                                                   regenerated (tools/port_regen.py): diff-OLD-NEW/regen.json
@@ -99,10 +99,10 @@ def detect(args):
     seen = json.loads(state_path.read_text()) if state_path.exists() else {}
     found = news(manifest, pinned(), seen, args.snapshots)
     if not found:
-        print(f"Nothing new: latest release {manifest['latest']['release']}, Horizon pins {pinned()}")
+        print(f"Nothing new: latest release {manifest['latest']['release']}, TML pins {pinned()}")
         return 0
     for kind, version in found:
-        print(f"New {kind}: {version} (Horizon pins {pinned()})")
+        print(f"New {kind}: {version} (TML pins {pinned()})")
         seen[kind] = version
     if not args.dry_run:
         lab.write_json(state_path, seen)
@@ -460,7 +460,7 @@ def class_names(old, new, moved):
 
 
 def diff_classes(result, mapping):
-    """The class diff, each changed or removed class with the Horizon files and harnesses that concern it."""
+    """The class diff, each changed or removed class with the TML files and harnesses that concern it."""
     horizon = {}
     for name in result["changed"]:
         entry = vanilla_map.lookup(mapping, name)
@@ -530,7 +530,7 @@ def summary(old, new, result):
         methods = sum(class_index.changed_methods(c) for c in classes["changed"].values())
         lines.append(f"  classes: +{len(classes['added'])} -{len(classes['removed'])}, {len(classes['moved'])} moved, "
                      f"{len(classes['changed'])} changed ({methods} methods); {len(classes['horizon'])} of the "
-                     f"changed or removed ones are ported or proved by Horizon")
+                     f"changed or removed ones are ported or proved by TML")
     return "\n".join(lines)
 
 
@@ -692,7 +692,7 @@ def gc(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    command = commands.add_parser("detect", help="what Mojang released that Horizon doesn't pin")
+    command = commands.add_parser("detect", help="what Mojang released that TML doesn't pin")
     command.add_argument("--snapshots", action="store_true")
     command.add_argument("--dry-run", action="store_true", help="don't remember what was found")
     command = commands.add_parser("prepare", help="download, verify and run the data generator")

@@ -4,7 +4,7 @@
 Vanilla side: VanillaChunkGenerationOracle with HORIZON_OLD_CHUNKS: the chunks
 of a second seed count as saved by an older version (blending data, no
 worldgen heightmap), and the target chunks around them are generated with
-`Blender.of(region)`: biomes, noise terrain, surface and carvers. Horizon side:
+`Blender.of(region)`: biomes, noise terrain, surface and carvers. TML side:
 the chunk_dump probe does the same with `worldgen::blending`. Every block and
 quart biome of the target chunks is compared.
 

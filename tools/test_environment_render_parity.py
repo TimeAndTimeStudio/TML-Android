@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Compare Horizon's environment attributes with the vanilla 26.3 attribute system.
+"""Compare TML's environment attributes with the vanilla 26.3 attribute system.
 
 The Java oracle builds vanilla's `EnvironmentAttributeSystem` from the data pack
 (dimension attributes, one biome's attributes, the dimension timelines and the
 weather layers) and prints every visual/gameplay attribute for a grid of
 dimensions, world times, rain/thunder levels and biomes.
-`examples/probe/environment_fixture` samples the same cases through Horizon's
-`Environment::sample` + `apply_weather`; every attribute Horizon computes must
+`examples/probe/environment_fixture` samples the same cases through TML's
+`Environment::sample` + `apply_weather`; every attribute TML computes must
 agree with vanilla.
 
   test_environment_render_parity.py [--tolerance EPS]
@@ -87,7 +87,7 @@ def main():
     for key, items in sorted(bad.items()):
         print(f'MISMATCH {key}: {len(items)} cases, e.g. {items[0]}')
     if uncovered:
-        print('attributes Horizon does not model:', ', '.join(sorted(uncovered)))
+        print('attributes TML does not model:', ', '.join(sorted(uncovered)))
     if bad:
         sys.exit(f'{len(bad)} attributes differ from vanilla')
     print('environment parity ok')

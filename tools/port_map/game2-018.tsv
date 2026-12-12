@@ -61,7 +61,7 @@ TrialSpawnerStateData.getDispensingItems	inline	crates/horizon-client/src/mobs/t
 TrialSpawnerStateData.lowResolutionPosition	inline	crates/horizon-client/src/mobs/trial_spawner.rs::TrialSpawner::spawn_ominous_item_spawner	the 30 by 20 by 30 cell of the position plus the level seed
 VaultBlockEntity.saveAdditional	port	crates/horizon-client-render/src/vault.rs::Vault::save	writes config, shared data and server data
 VaultBlockEntity.loadAdditional	port	crates/horizon-client-render/src/vault.rs::Vault::load	reads server data, config and shared data back
-VaultBlockEntity.getServerData	skip:other		accessor that is null on the client; Horizon keeps one Vault struct holding both halves, so there is no server object to return
+VaultBlockEntity.getServerData	skip:other		accessor that is null on the client; TML keeps one Vault struct holding both halves, so there is no server object to return
 VaultBlockEntity.Client.emitDeactivationParticles	inline	crates/horizon-client/src/game/trial_visuals.rs::Game::trial_level_event	the 3016 arm draws 20 flame particles in the cage and plays the deactivate sound
 VaultBlockEntity.Client.emitIdleParticles	inline	crates/horizon-client/src/game/trial_visuals.rs::Game::client_tick_vault	half the ticks: a smoke and a flame particle inside the cage
 VaultBlockEntity.Client.emitConnectionParticlesForPlayer	inline	crates/horizon-client/src/game/trial_visuals.rs::Game::vault_connection_particles	two to five connection particles aimed from the keyhole at the player
@@ -119,7 +119,7 @@ PistonMovingBlockEntity.moveEntityByPiston	port	crates/horizon-client/src/game/p
 PistonMovingBlockEntity.moveStuckEntities	port	crates/horizon-client/src/game/piston_push.rs::Game::push_for_piston	the honey branch selects sticky passengers after the collided ones
 PistonMovingBlockEntity.loadAdditional	port	crates/horizon-client/src/game/persist.rs::Game::moving_piston_from_nbt	a `minecraft:piston` entity whose block is still a moving piston: blockState, facing, progress, extending and source
 PistonMovingBlockEntity.saveAdditional	port	crates/horizon-client/src/game/persist.rs::Game::moving_piston_to_nbt	the moving piston of each moving_piston block as a `minecraft:piston` entity in attach_save_data
-PistonMovingBlockEntity.setLevel	skip:data		on load an unknown moved block becomes air; Horizon resolves moved states from the block registry
+PistonMovingBlockEntity.setLevel	skip:data		on load an unknown moved block becomes air; TML resolves moved states from the block registry
 PistonStructureResolver.isSticky	port	crates/horizon-world/src/level/pistons.rs::Sim::is_sticky_piston	
 PistonStructureResolver.canStickToEachOther	port	crates/horizon-world/src/level/pistons.rs::Sim::can_stick	
 AmbientDesertBlockSoundsPlayer.columnContainsTriggeringBlock	inline	crates/horizon-client/src/animate_tick.rs::sand_sound_nearby	the column check runs for each of the four sides at eight blocks out
@@ -130,10 +130,10 @@ BlockBehaviour.canBeReplaced	port	crates/horizon-world/src/level/place.rs::Sim::
 BlockBehaviour.getDrops	port	crates/horizon-items/src/items.rs::Items::block_drops	the block's loot table for a player break
 BlockBehaviour.getLightDampening	skip:data		the dampening value is read from the block data table (level/data.rs)
 BlockBehaviour.propagatesSkylightDown	skip:data		the skylight_down flag is read from the block data table (level/data.rs)
-BlockBehaviour.BlockStateBase.<init>	skip:java		precomputed state cache; Horizon keeps these values in its block tables
+BlockBehaviour.BlockStateBase.<init>	skip:java		precomputed state cache; TML keeps these values in its block tables
 BlockBehaviour.BlockStateBase.hasLargeCollisionShape	skip:data		flag read from the block collision data table (block_collision_scan.rs)
-BlockBehaviour.BlockStateBase.Cache.<init>	skip:java		state cache built at load; Horizon's level data cache holds these fields
-BlockBehaviour.Properties.<init>	skip:java		block definition builder; Horizon reads block values from the data tables
+BlockBehaviour.BlockStateBase.Cache.<init>	skip:java		state cache built at load; TML's level data cache holds these fields
+BlockBehaviour.Properties.<init>	skip:java		block definition builder; TML reads block values from the data tables
 BlockBehaviour.Properties.ofFullCopy	skip:java		builder copy; values come from block data
 BlockBehaviour.Properties.ofLegacyCopy	skip:java		builder copy; values come from block data
 BlockBehaviour.Properties.mapColor	skip:java		builder setter; values come from block data
@@ -141,10 +141,10 @@ BlockBehaviour.Properties.strength	skip:java		builder setter; values come from b
 BlockBehaviour.Properties.offsetType	skip:java		builder setter; values come from block data
 StateHolder.findNextInCollection	port	crates/horizon-client/src/game/debug_stick.rs::relative_index	the next value in a property's list, wrapping to the first; the debug stick's cycle picks its value with it
 StateHolder.toString	skip:debug		string form of a state for logs and debug output
-StateHolder.valueIndex	skip:java		index lookup over a fixed array; Horizon keeps properties in a name-keyed map
+StateHolder.valueIndex	skip:java		index lookup over a fixed array; TML keeps properties in a name-keyed map
 StateHolder.getNullableValue	port	crates/horizon-world/src/worldgen/structure/legacy.rs::PieceContext::property	returns None for a missing property
 StateHolder.getValue	port	crates/horizon-world/src/worldgen/structure/legacy.rs::PieceContext::property	gap: minor: a missing property yields None instead of an exception
 StateHolder.setValueInternal	port	crates/horizon-world/src/registry.rs::BlockRegistry::resolve	properties set by name are resolved to a state id; a value not allowed fails
-StateHolder.initializeNeighbors	skip:java		neighbour table built once in Java; Horizon resolves states by key (registry.rs state_key)
-StateHolder.getValues	skip:java		stream over the state's property values; Horizon iterates the name-keyed map
+StateHolder.initializeNeighbors	skip:java		neighbour table built once in Java; TML resolves states by key (registry.rs state_key)
+StateHolder.getValues	skip:java		stream over the state's property values; TML iterates the name-keyed map
 StateHolder.codec	port	crates/horizon-client/src/game/persist.rs::Game::state_from_nbt	gap: minor: decodes Name and Properties; the write side is in the NBT writers

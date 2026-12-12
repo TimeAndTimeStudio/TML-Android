@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""An operator's commands on Horizon's dedicated server, typed by a Horizon player, end to end.
+"""An operator's commands on TML's dedicated server, typed by a TML player, end to end.
 
 Vanilla decides what an operator may run by its permission level (ops.json, `op-permission-level`):
 `/kick`, `/ban`, `/ban-ip`, `/pardon`, `/pardon-ip`, `/banlist`, `/op`, `/deop` and `/whitelist` need 3 (admins),
@@ -9,7 +9,7 @@ only way.
     python3 tools/server_ops_e2e.py --bin-dir target/fast
 
 A survival dedicated server (offline mode, a flat world) with the player Opal in ops.json, at level 2, 3 and 4 in
-turn. Opal joins with Horizon's game, driven by horizon-ctl, and types each command in the chat as a player does;
+turn. Opal joins with TML's game, driven by horizon-ctl, and types each command in the chat as a player does;
 horizon-bots players stand in as the moderated ones. Each command her level allows must give vanilla's feedback in
 her chat and change what it changes (the bot leaves, banned-players.json, banned-ips.json, whitelist.json,
 ops.json); at level 2 the admins' commands must do nothing.

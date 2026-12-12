@@ -5,7 +5,7 @@ perf_bench.py measures throughput on short flights; this measures smoothness (1%
 p99/p99.9, the worst frame, frames over 33 ms) in the situations where players see hitches:
 
     fly16      the village flight of perf_bench, 16 blocks/s, 12 s
-    ocean      perf_bench's ocean flight (16 blocks/s, 12 s): Horizon's worst lows on Windows at RD 32
+    ocean      perf_bench's ocean flight (16 blocks/s, 12 s): TML's worst lows on Windows at RD 32
     fly64      a 1,920-block straight line at 64 blocks/s (30 s), new terrain all the way
     teleport   8 teleports of 1,500-3,000 blocks, 5 s recorded after each
     elytra     a 990-block straight line at 33 blocks/s (30 s, an elytra's cruise), new terrain all the way

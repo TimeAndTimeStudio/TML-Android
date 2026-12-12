@@ -1,4 +1,4 @@
-//! Starling: half precision for a fragment shader, which a phone's GPU runs cheaper. A shader pack's
+//! TML: half precision for a fragment shader, which a phone's GPU runs cheaper. A shader pack's
 //! GLSL says nothing about precision, so this works out what can do without: the floats computed
 //! for colours. What decides where a texture is read, what is compared, what becomes an integer and
 //! what comes from the pixel's position on the screen stays at full precision, with all it is made

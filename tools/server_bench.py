@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Server benchmark: the same bots on Horizon's server and on vanilla 26.3's (docs/server.md, section 9).
+"""Server benchmark: the same bots on TML's server and on vanilla 26.3's (docs/server.md, section 9).
 
 Every run starts a fresh server from the same server.properties (seed, view and simulation distance 10,
 offline, creative so the bots can fly), waits for `Done`, lets `horizon-bots` join one a second, warms up,
 then measures for a while:
 
 - MSPT (average, P50, P95, P99) from each server's own `/tick query`, asked every 5 seconds on the console:
-  vanilla's ServerTickRateManager numbers, which Horizon reproduces, so both measure themselves the same way;
+  vanilla's ServerTickRateManager numbers, which TML reproduces, so both measure themselves the same way;
 - RSS and CPU of the server's whole process tree, once a second;
 - chunks the bots receive per second (new terrain while the `explore` bots fly outwards), chunks sent again
   while a bot still held them, and the moves the server refused (pull-backs; "moved too quickly" and
@@ -24,7 +24,7 @@ count: chunks sent and new chunks generated a second, against the busiest server
 than 10 % apart isn't a fair comparison of its tick times.
 
 The vanilla side runs the pinned server jar from tools/lab.py prepare (your own copy). It needs Java 25. The
-Horizon side runs target/release/horizon-server with the engine beside it; build both first:
+TML side runs target/release/horizon-server with the engine beside it; build both first:
     cargo build --release -p horizon-client --bin horizon-client -p horizon-server -p horizon-bots
 
 Two more Java servers, both dev-only downloads into .local/server-bench/jars (never committed or shipped):
@@ -171,7 +171,7 @@ class Server:
         self.log.close()
 
 
-# The line every server logs once it is up: vanilla, Fabric and Horizon `[time] [Server thread/INFO]: Done (`,
+# The line every server logs once it is up: vanilla, Fabric and TML `[time] [Server thread/INFO]: Done (`,
 # Paper `[time INFO]: Done (`.
 DONE = r'INFO\]: Done \('
 # Pumpkin's, once it listens.
@@ -546,7 +546,7 @@ def main():
                         help='blocks a second the explore bots fly (default: the bots\' 22, as fast as chunks '
                              'come); a speed both servers keep up with makes the explore pass equal work')
     parser.add_argument('--gamerule', default='',
-                        help="more game rules for both servers, 'name=value,...' (locator_bar=false: Horizon has "
+                        help="more game rules for both servers, 'name=value,...' (locator_bar=false: TML has "
                              "no locator bar yet)")
     parser.add_argument('--heap', default='4g', help='the Java heap, -Xms and -Xmx (vanilla, Paper, Fabric)')
     parser.add_argument('--out', type=Path, default=None, help='the report (JSON)')

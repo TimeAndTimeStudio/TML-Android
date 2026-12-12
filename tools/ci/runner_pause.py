@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pauses the Horizon CI runner (tools/ci/linux-runner.sh) while the maintainer uses this machine or plays on it.
+"""Pauses the TML CI runner (tools/ci/linux-runner.sh) while the maintainer uses this machine or plays on it.
 
 The runner works while nobody uses the machine: its screen locked, or untouched for IDLE_AFTER seconds (900).
 It pauses when any of these holds:
@@ -7,7 +7,7 @@ It pauses when any of these holds:
     input in the last IDLE_AFTER seconds;
   - the CPU package at TEMP_LIMIT °C (90) or more (the median of 5 readings);
   - fleet-load says a game runs (~/fleet/load: Steam, gamescope, Wine or Proton processes);
-  - a process of his matches GAME below (the same, plus Minecraft and a Horizon game he started himself);
+  - a process of his matches GAME below (the same, plus Minecraft and a TML game he started himself);
   - a process outside horizon-ci.slice keeps the GPU busy (nvidia-smi: SM use >= GPU_BUSY %, default 50, in two
     samples in a row; the browser, Discord and the compositor stay under 20 %);
   - ~/.actions-runners/horizon/pause exists (pause by hand: `touch` it; `rm` it to let the watcher decide).
@@ -155,7 +155,7 @@ def game_process():
             command = (entry / "cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
         except OSError:
             continue
-        # A Horizon game counts when he started it (its parent is his launcher), not when a harness or agent did.
+        # A TML game counts when he started it (its parent is his launcher), not when a harness or agent did.
         if GAME.search(command) or (" --offscreen" not in command and "/horizon-launcher/" in command
                                     and "horizon-client" in command.split(" ")[0]):
             if not ci_process(int(entry.name)):

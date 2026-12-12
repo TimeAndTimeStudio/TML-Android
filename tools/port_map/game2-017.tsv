@@ -131,14 +131,14 @@ SignBlockEntity.playerIsTooFarAwayToEdit	port	crates/horizon-client/src/game/sig
 SignBlockEntity.tick	inline	crates/horizon-client/src/game/sign_edit.rs::Game::lan_sign_update	the edit permission is not cleared on a tick: `lan_sign_update` re-checks `playerIsTooFarAwayToEdit` on every write and drops the guest's `sign_editing` when it is out of reach, so a guest that walks away keeps the flag until its next write
 SignBlockEntity.removeComponentsFromTag	port	crates/horizon-client/src/block_entity_item.rs::pick	front, back and waxed left out of the item data
 SignText.load	port	crates/horizon-client-render/src/signs.rs::SignData::decode	
-SignText.validateLineCounts	skip:java		codec check of four lines; Horizon fixes the array size
+SignText.validateLineCounts	skip:java		codec check of four lines; TML fixes the array size
 SignText.withGlowingText	port	crates/horizon-client/src/game/sign_edit.rs::Game::use_sign_applicator	glow ink sac
 SignText.withColor	port	crates/horizon-client/src/game/sign_edit.rs::Game::use_sign_applicator	dye
 SignText.hasMessage	port	crates/horizon-client-render/src/signs.rs::SignText::is_empty	inverse of is_empty
 SignText.getRenderMessages	port	crates/horizon-client-render/src/block_entity_render.rs::sign_text_calls	lines drawn on the sign
-SignText.filteredMessagesForSerialization	skip:service		chat-filtered sign text for clients; Horizon has no text filter
+SignText.filteredMessagesForSerialization	skip:service		chat-filtered sign text for clients; TML has no text filter
 SignText.hasAnyClickCommands	port	crates/horizon-client-render/src/signs.rs::SignText::has_any_click_commands	ticked in #3516; `SignText.hasAnyClickCommands` is cited at crates/horizon-client-render/src/signs.rs:81
-SignText.hasEditableText	skip:other		Horizon sign text has no click events, so every line is editable
+SignText.hasEditableText	skip:other		TML sign text has no click events, so every line is editable
 SignText.equals	skip:java		value equality
 SignText.hashCode	skip:java		value hashing
 SignText.Mutable.asImmutable	skip:java		copy into the immutable record

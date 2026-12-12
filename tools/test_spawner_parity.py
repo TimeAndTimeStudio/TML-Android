@@ -23,7 +23,7 @@ delays, counts, caps and ranges from the edge values up.
 
 finalizeSpawn runs with a fixed random in the oracle (nextInt(100) answers 99
 so spiders do not grow skeleton jockeys); its own outcomes are not compared.
-Entity types that are not mobs (Horizon creates only mobs from a spawner) are
+Entity types that are not mobs (TML creates only mobs from a spawner) are
 not in the corpus.
 """
 import argparse

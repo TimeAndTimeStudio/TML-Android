@@ -9,7 +9,7 @@ WorldOptionsScreen.createAllowCommandsButton	inline	crates/horizon-client/src/ga
 WorldOptionsScreen.createRestrictionsButton	inline	crates/horizon-client/src/game/lan_screen.rs::Game::world_options_click	Restrictions arm opens the restrictions view
 WorldOptionsScreen.multiplayerOptions	inline	crates/horizon-client/src/game/lan_screen.rs::Game::open_world_options	LAN, port, guest command and force values are read at open; rows from WorldOptions::buttons; the LAN toggle is in world_options_click
 WorldOptionsScreen.updateGuestCommandAccessButton	port	crates/horizon-client/src/game/lan_screen.rs::WorldOptions::active	command access is enabled only with LAN and commands; the shown value is derived in WorldOptions::label
-WorldOptionsScreen.updateForceGameModeButton	port	crates/horizon-client/src/game/lan_screen.rs::WorldOptions::active	enabled only with LAN, no guest commands and not hardcore; gap: minor: vanilla forces the saved flag on when LAN is off or hardcore, Horizon keeps the stored flag and only shows it on
+WorldOptionsScreen.updateForceGameModeButton	port	crates/horizon-client/src/game/lan_screen.rs::WorldOptions::active	enabled only with LAN, no guest commands and not hardcore; gap: minor: vanilla forces the saved flag on when LAN is off or hardcore, TML keeps the stored flag and only shows it on
 WorldOptionsScreen.hasChanges	port	crates/horizon-client/src/game/lan_screen.rs::WorldOptions::changed	Apply is enabled when a setting differs and the port is valid
 WorldOptionsScreen.applyChanges	port	crates/horizon-client/src/game/lan_screen.rs::Game::apply_world_options	sends difficulty and lock changes, applies modes, commands, guest and force settings, then opens or closes LAN
 WorldOptionsScreen.repositionElements	skip:ui		layout only: scroll area and footer placement
@@ -23,7 +23,7 @@ WorldOptionsScreen.hasSettingsChanges	inline	crates/horizon-client/src/game/lan_
 WorldOptionsScreen.lanPortChanged	inline	crates/horizon-client/src/game/lan_screen.rs::WorldOptions::snapshot	the port is part of the snapshot only while LAN is on
 WorldOptionsScreen.changeMultiplayerScope	inline	crates/horizon-client/src/game/lan_screen.rs::Game::apply_world_options	closes LAN and reopens it on the new port when the scope or port changed
 WorldOptionsScreen.sendPublishMessage	inline	crates/horizon-client/src/game/lan_screen.rs::Game::apply_world_options	publish started, failed or stopped line in chat via system_message
-WorldOptionsScreen.updatePortControlsState	inline	crates/horizon-client/src/game/lan_screen.rs::Game::world_options_click	Lan arm drops port focus; gap: minor: vanilla clears the port text when LAN is switched off and refills it from the saved port when on, Horizon keeps the typed text
+WorldOptionsScreen.updatePortControlsState	inline	crates/horizon-client/src/game/lan_screen.rs::Game::world_options_click	Lan arm drops port focus; gap: minor: vanilla clears the port text when LAN is switched off and refills it from the saved port when on, TML keeps the typed text
 WorldOptionsScreen.tryParsePort	port	crates/horizon-client/src/game/lan_screen.rs::WorldOptions::parsed_port	blank uses the suggested port; 1024 to 65535 accepted; gap: minor: no port-in-use check and no error message, only the red colour from draw_options_view
 WorldOptionsScreen.setPortError	inline	crates/horizon-client/src/game/lan_screen.rs::Game::draw_options_view	port text turns red when invalid; gap: minor: no error tooltip
 WorldOptionsScreen.DifficultyButtons.create	inline	crates/horizon-client/src/game/lan_screen.rs::Game::open_world_options	difficulty read at open; the cycle and lock arms are in world_options_click
@@ -93,7 +93,7 @@ AdvancementsScreen.extractInside	port	crates/horizon-client/src/game/advancement
 AdvancementsScreen.extractWindow	port	crates/horizon-client/src/game/advancements_screen.rs::Game::draw_advancements	window background, tab bar and the selected tab title (window() gives the position)
 AdvancementsScreen.extractTooltips	port	crates/horizon-client/src/game/advancements_screen.rs::Game::draw_advancements	tab title tooltips; the card tooltip comes from adv_draw_hover
 AdvancementsScreen.onAdvancementsUpdated	port	crates/horizon-client/src/game/advancements_screen.rs::Game::adv_cache	a changed tree rebuilds the positions; tabs and progress are read in adv_view and at draw time
-AdvancementsScreen.getAdvancementWidget	skip:java		lookup of a widget by node; Horizon indexes positions by tree index
+AdvancementsScreen.getAdvancementWidget	skip:java		lookup of a widget by node; TML indexes positions by tree index
 DebugOptionsScreen.init	port	crates/horizon-client/src/game/debug_options.rs::Game::debug_options_header	init's vertical layout (HEADER 61, FOOTER 33, the title row and warning), the search box and scroll made in Game::toggle_debug_options, the footer in footer()
 DebugOptionsScreen.addProfileButton	port	crates/horizon-client/src/game/debug_options.rs::footer	the two profile buttons (Default, Performance) are the first two footer buttons; clicking one loads that profile in Game::debug_options_click
 DebugOptionsScreen.repositionElements	port	crates/horizon-client/src/game/debug_options.rs::Game::draw_debug_options	the header, the list between HEADER and h - FOOTER and the footer placed from the screen size each frame

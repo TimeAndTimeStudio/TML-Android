@@ -29,7 +29,7 @@ EnderDragonPhase.create	skip:data		phase registry; the ids are fixed in Phase::i
 EnderDragonPhase.createInstance	port	crates/horizon-client/src/game/dragon.rs::Phase::from_id	builds the default instance for an id
 EnderDragonPhase.getById	port	crates/horizon-client/src/game/dragon.rs::Phase::from_id	id to phase, unknown ids fall back to Holding
 Mannequin.addAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::Base::mob_to_nbt	ticked in #3514; `Mannequin.addAdditionalSaveData` is cited at crates/horizon-client/src/entity_nbt.rs:376 (in a comment, so `where` names the enclosing fn)
-Mannequin.applyImplicitComponent	missing		minor: the profile from a spawning item is not applied; Horizon has no mannequin item, only summon with a profile tag
+Mannequin.applyImplicitComponent	missing		minor: the profile from a spawning item is not applied; TML has no mannequin item, only summon with a profile tag
 Mannequin.defineSynchedData	inline	crates/horizon-client/src/game/remote_mob_data.rs::apply	slots 17 to 19: the profile, DATA_IMMOVABLE and DATA_DESCRIPTION are all read now
 Mannequin.get	skip:other		data-component getter for the PROFILE component; the profile is Mob.profile, read directly
 Mannequin.readAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::mob_from_nbt	ticked in #3514; `Mannequin.readAdditionalSaveData` is cited at crates/horizon-client/src/entity_nbt.rs:1380 (in a comment, so `where` names the enclosing fn)
@@ -43,8 +43,8 @@ Pillager.applyRaidBuffs	port	crates/horizon-client/src/game/mob_gear.rs::Game::a
 Pillager.createAttributes	skip:data		attributes come from entity-types.json
 Pillager.finalizeSpawn	inline	crates/horizon-client/src/mobs/finalize.rs::Ctx::mob	crossbow in the main hand via populate; the enchant roll is in Ctx::enchant
 Pillager.getArmPose	port	crates/horizon-client/src/mobs/illager.rs::arm_pose	
-Pillager.getSlot	skip:other		Horizon's /item addresses named slots (weapon.mainhand, armor.head, ...); a mob has no numeric slot ids, so the pillager's 300+ inventory slots have no target
-Pillager.pickUpItem	inline	crates/horizon-client/src/game/raids.rs::Game::sync_raiders	an ominous banner beside a raider in a live raid with no leader becomes its head slot and the wave's leader (banner scan at 779-789, pickup at 894-906); gap: minor: a plain banner falls through to Mob.pickUpItem's gear swap, which Horizon does not do
+Pillager.getSlot	skip:other		TML's /item addresses named slots (weapon.mainhand, armor.head, ...); a mob has no numeric slot ids, so the pillager's 300+ inventory slots have no target
+Pillager.pickUpItem	inline	crates/horizon-client/src/game/raids.rs::Game::sync_raiders	an ominous banner beside a raider in a live raid with no leader becomes its head slot and the wave's leader (banner scan at 779-789, pickup at 894-906); gap: minor: a plain banner falls through to Mob.pickUpItem's gear swap, which TML does not do
 Pillager.registerGoals	port	crates/horizon-client/src/mobs/illager.rs::register_pillager	
 Pillager.wantsItem	skip:other		dead code: only a white banner passes, and Pillager.pickUpItem sends every BannerItem to Raider.pickUpItem before consulting it; the ominous banner pickup is in game/raids.rs
 PiglinBrute.createAttributes	skip:data		attributes come from entity-types.json
@@ -81,7 +81,7 @@ SpectralArrow.tick	port	crates/horizon-client/src/game/remote_projectiles.rs::Ga
 Fireball.getSlot	missing		minor: the fireball's item slot (its displayed fire charge) is not modelled
 Fireball.readAdditionalSaveData	missing		`fireball_from_nbt` reads no `Item` key, so a saved fireball is drawn as the default fire charge
 Fireball.setItem	missing		minor: the displayed item of a fireball is not set
-Fireball.shouldRenderAtSqrDistance	skip:ui		render distance rule for the first two ticks; Horizon draws the projectile as its own pass
+Fireball.shouldRenderAtSqrDistance	skip:ui		render distance rule for the first two ticks; TML draws the projectile as its own pass
 LargeFireball.onHit	port	crates/horizon-client/src/game/creatures.rs::Game::projectile_hit	LargeFireball arm: explosion of the given power, then the projectile is gone
 LargeFireball.onHitEntity	port	crates/horizon-client/src/game/creatures.rs::Game::projectile_hit	LargeFireball arm: 6 damage to the entity
 SmallFireball.onHitEntity	port	crates/horizon-client/src/game/creatures.rs::Game::projectile_hit	SmallFireball arm: ignites for 5 seconds and deals 5 damage
@@ -93,11 +93,11 @@ Snowball.getParticle	port	crates/horizon-client/src/game/creatures.rs::Game::ite
 Snowball.handleEntityEvent	port	crates/horizon-client/src/game/creatures.rs::Game::thrown_break_event	break event 3 for thrown items
 Snowball.onHit	inline	crates/horizon-client/src/game/creatures.rs::Game::projectile_hit	Snowball arm: 3 damage to blazes, then the break burst
 ThrowableItemProjectile.readAdditionalSaveData	port	crates/horizon-client/src/entity_nbt.rs::throwable_from_nbt	the `Item` it flies as is read back with the rest (a potion keeps its effects); a tag without one keeps `getItem`'s default
-Activity.equals	skip:java		value equality of a named activity; no Horizon counterpart needed
-ModelAndTexture.codec	skip:data		codec for the variant model and texture asset; Horizon reads variant data from files
+Activity.equals	skip:java		value equality of a named activity; no TML counterpart needed
+ModelAndTexture.codec	skip:data		codec for the variant model and texture asset; TML reads variant data from files
 MoonBrightnessCheck.test	inline	crates/horizon-client/src/mobs/finalize.rs::VariantRegistry::select	Condition::Moon arm: moon brightness of the phase against the range
 PriorityProvider.select	port	crates/horizon-client/src/mobs/finalize.rs::VariantRegistry::select	highest priority entries whose conditions hold, one picked at random
-SpawnConditions.bootstrap	skip:data		registry bootstrap of spawn condition codecs; Horizon reads variant conditions from files
+SpawnConditions.bootstrap	skip:data		registry bootstrap of spawn condition codecs; TML reads variant conditions from files
 SpawnContext.create	inline	crates/horizon-client/src/mobs/finalize.rs::VariantRegistry::select	the level and position passed to select; no separate context object
 variant/StructureCheck.test	inline	crates/horizon-client/src/mobs/finalize.rs::VariantRegistry::select	Condition::Structure arm: structures with a piece at the position
 AbstractMinecartContainer.applyNaturalSlowdown	inline	crates/horizon-client/src/game/minecarts.rs::Game::natural_slowdown	gap: minor: plain cart friction 0.96; the container's 0.98 plus 0.001 per empty redstone level is missing
@@ -125,11 +125,11 @@ MinecartSpawner.createTicker	port	crates/horizon-client/src/game/minecarts.rs::G
 MinecartSpawner.readAdditionalSaveData	port	crates/horizon-client/src/game/minecarts.rs::Minecart::from_nbt	BaseSpawner.load
 MinecartSpawner.addAdditionalSaveData	port	crates/horizon-client/src/game/minecarts.rs::Minecart::to_nbt	BaseSpawner.save
 MinecartSpawner.getDefaultDisplayBlockState	port	crates/horizon-client/src/game/minecarts.rs::Game::display_state	the spawner block
-NewMinecartBehavior	skip:other		experimental minecart_improvements physics; Horizon always runs the old behaviour in minecarts.rs and writes that pack disabled in save.rs
+NewMinecartBehavior	skip:other		experimental minecart_improvements physics; TML always runs the old behaviour in minecarts.rs and writes that pack disabled in save.rs
 NewMinecartBehavior.TrackIteration	skip:other		part of the experimental minecart_improvements physics; see NewMinecartBehavior
 FeatureFlagRegistry	skip:data		name table of the feature packs (functions.rs FEATURE_PACKS); codecs are not needed
 FeatureFlagRegistry.Builder	skip:java		builder for the flag registry
-FeatureFlagSet	skip:java		bit set of feature flags; Horizon only tracks the built-in packs by name
+FeatureFlagSet	skip:java		bit set of feature flags; TML only tracks the built-in packs by name
 FeatureFlags	skip:server		message text for the server's pack feature check
 AbstractCraftingMenu.addCraftingGridSlots	skip:ui		slot positions of the crafting grid; menu.rs keeps the vanilla slot indices
 AbstractCraftingMenu.addResultSlot	skip:ui		result slot position; menu.rs keeps the vanilla slot index
@@ -138,26 +138,26 @@ ChestMenu.addChestGrid	skip:ui		slot grid layout of the chest screen, drawn by s
 ChestMenu.quickMoveStack	port	crates/horizon-client/src/game/storage.rs::Game::container_quick_move	
 ChestMenu.sixRows	skip:ui		constructor shorthand for the six-row chest layout
 ChestMenu.threeRows	skip:ui		constructor shorthand for the three-row chest layout
-ContainerLevelAccess.execute	skip:java		level access wrapper for menus; Horizon's menus hold the game state directly
-DataSlot.checkAndClearUpdateFlag	skip:java		dirty flag for data slot syncing; Horizon sends menu data as it changes
+ContainerLevelAccess.execute	skip:java		level access wrapper for menus; TML's menus hold the game state directly
+DataSlot.checkAndClearUpdateFlag	skip:java		dirty flag for data slot syncing; TML sends menu data as it changes
 FurnaceFuelSlot.mayPlace	inline	crates/horizon-client/src/menu.rs::Menu::may_place	fuel slot: only items that burn (is_fuel)
 ItemCombinerMenuSlotDefinition.Builder.build	skip:java		builder for anvil and smithing slot definitions
 ItemCombinerMenuSlotDefinition.Builder.withResultSlot	skip:java		builder for anvil and smithing slot definitions
 ItemCombinerMenuSlotDefinition.Builder.withSlot	skip:java		builder for anvil and smithing slot definitions
-PlayerEnderChestContainer.fromSlots	skip:java		builds the ender chest from saved slots; Horizon keeps ender_items
+PlayerEnderChestContainer.fromSlots	skip:java		builds the ender chest from saved slots; TML keeps ender_items
 PlayerEnderChestContainer.startOpen	port	crates/horizon-client/src/game/storage.rs::Game::open_ender_chest	
 PlayerEnderChestContainer.stillValid	inline	crates/horizon-client/src/game/storage.rs::Game::tick_container_reach	closes the chest when the player walks away
 PlayerEnderChestContainer.stopOpen	port	crates/horizon-client/src/game/storage.rs::Game::close_ender_chest	
-PlayerEnderChestContainer.storeAsSlots	skip:java		saves the ender chest as slots; Horizon writes ender_items
+PlayerEnderChestContainer.storeAsSlots	skip:java		saves the ender chest as slots; TML writes ender_items
 RecipeCraftingHolder.setRecipeUsed	port	crates/horizon-client-render/src/containers.rs::recipe_used_key	the recipe a block last crafted is kept under that key and saved (save.rs, furnace.rs)
-RemoteSlot.Synchronized.matches	skip:java		compares a slot with its last synced copy; Horizon sends the slot when it changes
+RemoteSlot.Synchronized.matches	skip:java		compares a slot with its last synced copy; TML sends the slot when it changes
 ResultContainer.isEmpty	port	crates/horizon-client/src/menu.rs::Menu::has_item	the result slot is empty when it has no item
 ShulkerBoxMenu.quickMoveStack	port	crates/horizon-client/src/game/storage.rs::Game::container_quick_move	
 TransientCraftingContainer.fillStackedContents	port	crates/horizon-client/src/menu/place.rs::Menu::stacked_contents	
-TransientCraftingContainer.getItem	skip:java		slot read of a menu-owned grid; Horizon reads menu slots directly
-TransientCraftingContainer.isEmpty	skip:java		emptiness of a menu-owned grid; Horizon reads menu slots directly
-TransientCraftingContainer.removeItem	skip:java		slot removal of a menu-owned grid; Horizon takes from menu slots directly
-TransientCraftingContainer.setItem	skip:java		slot write of a menu-owned grid; Horizon writes menu slots directly
+TransientCraftingContainer.getItem	skip:java		slot read of a menu-owned grid; TML reads menu slots directly
+TransientCraftingContainer.isEmpty	skip:java		emptiness of a menu-owned grid; TML reads menu slots directly
+TransientCraftingContainer.removeItem	skip:java		slot removal of a menu-owned grid; TML takes from menu slots directly
+TransientCraftingContainer.setItem	skip:java		slot write of a menu-owned grid; TML writes menu slots directly
 AdventureModePredicate	home	crates/horizon-client/src/game.rs	the can_place_on / can_break lists are checked before a placement in adventure mode (`can_place_on_in_adventure`)
 ArrayItemProvider.findNext	inline	crates/horizon-client/src/game/recipe_book.rs::Game::draw_ghost	ghost slot item list
 ArrayItemProvider.next	inline	crates/horizon-client/src/game/recipe_book.rs::Game::draw_ghost	ghost slot item list

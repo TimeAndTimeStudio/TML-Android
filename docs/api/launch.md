@@ -1,6 +1,6 @@
 # Launch API
 
-What another launcher (Prism Launcher, MultiMC, ATLauncher, Modrinth App, HMCL or your own) needs to start Horizon:
+What another launcher (Prism Launcher, MultiMC, ATLauncher, Modrinth App, HMCL or your own) needs to start TML:
 the options `horizon-client` takes, how it hands over an account, and how it ends. `horizon-launcher` is the
 reference implementation. Proposed in horizon-rust/horizon#3545.
 
@@ -17,9 +17,9 @@ reference implementation. Proposed in horizon-rust/horizon#3545.
 
 The whole way, from picking a build to playing: [launch-guide.md](launch-guide.md). In short:
 
-1. Start Horizon only for a player signed in with a Microsoft account that owns Minecraft: Java Edition, and
+1. Start TML only for a player signed in with a Microsoft account that owns Minecraft: Java Edition, and
    hand over that account's session (`--session-stdin`, or `--session-file`), never on the command line. This
-   is the same owner gate `horizon-launcher` applies before every start. Horizon never downloads Mojang's
+   is the same owner gate `horizon-launcher` applies before every start. TML never downloads Mojang's
    files; a launcher that does downloads them only for that owner.
 2. Ask the build what it takes: `horizon-client --launch-api` prints JSON with `launch_api` (the version) and
    `options`. Pass only options it lists: any other is refused with exit code 2.
@@ -29,7 +29,7 @@ The whole way, from picking a build to playing: [launch-guide.md](launch-guide.m
    horizon-client --resources PREPARED --game-dir INSTANCE --home INSTANCE --width 1280 --height 720 --session-stdin
    ```
 
-4. Watch the exit code. On 2, stderr names the refused option (`Horizon: --width: …`). On 1 or 101, the last
+4. Watch the exit code. On 2, stderr names the refused option (`TML: --width: …`). On 1 or 101, the last
    line on stderr names the crash report.
 
 ## Reference
@@ -50,7 +50,7 @@ The account the game joins online-mode servers with ([microsoft-account.md](../m
 - `--session-stdin`: write the JSON to the game's standard input and close it.
 - `--session-file PATH`: a file the game reads once and deletes at once. On Unix its mode must be 0600; a file
   older than two minutes is refused (and deleted).
-- A session the game can't read is reported on stderr (`Horizon: not signed in: …`), and online-mode servers
+- A session the game can't read is reported on stderr (`TML: not signed in: …`), and online-mode servers
   will refuse the player.
 
 ## Preparing
@@ -84,7 +84,7 @@ horizon-prepare --check --output PREPARED
   for a launcher whose files aren't laid out like the official launcher's, each names what `--minecraft-dir`
   would give. Every file is still checked against the pins. When an earlier import beside the preparer is still
   verified, it is reused and these files aren't read.
-- `--server-jar PATH`: the first `--prepare` needs the server jar, which no launcher keeps. Horizon never
+- `--server-jar PATH`: the first `--prepare` needs the server jar, which no launcher keeps. TML never
   downloads it; a launcher downloads it (the version JSON's `downloads.server`) only for a signed-in account
   that owns Java Edition, as `horizon-launcher` does.
 - `--java-home PATH`: a Java of the pinned version that the launcher manages, tried after `JAVA_HOME` and the

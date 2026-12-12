@@ -1,4 +1,4 @@
-TradeRebalanceVillagerTrades	skip:data		rebalanced villager trade definitions are data; Horizon reads trade_set JSON (merchant.rs Trades::load)
+TradeRebalanceVillagerTrades	skip:data		rebalanced villager trade definitions are data; TML reads trade_set JSON (merchant.rs Trades::load)
 TradeSets	skip:data		registry bootstrap; trade sets come from the trade_set data (merchant.rs Trades::load)
 VillagerTrades	skip:data		trade definitions are data; read from data/minecraft/trade_set and villager_trade (merchant.rs Trades::load)
 BlockCollisions.<init>	port	crates/horizon-world/src/block_collision_scan.rs::BlockCollisionScan::new	scan set-up over the box
@@ -9,7 +9,7 @@ ClipContext.getFluidShape	inline	crates/horizon-world/src/world_ray.rs::clip_wor
 ColorMapColorUtil.get	port	crates/horizon-client-render/src/biome.rs::sample	colormap lookup by temperature and downfall
 EntityBasedExplosionDamageCalculator.getBlockExplosionResistance	port	crates/horizon-client/src/game/explosion.rs::Game::exploded_positions	the blast source's own override: one block's resistance is passed in (the respawn anchor's water-like block), a dangerous wither skull caps a destroyable block at 0.8 and a TNT minecart spares rails
 ExplosionDamageCalculator.getEntityDamageAmount	inline	crates/horizon-client/src/game/explosion.rs::Game::explosion_hurt_entities	damage formula inline; the player copy is in explosion_hurt_player
-LevelSettings.copy	skip:java		immutable record copy; Horizon keeps level fields on its own struct
+LevelSettings.copy	skip:java		immutable record copy; TML keeps level fields on its own struct
 LevelSettings.parse	port	crates/horizon-client/src/save.rs::Level::read	reads difficulty, lock, allowCommands and game type from level.dat
 LevelSettings.withAllowCommands	skip:java		immutable record builder
 LevelSettings.withDataConfiguration	skip:java		immutable record builder
@@ -25,14 +25,14 @@ TicketStorage.addTicketWithRadius	inline	crates/horizon-client/src/ticket_levels
 TicketStorage.canTicketExpire	skip:other		ticket expiry is not modelled; no timed tickets in ticket_levels.rs
 TicketStorage.deactivateTicketsOnClosing	skip:other		chunk-unload bookkeeping; no per-ticket state
 TicketStorage.forEachTicket	skip:other		iteration over stored tickets; ticket_levels.rs walks its own sources
-TicketStorage.fromPacked	skip:other		saved tickets are not read; Horizon does not save chunk tickets
+TicketStorage.fromPacked	skip:other		saved tickets are not read; TML does not save chunk tickets
 TicketStorage.getAllChunksWithTicketThat	skip:other		query over stored tickets; ticket_levels.rs answers per chunk
 TicketStorage.getLowestTicket	port	crates/horizon-client/src/ticket_levels.rs::Map::get	gap: minor: lowest level from player and forced sources only
 TicketStorage.getOrCreateTickets	skip:java		per-chunk cache of tickets
 TicketStorage.getTicketDebugString	skip:debug		debug text
 TicketStorage.getTicketLevelAt	port	crates/horizon-client/src/ticket_levels.rs::Map::get	gap: minor: levels from player and forced sources only
-TicketStorage.isTicketSameTypeAndLevel	skip:other		compares stored tickets; Horizon stores none, levels come from ticket_levels.rs
-TicketStorage.packTickets	skip:other		saves stored tickets; Horizon saves forced chunks as their own file (save.rs save_forced_chunks)
+TicketStorage.isTicketSameTypeAndLevel	skip:other		compares stored tickets; TML stores none, levels come from ticket_levels.rs
+TicketStorage.packTickets	skip:other		saves stored tickets; TML saves forced chunks as their own file (save.rs save_forced_chunks)
 TicketStorage.purgeStaleTickets	skip:other		drops expired tickets; ticket_levels.rs has no timed tickets
 TicketStorage.removeTicket	inline	crates/horizon-client/src/game/commands/terrain_cmds.rs::Game::cmd_forceload	gap: minor: only the forced-chunk path; portal and teleport tickets are not modelled
 TicketStorage.removeTicketIf	skip:other		predicate removal over stored tickets; forced chunks are changed by cmd_forceload
@@ -41,14 +41,14 @@ TicketStorage.replaceTicketLevelOfType	skip:other		re-levels stored tickets; tic
 TicketStorage.shouldKeepDimensionActive	port	crates/horizon-client/src/game/levels.rs::Game::levels_to_tick	a dimension with a portal ticket keeps ticking with no player in it
 TicketStorage.updateChunkForced	inline	crates/horizon-client/src/game/commands/terrain_cmds.rs::Game::cmd_forceload	the per-chunk add or remove of a forced chunk
 TicketStorage.updateForcedChunks	inline	crates/horizon-client/src/save.rs::SaveDir::load_forced_chunks	gap: minor: restores the saved forced set on load; no forced-chunk packet is sent here
-BiomeSpecialEffects.Builder.build	skip:java		builder for biome effects; Horizon reads the effects from biome data (biome.rs)
+BiomeSpecialEffects.Builder.build	skip:java		builder for biome effects; TML reads the effects from biome data (biome.rs)
 CheckerboardColumnBiomeSource.getNoiseBiome	port	crates/horizon-world/src/worldgen/biome_source.rs::CheckerboardBiomeSource::noise_biome	checkerboard column pick
 FeatureSorter.buildFeaturesPerStep	port	crates/horizon-world/src/worldgen/feature_sort.rs::build_features_per_step	
-MobSpawnSettings.Builder	skip:java		builder for spawn data; Horizon reads spawn costs and entries from biome data (biome.rs, spawn_selection.rs)
-MultiNoiseBiomeSourceParameterList	skip:data		knownPresets is the datagen preset table; Horizon reads biome-parameters copied by horizon-prepare
+MobSpawnSettings.Builder	skip:java		builder for spawn data; TML reads spawn costs and entries from biome data (biome.rs, spawn_selection.rs)
+MultiNoiseBiomeSourceParameterList	skip:data		knownPresets is the datagen preset table; TML reads biome-parameters copied by horizon-prepare
 MultiNoiseBiomeSourceParameterList.Preset	skip:data		preset biome lists are datagen output; read from biome-parameters data
-MultiNoiseBiomeSourceParameterLists	skip:data		bootstrap of the datagen parameter lists; Horizon reads biome-parameters
-OverworldBiomeBuilder	skip:data		builds the overworld parameter tree at datagen time; Horizon reads biome-parameters JSON
+MultiNoiseBiomeSourceParameterLists	skip:data		bootstrap of the datagen parameter lists; TML reads biome-parameters
+OverworldBiomeBuilder	skip:data		builds the overworld parameter tree at datagen time; TML reads biome-parameters JSON
 TheEndBiomeSource.collectPossibleBiomes	skip:java		the five End biomes are fields of EndBiomeSource; no collection step
 TheEndBiomeSource.create	skip:java		factory; the End source is built from the dimension data
 TheEndBiomeSource.getNoiseBiome	port	crates/horizon-world/src/worldgen/biome_source.rs::EndBiomeSource::noise_biome	central circle, then erosion bands

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare Horizon simulation geometry with the checksum-pinned vanilla binaries."""
+"""Compare TML simulation geometry with the checksum-pinned vanilla binaries."""
 import argparse
 from collections import Counter
 import json

@@ -450,7 +450,7 @@
   "player_position": null,
   "player_velocity": null,
   "presented_frames": 30,
-  "project": "Horizon",
+  "project": "TML",
   "resident_chunks": 9,
   "schema": 1,
   "scope": "Native resident-scene renderer with inspection camera and optional fixed-rate dry walking test; full gameplay remains unfinished",

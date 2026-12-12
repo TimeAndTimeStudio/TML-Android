@@ -22,7 +22,7 @@ tunes it. LAN worlds and single player don't filter.
 ## Muting by hand
 
 Operators of level 3 (`/ban`'s level) mute players themselves; the console takes the same words without the
-slash. These are Horizon extras, and exist only on servers that filter chat.
+slash. These are TML extras, and exist only on servers that filter chat.
 
 - `/mute <player> [reason]`: muted until `/unmute`.
 - `/tempmute <player> <duration> [reason]`: muted for a duration such as `30s`, `10m`, `2h`, `1d` or `1w`.

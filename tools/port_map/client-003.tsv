@@ -1,4 +1,4 @@
-ServerData.write	port	crates/horizon-protocol/src/servers.rs::ServerEntry::to_tag	gap: minor: no acceptedCodeOfConduct entry (Horizon never stores code of conduct acceptance)
+ServerData.write	port	crates/horizon-protocol/src/servers.rs::ServerEntry::to_tag	gap: minor: no acceptedCodeOfConduct entry (TML never stores code of conduct acceptance)
 ServerData.read	port	crates/horizon-protocol/src/servers.rs::ServerEntry::from_tag	gap: minor: acceptedCodeOfConduct is not read
 ServerData.copyNameIconFrom	inline	crates/horizon-client/src/multiplayer.rs::Screen::click	the Edit save writes name, ip and pack setting and keeps the icon
 ServerData.copyFrom	inline	crates/horizon-client/src/multiplayer.rs::Screen::click	Edit opens the form pre-filled from the entry (name, ip, pack setting)
@@ -12,7 +12,7 @@ ServerList.set	missing		minor: no write-back of one saved entry by name and addr
 ServerStatusPinger.pingServer	port	crates/horizon-client/src/multiplayer.rs::ping_all	gap: minor: no unknown-host message; one thread per server with a 5 s timeout
 ServerStatusPinger.onPingFailed	port	crates/horizon-client/src/multiplayer.rs::ping_all	failed ping stores Ping::Failed, shown as can't-connect in the row
 ServerStatusPinger.pingLegacyServer	port	crates/horizon-client/src/net.rs::ping_legacy	the pre-1.7 ping is tried when the status handshake fails (multiplayer.rs)
-ServerStatusPinger.tick	skip:other		Horizon pings on plain threads, so there are no connections to tick
+ServerStatusPinger.tick	skip:other		TML pings on plain threads, so there are no connections to tick
 ServerStatusPinger.removeAll	skip:other		pings are not cancelled on screen close; threads end on their own timeout
 SessionSearchTrees.rebuildAfterLanguageChange	skip:java		creative search reads names at query time, so there are no trees to rebuild
 SessionSearchTrees.getTooltipLines	inline	crates/horizon-client/src/creative.rs::Creative::from_json	search lines come pre-stripped from the export and are read here
@@ -43,7 +43,7 @@ ChatTrustLevel.evaluate	port	crates/horizon-client/src/game/remote.rs::Game::cha
 ChatTrustLevel.isModified	inline	crates/horizon-client/src/game/remote.rs::Game::chat_trust	the signed content is not in the line, or the replacement uses another font
 ChatTrustLevel.containsModifiedStyle	inline	crates/horizon-client/src/game/remote.rs::Game::chat_trust	the font check over the replacement component
 ChatTrustLevel.createTag	port	crates/horizon-client/src/game/remote.rs::ChatTrust::tag	secure has no tag; modified keeps the signed content, not secure and error have theirs
-GuiMessage.splitLines	port	crates/horizon-client-render/src/chat.rs::Chat::add_lines	gap: minor: no width reserved for a tag icon; Horizon draws no icon tags
+GuiMessage.splitLines	port	crates/horizon-client-render/src/chat.rs::Chat::add_lines	gap: minor: no width reserved for a tag icon; TML draws no icon tags
 GuiMessageTag.chatModified	port	crates/horizon-client-render/src/chat.rs::Tag::modified	the modified tooltip with the original content in grey
 GuiMessageTag.Icon.extractRenderState	port	crates/horizon-client-render/src/chat.rs::Chat::focused_tags	the chat_modified icon is drawn at the end of a message while chat is focused
 LoggedChatMessage.Player.toContentComponent	skip:service		chat report view of a logged line
@@ -82,7 +82,7 @@ BlockStatePredictionHandler.updateKnownServerState	port	crates/horizon-client/sr
 BlockStatePredictionHandler.startPredicting	port	crates/horizon-client/src/game/remote.rs::Game::predict_break	gap: minor: the sequence number is passed in by the caller instead of counted here
 AddressCheck.createFromService	missing		minor: no block-list suppliers are loaded, so no address is refused on connect
 ServerAddress.isValidAddress	port	crates/horizon-protocol/src/servers.rs::parse_address	gap: minor: no IDN check on the host name
-ServerAddress.equals	skip:java		value equality; Horizon compares the strings
+ServerAddress.equals	skip:java		value equality; TML compares the strings
 ServerNameResolver.resolveAddress	port	crates/horizon-protocol/src/resolver.rs::resolve	gap: minor: no block-list check on the resolved address
 ServerRedirectHandler.createDnsSrvRedirectHandler	port	crates/horizon-protocol/src/resolver.rs::srv_redirect	SRV lookup of _minecraft._tcp on port 25565
 AbstractBoatRenderer.submit	port	crates/horizon-client/src/game/boats.rs::Game::boat_geometry	gap: player: no bubble-column wobble (bubbleAngle tilt); the rest of the transform, hurt tilt and paddles are drawn
@@ -94,7 +94,7 @@ AbstractHoglinRenderer.extractRenderState	port	crates/horizon-client/src/mobs/pi
 AbstractHorseRenderer.extractRenderState	port	crates/horizon-client/src/mobs/equine.rs::anim	eat, stand and mouth poses; saddle and armour come from render.rs layers
 AbstractMinecartRenderer.submit	port	crates/horizon-client/src/game/minecarts.rs::Game::cart_geometry	gap: player: no hurt tilt when a cart is hit (hurt_time is not read here); minor: no per-cart offset jitter
 AbstractMinecartRenderer.newRender	missing		minor: experimental minecart movement (new render path) is not implemented
-AbstractMinecartRenderer.oldRender	port	crates/horizon-client/src/game/minecarts.rs::Game::cart_geometry	rail-based draw is the path Horizon has
+AbstractMinecartRenderer.oldRender	port	crates/horizon-client/src/game/minecarts.rs::Game::cart_geometry	rail-based draw is the path TML has
 AbstractMinecartRenderer.newExtractState	port	crates/horizon-client/src/game/remote.rs::Game::remote_minecart_lerp	the cart's position and rotation sampled at the frame's partial tick from the steps a NewMinecartBehavior cart has queued; None when the cart has no lerp, and the renderer then keeps the entity's own interpolated position and rotation
 AbstractMinecartRenderer.oldExtractState	port	crates/horizon-client/src/game/minecarts.rs::Game::cart_geometry	rail front and back points are taken from the cart's rail position
 AbstractMinecartRenderer.getRenderOffset	missing		minor: only the new render path offsets the cart
@@ -108,7 +108,7 @@ ArmadilloRenderer.extractRenderState	port	crates/horizon-client/src/mobs/armadil
 ArmorModelSet.get	skip:java		container lookup of baked models
 ArmorModelSet.map	skip:java		container of baked models
 ArmorModelSet.putFrom	skip:java		container of baked models
-ArmorModelSet.bake	skip:data		models are loaded from Horizon's assets, not baked from layer locations
+ArmorModelSet.bake	skip:data		models are loaded from TML's assets, not baked from layer locations
 ArmorStandRenderer.extractRenderState	port	crates/horizon-client/src/game/armor_stands.rs::Game::armor_stand_geometry	wiggle, small, marker and poses are read there
 ArmorStandRenderer.submit	port	crates/horizon-client/src/game/armor_stands.rs::Game::armor_stand_geometry	small or big model
 ArmorStandRenderer.setupRotations	port	crates/horizon-client/src/game/armor_stands.rs::Game::armor_stand_geometry	the wiggle turn after a hit
@@ -122,13 +122,13 @@ BreezeRenderer.extractRenderState	port	crates/horizon-client/src/mobs/breeze.rs:
 CamelRenderer.createCamelSaddleLayer	port	crates/horizon-client/src/mobs/render.rs::layers	camel uses the equine saddle branch
 CamelRenderer.extractAdditionalState	port	crates/horizon-client/src/mobs/camel.rs::animation_states	sit, stand, idle and dash states; the dash cooldown is in dash()
 CatRenderer.extractRenderState	port	crates/horizon-client/src/mobs/tame.rs::anim	gap: player: sitting and roll poses are drawn; lie-down (lieDownAmount) and relaxed poses are not, so a cat never lies down
-ChickenRenderer.bakeModels	skip:data		models are loaded from Horizon's assets
+ChickenRenderer.bakeModels	skip:data		models are loaded from TML's assets
 ChickenRenderer.submit	port	crates/horizon-client/src/mobs/render.rs::body	adult, baby and cold model choice
 ChickenRenderer.getTextureLocation	port	crates/horizon-client/src/mobs/render.rs::body	texture by variant and age
 ChickenRenderer.extractRenderState	port	crates/horizon-client/src/mobs/anim.rs::setup	wing flap and flap speed; the variant is read in render.rs::body
 CodRenderer.setupRotations	port	crates/horizon-client/src/mobs/aquatic.rs::rotations	cod, salmon and tropical fish wiggle by 4.3 degrees and flop on land; the pufferfish bobs instead
 CopperGolemRenderer.extractRenderState	port	crates/horizon-client/src/mobs/copper_golem.rs::anim	chest and idle animation states; the weathering texture comes from texture()
-CowRenderer.bakeModels	skip:data		models are loaded from Horizon's assets
+CowRenderer.bakeModels	skip:data		models are loaded from TML's assets
 CowRenderer.getTextureLocation	port	crates/horizon-client/src/mobs/render.rs::body	variant texture, baby texture for babies
 CowRenderer.extractRenderState	port	crates/horizon-client/src/mobs/render.rs::body	variant is read there
 CowRenderer.submit	port	crates/horizon-client/src/mobs/render.rs::body	model per variant and age

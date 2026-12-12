@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A dedicated server's resource pack (server.properties `resource-pack`), against vanilla's, as vanilla clients see it.
 
-A vanilla dedicated server and Horizon's (`horizon-client --dedicated --nogui`) each serve a copy of one flat world
+A vanilla dedicated server and TML's (`horizon-client --dedicated --nogui`) each serve a copy of one flat world
 vanilla generated first, twice: once with a required pack (an id, a SHA-1 and a prompt), once with an optional one
 (none of those: the id is derived from the URL). ServerPackClient, players made of vanilla's protocol code, join each
 and answer the offer the way vanilla's client can:

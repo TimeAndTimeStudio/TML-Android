@@ -37,7 +37,7 @@ class PublishTests(unittest.TestCase):
 
     def test_body_has_names_and_signatures_only(self):
         text = publish.body(items()[3], REPORT, DIFF, Path.home() / "code/horizon-parity/versions/diff-26.3-26.4")
-        self.assertIn("`net.minecraft.world.food.FoodData`: 1 methods changed; Horizon's comments name tick", text)
+        self.assertIn("`net.minecraft.world.food.FoodData`: 1 methods changed; TML's comments name tick", text)
         self.assertIn("methods changed: `tick(Lnet/minecraft/server/level/ServerPlayer;)V`", text)
         self.assertIn("fields added: `exhaustionLevel F`", text)
         self.assertIn("`~/code/horizon-parity/versions/diff-26.3-26.4`", text)

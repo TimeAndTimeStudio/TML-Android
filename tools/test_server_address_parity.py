@@ -43,7 +43,7 @@ def main():
     actual = run(['cargo', 'test', '-p', 'horizon-protocol', '--lib',
                   'resolver::tests::login_handshake_address_matches_vanilla', '--', '--nocapture'], 'rust')
     if len(expected) != 3 or actual != expected:
-        raise AssertionError(f'vanilla: {expected!r}; Horizon: {actual!r}')
+        raise AssertionError(f'vanilla: {expected!r}; TML: {actual!r}')
     report.write_text(json.dumps({'passed': True, 'cases': expected}, indent=2) + '\n', encoding='utf-8')
     print(f'Server address parity: {len(expected)} cases passed')
 

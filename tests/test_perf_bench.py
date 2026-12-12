@@ -200,7 +200,7 @@ class WaitLoadedTests(unittest.TestCase):
         self.assertAlmostEqual(self.run_script(busy + quiet), 1.0, places=6)
 
     def test_a_quiet_start_is_not_a_load(self):
-        # Right after a teleport Horizon reports steady counts and nothing queued for 1.5 s before it loads:
+        # Right after a teleport TML reports steady counts and nothing queued for 1.5 s before it loads:
         # with a target the clock runs on until the chunks are there and the meshing has gone quiet.
         idle = [self.status(3, 0, stages=0) for _ in range(30)]
         loading = [self.status(30 * (i + 1), 500 * i, stages=500) for i in range(20)]
@@ -314,11 +314,11 @@ class PortabilityTests(unittest.TestCase):
         from tools.perf_bench import release_version
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / "horizon-rd8.log"
-            log.write_text("Horizon v0.2.97\nload assets: 1.29s\n")
+            log.write_text("TML v0.2.97\nload assets: 1.29s\n")
             self.assertEqual(release_version(log), "v0.2.97")
-            log.write_text("Horizon nightly-2026-10-28-0c02067\n")
+            log.write_text("TML nightly-2026-10-28-0c02067\n")
             self.assertEqual(release_version(log), "nightly-2026-10-28-0c02067")
-            for dev in ("Horizon 0.1.0\n", "Horizon v0.2.97 (client 0.1.0)\n"):
+            for dev in ("TML 0.1.0\n", "TML v0.2.97 (client 0.1.0)\n"):
                 log.write_text(dev)
                 self.assertIsNone(release_version(log))
             self.assertIsNone(release_version(Path(tmp) / "missing.log"))

@@ -123,7 +123,7 @@ FireBlock.checkBurnOut	port	crates/horizon-world/src/level/tick.rs::Sim::fire_ch
 FireBlock.onPlace	port	crates/horizon-world/src/level/hooks.rs::Sim::on_place	Fire arm: base fire placement, then the fire tick scheduled at 30 plus a random 0 to 9
 FireBlock.createBlockStateDefinition	skip:data		age and the per-side properties come from the block state tables
 FireBlock.setFlammable	skip:data		flammability odds are data (burn odds table read by survive.rs), set by the registry bootstrap
-FireBlock.bootStrap	skip:data		registry bootstrap of the flammable blocks; Horizon reads the odds from data tables
+FireBlock.bootStrap	skip:data		registry bootstrap of the flammable blocks; TML reads the odds from data tables
 FlowerPotBlock.useItemOn	port	crates/horizon-world/src/level/interact.rs::Behaviours::use_item_on	a plant on an empty flower pot pots it, awarding pot_flower and consuming 1 plant; non-empty pot with a plant CONSUMEs
 FlowerPotBlock.useWithoutItem	port	crates/horizon-world/src/level/interact.rs::Sim::use_without_item	FlowerPot arm: non-empty pot gives the plant back and resets to flower_pot; empty pot CONSUMEs
 FlowerPotBlock.getCloneItemStack	port	crates/horizon-client/src/game/block_items.rs::Game::picked_stack	potted plant picks as the plant item, empty pot as flower_pot

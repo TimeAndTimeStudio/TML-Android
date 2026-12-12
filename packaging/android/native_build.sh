@@ -75,7 +75,7 @@ grep -vxF "$lib_attr" "$work/source/crates/horizon-client/src/lib.rs" > "$work/l
 cp "$work/lib.rs" "$work/source/crates/horizon-client/src/lib.rs"
 
 # The bundles, each pinned to the commit built here when it pins one (TML's commits are not
-# Horizon's; a mod that calls what TML changed fails in the compiler).
+# TML's; a mod that calls what TML changed fails in the compiler).
 mkdir "$work/mods"
 for bundle in "$@"; do
   [ -f "$bundle/horizon-mixin.toml" ] || fail "$bundle has no horizon-mixin.toml"

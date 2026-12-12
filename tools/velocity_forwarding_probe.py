@@ -8,7 +8,7 @@ Dev tool, standard library only. Two commands, run against a Velocity in offline
         a stand-in backend: asks the proxy for forwarding with DATA (hex), records the answer, then kicks;
     velocity_forwarding_probe.py join --proxy 25641 [--name Tester] [--protocol 777]
         a minimal offline client that logs in through the proxy so that it connects to the backend. Pointed
-        at a Horizon server directly it answers the forwarding request as a client does ("not understood"),
+        at a TML server directly it answers the forwarding request as a client does ("not understood"),
         or with --forge-secret FILE as a stand-in proxy that signs --forge-name/-uuid/-address.
 
 Pass --secret FILE to `backend` to also check the signature (HMAC-SHA256 of the data) against Velocity's

@@ -7,7 +7,7 @@ preset: `flat`, `minecraft:normal`, or a name it can't find, which it warns abou
 lakes and features; a layer that doesn't parse is left out and logged, and settings without layers fall back
 to the preset's classic ones) and `generate-structures`.
 
-Each case starts vanilla's server and Horizon's (`horizon-client --dedicated --nogui`) in a new folder, waits
+Each case starts vanilla's server and TML's (`horizon-client --dedicated --nogui`) in a new folder, waits
 for `Done` and stops them. Compared exactly: the world's `data/minecraft/world_gen_settings.dat`, tag types
 included, and the warnings and errors logged while the world's settings are read (the `Worker-Main` lines;
 the worker's number is left out). In a world without structures (`generate-structures=false`), also what
@@ -15,7 +15,7 @@ the worker's number is left out). In a world without structures (`generate-struc
 finds none) and how many of the saved chunks hold structure starts or references (none:
 ChunkStatusTasks.generateStructureStarts does nothing).
 
-Horizon generates the normal, flat, amplified, large-biome and single-biome presets:
+TML generates the normal, flat, amplified, large-biome and single-biome presets:
 `debug_all_block_states` isn't tested.
 """
 import json

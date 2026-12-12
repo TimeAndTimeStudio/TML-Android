@@ -15,7 +15,7 @@ RecipeBookComponent.updateCollections	port	crates/horizon-client/src/game/recipe
 RecipeBookComponent.updateTabs	inline	crates/horizon-client/src/game/recipe_book.rs::Game::build_view	tab visibility; positions are in Game::tab_pos and the squeeze in Game::start_new_recipe_animations
 RecipeBookComponent.tick	port	crates/horizon-client/src/game/recipe_book.rs::Game::draw_recipe_book	advances the swap time and the squeezes; the inventory-changed refresh is the hash in refresh_book_view
 RecipeBookComponent.extractTooltip	port	crates/horizon-client/src/game/recipe_book.rs::Game::draw_book_panel	the page's recipe tooltip is the ItemTooltip call; a ghost slot's tooltip is GhostSlots.extractTooltip, whose stack Game::ghost_stack answers for draw_slot_tooltip
-RecipeBookComponent.mouseClicked	port	crates/horizon-client/src/game/recipe_book.rs::Game::recipe_book_click	gap: player: in the narrow layout vanilla closes the book after placing a recipe (isOffsetNextToMainGUI is false); Horizon keeps it open
+RecipeBookComponent.mouseClicked	port	crates/horizon-client/src/game/recipe_book.rs::Game::recipe_book_click	gap: player: in the narrow layout vanilla closes the book after placing a recipe (isOffsetNextToMainGUI is false); TML keeps it open
 RecipeBookComponent.mouseDragged	port	crates/horizon-client/src/game/recipe_book.rs::Game::recipe_book_drag	the drag that started in the search box moves the selection end to the pointer (EditBox::drag_to); letting go ends it
 RecipeBookComponent.onTabButtonPress	port	crates/horizon-client/src/game/recipe_book.rs::Game::recipe_book_click	a tab click selects the tab and resets the page to 0
 RecipeBookComponent.replaceSelected	inline	crates/horizon-client/src/game/recipe_book.rs::Game::recipe_book_click	sets recipe_ui.tab, so one tab is selected at a time
@@ -25,9 +25,9 @@ RecipeBookComponent.charTyped	port	crates/horizon-client/src/game/recipe_book.rs
 RecipeBookComponent.preeditUpdated	port	crates/horizon-client/src/game/ime.rs::Game::ime_preedit	the composition is drawn under the caret and committed into the focused box by Game::ime_commit; the recipe search is one of the fields Game::text_field_focused allows the input method for, though the composition sits in the overlay rather than in the box's own text
 RecipeBookComponent.capturesInput	port	crates/horizon-client/src/game/recipe_book.rs::Game::recipe_search_focused	true while the search box has focus
 RecipeBookComponent.checkSearchStringUpdate	inline	crates/horizon-client/src/game/recipe_book.rs::Game::refresh_book_view	the search text is part of the view key, so a change rebuilds the buttons
-RecipeBookComponent.pirateSpeechForThePeople	missing		minor: typing excitedze in the recipe search switches the game to pirate English (en_pt); Horizon has no language switch from the book
+RecipeBookComponent.pirateSpeechForThePeople	missing		minor: typing excitedze in the recipe search switches the game to pirate English (en_pt); TML has no language switch from the book
 RecipeBookComponent.recipesUpdated	inline	crates/horizon-client/src/game/recipe_book.rs::Game::refresh_book_view	new or removed known recipes change client_version, which rebuilds the tabs and buttons
-RecipeBookComponent.updateNarration	skip:other		screen-reader narration; Horizon has no narration output
+RecipeBookComponent.updateNarration	skip:other		screen-reader narration; TML has no narration output
 RecipeBookPage.init	inline	crates/horizon-client/src/game/recipe_book.rs::Game::button_pos	button places (5 per row, 25 px apart) are computed here; arrow places are fixed in recipe_book_click and screen::draw
 RecipeBookPage.updateCollections	inline	crates/horizon-client/src/game/recipe_book.rs::Game::refresh_book_view	page count is div_ceil(20) of the buttons; the page is reset to 0 when it is past the end
 RecipeBookPage.updateButtonsForPage	port	crates/horizon-client/src/game/recipe_book.rs::Game::draw_book_panel	the page's buttons are skip(page * 20).take(20)
@@ -39,27 +39,27 @@ RecipeBookTabButton.updateVisibility	port	crates/horizon-client/src/game/recipe_
 RecipeButton.extractWidgetRenderState	port	crates/horizon-client/src/recipe_book_screen.rs::draw	sprite by craftable and by several recipes, squeeze pose, same-result item under the fake item
 RecipeButton.getCurrentRecipe	port	crates/horizon-client/src/game/recipe_book.rs::Game::recipe_book_click	the entry at swap_index % entries
 RecipeButton.getTooltipText	port	crates/horizon-client/src/game/recipe_book.rs::Game::paint_book	ItemTooltip: the stack's tooltip, then Right Click for More when there are several recipes
-RecipeButton.updateWidgetNarration	skip:other		screen-reader narration; Horizon has no narration output
+RecipeButton.updateWidgetNarration	skip:other		screen-reader narration; TML has no narration output
 RecipeButton.isValidClickButton	port	crates/horizon-client/src/game/recipe_book.rs::Game::recipe_book_click	left and right clicks only; a middle click does nothing here
 RecipeButton.ResolvedEntry.selectItem	port	crates/horizon-client/src/recipe_book_screen.rs::display_stack	the stack at offset % count; display_stack first picks the recipe from index % count
 RecipeCollection.selectRecipes	inline	crates/horizon-client/src/game/recipe_book.rs::Game::build_view	selected when the recipe fits the crafting grid; craftable from Book::can_craft against the stock
 RecipeCollection.getSelectedRecipes	inline	crates/horizon-client/src/game/recipe_book.rs::Game::build_view	entries kept per view: selected ones, and only craftable ones when filtering
-AbstractReportScreen	skip:service		chat and skin abuse reporting screens; Horizon has no reporting
-AbstractReportScreen.DiscardReportWarningScreen	skip:service		abuse report discard warning; Horizon has no reporting
-ChatReportScreen	skip:service		chat abuse reporting screen; Horizon has no reporting
-ChatSelectionLogFiller	skip:service		chat log filler for the report selection; Horizon has no reporting
-ChatSelectionScreen	skip:service		chat message selection for a report; Horizon has no reporting
-ChatSelectionScreen.ChatSelectionList	skip:service		chat message list of the report screen; Horizon has no reporting
-ChatSelectionScreen.ChatSelectionList.DividerEntry	skip:service		divider row of the report chat list; Horizon has no reporting
-ChatSelectionScreen.ChatSelectionList.MessageEntry	skip:service		message row of the report chat list; Horizon has no reporting
-ChatSelectionScreen.ChatSelectionList.MessageHeadingEntry	skip:service		heading row of the report chat list; Horizon has no reporting
-NameReportScreen	skip:service		player name abuse report screen; Horizon has no reporting
-ReportPlayerScreen	skip:service		player abuse report screen; Horizon has no reporting
-ReportReasonSelectionScreen	skip:service		abuse report reason screen; Horizon has no reporting
-ReportReasonSelectionScreen.ReasonSelectionList	skip:service		reason list of the report screen; Horizon has no reporting
-ReportReasonSelectionScreen.ReasonSelectionList.Entry	skip:service		reason row of the report screen; Horizon has no reporting
-SkinReportScreen	skip:service		skin abuse report screen; Horizon has no reporting
-PlayerEntry	skip:service		social list row with report, hide and status; Horizon has no social list
-PlayerSocialManager	skip:service		Mojang social manager: block, friends and message hiding; Horizon has none of it
-PresenceHandler	skip:service		online presence sharing with the service; Horizon has none
-RemoteFriendListUpdateHandler	skip:service		friend list polling and toasts from the service; Horizon has no friend list (its relay is separate)
+AbstractReportScreen	skip:service		chat and skin abuse reporting screens; TML has no reporting
+AbstractReportScreen.DiscardReportWarningScreen	skip:service		abuse report discard warning; TML has no reporting
+ChatReportScreen	skip:service		chat abuse reporting screen; TML has no reporting
+ChatSelectionLogFiller	skip:service		chat log filler for the report selection; TML has no reporting
+ChatSelectionScreen	skip:service		chat message selection for a report; TML has no reporting
+ChatSelectionScreen.ChatSelectionList	skip:service		chat message list of the report screen; TML has no reporting
+ChatSelectionScreen.ChatSelectionList.DividerEntry	skip:service		divider row of the report chat list; TML has no reporting
+ChatSelectionScreen.ChatSelectionList.MessageEntry	skip:service		message row of the report chat list; TML has no reporting
+ChatSelectionScreen.ChatSelectionList.MessageHeadingEntry	skip:service		heading row of the report chat list; TML has no reporting
+NameReportScreen	skip:service		player name abuse report screen; TML has no reporting
+ReportPlayerScreen	skip:service		player abuse report screen; TML has no reporting
+ReportReasonSelectionScreen	skip:service		abuse report reason screen; TML has no reporting
+ReportReasonSelectionScreen.ReasonSelectionList	skip:service		reason list of the report screen; TML has no reporting
+ReportReasonSelectionScreen.ReasonSelectionList.Entry	skip:service		reason row of the report screen; TML has no reporting
+SkinReportScreen	skip:service		skin abuse report screen; TML has no reporting
+PlayerEntry	skip:service		social list row with report, hide and status; TML has no social list
+PlayerSocialManager	skip:service		Mojang social manager: block, friends and message hiding; TML has none of it
+PresenceHandler	skip:service		online presence sharing with the service; TML has none
+RemoteFriendListUpdateHandler	skip:service		friend list polling and toasts from the service; TML has no friend list (its relay is separate)

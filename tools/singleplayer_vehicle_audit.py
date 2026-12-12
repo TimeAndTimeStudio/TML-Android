@@ -4,7 +4,7 @@
 A fresh world's player file is given a horse with a pig passenger, present only
 in RootVehicle.Entity, as ServerPlayer.saveParentVehicle writes it. Attach names
 the pig rather than the root horse. Both loading this fixture and reopening its
-Horizon save must retain one horse, one pig, and the correct mounted player.
+TML save must retain one horse, one pig, and the correct mounted player.
 Every process uses fresh scratch homes; only the fixture's saves are copied.
 """
 import argparse

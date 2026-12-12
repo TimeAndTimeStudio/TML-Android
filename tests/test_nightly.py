@@ -111,9 +111,9 @@ if __name__ == "__main__":
 
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github" / "workflows"
-# Starling's repository drops Horizon's nightly and release workflows (it builds its own APK).
+# TML's repository drops TML's nightly and release workflows (it builds its own APK).
 HORIZON_RELEASES = unittest.skipUnless(
-    (WORKFLOWS / "nightly-build.yml").exists(), "Horizon's nightly workflows are not in this repository"
+    (WORKFLOWS / "nightly-build.yml").exists(), "TML's nightly workflows are not in this repository"
 )
 
 

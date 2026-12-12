@@ -1,7 +1,7 @@
-# Horizon APIs
+# TML APIs
 
-Horizon has seven surfaces that other programs and people build on. Each one has an **API** (the contract: what you
-may call, read or write, and what Horizon promises about it) and an **SDK** (the tools that help you use it). This
+TML has seven surfaces that other programs and people build on. Each one has an **API** (the contract: what you
+may call, read or write, and what TML promises about it) and an **SDK** (the tools that help you use it). This
 section has one page per surface, plus the rules every surface follows:
 [stability and versioning](stability.md).
 
@@ -12,15 +12,15 @@ section has one page per surface, plus the rules every surface follows:
 | [Servers](server.md) | hosts, panels, bots | `horizon-server` commands, `server.toml`, control API `/api/v1` | stable | [server-reference.md](server-reference.md) (generated) |
 | [Launcher](launcher.md) | players' agents, pack makers | `horizon-launcher` commands | preview | [launcher-commands.md](../launcher-commands.md) (generated) |
 | [Launch](launch.md) | other launchers | `horizon-client`'s launch options, the session JSON, exit codes; `horizon-prepare`'s output, `--check` and `--progress json` | experimental | [launch-reference.md](launch-reference.md) (generated) |
-| [Data formats](data-formats.md) | tools that read Horizon's files | benchmark reports, telemetry, settings files, signed checksums | stable or preview, per format | on that page |
+| [Data formats](data-formats.md) | tools that read TML's files | benchmark reports, telemetry, settings files, signed checksums | stable or preview, per format | on that page |
 
 ## How these APIs are designed
 
 - **From the people who use them.** Each API starts from what a mod author, a pack author, a server host or an agent
-  needs to do, written down as tasks ("a host backs up the world from a script"), and from how Horizon is built:
+  needs to do, written down as tasks ("a host backs up the world from a script"), and from how TML is built:
   Rust, wgpu and a server thread that runs every world. A function exists because a task
   needs it.
-- **Our own design.** Horizon's APIs are not modelled on any other project's. Contributors may know other mod
+- **Our own design.** TML's APIs are not modelled on any other project's. Contributors may know other mod
   loaders, renderers and server platforms exist, but their source and API references are never read, copied or
   paraphrased here, and our names, shapes and docs are not taken from theirs. Vanilla Minecraft 26.3 is the reference for game
   concepts: ids, commands, `server.properties`, data packs and resource packs.

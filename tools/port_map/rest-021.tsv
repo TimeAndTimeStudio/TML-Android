@@ -2,34 +2,34 @@ BinaryAnimator.tick	port	crates/horizon-client/src/mobs/axolotl.rs::Animation::t
 BinaryAnimator.getFactor	port	crates/horizon-client/src/mobs/axolotl.rs::Animation::factor	lerp of old and value over 10, then the IN_OUT_SINE curve as vanilla
 BlockUtil.packDifferenceInPositionInternal	port	crates/horizon-client/src/mobs/shulker.rs::pack_diff	gap: minor: radius fixed at 8 on each axis; the dragon egg packs (16, 8, 16) inline in crates/horizon-world/src/level/interact.rs::Sim::dragon_egg_teleport
 BlockUtil.checkDifferenceInBounds	skip:other		range guard inside packDifferenceInPosition; radii of 8 and 16 cannot exceed 127
-ByIdMap.createMap	skip:java		id-to-value lookup table; Horizon enums match their own ids
-ByIdMap.sparse	skip:java		id-to-value lookup table; Horizon enums match their own ids
-ByIdMap.createSortedArray	skip:java		id-to-value lookup table; Horizon enums match their own ids
-ByIdMap.continuous	skip:java		id-to-value lookup table; Horizon enums match their own ids
-ClassInstanceMultiMap.add	skip:java		typed collection helper for entity sections; Horizon uses its own containers
-ClassInstanceMultiMap.remove	skip:java		typed collection helper for entity sections; Horizon uses its own containers
-ClassInstanceMultiMap.find	skip:java		typed collection helper for entity sections; Horizon uses its own containers
-ClassInstanceMultiMap.iterator	skip:java		typed collection helper for entity sections; Horizon uses its own containers
-ClassTreeIdRegistry.getLastIdFor	skip:java		synched entity data slot allocator by class; Horizon does not allocate slots this way
-ClassTreeIdRegistry.define	skip:java		synched entity data slot allocator by class; Horizon does not allocate slots this way
+ByIdMap.createMap	skip:java		id-to-value lookup table; TML enums match their own ids
+ByIdMap.sparse	skip:java		id-to-value lookup table; TML enums match their own ids
+ByIdMap.createSortedArray	skip:java		id-to-value lookup table; TML enums match their own ids
+ByIdMap.continuous	skip:java		id-to-value lookup table; TML enums match their own ids
+ClassInstanceMultiMap.add	skip:java		typed collection helper for entity sections; TML uses its own containers
+ClassInstanceMultiMap.remove	skip:java		typed collection helper for entity sections; TML uses its own containers
+ClassInstanceMultiMap.find	skip:java		typed collection helper for entity sections; TML uses its own containers
+ClassInstanceMultiMap.iterator	skip:java		typed collection helper for entity sections; TML uses its own containers
+ClassTreeIdRegistry.getLastIdFor	skip:java		synched entity data slot allocator by class; TML does not allocate slots this way
+ClassTreeIdRegistry.define	skip:java		synched entity data slot allocator by class; TML does not allocate slots this way
 CommonLinks.extendRealms	skip:service		Realms upgrade link
 CompilableString.codec	skip:java		codec
 CompilableString.equals	skip:java		value equality on the source string
 CompilableString.CommandParserHelper.apply	inline	crates/horizon-client/src/game/commands/text_commands.rs::invalid_selector	a selector and an nbt component's entity are parsed when the component is decoded, and text after them is command.trailing_data, as the codec does through the selector
-CrudeIncrementalIntIdentityHashBiMap.byId	skip:java		identity bimap over registry ids; Horizon uses its own id tables
-CrudeIncrementalIntIdentityHashBiMap.contains	skip:java		identity bimap over registry ids; Horizon uses its own id tables
-CrudeIncrementalIntIdentityHashBiMap.nextId	skip:java		identity bimap over registry ids; Horizon uses its own id tables
-CrudeIncrementalIntIdentityHashBiMap.grow	skip:java		identity bimap over registry ids; Horizon uses its own id tables
-CrudeIncrementalIntIdentityHashBiMap.addMapping	skip:java		identity bimap over registry ids; Horizon uses its own id tables
-CrudeIncrementalIntIdentityHashBiMap.indexOf	skip:java		identity bimap over registry ids; Horizon uses its own id tables
-CrudeIncrementalIntIdentityHashBiMap.findEmpty	skip:java		identity bimap over registry ids; Horizon uses its own id tables
-CrudeIncrementalIntIdentityHashBiMap.clear	skip:java		identity bimap over registry ids; Horizon uses its own id tables
-CrudeIncrementalIntIdentityHashBiMap.copy	skip:java		identity bimap over registry ids; Horizon uses its own id tables
+CrudeIncrementalIntIdentityHashBiMap.byId	skip:java		identity bimap over registry ids; TML uses its own id tables
+CrudeIncrementalIntIdentityHashBiMap.contains	skip:java		identity bimap over registry ids; TML uses its own id tables
+CrudeIncrementalIntIdentityHashBiMap.nextId	skip:java		identity bimap over registry ids; TML uses its own id tables
+CrudeIncrementalIntIdentityHashBiMap.grow	skip:java		identity bimap over registry ids; TML uses its own id tables
+CrudeIncrementalIntIdentityHashBiMap.addMapping	skip:java		identity bimap over registry ids; TML uses its own id tables
+CrudeIncrementalIntIdentityHashBiMap.indexOf	skip:java		identity bimap over registry ids; TML uses its own id tables
+CrudeIncrementalIntIdentityHashBiMap.findEmpty	skip:java		identity bimap over registry ids; TML uses its own id tables
+CrudeIncrementalIntIdentityHashBiMap.clear	skip:java		identity bimap over registry ids; TML uses its own id tables
+CrudeIncrementalIntIdentityHashBiMap.copy	skip:java		identity bimap over registry ids; TML uses its own id tables
 Crypt.generateKeyPair	port	crates/horizon-protocol/src/rsa.rs::RsaPrivateKey::generate	RSA key pair with the bit size passed in; vanilla passes 1024
 Crypt.digestData	port	crates/horizon-protocol/src/crypto.rs::server_hash	returns the signed hex string; vanilla returns bytes and the caller converts them
 Crypt.rsaStringToKey	port	crates/horizon-client-render/src/auth.rs::pem_der	the PEM armour around the services' keys
-Crypt.rsaPublicKeyToString	missing		the writer half of the key-pair codec Crypt's static initialiser builds (its only caller); Horizon reads a PEM key pair (auth.rs::pem_der, parse_certificates) and writes none
-Crypt.pemRsaPrivateKeyToString	missing		the writer half of the key-pair codec Crypt's static initialiser builds (its only caller); Horizon reads a PEM key pair (auth.rs::pem_der, parse_certificates) and writes none
+Crypt.rsaPublicKeyToString	missing		the writer half of the key-pair codec Crypt's static initialiser builds (its only caller); TML reads a PEM key pair (auth.rs::pem_der, parse_certificates) and writes none
+Crypt.pemRsaPrivateKeyToString	missing		the writer half of the key-pair codec Crypt's static initialiser builds (its only caller); TML reads a PEM key pair (auth.rs::pem_der, parse_certificates) and writes none
 Crypt.byteToPrivateKey	port	crates/horizon-protocol/src/rsa.rs::RsaPrivateKey::from_der	the account chat key pair's PEM key is decoded and read as PKCS8EncodedKeySpec (a bare PKCS#1 key too) in auth.rs::parse_certificates
 Crypt.byteToPublicKey	port	crates/horizon-protocol/src/rsa.rs::RsaPublicKey::from_der	X.509 SubjectPublicKeyInfo decode
 Crypt.decryptByteToSecretKey	port	crates/horizon-protocol/src/rsa.rs::RsaPrivateKey::decrypt	RSA PKCS#1 v1.5 decrypt of the shared secret; the bytes are used as the AES key as given
@@ -106,8 +106,8 @@ ExtraCodecs.temporalCodec	skip:java		codec or codec validator
 ExtraCodecs.gameProfileCodec	skip:java		codec or codec validator
 ExtraCodecs.sizeLimitedMap	skip:java		codec or codec validator
 ExtraCodecs.legacyEnum	skip:java		codec or codec validator
-ExtraCodecs.relativeNormalizedSubPathCodec	skip:data		path codec for data paths; Horizon reads its data from tables and files
-ExtraCodecs.guardedPathCodec	skip:data		path codec for data paths; Horizon reads its data from tables and files
+ExtraCodecs.relativeNormalizedSubPathCodec	skip:data		path codec for data paths; TML reads its data from tables and files
+ExtraCodecs.guardedPathCodec	skip:data		path codec for data paths; TML reads its data from tables and files
 ExtraCodecs.optionalAlwaysPresentFieldOf	skip:java		codec or codec validator
 ExtraCodecs.LateBoundIdMapper.codec	skip:java		codec
 ExtraCodecs.LateBoundIdMapper.put	skip:java		builder-style registration into a map
@@ -115,17 +115,17 @@ ExtraCodecs.TagOrElementLocation.decoratedId	skip:java		string for codec error m
 FastBufferedInputStream.read	skip:java		buffered stream helper; Rust readers do their own buffering
 FastBufferedInputStream.skip	skip:java		buffered stream helper; Rust readers do their own buffering
 FastBufferedInputStream.fill	skip:java		buffered stream helper; Rust readers do their own buffering
-FileSystemUtil.safeGetPath	skip:other		opens a jar or zip filesystem for a URI; Horizon reads archives with the zip crate
+FileSystemUtil.safeGetPath	skip:other		opens a jar or zip filesystem for a URI; TML reads archives with the zip crate
 FileUtil.sanitizeName	port	crates/horizon-client/src/title.rs::Title::target_folder	gap: minor: replaces every non-alphanumeric character with _; vanilla only replaces illegal file characters, dots, slashes and quotes
 FileUtil.isPathPortable	port	crates/horizon-client/src/game/structure_blocks.rs::portable_path	the structure path's check: no empty, `.` or `..` segment; vanilla also tests the part's characters (isPathPartPortable)
-FileUtil.decomposePath	skip:data		resource path handling; Horizon reads its data from tables and files
-FileUtil.resolvePath	skip:data		resource path handling; Horizon reads its data from tables and files
-FileUtil.isValidPathSegment	skip:data		resource path handling; Horizon reads its data from tables and files
-FileUtil.validatePath	skip:data		resource path handling; Horizon reads its data from tables and files
+FileUtil.decomposePath	skip:data		resource path handling; TML reads its data from tables and files
+FileUtil.resolvePath	skip:data		resource path handling; TML reads its data from tables and files
+FileUtil.isValidPathSegment	skip:data		resource path handling; TML reads its data from tables and files
+FileUtil.validatePath	skip:data		resource path handling; TML reads its data from tables and files
 FileUtil.createDirectoriesSafe	skip:other		directory creation; save.rs uses create_dir_all
-FileUtil.isEmptyPath	skip:data		resource path handling; Horizon reads its data from tables and files
-FileZipper.add	skip:debug		profiling report archive (Minecraft.archiveProfilingReport, PerfCommand); Horizon writes no zip report
-FileZipper.close	skip:debug		profiling report archive (Minecraft.archiveProfilingReport, PerfCommand); Horizon writes no zip report
+FileUtil.isEmptyPath	skip:data		resource path handling; TML reads its data from tables and files
+FileZipper.add	skip:debug		profiling report archive (Minecraft.archiveProfilingReport, PerfCommand); TML writes no zip report
+FileZipper.close	skip:debug		profiling report archive (Minecraft.archiveProfilingReport, PerfCommand); TML writes no zip report
 FormattedCharSequence.forward	port	crates/horizon-client-core/src/text.rs::Text::styled	styled text object; the per-character walk is Text::chars
 FormattedCharSequence.backward	skip:other		the reverse walk SubStringSource.substring does, which is skip:ui (the HUD draws each span with its own style)
 FormattedCharSequence.decorateOutput	inline	crates/horizon-client-render/src/bidi.rs::reorder	the mirror a right-to-left character is drawn as; vanilla's sink mirrors every code point when the language reads right to left, here only the code points in a right-to-left run

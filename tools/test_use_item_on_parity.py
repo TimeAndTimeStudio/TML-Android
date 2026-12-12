@@ -35,7 +35,7 @@ bed's head set from some yaw (`AbstractBedBlock.findStandUpPosition`: intact,
 bunk, only the foot left or gone, crowded around and on top). Beds and straw
 beds clicked (head or foot, whole or broken) in the Nether and the End blow up
 or fall apart (`AbstractBedBlock.useWithoutItem` under the dimension's
-`bed_rule`: `BedBlock.destroyOnUse`, `StrawBedBlock.destroyBed`). Horizon runs
+`bed_rule`: `BedBlock.destroyOnUse`, `StrawBedBlock.destroyBed`). TML runs
 `use_item_as_player` on that hit in a headless game
 (`HORIZON_DISPENSE_FIXTURE`). Both print block changes, dropped items, level
 events, sounds, game events, the used statistic, the held stack, the item the
@@ -286,7 +286,7 @@ def statue_case(rng, states, case):
              'copper_golem_statue']
     if statue != 'copper_golem_statue':
         # An axe scrapes or unwaxes the others; on the unaffected one it brings the golem back
-        # (`CopperGolemStatueBlockEntity.removeStatue`), which Horizon does not do yet.
+        # (`CopperGolemStatueBlockEntity.removeStatue`), which TML does not do yet.
         items.append('iron_axe')
     item = rng.choice(items)
     use = {'item': '-' if item == '-' else d_plain(item, rng.choice([1, 16])), 'creative': rng.random() < 0.2,

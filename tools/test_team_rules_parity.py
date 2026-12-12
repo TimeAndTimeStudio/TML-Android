@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the team rules Horizon's gameplay uses with vanilla's.
+"""Compare the team rules TML's gameplay uses with vanilla's.
 
 The Java oracle (VanillaTeamRulesOracle) runs vanilla's own
 Entity.doTeamsAllowDamage (friendly fire: player attacks, explosions,

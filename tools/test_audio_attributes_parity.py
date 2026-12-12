@@ -6,7 +6,7 @@ biome positional layer, dimension timelines, weather layers) for every
 dimension type and biome and prints `BACKGROUND_MUSIC` (all three tracks and
 `BackgroundMusic.select` for each creative/underwater combination),
 `MUSIC_VOLUME` and `AMBIENT_SOUNDS` (loop, mood, additions), plus the
-`Musics` constants. Horizon's `MusicTables` and `AmbientTables` answer the same.
+`Musics` constants. TML's `MusicTables` and `AmbientTables` answer the same.
 """
 try:
     from . import audio_harness as h

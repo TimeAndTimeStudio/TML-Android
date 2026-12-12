@@ -17,7 +17,7 @@ on grass (stone around fire and lava), against the far wall of a stone tunnel; t
 tunnels sit side by side around where the function runs. index.txt in the datapack
 lists every cell.
 
-HDR's light sources are tuned with Brightness and Smooth Lighting at Horizon's defaults, HDR10 at
+HDR's light sources are tuned with Brightness and Smooth Lighting at TML's defaults, HDR10 at
 Paper White 200 and Peak 500 nits, and HORIZON_HDR_DEBUG=1 to see which pixels lift: judge
 under the same. The block list and light levels come from the prepared resources
 (gameplay-facts.json, facts.json), so the gallery follows the pinned version.
@@ -255,7 +255,7 @@ def main():
     functions = pack / "data" / "hdr" / "function"
     functions.mkdir(parents=True, exist_ok=True)
     (pack / "pack.mcmeta").write_text(
-        json.dumps({"pack": {"description": "Horizon HDR test gallery", "pack_format": 94}}))
+        json.dumps({"pack": {"description": "TML HDR test gallery", "pack_format": 94}}))
     (functions / "setup.mcfunction").write_text(SETUP)
     index = []
     for fn, names in (("gallery", short), ("gallery_full", full)):

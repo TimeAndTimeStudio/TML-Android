@@ -12,7 +12,7 @@ position, eye height, eyes in water, spectator and removed flags and the
 level's brightness are script inputs. Every step prints the level random's
 next long (so every draw is compared), moodiness, the underwater state and
 delay, the handler's loop instances (fade, direction, stopped, active), each
-playing instance and the subtitle notifications. Horizon's `Ambience` and
+playing instance and the subtitle notifications. TML's `Ambience` and
 `SoundEngine` replay the scripts.
 """
 import json

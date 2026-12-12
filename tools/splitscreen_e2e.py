@@ -128,7 +128,7 @@ class Game:
         return [w.get('label', '') for w in self.ctl(n, 'ui')['widgets']]
 
     def page(self, n=1):
-        """Open player n's Splitscreen Setup screen (Horizon Settings > Splitscreen...), on or
+        """Open player n's Splitscreen Setup screen (TML Settings > Splitscreen...), on or
         off; its widgets."""
         def shown():
             labels = self.labels(n)
@@ -252,7 +252,7 @@ def scenario_alone():
         check('P1 plays', g.ctl(1, 'state').get('player') is not None, True)
         g.ctl(1, 'options', 'horizon')
         labels = lambda: [w['label'] for w in g.ctl(1, 'ui')['widgets']]
-        g.wait(lambda: 'Splitscreen...' in labels(), 'Horizon Settings')
+        g.wait(lambda: 'Splitscreen...' in labels(), 'TML Settings')
         g.ctl(1, 'click-button', 'Splitscreen...')
         g.wait(lambda: any(s.startswith('Splitscreen: ') for s in labels()), 'saved switch')
         check('testing override leaves the saved switch off', 'Splitscreen: Off' in labels(), True)
@@ -389,7 +389,7 @@ def scenario_toggle():
         return [w['label'] for w in g.ctl(1, 'ui')['widgets']]
     def page(g):
         g.ctl(1, 'options', 'horizon')
-        g.wait(lambda: 'Splitscreen...' in labels(g), 'Horizon Settings')
+        g.wait(lambda: 'Splitscreen...' in labels(g), 'TML Settings')
         g.ctl(1, 'click-button', 'Splitscreen...')
         g.wait(lambda: any(s.startswith('Splitscreen: ') for s in labels(g)), 'switch')
     g = Game(1, split=False)
@@ -890,10 +890,10 @@ def scenario_pausemenu():
         menu = lambda: (g.ctl(2, 'state').get('menu') or {}).get('mode')  # noqa: E731
         g.wait(lambda: menu() == 'splitscreen-profiles', "P2's picker")
         # P2 still choosing: nobody else plays yet, so the pause menu has no Splitscreen Settings;
-        # Setup stays reachable from Horizon Settings.
+        # Setup stays reachable from TML Settings.
         check('alone: no Splitscreen Settings in the pause menu', 'Splitscreen Settings' in paused(1), False)
         g.page(1)
-        check('alone: Horizon Settings > Splitscreen... still there', 'Done' in g.labels(1), True)
+        check('alone: TML Settings > Splitscreen... still there', 'Done' in g.labels(1), True)
         g.close_page(1)
         g.ctl(2, 'click-button', 'New Profile...')
         g.ctl(2, 'type', 'Dee')
