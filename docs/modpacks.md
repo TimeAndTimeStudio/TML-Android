@@ -373,7 +373,7 @@ How the game loads them, without touching vanilla's path:
   mods double it, up to 2^20 states (1,048,576). Past that the content root is refused with the
   states per mod. ATM10's 42 carried mods take the registry to 193,762 states (18 bits). On the
   network the width is the registry's: unchanged for vanilla clients as long as no content mod
-  is on, wider only between Horizons that share the same mods; a TML with content mods still
+  is on, wider only between TML instances that share the same mods; a TML with content mods still
   reads a vanilla server's 16-bit chunks. Block sprites fill texture arrays of 2048 layers, eight
   at most (16,384; vanilla takes 1,250, identical textures share a layer; ATM10's 42 take 9,790).
 - **Broken mod files load as vanilla loads them.** A blockstate definition that does not bind

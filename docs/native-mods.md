@@ -2890,7 +2890,7 @@ The helper runs in every `Game` that calls its target, and attachments answer `M
 as they do in hooks.
 
 A catalog hook's trait method, event and return are part of its `hook_version` contract ([Named hook
-points](#named-hook-points), [Mods on the hook points](#mods-on-the-hook-points)). Later Horizons only add event fields
+points](#named-hook-points), [Mods on the hook points](#mods-on-the-hook-points)). Later TML versions only add event fields
 (`#[non_exhaustive]`), trait methods with default bodies, and `Host` methods. So a mod whose `[api]` package uses only catalog
 hooks (trait methods, or injections by `hook`) and `Host` can set `"hooks"` in its `.hnmod`'s `horizon-native.json` to the
 `NATIVE_HOOKS_API` it was made on.

@@ -92,7 +92,7 @@ PROPERTIES = {
     'simulation-distance': '4',
     'spawn-protection': '0',
     'max-players': '5',
-    'motd': '\\u00a7aHorizon \\u00a7rparity \\u00e9t\\u00e9',
+    'motd': '\\u00a7aTML \\u00a7rparity \\u00e9t\\u00e9',
     'pause-when-empty-seconds': '-1',
 }
 

@@ -35,7 +35,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         })
         .encode(),
     )?;
-    let name = "HorizonProbe";
+    let name = "TMLProbe";
     c.send(
         &login::Serverbound::Hello(login::ServerHello {
             name: name.into(),
