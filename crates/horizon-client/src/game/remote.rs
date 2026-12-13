@@ -1788,6 +1788,19 @@ impl Game<'_> {
     ) -> bool {
         self.signed_chat_line(content, source, None, ChatTrust::Secure)
     }
+
+    /// True while the connected server announces itself as Time SMP in the tab
+    /// header (`TabListManager` writes "Time SMP (n ออนไลน์)"). The same signal
+    /// the Android SMP hub uses, reused here to keep the "unverified message"
+    /// chat indicator off on this offline-mode server.
+    fn on_time_smp(&self) -> bool {
+        self.tab_list.header.as_ref().is_some_and(|h| {
+            let full: String = h.spans.iter().map(|s| s.text.as_str()).collect();
+            let low = full.to_ascii_lowercase();
+            low.contains("time smp") || low.contains("timesmp")
+        })
+    }
+
     /// `chat_line` of a player message, keeping its signature for a
     /// deletion (`GuiMessage.signature`).
     fn signed_chat_line(
@@ -1807,11 +1820,19 @@ impl Game<'_> {
         let plain = content.plain();
         let focused = self.screen == Screen::Chat;
         if source == horizon_client::chat::ChatSource::Player {
+            // Time SMP is offline-mode, so every player message is "not secure".
+            // That indicator is pure noise on this server; drop only that tag and
+            // leave modified/error tags (and every other server) untouched.
+            let tag = if matches!(trust, ChatTrust::NotSecure) && self.on_time_smp() {
+                None
+            } else {
+                trust.tag()
+            };
             self.ui.chat.add_signed(
                 &self.gui.atlas,
                 content,
                 signature,
-                trust.tag(),
+                tag,
                 self.ticks,
                 focused,
             );
@@ -5222,11 +5243,7 @@ impl Game<'_> {
                 self.tab_list.footer = text(&p.footer);
                 #[cfg(target_os = "android")]
                 {
-                    let is_time_smp = self.tab_list.header.as_ref().is_some_and(|h| {
-                        let full: String = h.spans.iter().map(|s| s.text.as_str()).collect();
-                        let low = full.to_ascii_lowercase();
-                        low.contains("time smp") || low.contains("timesmp")
-                    });
+                    let is_time_smp = self.on_time_smp();
                     self.mobile.ui.smp_allowed = is_time_smp;
                     if !is_time_smp {
                         self.mobile.ui.smp_open = false;
