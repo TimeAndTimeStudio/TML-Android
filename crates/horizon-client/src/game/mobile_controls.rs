@@ -228,11 +228,16 @@ impl Game<'_> {
             0.
         };
         // The SMP hub sits at y=42 to clear the top-right FPS overlay. When nothing draws up
-        // there, raise it (and the rows below) to y=6 so the corner is not wasted.
+        // there, put it on the same top edge as the top-left utility row instead of floating
+        // above it (the old y=6 sat ~3 units higher than that row).
         let fps_shown = self.settings.horizon.overlay != horizon_client::graphics::Overlay::Off
             || (self.settings.extras.fps
                 && self.settings.extras.fps_corner == horizon_client::extras::Corner::TopRight);
-        self.mobile.ui.smp_y = if fps_shown { 42.0 } else { 6.0 };
+        self.mobile.ui.smp_y = if fps_shown {
+            42.0
+        } else {
+            3.0 + self.mobile.ui.utility_offset_y
+        };
         // The SMP hub's chat button label follows the saved extras setting.
         self.mobile.ui.chat_hidden = self.settings.extras.chat_hud_hidden;
         self.android_poll_keyboard();

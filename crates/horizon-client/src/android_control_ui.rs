@@ -83,8 +83,8 @@ pub struct TouchUi {
     held_keys: BTreeMap<u64, KeyCode>,
     pub f3_latched: bool,
     pub smp_allowed: bool,
-    /// Top edge of the SMP hub button (and the rows below it). Raised from 42 to 6 when nothing
-    /// draws in the top-right corner, so the button reuses the space the FPS overlay would take.
+    /// Top edge of the SMP hub button (and the rows below it). 42 clears the top-right FPS
+    /// overlay; when nothing draws there it matches the top-left utility row's top edge.
     pub smp_y: f32,
     pub smp_open: bool,
     pub sell_pad_open: bool,
