@@ -1681,12 +1681,8 @@ pub enum Page {
     /// TML's controller settings and button binds.
     Controller,
     PadBinds,
-    Extras,
     /// CreditsAndAttributionScreen.
     Credits,
-    /// TML Settings: every page TML adds, as a mod's settings
-    /// screen hangs off vanilla's Options.
-    Horizon,
     /// AI Agent: agent control on or off, whether an agent is connected, the connection details.
     Agent,
     /// SkinCustomizationScreen: the skin layers and Main Hand, and in the game's own options
@@ -2459,11 +2455,9 @@ fn option_widget(s: &Settings, opt: Opt, x: f32, y: f32, w: f32) -> Widget {
 /// What a button opening one of TML's pages says on hover.
 fn horizon_page_tooltip(page: Page) -> Option<&'static str> {
     Some(match page {
-        Page::Horizon => "horizon.pages.settings.tooltip",
         Page::Graphics => "horizon.pages.graphics.tooltip",
         Page::GraphicsAdvanced => "horizon.pages.graphics_advanced.tooltip",
         Page::Controller => "horizon.pages.controller.tooltip",
-        Page::Extras => "horizon.pages.extras.tooltip",
         Page::Agent => "horizon.pages.agent.tooltip",
         Page::SplitProfiles => "horizon.pages.split_profiles.tooltip",
         Page::Mods => "horizon.pages.mods.tooltip",
@@ -2716,7 +2710,7 @@ pub struct FocusedText {
     pub max: usize,
 }
 impl OptionsUi {
-    /// A switch of `horizon-extras.txt` as the Extras page draws it: "Caption: On".
+    /// A switch of `horizon-extras.txt` as TML draws one: "Caption: On".
     fn extra_button(&self, s: &Settings, item: crate::extras::Item) -> Widget {
         let label = format!("{}: {}", item.caption_text(), item.value(&s.extras));
         button(0.0, 0.0, 150.0, Text::literal(label), Act::Extra(item))
@@ -3178,9 +3172,7 @@ impl OptionsUi {
             }
             Page::Controller => "horizon.pages.controller",
             Page::PadBinds => "horizon.pages.controller_binds",
-            Page::Extras => "horizon.pages.extras",
             Page::Credits => "credits_and_attribution.screen.title",
-            Page::Horizon => "horizon.pages.settings",
             Page::Agent => "horizon.pages.agent",
             Page::SplitProfiles => "horizon.pages.split_profiles",
             Page::SplitSetup => "horizon.pages.split_setup",
@@ -3277,51 +3269,6 @@ impl OptionsUi {
     fn list_rows(&self, s: &Settings) -> Vec<Row> {
         match self.page() {
             Page::SplitSetup => Vec::new(),
-            Page::Extras => {
-                // Each section's switches two to a row, as vanilla's
-                // OptionsList.addSmall lays out an options screen.
-                let extra = |item: crate::extras::Item| {
-                    let value = format!("{}: {}", item.caption_text(), item.value(&s.extras));
-                    let label = if item.key_name().is_some() && self.selected_key == item.key_name()
-                    {
-                        Text::literal(format!("> {value} <")).with_color(text::YELLOW)
-                    } else {
-                        Text::literal(value)
-                    };
-                    let widget = button(0.0, 0.0, 150.0, label, Act::Extra(item));
-                    // A setting of a switch that is off does nothing: inactive,
-                    // as vanilla greys out an option that can't apply.
-                    if item
-                        .parent()
-                        .is_some_and(|parent| parent.switch(&s.extras) == Some(false))
-                    {
-                        inactive(widget)
-                    } else {
-                        widget
-                    }
-                };
-                let mut rows = Vec::new();
-                let mut section = Vec::new();
-                let flush = |rows: &mut Vec<Row>, section: &mut Vec<crate::extras::Item>| {
-                    rows.extend(
-                        section
-                            .chunks(2)
-                            .map(|c| Row::Buttons(extra(c[0]), c.get(1).map(|&b| extra(b)))),
-                    );
-                    section.clear();
-                };
-                for row in crate::extras::rows() {
-                    match row {
-                        Err(header) => {
-                            flush(&mut rows, &mut section);
-                            rows.push(Row::Header(header));
-                        }
-                        Ok(item) => section.push(item),
-                    }
-                }
-                flush(&mut rows, &mut section);
-                rows
-            }
             Page::Shaders => {
                 let sh_lbl = if self.shaders_enabled {
                     "Shaders: ON"
@@ -3512,23 +3459,6 @@ impl OptionsUi {
                     }
                 }
                 rows
-            }
-            Page::Horizon => {
-                let open =
-                    |key: &str, page: Page| button(0.0, 0.0, 150.0, tr(key), Act::Push(page));
-                vec![
-                    Row::Buttons(
-                        open("horizon.pages.open.graphics", Page::Graphics),
-                        Some(open(
-                            "horizon.pages.open.graphics_advanced",
-                            Page::GraphicsAdvanced,
-                        )),
-                    ),
-                    Row::Buttons(
-                        open("horizon.pages.open.extras", Page::Extras),
-                        Some(open("horizon.pages.open.controller", Page::Controller)),
-                    ),
-                ]
             }
             Page::Agent => {
                 let mut rows = vec![Row::Buttons(
@@ -7504,18 +7434,11 @@ mod tests {
         })
     }
 
-    /// TML's own options pages said "Splitscreen...", "Hide block-break particles" and
-    /// "Hotbar: Previous Slot" in every language (#1927).
+    /// TML's own options pages said "Hotbar: Previous Slot" in every language (#1927).
     #[test]
     fn horizon_option_pages_follow_the_language() {
-        let (texts, missed) = page_texts("de_de", &[Page::Horizon, Page::Extras, Page::PadBinds]);
+        let (texts, missed) = page_texts("de_de", &[Page::PadBinds]);
         for want in [
-            "Splitscreen …",
-            "Partikel",
-            "Blockpartikel weg: Aus",
-            "Weicher Chat: Aus",
-            "Nachrichtenmarkierung: An",
-            "Kanäle für UI-Töne: Aus",
             "Schnellzugriffsleiste: Vorheriger Platz",
             "Schnellzugriffsleiste: Nächster Platz",
         ] {
@@ -7529,11 +7452,8 @@ mod tests {
             .filter(|k| k.starts_with("horizon.") || k.contains(' ') || !k.contains('.'))
             .collect();
         assert_eq!(missed, Vec::<String>::new());
-        let (texts, _) = page_texts("pl_pl", &[Page::Extras, Page::PadBinds]);
-        for want in [
-            "Ukryj cząstki bloków: Wył.",
-            "Pasek szybkiego wyboru: poprzednie pole",
-        ] {
+        let (texts, _) = page_texts("pl_pl", &[Page::PadBinds]);
+        for want in ["Pasek szybkiego wyboru: poprzednie pole"] {
             assert!(texts.iter().any(|t| t == want), "{want:?} not in {texts:?}");
         }
     }
@@ -8295,84 +8215,6 @@ mod tests {
     }
 
     #[test]
-    fn extras_from_horizon_settings_edit_shared_settings_and_return() {
-        let atlas = atlas();
-        let mut s = Settings::default();
-        let mut ui = OptionsUi::default();
-        let size = (480.0, 480.0);
-        let click = |ui: &mut OptionsUi, s: &mut Settings, act: Act| {
-            let (widgets, _, _, _) = ui.layout(s, size.0, size.1);
-            let widget = widgets
-                .iter()
-                .find(
-                    |w| matches!(&w.kind, WKind::Button { act: a, active: true, .. } if *a == act),
-                )
-                .unwrap();
-            ui.click(
-                s,
-                &atlas,
-                widget.x + 1.0,
-                widget.y + 1.0,
-                size,
-                [960, 960],
-                false,
-                false,
-            )
-        };
-        for page in [Page::Horizon, Page::Extras] {
-            assert_eq!(
-                click(&mut ui, &mut s, Act::Push(page)),
-                vec![Event::ButtonClick]
-            );
-            assert_eq!(ui.page(), page);
-        }
-        let (widgets, _, _, _) = ui.layout(&s, size.0, size.1);
-        assert_eq!(
-            widgets
-                .iter()
-                .filter(|w| matches!(
-                    w.kind,
-                    WKind::Button {
-                        act: Act::Extra(_),
-                        ..
-                    }
-                ))
-                .count(),
-            crate::extras::rows().iter().filter(|r| r.is_ok()).count()
-        );
-        assert_eq!(
-            click(&mut ui, &mut s, Act::Extra(crate::extras::Item::Sort)),
-            vec![Event::ButtonClick, Event::Changed]
-        );
-        assert!(s.extras.sort);
-        assert_eq!(
-            click(&mut ui, &mut s, Act::Extra(crate::extras::Item::SortKey)),
-            vec![Event::ButtonClick]
-        );
-        assert_eq!(ui.selected_key, Some(crate::extras::SORT_KEY));
-        assert_eq!(
-            ui.key(&mut s, &atlas, winit::keyboard::KeyCode::KeyC, None),
-            vec![Event::Changed]
-        );
-        assert_eq!(s.extras.sort_key, "key.keyboard.c");
-        assert_eq!(
-            crate::extras::Extras::parse(&s.extras.serialize()),
-            s.extras
-        );
-        // In a window too short for the page, the wheel scrolls to its end.
-        let short = (480.0, 180.0);
-        ui.scroll(&s, short, -1000.0);
-        let (_, top, bottom, content) = ui.layout(&s, short.0, short.1);
-        assert!(content > bottom - top);
-        assert_eq!(ui.scroll, content - (bottom - top));
-        assert_eq!(
-            ui.key(&mut s, &atlas, winit::keyboard::KeyCode::Escape, None),
-            vec![Event::Changed]
-        );
-        assert_eq!(ui.page(), Page::Horizon);
-    }
-
-    #[test]
     fn classic_graphics_presets_set_the_distances() {
         let atlas = atlas();
         let mut s = Settings::default();
@@ -8979,7 +8821,7 @@ mod tests {
         let atlas = atlas();
         let mut s = Settings::default();
         let mut ui = OptionsUi::default();
-        ui.show(Page::Extras);
+        ui.show(Page::Agent);
         for (right, expected) in [(false, "key.mouse.left"), (true, "key.mouse.right")] {
             ui.selected_key = Some(crate::extras::SORT_KEY);
             assert_eq!(
@@ -8997,7 +8839,7 @@ mod tests {
             );
             assert_eq!(s.extras.sort_key, expected);
             assert_eq!(ui.selected_key, None);
-            assert_eq!(ui.page(), Page::Extras);
+            assert_eq!(ui.page(), Page::Agent);
         }
     }
 
@@ -9108,78 +8950,6 @@ mod tests {
         assert!(events.contains(&Event::Language("de_de".into())));
         assert!(events.contains(&Event::Close));
         assert_eq!(s.language, "de_de");
-    }
-
-    #[test]
-    fn horizon_settings_hang_off_options_and_reach_every_horizon_page() {
-        let s = Settings::default();
-        let mut ui = OptionsUi::default();
-        let pushes = |ui: &mut OptionsUi| -> Vec<Page> {
-            let (widgets, _, _, _) = ui.layout(&s, 427.0, 240.0);
-            widgets
-                .iter()
-                .filter_map(|w| match &w.kind {
-                    WKind::Button {
-                        act: Act::Push(page),
-                        active: true,
-                        ..
-                    } => Some(*page),
-                    _ => None,
-                })
-                .collect()
-        };
-        // Vanilla's Options buttons, then
-        // Credits & Attribution (WinScreen's credits).
-        let main = pushes(&mut ui);
-        assert_eq!(
-            &main[main.len() - 2..],
-            [Page::Mods, Page::Credits]
-        );
-        ui.push(Page::Horizon);
-        assert_eq!(
-            pushes(&mut ui),
-            [
-                Page::Graphics,
-                Page::GraphicsAdvanced,
-                Page::Controller,
-                Page::Extras,
-                Page::Mods,
-                Page::SplitSetup,
-                Page::Agent,
-            ]
-        );
-        // No AI hides the AI Agent page.
-        let mut no_ai = Settings::default();
-        no_ai.extras.no_ai = true;
-        let (widgets, _, _, _) = ui.layout(&no_ai, 427.0, 240.0);
-        assert!(!widgets.iter().any(|w| matches!(
-            &w.kind,
-            WKind::Button {
-                act: Act::Push(Page::Agent),
-                ..
-            }
-        )));
-        // The AI Agent page: the switch, Copy and the status the game sets.
-        ui.push(Page::Agent);
-        ui.agent_status = vec!["Waiting for an agent.".into()];
-        let (widgets, _, _, _) = ui.layout(&s, 427.0, 240.0);
-        let acts: Vec<&Act> = widgets
-            .iter()
-            .filter_map(|w| match &w.kind {
-                WKind::Button { act, .. } => Some(act),
-                _ => None,
-            })
-            .collect();
-        assert!(acts.contains(&&Act::Extra(crate::extras::Item::AgentControl)));
-        assert!(acts.contains(&&Act::CopyAgentDetails));
-        // Vanilla's own pages keep the TML pages they had.
-        ui.stack = vec![Page::Main, Page::Video];
-        let video = pushes(&mut ui);
-        for page in [Page::Graphics, Page::GraphicsAdvanced] {
-            assert!(video.contains(&page), "{page:?}");
-        }
-        ui.stack = vec![Page::Main, Page::Controls];
-        assert!(pushes(&mut ui).contains(&Page::Controller));
     }
 
     #[test]
@@ -9672,22 +9442,22 @@ mod tests {
         let s = Settings::default();
         let mut ui = OptionsUi::default();
         let size = (480.0, 600.0);
-        ui.show(Page::Extras);
+        ui.show(Page::Agent);
         let (widgets, _, _, _) = ui.layout(&s, size.0, size.1);
-        let sort = widgets
+        let switch = widgets
             .iter()
             .find(|w| {
                 matches!(
                     w.kind,
                     WKind::Button {
-                        act: Act::Extra(crate::extras::Item::Sort),
+                        act: Act::Extra(crate::extras::Item::AgentControl),
                         ..
                     }
                 )
             })
             .unwrap();
-        let on_sort = (sort.x + 5.0, sort.y + 5.0);
-        assert!(ui.list_button_at(&s, size, on_sort));
+        let on_switch = (switch.x + 5.0, switch.y + 5.0);
+        assert!(ui.list_button_at(&s, size, on_switch));
         ui.show(Page::Sound);
         let (widgets, _, _, _) = ui.layout(&s, size.0, size.1);
         let master = widgets
@@ -9729,28 +9499,28 @@ mod tests {
         let mut s = Settings::default();
         let mut ui = OptionsUi::default();
 
-        // 1. Extras page: scrolling wheel on Sort switch cycles it
-        ui.show(Page::Extras);
+        // 1. Agent page: scrolling the wheel on a switch cycles it.
+        ui.show(Page::Agent);
         let size = (480.0, 600.0);
         let (widgets, _, _, _) = ui.layout(&s, size.0, size.1);
-        let sort_wd = widgets
+        let switch_wd = widgets
             .iter()
             .find(|w| {
                 matches!(
                     w.kind,
                     WKind::Button {
-                        act: Act::Extra(crate::extras::Item::Sort),
+                        act: Act::Extra(crate::extras::Item::AgentControl),
                         ..
                     }
                 )
             })
             .unwrap();
-        let cursor = (sort_wd.x + 5.0, sort_wd.y + 5.0);
-        assert!(!s.extras.sort);
+        let cursor = (switch_wd.x + 5.0, switch_wd.y + 5.0);
+        assert!(!s.extras.agent_control);
         ui.wheel(&mut s, size, cursor, [854, 480], 1.0);
-        assert!(s.extras.sort);
+        assert!(s.extras.agent_control);
         ui.wheel(&mut s, size, cursor, [854, 480], 1.0);
-        assert!(!s.extras.sort);
+        assert!(!s.extras.agent_control);
 
         // 2. TML Graphics page through OptionsUi:
         // Tab onto ChunkUpdates slider, ArrowRight adjusts value, Space toggles can_change_value

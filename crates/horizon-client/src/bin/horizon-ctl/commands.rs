@@ -144,8 +144,6 @@ const PAGES: Ty = Ty::Enum(&[
     "graphics",
     "graphics-advanced",
     "graphics-hdr",
-    "extras",
-    "horizon",
     "agent",
 ]);
 
@@ -393,7 +391,7 @@ pub const COMMANDS: &[Cmd] = &[
     cmd!("resume", Screens, "resume", "leave the pause menu", "", ["horizon-ctl resume"], &[], local: false),
     cmd!("options", Screens, "options [PAGE]", "open the options screen, or one of its pages (TML's too)",
         "Then ui lists its widgets and click, set and type change them, as with the mouse. options-set changes an options.txt value without the screen.",
-        ["horizon-ctl options video", "horizon-ctl options horizon"], &[opt("page", PAGES, "the page (default: the main options)")], local: false),
+        ["horizon-ctl options video", "horizon-ctl options agent"], &[opt("page", PAGES, "the page (default: the main options)")], local: false),
     cmd!("book", Screens, "book [next|back|take|done]", "the open book or lectern: its page text, or press one of its buttons",
         "", ["horizon-ctl book", "horizon-ctl book next"], &[opt("action", Ty::Enum(&["next", "back", "take", "done"]), "a button to press")], local: false),
     cmd!("signedit", Screens, "signedit X Y Z [front|back]", "open the sign editor of the sign at X Y Z (then type and close)",
