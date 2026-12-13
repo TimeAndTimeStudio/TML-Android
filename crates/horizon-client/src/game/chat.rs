@@ -1213,8 +1213,14 @@ impl Game<'_> {
     pub(super) fn draw_chat(&mut self, batch: &mut HudBatch) {
         let focused = self.screen == Screen::Chat;
         // ChatComponent.isChatHidden: Chat Visibility Hidden draws no lines (a server is told
-        // too, and leaves out other players' chat for Commands Only).
-        if (self.ui.hide_gui || self.settings.chat_visibility == 2) && !focused {
+        // too, and leaves out other players' chat for Commands Only). The SMP hub's
+        // chat toggle hides the HUD lines too, while leaving the chat screen and
+        // the server-side visibility untouched.
+        if (self.ui.hide_gui
+            || self.settings.chat_visibility == 2
+            || self.settings.extras.chat_hud_hidden)
+            && !focused
+        {
             return;
         }
         self.ui.chat.smooth = self.settings.extras.chat_animation;

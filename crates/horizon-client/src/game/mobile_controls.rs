@@ -233,6 +233,8 @@ impl Game<'_> {
             || (self.settings.extras.fps
                 && self.settings.extras.fps_corner == horizon_client::extras::Corner::TopRight);
         self.mobile.ui.smp_y = if fps_shown { 42.0 } else { 6.0 };
+        // The SMP hub's chat button label follows the saved extras setting.
+        self.mobile.ui.chat_hidden = self.settings.extras.chat_hud_hidden;
         self.android_poll_keyboard();
         let now = Instant::now();
         let dt = self
@@ -1614,6 +1616,12 @@ impl Game<'_> {
                                 if !self.mobile.ui.smp_open {
                                     self.mobile.ui.sell_pad_open = false;
                                 }
+                            }
+                            SellPadOp::ToggleChat => {
+                                let hidden = !self.settings.extras.chat_hud_hidden;
+                                self.settings.extras.chat_hud_hidden = hidden;
+                                self.mobile.ui.chat_hidden = hidden;
+                                self.settings.save(&Self::options_path());
                             }
                             SellPadOp::Open(is_ah) => {
                                 if self.mobile.ui.sell_pad_open && self.mobile.ui.sell_pad_ah == is_ah {

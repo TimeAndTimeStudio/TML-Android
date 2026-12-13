@@ -90,6 +90,8 @@ pub struct TouchUi {
     pub sell_pad_open: bool,
     pub sell_pad_ah: bool,
     pub sell_pad_price: String,
+    /// Mirror of `settings.extras.chat_hud_hidden` for the SMP hub's chat button label.
+    pub chat_hidden: bool,
 }
 
 impl Default for TouchUi {
@@ -146,6 +148,7 @@ impl Default for TouchUi {
             sell_pad_open: false,
             sell_pad_ah: false,
             sell_pad_price: String::new(),
+            chat_hidden: false,
         }
     }
 }
@@ -360,6 +363,8 @@ pub enum SellPadOp {
     Clear,
     Backspace,
     Confirm,
+    /// Show or hide the chat HUD lines (persisted in `horizon-extras.txt`).
+    ToggleChat,
 }
 pub enum Action {
     LatchF3,
@@ -958,6 +963,9 @@ impl TouchUi {
             if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (self.smp_y + 144.0..self.smp_y + 164.0).contains(&p[1]) {
                 return Some(Action::RunCommand("tpa".to_string()));
             }
+            if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (self.smp_y + 168.0..self.smp_y + 188.0).contains(&p[1]) {
+                return Some(Action::SellPad(SellPadOp::ToggleChat));
+            }
             if self.smp_open && self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (self.smp_y + 24.0..self.smp_y + 168.0).contains(&p[1]) {
                 let row = ((p[1] - (self.smp_y + 24.0)) / 24.0) as usize;
                 let col = ((raw_x - smp_x) / 50.0) as usize;
@@ -1043,6 +1051,14 @@ impl TouchUi {
                     button(b, a, "Order", smp_x, self.smp_y + 120.0, 72.0);
                     button(b, a, "Map", smp_x + 76.0, self.smp_y + 120.0, 71.0);
                     button(b, a, "TPA", smp_x, self.smp_y + 144.0, 147.0);
+                    button(
+                        b,
+                        a,
+                        if self.chat_hidden { "Chat: Off" } else { "Chat: On" },
+                        smp_x,
+                        self.smp_y + 168.0,
+                        147.0,
+                    );
                 } else {
                     let mode = if self.sell_pad_ah { "AH" } else { "MKT" };
                     let display = if self.sell_pad_price.is_empty() {
