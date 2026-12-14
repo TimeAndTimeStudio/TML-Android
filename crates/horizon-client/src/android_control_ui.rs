@@ -957,7 +957,11 @@ impl TouchUi {
                 };
             }
             if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (self.smp_y + 120.0..self.smp_y + 140.0).contains(&p[1]) {
-                let cmd = if raw_x < smp_x + 74.0 { "order" } else { "map" };
+                let cmd = match ((raw_x - smp_x) / 50.0) as usize {
+                    0 => "order",
+                    1 => "map",
+                    _ => "duel",
+                };
                 return Some(Action::RunCommand(cmd.to_string()));
             }
             if self.smp_open && !self.sell_pad_open && (smp_x..smp_x + 150.0).contains(&raw_x) && (self.smp_y + 144.0..self.smp_y + 164.0).contains(&p[1]) {
@@ -1048,8 +1052,9 @@ impl TouchUi {
                     button(b, a, "Price", smp_x, self.smp_y + 96.0, 47.0);
                     button(b, a, "List $", smp_x + 50.0, self.smp_y + 96.0, 47.0);
                     button(b, a, "AH $", smp_x + 100.0, self.smp_y + 96.0, 47.0);
-                    button(b, a, "Order", smp_x, self.smp_y + 120.0, 72.0);
-                    button(b, a, "Map", smp_x + 76.0, self.smp_y + 120.0, 71.0);
+                    button(b, a, "Order", smp_x, self.smp_y + 120.0, 47.0);
+                    button(b, a, "Map", smp_x + 50.0, self.smp_y + 120.0, 47.0);
+                    button(b, a, "Duel", smp_x + 100.0, self.smp_y + 120.0, 47.0);
                     button(b, a, "TPA", smp_x, self.smp_y + 144.0, 147.0);
                     button(
                         b,
