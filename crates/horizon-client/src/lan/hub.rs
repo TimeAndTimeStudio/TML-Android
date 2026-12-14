@@ -446,12 +446,13 @@ impl Hub {
     }
 }
 
-/// A yellow translation of player names (`multiplayer.player.joined`).
-fn yellow_names(key: &str, names: Vec<Tag>) -> Tag {
+/// A gray translation of player names (`multiplayer.player.joined`), matching
+/// the Time SMP resource pack's `§7` join/leave lines.
+fn gray_names(key: &str, names: Vec<Tag>) -> Tag {
     Tag::compound([
         ("translate", string(key)),
         ("with", Tag::List(names)),
-        ("color", string("yellow")),
+        ("color", string("gray")),
     ])
 }
 
@@ -1105,7 +1106,7 @@ impl Hub {
         // players.add: the others read it, the newcomer doesn't (nor those
         // a native mod hides it from).
         let joined = C::SystemChat(play::SystemChat {
-            content: yellow_names(
+            content: gray_names(
                 "multiplayer.player.joined",
                 vec![display_name(self.guests[i].uuid, &name)],
             ),
@@ -1828,7 +1829,7 @@ impl Hub {
             ids: vec![g.entity_id],
         }));
         let left = C::SystemChat(play::SystemChat {
-            content: yellow_names(
+            content: gray_names(
                 "multiplayer.player.left",
                 vec![display_name(g.uuid, &g.name)],
             ),

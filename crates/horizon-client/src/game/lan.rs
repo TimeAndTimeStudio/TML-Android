@@ -1866,7 +1866,7 @@ impl Game<'_> {
                         let who = self.player_text(&g.name, g.uuid);
                         self.system_message(
                             Text::translate("multiplayer.player.joined", &[who])
-                                .with_color(horizon_client::text::YELLOW),
+                                .with_color(horizon_client::text::GRAY),
                         );
                     }
                     if let Some((uuid, name)) = host
@@ -1928,7 +1928,7 @@ impl Game<'_> {
                         let who = self.player_text(&guest.name, guest.uuid);
                         self.system_message(
                             Text::translate("multiplayer.player.left", &[who])
-                                .with_color(horizon_client::text::YELLOW),
+                                .with_color(horizon_client::text::GRAY),
                         );
                     }
                     if guest.placed && !host.players_told_left {
