@@ -14495,9 +14495,11 @@ impl Game<'_> {
                 self.wake_up();
                 return;
             }
+            // setPosToBed: the bed's top (getSleepHeight) and 0.125 above it.
+            // Read before the player is borrowed mutably.
+            let at = bed_geometry::pos_to_bed(head, self.bed_sleep_height(head));
             if let Some(p) = self.player.as_mut() {
-                // setPosToBed: the bed's top (getSleepHeight) and 0.125 above it.
-                p.position = bed_geometry::pos_to_bed(head, self.bed_sleep_height(head));
+                p.position = at;
                 p.velocity = Vec3::ZERO;
                 p.pitch = 0.0;
             }

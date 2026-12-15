@@ -62,7 +62,7 @@ impl Game<'_> {
     fn bed_properties(
         &self,
         state: horizon_world::registry::BlockStateId,
-    ) -> std::collections::HashMap<String, String> {
+    ) -> horizon_world::block_state_properties::BlockProperties {
         self.pack
             .assets
             .registry
