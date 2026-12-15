@@ -1377,6 +1377,10 @@ impl Game<'_> {
         self.streaming.paused = true;
         self.world = World::new(self.res.facts().air, 0);
         self.player = None;
+        // The freecam went with the level too: the next login starts in the
+        // player's own eyes, not wherever the old camera was left flying.
+        self.freecam = false;
+        self.freecam_offset = [0.0; 3];
         // The vehicle went with the level: an id kept here would seat the
         // next login on an entity that is not there.
         self.riding = None;
@@ -6549,10 +6553,16 @@ impl Game<'_> {
             | u8::from(keys.jump) << 4
             | u8::from(keys.shift) << 5
             | u8::from(keys.sprint) << 6;
+        // TML's freecam flies the view instead of the body, once per tick and
+        // with the keys the player holds right now.
+        self.tick_freecam();
         // LocalPlayer.applyInput and aiStep: watching through another
         // entity, the player does not move itself; its keys still reach the
-        // server, whose sneak check lets go of the camera.
-        let keys = if self.controls_camera() {
+        // server, whose sneak check lets go of the camera. The freecam's
+        // body stands still for real, so its keys and input bits go too.
+        let freecam = self.freecam;
+        let input = if freecam { 0 } else { input };
+        let keys = if self.controls_camera() && !freecam {
             keys
         } else {
             Keys::default()

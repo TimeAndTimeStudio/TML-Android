@@ -33,6 +33,7 @@ pub const MAPPINGS: &[(&str, &str, &str)] = &[
     ("key.screenshot", "key.keyboard.f2", "misc"),
     ("key.togglePerspective", "key.keyboard.f5", "misc"),
     ("key.smoothCamera", "key.keyboard.unknown", "misc"),
+    ("key.freecam", "key.keyboard.f8", "misc"),
     ("key.fullscreen", "key.keyboard.f11", "misc"),
     ("key.spectatorOutlines", "key.keyboard.unknown", "spectator"),
     ("key.spectatorHotbar", "key.mouse.middle", "spectator"),
@@ -622,5 +623,27 @@ mod tests {
     fn display_names() {
         assert_eq!(display_name("key.keyboard.w").plain(), "W");
         assert_eq!(display_name("key.keyboard.slash").plain(), "/");
+    }
+
+    /// TML's own freecam is a real, rebindable mapping: it needs a category the
+    /// options screen shows and a default key that nothing else uses.
+    #[test]
+    fn the_freecam_key_is_mapped_once_and_rebindable() {
+        let mut defaults: Vec<&str> = MAPPINGS.iter().map(|m| m.1).collect();
+        defaults.sort_unstable();
+        let freecam = MAPPINGS.iter().find(|m| m.0 == "key.freecam");
+        let Some((name, key, category)) = freecam else {
+            panic!("key.freecam is not a mapping");
+        };
+        assert_eq!(*name, "key.freecam");
+        assert_eq!(*key, "key.keyboard.f8");
+        assert_eq!(*category, "misc");
+        // A default key no other mapping claims, so the toggle is reachable
+        // without a rebind.
+        assert_eq!(defaults.iter().filter(|d| **d == *key).count(), 1, "{name}");
+        // Rebinding it works like any other mapping.
+        let mut binds = KeyBinds::default();
+        binds.set("key.freecam", "key.keyboard.f9");
+        assert_eq!(binds.get("key.freecam"), "key.keyboard.f9");
     }
 }

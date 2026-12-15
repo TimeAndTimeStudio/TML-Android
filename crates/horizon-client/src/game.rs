@@ -3158,6 +3158,12 @@ struct Game<'a> {
     /// The Server Links screens' state (game/server_links.rs).
     links_ui: server_links::LinksUi,
     camera_type: perspective::CameraType,
+    /// TML's own freecam (`key.freecam`): the view leaves the player and
+    /// flies around while the body stays put. Session-only, like
+    /// `smooth_camera`; the server still sees a normal, still player.
+    freecam: bool,
+    /// Where the free camera sits, as an offset from the player's eye.
+    freecam_offset: [f64; 3],
     fangs: fangs::FangState,
     /// The local player as a model (third person, the inventory).
     player_model: Option<Mob>,
@@ -17960,6 +17966,12 @@ impl Game<'_> {
                             {
                                 self.smooth_camera = !self.smooth_camera;
                             }
+                            if pressed
+                                && self.settings.keys.get("key.freecam")
+                                    == horizon_client::keybinds::mouse_name(button)
+                            {
+                                self.toggle_freecam();
+                            }
                             for mapped in self.settings.keys.translate_mouse_all(button) {
                                 match mapped {
                                     Err(b) => self.play_mouse(b, pressed)?,
@@ -18367,6 +18379,15 @@ impl Game<'_> {
                             .is_some_and(|n| self.settings.keys.get("key.smoothCamera") == n)
                     {
                         self.smooth_camera = !self.smooth_camera;
+                    }
+                    // key.freecam leaves the body and flies the view.
+                    if self.screen == Screen::Playing
+                        && event.state == ElementState::Pressed
+                        && !event.repeat
+                        && horizon_client::keybinds::key_name(key)
+                            .is_some_and(|n| self.settings.keys.get("key.freecam") == n)
+                    {
+                        self.toggle_freecam();
                     }
                     self.mapped_key_event(key, event.state == ElementState::Pressed, event.repeat)?;
                 }
@@ -19348,6 +19369,8 @@ impl<'a> Game<'a> {
             adv_ui: Default::default(),
             links_ui: Default::default(),
             camera_type: Default::default(),
+            freecam: false,
+            freecam_offset: [0.0; 3],
             fangs: Default::default(),
             player_model: None,
         })
