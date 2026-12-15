@@ -583,8 +583,8 @@ pub struct UpdateRecipes {
     pub stonecutter: Vec<(HolderSet, SlotDisplay)>,
 }
 
-impl UpdateRecipes {
-    pub fn read(r: &mut Reader) -> Result<Self> {
+impl Codec<UpdateRecipes> for UpdateRecipes {
+    fn read(r: &mut Reader) -> Result<Self> {
         let count = r.count(r.remaining())?;
         let mut properties = Vec::with_capacity(count);
         for _ in 0..count {
@@ -600,17 +600,17 @@ impl UpdateRecipes {
         Ok(Self { properties, stonecutter })
     }
 
-    pub fn write(&self, w: &mut Writer) {
-        w.varint(self.properties.len() as i32);
-        for (key, items) in &self.properties {
+    fn write(v: &Self, w: &mut Writer) {
+        w.varint(v.properties.len() as i32);
+        for (key, items) in &v.properties {
             w.string(key);
             w.varint(items.len() as i32);
             for id in items {
                 w.varint(*id);
             }
         }
-        w.varint(self.stonecutter.len() as i32);
-        for (input, display) in &self.stonecutter {
+        w.varint(v.stonecutter.len() as i32);
+        for (input, display) in &v.stonecutter {
             input.write(w);
             display.write(w);
         }
