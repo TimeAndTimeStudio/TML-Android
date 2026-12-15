@@ -415,17 +415,14 @@ fn fill_corners(batch: &mut HudBatch, atlas: &HudAtlas, [x0, y0, x1, y1]: [i32; 
 /// `LoadingOverlay.extractRenderState`: fills the frame with `BRAND_BACKGROUND`
 /// (Mojang red, or black when `darkMojangStudiosBackground` is set), draws the
 /// Mojang Studios logo as its two halves side by side, and the progress bar
-/// at 83.25% of the height (`extractProgressBar`, unfaded), with the stage's
-/// line above it. The logo's `MOJANG_LOGO` pipeline adds it (`SRC_ALPHA, ONE`):
-/// its texels are white, which alpha blending matches but for the red channel
-/// of the logo's soft edges, a 16/255 difference at most.
-pub fn draw_loading_overlay(
-    batch: &mut HudBatch,
-    atlas: &HudAtlas,
-    line: &str,
-    progress: f32,
-    dark: bool,
-) {
+/// at 83.25% of the height (`extractProgressBar`, unfaded). The logo's
+/// `MOJANG_LOGO` pipeline adds it (`SRC_ALPHA, ONE`): its texels are white,
+/// which alpha blending matches but for the red channel of the logo's soft
+/// edges, a 16/255 difference at most.
+///
+/// The stage's line is deliberately not drawn: a resource pack reload is short
+/// and the line reads as a stall, so the bar alone shows it is still working.
+pub fn draw_loading_overlay(batch: &mut HudBatch, atlas: &HudAtlas, progress: f32, dark: bool) {
     let (w, h) = (batch.width, batch.height);
     batch.fill(atlas, 0.0, 0.0, w, h, brand_background(dark));
     let (x, y, half_width, logo_height) = logo_layout(w, h);
@@ -467,17 +464,6 @@ pub fn draw_loading_overlay(
     fill_corners(batch, atlas, [x0 + 1, y1, x1 - 1, y1 - 1], white);
     fill_corners(batch, atlas, [x0, y0, x0 + 1, y1], white);
     fill_corners(batch, atlas, [x1, y0, x1 - 1, y1], white);
-    let text = Text::literal(line);
-    let tw = atlas.font.width_text(&text) as i32;
-    let text_top = (y0 - 9 - 3) as f32;
-    batch.text_styled(
-        atlas,
-        &text,
-        (x_center - tw / 2) as f32,
-        text_top,
-        white,
-        true,
-    );
 }
 
 /// The startup loading screen: the stage's line and a progress bar, centred

@@ -1669,8 +1669,8 @@ fn mip_chain(
     let layer_bytes = (size * size * 4) as usize;
     // Exactly the chain's size: cached animation frames count their capacity.
     let chain_bytes: usize = (0..levels).map(|l| layer_bytes >> (2 * l)).sum();
-    let mut out = Vec::with_capacity(chain_bytes * layers as usize);
-    for layer in 0..layers as usize {
+    let count = layers as usize;
+    let chain = |layer: usize| -> Vec<u8> {
         let base = crate::mipmap::Image {
             width: size,
             height: size,
@@ -1684,6 +1684,7 @@ fn mip_chain(
             .copied()
             .unwrap_or_default();
         let has_transparent = s.has_transparent || base.pixels.iter().any(|p| p[3] == 0);
+        let mut out = Vec::with_capacity(chain_bytes);
         for image in crate::mipmap::generate(
             base,
             levels - 1,
@@ -1694,8 +1695,38 @@ fn mip_chain(
         ) {
             out.extend(image.pixels.iter().flatten());
         }
+        out
+    };
+    // Every layer's chain is independent, and a big pack is thousands of them:
+    // cut the layers into one run per core so a reload uses the whole device.
+    let workers = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, count.max(1));
+    let per_worker = count.div_ceil(workers).max(1);
+    let chains: Vec<Vec<u8>> = if workers == 1 {
+        (0..count).map(chain).collect()
+    } else {
+        std::thread::scope(|s| {
+            let workers: Vec<_> = (0..workers)
+                .map(|w| {
+                    let start = w * per_worker;
+                    let end = count.min(start + per_worker);
+                    let chain = &chain;
+                    s.spawn(move || (start..end).map(chain).collect::<Vec<_>>())
+                })
+                .collect();
+            workers
+                .into_iter()
+                .flat_map(|w| w.join().unwrap_or_else(|p| std::panic::resume_unwind(p)))
+                .collect()
+        })
+    };
+    let mut out = Vec::with_capacity(chain_bytes * count);
+    for chain in chains {
+        out.extend_from_slice(&chain);
     }
-    debug_assert_eq!(out.len(), chain_bytes * layers as usize);
+    debug_assert_eq!(out.len(), chain_bytes * count);
     (out, levels)
 }
 /// The wgpu instance options, without wgpu's validation of indirect draws

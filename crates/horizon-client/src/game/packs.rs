@@ -484,19 +484,34 @@ pub(super) fn stage_pack(
         panorama: Arc::new(panorama.unwrap_or_else(|p| std::panic::resume_unwind(p))),
     };
     progress.set(2);
-    let pack = PackResources::load(
-        &root,
-        assets.clone(),
-        render,
-        res.facts(),
-        context.biomes.clone(),
-        context.light.clone(),
-    )?;
-    let textures = prepare_renderer_textures(&pack);
+    // The pack's tables are the bulk of the work; the armour, villager hats and
+    // waypoint styles read other files and only need the root, so they load
+    // beside them instead of after them.
     let block_entity_shapes = res.block_entity_render().shapes_for(&root);
-    let armor = super::armor_stands::ArmorStandAssets::load(&root, None);
-    let villager_hats = horizon_client::mobs::villager_hats::VillagerHats::load(&root);
-    let waypoint_styles = horizon_client::locator_bar::WaypointStyles::load(&root);
+    let (pack, (armor, villager_hats, waypoint_styles)) = std::thread::scope(|s| {
+        let small = s.spawn(|| {
+            (
+                super::armor_stands::ArmorStandAssets::load(&root, None),
+                horizon_client::mobs::villager_hats::VillagerHats::load(&root),
+                horizon_client::locator_bar::WaypointStyles::load(&root),
+            )
+        });
+        let pack = PackResources::load(
+            &root,
+            assets.clone(),
+            render,
+            res.facts(),
+            context.biomes.clone(),
+            context.light.clone(),
+        );
+        let small = small
+            .join()
+            .unwrap_or_else(|p| std::panic::resume_unwind(p));
+        (pack, small)
+    });
+    let pack = pack?;
+    // The mip chains of every sprite layer, from the pack's pixels.
+    let textures = prepare_renderer_textures(&pack);
     progress.set(3);
     Ok(StagedPack {
         root,
@@ -531,13 +546,9 @@ pub(super) struct StagedPack {
     pub language: lang::Language,
 }
 
-/// `LoadingOverlay`'s stage lines for a pack reload, indexed by `progress`.
-const RELOAD_LINES: [&str; 4] = [
-    "Preparing resources",
-    "Loading assets",
-    "Loading pack tables",
-    "Applying resources",
-];
+/// A pack reload's stage count, the overlay bar's denominator. Nothing is
+/// drawn as text, so the lines are empty: only `Progress::fraction` reads them.
+const RELOAD_LINES: [&str; 4] = ["", "", "", ""];
 /// Whether a reload asked for now waits: for the world's resources, or for
 /// the reload already under its overlay (`Minecraft.reloadResourcePacks`
 /// hands back `pendingReload` while a `LoadingOverlay` is up).
@@ -625,12 +636,13 @@ mod tests {
         })
         .unwrap();
         assert!(reload.finished().is_none(), "still staging");
-        assert_eq!(reload.progress.line(), "Preparing resources");
+        // The bar starts empty and moves a stage at a time: no text is drawn.
+        assert_eq!(reload.progress.fraction(), 0.0);
         release.send(()).unwrap();
         let (kind, staged) = wait(&mut reload);
         assert_eq!(kind, ReloadKind::Selection);
         assert_eq!(staged.err().as_deref(), Some("staged"));
-        assert_eq!(reload.progress.line(), "Loading pack tables");
+        assert_eq!(reload.progress.fraction(), 2.0 / 3.0);
         assert_eq!(ran_on.recv().unwrap().as_deref(), Some("pack-reload"));
         assert!(reload.finished().is_none(), "the outcome is taken once");
     }
