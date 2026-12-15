@@ -680,6 +680,9 @@ pub struct Graphics {
     pub hdr_ui_brightness: u32,
     /// A vanilla key name (`HDR_KEY`): opens HDR's settings from the game. Unbound by default.
     pub hdr_key: String,
+    /// The shader pack is on. The bundled pack ships on, and the options screen's
+    /// toggle is remembered here so turning it off survives a restart.
+    pub shaders_enabled: bool,
     /// Reuse the shader pack's last shadow map when sun, view, scene revision and
     /// pack uniforms still match. Off by default: vanilla loaders redraw every frame
     /// (or every `shadowInterval`), and a hit with a stale key shows old shadows.
@@ -734,6 +737,8 @@ impl Default for Graphics {
             hdr_black_level: 0,
             hdr_ui_brightness: 100,
             hdr_key: "key.keyboard.unknown".into(),
+            // The bundled pack ships on, as the options screen starts it.
+            shaders_enabled: true,
             // Off by default (see the field's doc): a cache hit from a stale key shows old
             // shadows, which reads as the map "jumping" while the player moves. The shadow
             // pass is cheap enough to redraw every `shadow_every` frames without it.
@@ -892,6 +897,7 @@ impl Graphics {
                     g.hdr_ui_brightness = number(g.hdr_ui_brightness).clamp(25, 100)
                 }
                 "hdrKey" if value.starts_with("key.") => g.hdr_key = value.to_owned(),
+                "shadersEnabled" => g.shaders_enabled = flag(g.shaders_enabled),
                 "shadowCache" => g.shadow_cache = flag(g.shadow_cache),
                 "batchTranslucent" => g.translucent_batching = flag(g.translucent_batching),
                 "graphicsApi" => g.api = GraphicsApi::from_name(value).unwrap_or_default(),
@@ -910,7 +916,7 @@ impl Graphics {
     }
     pub fn serialize(&self) -> String {
         let mut text = format!(
-            "preset:{}\nlodDistance:{}\nfarDetail:{}\ncaveCulling:{}\nentityCulling:{}\nleafCulling:{}\nblockEntityCacheShulkerBoxes:{}\nblockEntityCacheSigns:{}\nblockEntityCacheDecoratedPots:{}\nblockEntityCacheBells:{}\nblockEntityCacheChests:{}\nblockEntityCacheBanners:{}\nblockEntityCacheCopperGolemStatues:{}\nchunkUpdates:{}\nuploadBudgetKiB:{}\ntextureBudgetMiB:{}\nsky:{}\nfog:{}\nweather:{}\nanimatedTextures:{}\nditherCutoutMips:{}\npresentMode:{}\nframePacing:{}\nworkers:{}\noverlay:{}\nresolutionScale:{}\nfxaa:{}\ntaa:{}\nupscaling:{}\nscreenshotQuality:{}\nframeGeneration:{}\nhdr:{}\nhdrPaperWhite:{}\nhdrPeak:{}\nhdrBlackLevel:{}\nhdrUiBrightness:{}\nhdrKey:{}\nshadowCache:{}\ngraphicsApi:{}\nbatchTranslucent:{}\n",
+            "preset:{}\nlodDistance:{}\nfarDetail:{}\ncaveCulling:{}\nentityCulling:{}\nleafCulling:{}\nblockEntityCacheShulkerBoxes:{}\nblockEntityCacheSigns:{}\nblockEntityCacheDecoratedPots:{}\nblockEntityCacheBells:{}\nblockEntityCacheChests:{}\nblockEntityCacheBanners:{}\nblockEntityCacheCopperGolemStatues:{}\nchunkUpdates:{}\nuploadBudgetKiB:{}\ntextureBudgetMiB:{}\nsky:{}\nfog:{}\nweather:{}\nanimatedTextures:{}\nditherCutoutMips:{}\npresentMode:{}\nframePacing:{}\nworkers:{}\noverlay:{}\nresolutionScale:{}\nfxaa:{}\ntaa:{}\nupscaling:{}\nscreenshotQuality:{}\nframeGeneration:{}\nhdr:{}\nhdrPaperWhite:{}\nhdrPeak:{}\nhdrBlackLevel:{}\nhdrUiBrightness:{}\nhdrKey:{}\nshadersEnabled:{}\nshadowCache:{}\ngraphicsApi:{}\nbatchTranslucent:{}\n",
             self.preset.name(),
             self.lod_distance,
             self.far_detail.name(),
@@ -956,6 +962,7 @@ impl Graphics {
             self.hdr_black_level,
             self.hdr_ui_brightness,
             self.hdr_key,
+            bool_text(self.shaders_enabled),
             bool_text(self.shadow_cache),
             self.api.name(),
             bool_text(self.translucent_batching),

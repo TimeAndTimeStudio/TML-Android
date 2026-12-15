@@ -485,7 +485,11 @@ impl Game<'_> {
                 Event::NativeButton(i, b) => self.native_settings_event(i, b),
                 Event::NativeSettings(i) => self.native_settings_refresh(i),
                 Event::Credits => self.open_win_screen(false, super::win::Finish::Options),
-                Event::SetShaderPack(pack) => self.apply_shader_pack(pack),
+                Event::SetShaderPack(pack) => {
+                    self.settings.horizon.shaders_enabled = pack.is_some();
+                    self.settings.save(&Self::options_path());
+                    self.apply_shader_pack(pack)
+                }
                 Event::SetRealtimeShadows(on) => {
                     if let Some(r) = self.renderer.as_mut() {
                         r.realtime_shadows = on;

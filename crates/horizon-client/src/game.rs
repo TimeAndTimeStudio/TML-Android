@@ -14098,6 +14098,14 @@ impl Game<'_> {
             self.settings.gui_scale,
             std::sync::atomic::Ordering::Relaxed,
         );
+        // The shader packs toggle is a saved graphics option (`graphics.rs`): the page and the
+        // world's shader state follow it, so turning shaders off survives leaving and rejoining.
+        self.ui.options.shaders_enabled = self.settings.horizon.shaders_enabled;
+        self.ui.options.selected_shader_pack = self
+            .settings
+            .horizon
+            .shaders_enabled
+            .then(|| horizon_client_render::logging::BUNDLED_SHADER_PACK.to_owned());
         self.apply_ui_settings();
     }
     /// The world's resolution, of the screen's: exactly what the player chose.
