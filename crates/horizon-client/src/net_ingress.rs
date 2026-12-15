@@ -71,7 +71,9 @@ impl<T> std::fmt::Display for Refused<T> {
     }
 }
 
-impl<T> std::error::Error for Refused<T> {}
+// `Error` requires `Debug + Display`, and `Refused<T>` only derives `Debug`
+// when `T` does — so the bound has to be repeated here.
+impl<T: std::fmt::Debug> std::error::Error for Refused<T> {}
 
 /// A queue that holds at most `budget` charged bytes. Both halves share it.
 pub fn channel<T>(budget: usize, charge: fn(&T) -> usize) -> (Publisher<T>, Consumer<T>) {
