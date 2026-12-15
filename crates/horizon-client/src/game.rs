@@ -101,6 +101,7 @@ mod creaking;
 mod creative_hotbar;
 mod creative_shift;
 mod creatures;
+mod damage_source_rules;
 mod crossbow;
 pub(crate) mod cushions;
 mod debug_keys;

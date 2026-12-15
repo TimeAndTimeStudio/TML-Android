@@ -1359,10 +1359,13 @@ impl Game<'_> {
             }),
             None => source.clone(),
         };
+        let damage_type = source_damage_type(d);
         horizon_client::advancements::DamageView {
-            kind: source_damage_type(d).to_owned(),
-            // DamageSource.isDirect: the causing entity is the direct one.
-            is_direct: projectile.is_none(),
+            kind: damage_type.to_owned(),
+            // DamageSource.isDirect: the direct entity is the causing one. A
+            // type whose factory names its projectile is never direct, even
+            // when the projectile's entity kind is not modelled here.
+            is_direct: !super::damage_source_rules::names_its_projectile(damage_type),
             direct,
             source,
             ..Default::default()
@@ -7006,17 +7009,7 @@ pub(super) fn source_damage_type(d: Damage) -> &'static str {
 /// direct entity too: a melee hit (`DamageSources.mobAttack`, `playerAttack`,
 /// a mace's or a spear's), a sting, a sonic boom, thorns.
 pub(super) fn melee(kind: horizon_client::mobs::DamageKind) -> bool {
-    use horizon_client::mobs::DamageKind as K;
-    matches!(
-        kind,
-        K::PlayerAttack
-            | K::MaceSmash
-            | K::Spear
-            | K::MobAttack
-            | K::Sting
-            | K::SonicBoom
-            | K::Thorns
-    )
+    super::damage_source_rules::direct_entity_source(damage_type(kind, false))
 }
 /// The damage type id of a TML damage kind. `caused`: the source has a
 /// causing entity (only a blast asks).
