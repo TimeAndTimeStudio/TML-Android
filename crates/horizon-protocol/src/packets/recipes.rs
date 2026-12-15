@@ -570,6 +570,53 @@ impl Codec<PlaceRecipe> for PlaceRecipe {
     }
 }
 
+/// ClientboundUpdateRecipesPacket: the recipe property sets (the items each
+/// furnace, smithing-table slot and brewing-stand slot accepts) and the
+/// stonecutter's choices, as a data pack currently defines them. A server that
+/// reloads its data packs mid-game sends this, and each packet replaces the
+/// previous generation, including when either list is empty.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct UpdateRecipes {
+    /// The property set's resource location, then the item ids it accepts.
+    pub properties: Vec<(String, Vec<i32>)>,
+    /// `SingleInputSet` entries in the server's recipe order.
+    pub stonecutter: Vec<(HolderSet, SlotDisplay)>,
+}
+
+impl UpdateRecipes {
+    pub fn read(r: &mut Reader) -> Result<Self> {
+        let count = r.count(r.remaining())?;
+        let mut properties = Vec::with_capacity(count);
+        for _ in 0..count {
+            let key = r.string(32767)?;
+            let count = r.count(r.remaining())?;
+            let items = (0..count).map(|_| r.varint()).collect::<Result<_>>()?;
+            properties.push((key, items));
+        }
+        let count = r.count(r.remaining())?;
+        let stonecutter = (0..count)
+            .map(|_| Ok((HolderSet::read(r)?, SlotDisplay::read(r)?)))
+            .collect::<Result<_>>()?;
+        Ok(Self { properties, stonecutter })
+    }
+
+    pub fn write(&self, w: &mut Writer) {
+        w.varint(self.properties.len() as i32);
+        for (key, items) in &self.properties {
+            w.string(key);
+            w.varint(items.len() as i32);
+            for id in items {
+                w.varint(*id);
+            }
+        }
+        w.varint(self.stonecutter.len() as i32);
+        for (input, display) in &self.stonecutter {
+            input.write(w);
+            display.write(w);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -630,5 +677,39 @@ mod tests {
         let mut r = Reader::new(&w.data);
         assert_eq!(RecipeBookAdd::read(&mut r).unwrap(), add);
         assert_eq!(r.remaining(), 0);
+    }
+
+    #[test]
+    fn update_recipes_reads_custom_sets_and_the_stonecutter_tail() {
+        // One custom property with two items, one stonecutter choice whose
+        // holder set is the explicit item [4] and whose output is empty.
+        let bytes = b"\x01\x09mod:input\x02\x04\x07\x01\x02\x04\x00";
+        let mut r = Reader::new(bytes);
+        let packet = UpdateRecipes::read(&mut r).unwrap();
+        assert_eq!(packet.properties, vec![("mod:input".into(), vec![4, 7])]);
+        assert_eq!(
+            packet.stonecutter,
+            vec![(HolderSet::Items(vec![4]), SlotDisplay::Empty)]
+        );
+        assert_eq!(r.remaining(), 0);
+        let mut w = Writer::new();
+        packet.write(&mut w);
+        assert_eq!(w.data, bytes);
+    }
+
+    #[test]
+    fn an_empty_update_recipes_clears_every_set() {
+        assert_eq!(
+            UpdateRecipes::read(&mut Reader::new(&[0, 0])).unwrap(),
+            UpdateRecipes::default()
+        );
+    }
+
+    #[test]
+    fn a_truncated_update_recipes_is_an_error() {
+        let bytes = b"\x01\x09mod:input\x02\x04\x07\x01\x02\x04\x00";
+        for end in 0..bytes.len() {
+            assert!(UpdateRecipes::read(&mut Reader::new(&bytes[..end])).is_err());
+        }
     }
 }

@@ -92,6 +92,7 @@ pub fn main() -> horizon_client::Result<()> {
         brewing: &brewing,
         banners: &banners,
         station_recipes: &station_recipes,
+        server_recipes: None,
         enchantments: &enchantments,
         names: &names,
         trade: None,

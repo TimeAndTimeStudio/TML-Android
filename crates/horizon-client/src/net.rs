@@ -24,7 +24,7 @@ use std::{
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, AtomicU32, Ordering},
-        mpsc::{Receiver, Sender, channel},
+        mpsc::channel,
     },
     thread::JoinHandle,
     time::Duration,
@@ -98,8 +98,45 @@ pub enum Event {
     },
 }
 
+/// The bytes an event costs while it waits in the inbox: its own layout plus
+/// the heap it keeps alive. A chunk packet, which dominates any burst, states
+/// its own payload size at the send site (`Publisher::send_cost`) instead.
+fn event_charge(event: &Event) -> usize {
+    use std::mem::{align_of, size_of};
+    let layout = size_of::<Event>() + align_of::<Event>() - 1;
+    let extra = match event {
+        Event::Status(text) | Event::Brand(text) | Event::DecodeError(text) => text.capacity(),
+        Event::CodeOfConduct(text) => text.capacity(),
+        Event::Features(features) => {
+            features.capacity() * size_of::<String>()
+                + features.iter().map(|f| f.capacity()).sum::<usize>()
+        }
+        Event::Joined { registries, name, .. } => {
+            name.capacity() + registries.registries.len() * size_of::<(String, Vec<(String, Option<Tag>)>)>()
+        }
+        Event::Reconfigured(registries) => {
+            registries.registries.len() * size_of::<(String, Vec<(String, Option<Tag>)>)>()
+        }
+        Event::Packet(packet) => size_of_val(packet.as_ref()),
+        Event::PackPush(_) => 256,
+        Event::ShowDialog(_) => 256,
+        Event::Transfer { host, .. } => host.capacity(),
+        Event::ServerLinks(links) => links.capacity() * size_of::<cfg::ServerLink>(),
+        Event::Disconnected { reason, key, .. } => {
+            reason.capacity() + key.as_ref().map_or(0, |k| k.capacity())
+        }
+        Event::QuietCommands
+        | Event::ModNet
+        | Event::FarTerrain(_)
+        | Event::Reconfiguring
+        | Event::PackPop(_)
+        | Event::ClearDialog => 0,
+    };
+    layout.saturating_add(extra)
+}
+
 pub struct Session {
-    events: Receiver<Event>,
+    events: crate::net_ingress::Consumer<Event>,
     writer: Arc<Mutex<Option<ConnWriter>>>,
     /// The connection is in configuration (else in play). Changed only
     /// with `writer` locked, as the packet that switches is sent.
@@ -196,7 +233,10 @@ impl Session {
         resources: PathBuf,
         lan: bool,
     ) -> Self {
-        let (send, events) = channel();
+        // Bounded by the bytes it holds, not by a packet count: a server that
+        // bursts chunks cannot grow this faster than the game thread drains it.
+        let (send, events) =
+            crate::net_ingress::channel::<Event>(crate::net_ingress::BUDGET, event_charge);
         let writer = Arc::new(Mutex::new(None));
         let configuring = Arc::new(AtomicBool::new(true));
         let counters = Arc::new(Mutex::new(None));
@@ -384,7 +424,7 @@ pub fn shown_address(address: &str) -> String {
     address.to_owned()
 }
 
-fn status(send: &Sender<Event>, text: &str) {
+fn status(send: &crate::net_ingress::Publisher<Event>, text: &str) {
     let _ = send.send(Event::Status(text.to_owned()));
 }
 
@@ -530,7 +570,7 @@ fn run(
     auth: Option<&AuthSession>,
     info: cfg::ClientInformation,
     lang: &Language,
-    send: &Sender<Event>,
+    send: &crate::net_ingress::Publisher<Event>,
     shared_writer: &Mutex<Option<ConnWriter>>,
     configuring: &AtomicBool,
     shared_counters: &Mutex<Option<Arc<Counters>>>,
@@ -716,7 +756,7 @@ fn receive_play(
     shared_writer: &Mutex<Option<ConnWriter>>,
     configuring: &AtomicBool,
     lang: &Language,
-    send: &Sender<Event>,
+    send: &crate::net_ingress::Publisher<Event>,
     cookies: &Cookies,
     far: &crate::lod_net::Inbox,
     resources: &Path,
@@ -805,7 +845,7 @@ fn receive_play(
                 far.deliver(p.data);
             }
             other => {
-                if send.send(Event::Packet(Box::new(other))).is_err() {
+                if send.send_cost(Event::Packet(Box::new(other)), payload.len()).is_err() {
                     return Ok(Reason::plain("Disconnected"));
                 }
             }
@@ -821,7 +861,7 @@ fn configure(
     writer: &Mutex<Option<ConnWriter>>,
     configuring: &AtomicBool,
     lang: &Language,
-    send: &Sender<Event>,
+    send: &crate::net_ingress::Publisher<Event>,
     cookies: &Cookies,
     resources: &Path,
 ) -> Result<Result<Dynamic, Reason>, Reason> {
@@ -930,7 +970,7 @@ fn configure(
     }
 }
 
-fn receive_brand(payload: &cfg::CustomPayload, send: &Sender<Event>) {
+fn receive_brand(payload: &cfg::CustomPayload, send: &crate::net_ingress::Publisher<Event>) {
     if payload.channel == "minecraft:brand"
         && let Ok(brand) = horizon_protocol::buf::Reader::new(&payload.data).string(32767)
     {
@@ -1245,7 +1285,8 @@ mod tests {
         let (mut reader, writer) = c.split();
         let (done, result) = channel();
         std::thread::spawn(move || {
-            let (send, _events) = channel();
+            let (send, _events) =
+            crate::net_ingress::channel::<Event>(crate::net_ingress::BUDGET, event_charge);
             let _ = done.send(receive_play(
                 &mut reader,
                 &Mutex::new(Some(writer)),
@@ -1296,7 +1337,8 @@ mod tests {
         let (mut reader, writer) = Connection::local(client).split();
         let writer = Mutex::new(Some(writer));
         let thread = std::thread::spawn(move || {
-            let (send, _events) = channel();
+            let (send, _events) =
+            crate::net_ingress::channel::<Event>(crate::net_ingress::BUDGET, event_charge);
             configure(
                 &mut reader,
                 &writer,
@@ -1411,7 +1453,8 @@ mod tests {
         let (client, server) = horizon_protocol::connection::Pipe::pair();
         let (mut reader, writer) = Connection::local(client).split();
         let writer = Arc::new(Mutex::new(Some(writer)));
-        let (send, events) = channel();
+        let (send, events) =
+            crate::net_ingress::channel::<Event>(crate::net_ingress::BUDGET, event_charge);
         let thread_writer = writer.clone();
         let thread = std::thread::spawn(move || {
             receive_play(
@@ -1463,7 +1506,8 @@ mod tests {
     fn play_packets_wait_out_a_reconfiguration() {
         let (client, server) = horizon_protocol::connection::Pipe::pair();
         let (mut reader, writer) = Connection::local(client).split();
-        let (send, events) = channel();
+        let (send, events) =
+            crate::net_ingress::channel::<Event>(crate::net_ingress::BUDGET, event_charge);
         let session = Session {
             events,
             writer: Arc::new(Mutex::new(Some(writer))),
@@ -1523,7 +1567,8 @@ mod tests {
         let (client, server) = horizon_protocol::connection::Pipe::pair();
         let (mut reader, writer) = Connection::local(client).split();
         let writer = Arc::new(Mutex::new(Some(writer)));
-        let (send, events) = channel();
+        let (send, events) =
+            crate::net_ingress::channel::<Event>(crate::net_ingress::BUDGET, event_charge);
         let cookies = Cookies::default();
         let (thread_writer, thread_cookies) = (writer.clone(), cookies.clone());
         let thread = std::thread::spawn(move || {
@@ -1584,7 +1629,8 @@ mod tests {
 
     #[test]
     fn server_brand_payload_is_decoded_and_invalid_or_unrelated_payloads_are_ignored() {
-        let (send, events) = channel();
+        let (send, events) =
+            crate::net_ingress::channel::<Event>(crate::net_ingress::BUDGET, event_charge);
         let mut writer = horizon_protocol::buf::Writer::new();
         writer.string("vanilla");
         let mut payload = cfg::CustomPayload {
@@ -1592,14 +1638,14 @@ mod tests {
             data: writer.data,
         };
         receive_brand(&payload, &send);
-        assert!(matches!(events.try_recv(), Ok(Event::Brand(brand)) if brand == "vanilla"));
+        assert!(matches!(events.try_recv(), Some(Event::Brand(brand)) if brand == "vanilla"));
         payload.channel = "example:other".into();
         receive_brand(&payload, &send);
-        assert!(events.try_recv().is_err());
+        assert!(events.try_recv().is_none());
         payload.channel = "minecraft:brand".into();
         payload.data = vec![0xff];
         receive_brand(&payload, &send);
-        assert!(events.try_recv().is_err());
+        assert!(events.try_recv().is_none());
     }
     /// No account never joins; the signed-in rule is compared with the real
     /// client login listener by test_lan_auth_parity.py.

@@ -23,6 +23,23 @@ pub struct StationData {
     pub banners: crate::banner::Banners,
     /// Every recipe's learnability and display count (the server recipe book).
     pub recipe_index: crate::recipe_book::RecipeIndex,
+    /// The server's `ClientboundUpdateRecipesPacket` sets, once it sent any: a
+    /// data pack reloaded mid-game replaces what the client read from its own.
+    /// None until then, and never on a single-player world.
+    pub server_properties: Option<ServerPropertySets>,
+}
+
+/// The recipe property sets a server sent: which items each station's slot
+/// accepts, and the stonecutter's single-input choices.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ServerPropertySets {
+    /// Property-set id (`minecraft:furnace_input`, a mod's own) and its items.
+    pub properties: std::collections::HashMap<String, Vec<i32>>,
+    /// The stonecutter's single-input choices, in the server's recipe order.
+    pub stonecutter: Vec<(
+        horizon_protocol::packets::recipes::HolderSet,
+        horizon_protocol::packets::recipes::SlotDisplay,
+    )>,
 }
 impl StationData {
     pub fn load(root: &Path, items: &Items, overlay: &PackOverlay) -> Self {
@@ -33,6 +50,7 @@ impl StationData {
             trades: crate::merchant::Trades::load(root, overlay),
             banners: crate::banner::Banners::load(root),
             recipe_index: crate::recipe_book::RecipeIndex::load(root, overlay),
+            server_properties: None,
         }
     }
 }

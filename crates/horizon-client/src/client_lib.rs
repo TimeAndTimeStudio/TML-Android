@@ -103,6 +103,7 @@ pub mod music;
 pub mod native_client_hooks;
 pub mod native_data;
 pub mod net;
+pub mod net_ingress;
 pub mod nether_portal;
 pub mod no_resources;
 pub mod old_world;

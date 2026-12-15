@@ -1922,6 +1922,7 @@ packet_enum!(Clientbound, crate::ids::play::clientbound {
     RecipeBookRemove(super::recipes::RecipeBookRemove) = RECIPE_BOOK_REMOVE,
     RecipeBookSettings(super::recipes::RecipeBookSettings) = RECIPE_BOOK_SETTINGS,
     PlaceGhostRecipe(super::recipes::PlaceGhostRecipe) = PLACE_GHOST_RECIPE,
+    UpdateRecipes(super::recipes::UpdateRecipes) = UPDATE_RECIPES,
     ContainerClose(ContainerClose) = CONTAINER_CLOSE,
     ContainerSetContent(ContainerSetContent) = CONTAINER_SET_CONTENT,
     ContainerSetData(ContainerSetData) = CONTAINER_SET_DATA,

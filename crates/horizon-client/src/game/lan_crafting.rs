@@ -92,6 +92,7 @@ impl Game<'_> {
             brewing: &self.stations().brewing,
             banners: &self.stations().banners,
             station_recipes: &self.stations().recipes,
+            server_recipes: self.server_recipes.as_ref(),
             enchantments: &self.stations().enchantments,
             names: &self.pack.names,
             trade: None,

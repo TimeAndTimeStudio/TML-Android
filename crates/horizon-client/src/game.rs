@@ -276,6 +276,7 @@ mod recipe_book;
 mod remote;
 mod remote_camera;
 mod remote_chat;
+mod remote_data;
 mod remote_chunks;
 mod scrub;
 mod remote_mob_data;
@@ -2909,6 +2910,11 @@ struct Game<'a> {
     mods: mods::ModsState,
     /// Every item and recipe, for mods (`game/native_recipes.rs`), made once.
     recipe_tables: native_recipes::RecipeTables,
+    /// The server's `ClientboundUpdateRecipesPacket` sets, once it sent any: a
+    /// data pack reloaded mid-game replaces what the client read from its own
+    /// (the furnace, smithing and stonecutter slots accept these). None on a
+    /// single-player world and until the first packet.
+    server_recipes: Option<horizon_client::stations::ServerPropertySets>,
     /// The item panel beside container screens (`game/native_panel.rs`).
     panel: native_panel::Panel,
     /// The items native client mods claim and the events they haven't polled (game/native_claimed_items.rs).
@@ -9708,6 +9714,7 @@ impl Game<'_> {
             brewing: &self.stations().brewing,
             banners: &self.stations().banners,
             station_recipes: &self.stations().recipes,
+            server_recipes: self.server_recipes.as_ref(),
             enchantments: &self.stations().enchantments,
             names: &self.pack.names,
             trade: Some(&trade_env),
@@ -19242,6 +19249,7 @@ impl<'a> Game<'a> {
             extras: Default::default(),
             mods: Default::default(),
             recipe_tables: Default::default(),
+            server_recipes: None,
             panel: Default::default(),
             native_input: Default::default(),
             native_lifecycle: Default::default(),

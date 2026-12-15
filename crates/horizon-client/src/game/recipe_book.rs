@@ -302,6 +302,7 @@ impl Game<'_> {
                 brewing: &self.stations().brewing,
                 banners: &self.stations().banners,
                 station_recipes: &self.stations().recipes,
+                server_recipes: self.server_recipes.as_ref(),
                 enchantments: &self.stations().enchantments,
                 names: &self.pack.names,
                 trade: None,
@@ -1100,8 +1101,7 @@ impl Game<'_> {
     pub(super) fn remote_recipe_book_settings(
         &mut self,
         p: horizon_protocol::packets::recipes::RecipeBookSettings,
-    ) {
-        for (i, (open, filtering)) in p.books.into_iter().enumerate() {
+    ) {        for (i, (open, filtering)) in p.books.into_iter().enumerate() {
             self.level.recipe_book.open[i] = open;
             self.level.recipe_book.filtering[i] = filtering;
         }

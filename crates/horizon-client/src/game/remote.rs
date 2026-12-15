@@ -4958,6 +4958,12 @@ impl Game<'_> {
             C::RecipeBookAdd(p) => self.remote_recipe_book_add(p),
             C::RecipeBookRemove(p) => self.remote_recipe_book_remove(p),
             C::RecipeBookSettings(p) => self.remote_recipe_book_settings(p),
+            // A data pack reloaded mid-game: the server's property sets and
+            // stonecutter choices replace the ones the client read from its own
+            // packs (ClientboundUpdateRecipesPacket).
+            C::UpdateRecipes(p) => {
+                self.remote_update_recipes(&p);
+            }
             C::PlaceGhostRecipe(p) => self.remote_ghost_recipe(p),
             C::MerchantOffers(p) => self.remote_merchant_offers(p),
             C::ContainerClose(_) => {
@@ -4994,6 +5000,10 @@ impl Game<'_> {
                     self.ui.registries.custom_completions = r.custom_completions.clone();
                 }
             }
+            // A data pack reloaded mid-game: the server's block/item/fluid tags
+            // replace the ones this client read from its own packs
+            // (ClientboundUpdateTagsPacket, ClientPacketListener.handleUpdateTags).
+            C::UpdateTags(p) => self.remote_update_tags(&p),
             C::Commands(p) => {
                 let tree = horizon_client::command::network::from_packet(
                     &p,
@@ -11719,6 +11729,7 @@ mod tests {
             brewing: &brewing,
             banners: &banners,
             station_recipes: &station_recipes,
+            server_recipes: None,
             enchantments: &enchantments,
             names: &names,
             trade: None,

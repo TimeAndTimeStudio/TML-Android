@@ -27,6 +27,10 @@ pub struct Env<'a> {
     pub banners: &'a Banners,
     /// The stonecutter's recipes.
     pub station_recipes: &'a crate::stations::StationRecipes,
+    /// The server's `ClientboundUpdateRecipesPacket` sets, when it sent any: a
+    /// data pack reloaded mid-game overrides what the client read from its own
+    /// (`server_properties`). None on a single-player world.
+    pub server_recipes: Option<&'a crate::stations::ServerPropertySets>,
     /// The grindstone's and the anvil's enchantment rules.
     pub enchantments: &'a crate::enchant::Enchantments,
     /// Item display names: the anvil compares the rename box with the
@@ -38,6 +42,37 @@ pub struct Env<'a> {
     /// and makes them. None is a client's menu (`ContainerLevelAccess.NULL`):
     /// it makes no result, and a taken result keeps its map id.
     pub maps: Option<&'a dyn Maps>,
+}
+
+impl Env<'_> {
+    /// The item registry id of `name` (`Items::registry_order` is in registry
+    /// id order), for the server's property sets, which name items by id.
+    fn item_id(&self, name: &str) -> Option<i32> {
+        self.items
+            .registry_order
+            .iter()
+            .position(|n| &**n == name)
+            .map(|i| i as i32)
+    }
+    /// Whether the server's property set `set` (e.g. `minecraft:smithing_base`)
+    /// accepts `stack`; None when the server sent no such set.
+    fn server_accepts(&self, set: &str, stack: &crate::items::ItemStack) -> Option<bool> {
+        let sets = self.server_recipes?;
+        let ids = sets.properties.get(set)?;
+        let id = self.item_id(&stack.item)?;
+        Some(ids.contains(&id))
+    }
+    /// `RecipePropertySet` SMITHING_TEMPLATE / BASE / ADDITION from the server,
+    /// when it sent them.
+    fn server_smithing_accepts(&self, slot: usize, stack: &crate::items::ItemStack) -> Option<bool> {
+        let set = match slot {
+            0 => "minecraft:smithing_template",
+            1 => "minecraft:smithing_base",
+            2 => "minecraft:smithing_addition",
+            _ => return None,
+        };
+        self.server_accepts(set, stack)
+    }
 }
 
 /// The maps of the level a menu is in.
@@ -995,14 +1030,26 @@ impl Menu {
         self.data[0] = -1;
         self.containers[RESULT][0] = None;
         self.stone.recipes = match &self.containers[MAIN][0] {
-            Some(stack) => env
-                .station_recipes
-                .stonecutting
-                .iter()
-                .enumerate()
-                .filter(|(_, r)| r.input.test(stack))
-                .map(|(i, _)| i)
-                .collect(),
+            Some(stack) => {
+                // The server's property set decides whether the input is cut
+                // at all (`RecipePropertySet.STONECUTTER_INPUT`); the client's
+                // own recipes only list what that input makes.
+                let cuttable = match env.server_accepts("minecraft:stonecutter_input", stack) {
+                    Some(ok) => ok,
+                    None => env.station_recipes.stonecutting.iter().any(|r| r.input.test(stack)),
+                };
+                if !cuttable {
+                    Vec::new()
+                } else {
+                    env.station_recipes
+                        .stonecutting
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, r)| r.input.test(stack))
+                        .map(|(i, _)| i)
+                        .collect()
+                }
+            }
             None => Vec::new(),
         };
     }
@@ -1392,7 +1439,10 @@ impl Menu {
             Role::LoomDye => env.banners.loom_dye(env.items, stack).is_some(),
             Role::LoomPattern => env.banners.is_pattern_item(env.items, stack),
             Role::GrindInput => crate::stations::grindstone_accepts(env.items, stack),
-            Role::SmithInput(i) => env.station_recipes.smithing_accepts(i, stack),
+            Role::SmithInput(i) => match env.server_smithing_accepts(i, stack) {
+                Some(ok) => ok,
+                None => env.station_recipes.smithing_accepts(i, stack),
+            },
             Role::EnchantItem => true,
             Role::Lapis => &*stack.item == "minecraft:lapis_lazuli",
             Role::BeaconPay => env
@@ -2290,12 +2340,14 @@ impl Menu {
                     if !self.move_to(env, &mut stack, 2, 38, false) {
                         return None;
                     }
-                } else if env
-                    .station_recipes
-                    .stonecutting
-                    .iter()
-                    .any(|r| r.input.test(&stack))
-                {
+                } else if match env.server_accepts("minecraft:stonecutter_input", &stack) {
+                    Some(ok) => ok,
+                    None => env
+                        .station_recipes
+                        .stonecutting
+                        .iter()
+                        .any(|r| r.input.test(&stack)),
+                } {
                     if !self.move_to(env, &mut stack, 0, 1, false) {
                         return None;
                     }
@@ -3321,6 +3373,7 @@ pub(crate) mod tests {
             brewing: &brewing,
             banners: &banners,
             station_recipes: &station_recipes,
+            server_recipes: None,
             enchantments: &enchantments,
             names: &names,
             trade: None,
@@ -3612,6 +3665,7 @@ pub(crate) mod tests {
             brewing: &brewing,
             banners: &banners,
             station_recipes: &station_recipes,
+            server_recipes: None,
             enchantments: &enchantments,
             names: &names,
             trade: None,
@@ -3687,6 +3741,7 @@ pub(crate) mod tests {
             brewing: &brewing,
             banners: &banners,
             station_recipes: &station_recipes,
+            server_recipes: None,
             enchantments: &enchantments,
             names: &names,
             trade: None,
