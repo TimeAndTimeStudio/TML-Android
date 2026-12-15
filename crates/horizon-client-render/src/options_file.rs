@@ -178,7 +178,6 @@ static TABLE: LazyLock<Vec<Def>> = LazyLock::new(|| {
         b("discrete_mouse_scroll", false),
         b("invertXMouse", false),
         b("invertYMouse", false),
-        b("realmsNotifications", true),
         b("showSubtitles", false),
         b("directionalAudio", false),
         b("bobView", true),

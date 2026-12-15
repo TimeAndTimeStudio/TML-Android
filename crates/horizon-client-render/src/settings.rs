@@ -887,7 +887,6 @@ pub enum Opt {
     ModelPart(usize),
     MainHand,
     AllowServerListing,
-    RealmsNotifications,
     InGameNotification,
     SharePresence,
     DirectionalAudio,

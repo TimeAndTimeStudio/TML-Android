@@ -138,9 +138,8 @@ impl Opt {
                 | Opt::HideMatchedNames
                 | Opt::OnlySecureChat
                 | Opt::SaveChatDrafts
-                // Saved, but no TML system reads them yet: no Realms, no
-                // friends list, no directional audio, no now-playing toast.
-                | Opt::RealmsNotifications
+                // Saved, but no TML system reads them yet: no friends list,
+                // no directional audio, no now-playing toast.
                 | Opt::InGameNotification
                 | Opt::SharePresence
                 | Opt::DirectionalAudio
@@ -179,7 +178,6 @@ impl Opt {
             Opt::CtrlClickEmulatesRightClick => "ctrlClickEmulatesRightClick",
             Opt::ModelPart(i) => MODEL_PART_KEYS[i],
             Opt::AllowServerListing => "allowServerListing",
-            Opt::RealmsNotifications => "realmsNotifications",
             Opt::InGameNotification => "inGameNotification",
             Opt::SharePresence => "sharePresence",
             Opt::DirectionalAudio => "directionalAudio",
@@ -337,7 +335,6 @@ impl Opt {
             ][i],
             Opt::MainHand => "options.mainHand",
             Opt::AllowServerListing => "options.allowServerListing",
-            Opt::RealmsNotifications => "options.realmsNotifications.button",
             Opt::InGameNotification => "options.inGameNotification",
             Opt::SharePresence => "options.sharePresence",
             Opt::DirectionalAudio => "options.directionalAudio",
@@ -826,7 +823,6 @@ impl Opt {
             | Opt::SaveChatDrafts
             | Opt::ModelPart(_)
             | Opt::AllowServerListing
-            | Opt::RealmsNotifications
             | Opt::InGameNotification
             | Opt::DirectionalAudio => on_off(s.file.bool(self.file_key().unwrap())),
             Opt::MainHand => tr(if s.main_hand_left {
@@ -1156,7 +1152,6 @@ impl Opt {
             | Opt::SaveChatDrafts
             | Opt::ModelPart(_)
             | Opt::AllowServerListing
-            | Opt::RealmsNotifications
             | Opt::InGameNotification
             | Opt::DirectionalAudio
             | Opt::RotateWithMinecarts => {
@@ -1688,7 +1683,7 @@ pub enum Page {
     /// SkinCustomizationScreen: the skin layers and Main Hand, and in the game's own options
     /// (`skin_page`) the player's name and own skin (`own_skin`) before them.
     Skin,
-    /// OnlineOptionsScreen: server listing, Realms and friends notifications.
+    /// OnlineOptionsScreen: server listing and friends notifications.
     Online,
     /// Splitscreen: the profile another player joins as (`split_profiles`).
     SplitProfiles,
@@ -3700,13 +3695,11 @@ impl OptionsUi {
                 rows
             }
             Page::Online => {
-                // OnlineOptionsScreen without the Xbox and friends-list parts.
+                // OnlineOptionsScreen without the Xbox, friends-list and Realms parts.
                 let mut rows = vec![Row::Header("options.online.friends.header")];
                 rows.extend(pairs(&[Opt::InGameNotification, Opt::SharePresence]));
                 rows.push(Row::Header("options.online.servers.header"));
                 rows.push(Row::Big(Opt::AllowServerListing));
-                rows.push(Row::Header("options.online.realms.header"));
-                rows.push(Row::Big(Opt::RealmsNotifications));
                 rows
             }
             Page::Controls => {

@@ -21971,17 +21971,6 @@ pub fn run_with() -> Result<()> {
         }
         return Err(error.into());
     }
-    // Take the TML official server a previous version added out of their list (servers.dat
-    // in the game folder, the working directory), once. Not for a server, a benchmark, a run
-    // that quits by itself, a harness's fixture or a run that horizon-ctl drives: those start in
-    // a source checkout and wrote the list there.
-    if !options.offscreen && !synchronous_startup(&options) {
-        if let Err(e) = horizon_client::multiplayer::remove_official_server(
-            &horizon_client::logging::player_dir(),
-        ) {
-            log::warn!("could not remove the official server from servers.dat: {e}");
-        }
-    }
     mods::register_components(&vanilla_root)?;
     mods::register_standalone_models();
     // Bedrock's touch buttons, fetched from Mojang once (bedrock_touch.rs) where the resources

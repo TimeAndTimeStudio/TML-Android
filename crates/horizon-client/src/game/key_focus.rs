@@ -358,16 +358,11 @@ mod tests {
     #[test]
     fn tab_order_reads_rows_top_to_bottom_then_left_to_right() {
         let targets = [
-            button(164.0, 108.0), // Options
-            button(266.0, 108.0), // Quit
-            button(164.0, 60.0),  // Singleplayer
-            Target {
-                rect: [140.0, 84.0, 20.0, 20.0],
-                kind: Kind::Button,
-            }, // Friends
-            button(164.0, 84.0),  // Realms
+            button(164.0, 84.0), // Options
+            button(266.0, 84.0), // Quit
+            button(164.0, 60.0), // Singleplayer
         ];
-        assert_eq!(tab_order(&targets), vec![2, 3, 4, 0, 1]);
+        assert_eq!(tab_order(&targets), vec![2, 0, 1]);
     }
 
     #[test]

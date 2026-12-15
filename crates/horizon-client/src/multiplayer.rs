@@ -320,41 +320,6 @@ pub fn save_server_icon(saves: &Path, address: &str, png: &[u8]) {
     }
 }
 
-/// The TML official server this app used to put in the multiplayer list, and
-/// its earlier addresses. It is no longer offered: a list it was added to (the
-/// marker beside servers.dat says so) has it taken out once, so an update cleans
-/// it up without removing an entry the player adds back later.
-const OFFICIAL_SERVERS: [&str; 2] = ["play.playhorizon.dev", "horizon.bunchy7s.dev"];
-const OFFICIAL_MARKER: &str = "horizon_official_server.txt";
-
-/// An address as the game connects to it: any case, 25565 when no port is given.
-fn address_key(ip: &str) -> Option<(String, u16)> {
-    servers::parse_address(ip).map(|(h, p)| (h.to_ascii_lowercase(), p))
-}
-
-/// Removes the official server a previous version added to the list in
-/// `game_dir`, once: the marker beside servers.dat says it was offered, and is
-/// deleted with the entries. A player who adds it back afterwards keeps it.
-pub fn remove_official_server(game_dir: &Path) -> std::io::Result<()> {
-    let marker = game_dir.join(OFFICIAL_MARKER);
-    if !marker.exists() {
-        return Ok(());
-    }
-    let file = game_dir.join("servers.dat");
-    let _guard = SAVING.lock();
-    let mut list = servers::load(&file);
-    let before = list.len();
-    list.retain(|s| {
-        let key = address_key(&s.ip);
-        !OFFICIAL_SERVERS.iter().any(|a| address_key(a) == key)
-    });
-    if list.len() != before {
-        servers::save(&file, &list)?;
-    }
-    let _ = std::fs::remove_file(&marker);
-    Ok(())
-}
-
 /// The address and kind of list row `index`: saved servers, then discovered LAN games.
 fn entry_address(servers: &[ServerEntry], lan: &Scanner, index: usize) -> Option<(String, bool)> {
     match servers.get(index) {
@@ -2078,44 +2043,6 @@ mod tests {
         // FaviconTexture refuses other sizes; other formats are not icons.
         assert!(icon_pixels(&png(32)).is_none());
         assert!(favicon_bytes(&serde_json::json!({ "favicon": encoded })).is_none());
-    }
-
-    #[test]
-    fn the_official_server_is_removed_once() {
-        let dir = std::env::temp_dir().join(format!("horizon-mp-official-{}", std::process::id()));
-        let file = dir.join("servers.dat");
-        let marker = dir.join(OFFICIAL_MARKER);
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        servers::save(
-            &file,
-            &[
-                ServerEntry::new("Mine", "127.0.0.1:2"),
-                ServerEntry::new("TML Official", "play.playhorizon.dev"),
-                ServerEntry::new("Old", "TML.Bunchy7s.dev:25565"),
-                ServerEntry::new("Other", "example.org"),
-            ],
-        )
-        .unwrap();
-        std::fs::write(&marker, "play.playhorizon.dev\n").unwrap();
-        // The official server and its earlier address go; the player's stay.
-        remove_official_server(&dir).unwrap();
-        assert_eq!(
-            servers::load(&file)
-                .into_iter()
-                .map(|s| s.ip)
-                .collect::<Vec<_>>(),
-            ["127.0.0.1:2", "example.org"]
-        );
-        assert!(!marker.exists());
-        // No marker: nothing was offered, so the player's own entry is left alone.
-        servers::save(&file, &[ServerEntry::new("Mine", "play.playhorizon.dev")]).unwrap();
-        remove_official_server(&dir).unwrap();
-        assert_eq!(
-            servers::load(&file),
-            [ServerEntry::new("Mine", "play.playhorizon.dev")]
-        );
-        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

@@ -1724,14 +1724,6 @@ impl Title {
                     b(
                         cx - 100.0,
                         y + 48.0,
-                        200.0,
-                        &lang::get_or("menu.online", "Minecraft Realms"),
-                        false,
-                        0,
-                    ),
-                    b(
-                        cx - 100.0,
-                        y + 96.0,
                         98.0,
                         &lang::get_or("menu.options", "Options..."),
                         true,
@@ -1739,7 +1731,7 @@ impl Title {
                     ),
                     b(
                         cx + 2.0,
-                        y + 96.0,
+                        y + 48.0,
                         98.0,
                         &lang::get_or("menu.quit", "Quit Game"),
                         true,
@@ -2387,8 +2379,8 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
             ),
             _ => Narratable::button(b.label.clone(), rect, b.enabled),
         };
-        // TitleScreen.init adds the icon row after Minecraft Realms and before
-        // Options... and Quit Game, which TML draws first.
+        // TitleScreen.init puts the icon row under the bottom buttons; TML draws
+        // those first, so the icons are narrated after them.
         narratable.order(match b.id {
             6 | 7 => 1,
             2 | 3 => 2,
@@ -4869,7 +4861,7 @@ mod classic_tests {
                 );
             }
             for id in [2, 3] {
-                assert_eq!(buttons.iter().find(|b| b.id == id).unwrap().y, y + 96.0);
+                assert_eq!(buttons.iter().find(|b| b.id == id).unwrap().y, y + 48.0);
             }
             // The four-pixel path between the icons must not activate a button.
             assert_eq!(title.click(cx, y + 82.0, (w, h)), (Action::None, false));
