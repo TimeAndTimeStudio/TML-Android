@@ -155,6 +155,7 @@ mod input_trace;
 mod integrated;
 mod interactions;
 mod item_draw;
+mod item_damage;
 mod item_particles;
 mod item_use;
 mod jigsaw_blocks;
@@ -12509,7 +12510,8 @@ impl Game<'_> {
     }
     /// `Player.hurtArmor` -> `LivingEntity.doHurtEquipment`: each worn piece that
     /// wears when its wearer is hurt loses max(1, damage / 4) durability, except
-    /// to a fire source when the piece resists fire (`ItemStack.canBeHurtBy`).
+    /// a piece whose `minecraft:damage_resistant` component names this damage
+    /// type (`ItemStack.canBeHurtBy`).
     fn hurt_armor(&mut self, source: horizon_world::damage_source::DamageTypeId, damage: f32) {
         if damage <= 0.0 {
             return;
@@ -12522,13 +12524,14 @@ impl Game<'_> {
             .definition(source)
             .map(|d| d.name.clone())
             .unwrap_or_default();
-        let fire = self
-            .motion
-            .health
-            .damage
-            .in_tag(source, "minecraft:is_fire");
         let mut broke = false;
         let mut broken_items = Vec::new();
+        // The component may name a tag (`#minecraft:is_fire`), so the answer is
+        // read through the damage catalogue rather than the item's own flag.
+        let hurtable = |me: &Self, stack: &ItemStack| {
+            item_damage::stack_can_be_hurt_by(None, &me.motion.health.damage, stack, &name)
+                .unwrap_or(true)
+        };
         let losses: Vec<u32> = (0..4)
             .map(|i| match self.armor[i].clone() {
                 Some(s)
@@ -12537,7 +12540,7 @@ impl Game<'_> {
                         .items()
                         .get(&s.item)
                         .is_some_and(|info| info.equip_damage_on_hurt)
-                        && !(fire && world_items!(self).resists_fire(&s, &name)) =>
+                        && hurtable(self, &s) =>
                 {
                     self.wear(&s, amount)
                 }

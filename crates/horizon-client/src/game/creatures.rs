@@ -535,25 +535,25 @@ impl Game<'_> {
         let at = [m.position.x, m.position.y, m.position.z];
         let amount = ((damage / 4.0) as u32).max(1);
         let name = damage_type(kind, false);
-        let fire = self
-            .motion
-            .health
-            .damage
-            .id(name)
-            .is_some_and(|d| self.motion.health.damage.in_tag(d, "minecraft:is_fire"));
         // A piece's maximum, or none when it may not lose durability at all.
         // `doHurtEquipment` starts from the item's `equippable` component
         // (`Equippable equippable = item.get(DataComponents.EQUIPPABLE)`), so a
         // damageable item with no such component — a sword put in a horse's body
         // slot by `/item replace` — never wears; `equip_damage_on_hurt` alone
         // cannot say that, since it defaults to true when the component is absent.
-        fn wearable(me: &Game<'_>, stack: &ItemStack, fire: bool, name: &str) -> Option<u32> {
+        fn wearable(me: &Game<'_>, stack: &ItemStack, name: &str) -> Option<u32> {
             let info = me.res.items().get(&stack.item)?;
             if info.equip_slot.is_none()
                 || !info.equip_damage_on_hurt
                 || info.max_damage == 0
                 || !horizon_client::stations::is_damageable(me.res.items(), stack)
-                || (fire && me.res.items().resists_fire(stack, name))
+                || !super::item_damage::stack_can_be_hurt_by(
+                    None,
+                    &me.motion.health.damage,
+                    stack,
+                    name,
+                )
+                .unwrap_or(true)
             {
                 return None;
             }
@@ -567,7 +567,7 @@ impl Game<'_> {
         else {
             return;
         };
-        let Some(max) = wearable(self, &body, fire, name) else {
+        let Some(max) = wearable(self, &body, name) else {
             return;
         };
         let loss = self.durability_loss(&body, amount);
