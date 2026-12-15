@@ -404,15 +404,18 @@ impl LivingAttributes {
     /// asked for when the map is not built yet. The map built for the read is
     /// kept, so the next read allocates nothing.
     pub fn read(
-        &self,
+        &mut self,
         catalog: &Arc<Catalog>,
         entity: &str,
         name: &str,
         kind: ValueKind,
         seed: impl FnOnce() -> Vec<Tag>,
     ) -> Option<f64> {
-        let map = self.built_or_build(catalog, entity, seed)?;
-        map.value(Some(map.key(name)?), kind).ok()
+        // TML's `LiveAttributes::value` needs `&mut`, because a read may
+        // dereference and refresh the instance's cache.
+        let map = self.built_or_build_mut(catalog, entity, seed)?;
+        let key = map.key(name)?;
+        map.value(Some(key), kind).ok()
     }
 
     /// `AttributeInstance.getModifiers` of `name`, in the order they were
@@ -421,13 +424,13 @@ impl LivingAttributes {
     /// a worn item or the saved list). Read as `read` reads the value, over
     /// the same built map.
     pub fn modifiers(
-        &self,
+        &mut self,
         catalog: &Arc<Catalog>,
         entity: &str,
         name: &str,
         seed: impl FnOnce() -> Vec<Tag>,
     ) -> Option<Vec<Modifier>> {
-        let map = self.built_or_build(catalog, entity, seed)?;
+        let map = self.built_or_build_mut(catalog, entity, seed)?;
         let key = map.key(name)?;
         map.value(Some(key.clone()), ValueKind::Base).ok()?;
         Some(
@@ -438,20 +441,19 @@ impl LivingAttributes {
         )
     }
 
-    /// The map, built from `seed` if this is its first use.
-    fn built_or_build(
-        &self,
+    /// The map, built from `seed` if this is its first use, with a mutable
+    /// map: `LiveAttributes::value` may refresh an instance's cache.
+    fn built_or_build_mut(
+        &mut self,
         catalog: &Arc<Catalog>,
         entity: &str,
         seed: impl FnOnce() -> Vec<Tag>,
-    ) -> Option<&Live> {
-        match self.map.get() {
-            Some(map) => Some(map),
-            None => {
-                let built = self.build(catalog, entity, seed()).ok()?;
-                Some(self.map.get_or_init(|| Box::new(built)))
-            }
+    ) -> Option<&mut Live> {
+        if self.map.get().is_none() {
+            let built = self.build(catalog, entity, seed()).ok()?;
+            self.map.get_or_init(|| Box::new(built));
         }
+        self.map.get_mut().map(|map| &mut **map)
     }
 
     /// `LivingEntity.collectEquipmentChanges` for the item modifiers: every
