@@ -74,6 +74,10 @@ impl Game<'_> {
             .map(|t| t.id)
             .filter(|&id| id != 0)
             .collect();
+        // A cushion is a vehicle too (`Cushion.interact` -> `startRiding`), and
+        // the server sends it as its own entity, not as a mob.
+        let cushions: std::collections::HashSet<u32> =
+            self.cushions.iter().map(|c| c.id).collect();
         let index: HashMap<u32, usize> = self
             .mobs
             .iter()
@@ -92,6 +96,7 @@ impl Game<'_> {
                 && (boats.contains(&v)
                     || carts.contains(&v)
                     || tnts.contains(&v)
+                    || cushions.contains(&v)
                     || index
                         .get(&v)
                         .is_some_and(|&j| self.mobs[j].alive() && !self.mobs[j].removed));
@@ -115,6 +120,7 @@ impl Game<'_> {
         self.seat_boat_mobs();
         self.seat_cart_mobs();
         self.seat_tnt_mobs();
+        self.seat_cushion_mobs();
         let index: HashMap<u32, usize> = self
             .mobs
             .iter()

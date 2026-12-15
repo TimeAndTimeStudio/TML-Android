@@ -238,42 +238,6 @@ impl Game<'_> {
             self.check_entity_post_effect(self.camera_type.first_person());
         }
     }
-    /// `key.freecam`: enter or leave the detached camera. Leaving snaps the
-    /// view back to the body; entering starts it exactly at the player's eye
-    /// (offset zero), so nothing jumps.
-    pub(super) fn toggle_freecam(&mut self) {
-        self.freecam = !self.freecam;
-        if !self.freecam {
-            self.freecam_offset = [0.0; 3];
-        }
-    }
-    /// Flies the detached camera from the held movement keys, once per tick.
-    /// The direction is the look direction, so W follows where the mouse
-    /// points, as a spectator's would. The body does not move: the offset is
-    /// what changes, and the player's own packets keep saying "standing
-    /// still, only turning".
-    pub(super) fn tick_freecam(&mut self) {
-        if !self.freecam {
-            return;
-        }
-        let held = |k| self.keys.contains(&k);
-        let (forward, back) = (held(KeyCode::KeyW), held(KeyCode::KeyS));
-        let (left, right) = (held(KeyCode::KeyA), held(KeyCode::KeyD));
-        let (up, down) = (held(KeyCode::Space), held(KeyCode::ShiftLeft));
-        let mut move_by = [0.0f32; 3];
-        move_by[0] += f32::from(u8::from(forward)) - f32::from(u8::from(back));
-        move_by[2] += f32::from(u8::from(right)) - f32::from(u8::from(left));
-        move_by[1] += f32::from(u8::from(up)) - f32::from(u8::from(down));
-        if move_by.iter().all(|v| *v == 0.0) {
-            return;
-        }
-        let scale = if held(KeyCode::ControlLeft) { 4.0 } else { 1.0 };
-        let view = self.view;
-        let offset = view.rotation.transform(move_by);
-        for (out, add) in self.freecam_offset.iter_mut().zip(offset.iter()) {
-            *out += f64::from(*add) * f64::from(scale) * 0.5;
-        }
-    }
     /// `Camera.update` (`alignWithEntity` and `getMaxZoom`): the
     /// interpolated eye, or a point up to the camera distance behind (or in
     /// front of) it, pulled in where visual shapes are in the way. Returns the
@@ -300,27 +264,6 @@ impl Game<'_> {
             CameraType::ThirdPersonBack => horizon_client::camera::CameraType::ThirdPersonBack,
             CameraType::ThirdPersonFront => horizon_client::camera::CameraType::ThirdPersonFront,
         };
-        // TML's own freecam: the body's eye plus the flown offset, facing the
-        // player's look. No `alignWithEntity` and no collision pull-in — the
-        // whole point is to pass through walls.
-        if self.freecam {
-            view.set_rotation(self.yaw, self.pitch);
-            let (x, y, z) = (entity.position[0], entity.position[1], entity.position[2]);
-            view.position = [
-                x + self.freecam_offset[0],
-                y + self.freecam_offset[1],
-                z + self.freecam_offset[2],
-            ];
-            view.eye = view.position;
-            view.eye_rotation = [self.yaw, self.pitch];
-            view.detached = true;
-            self.view = view;
-            return Some((
-                glam::DVec3::from_array(view.position),
-                view.y_rot,
-                view.x_rot,
-            ));
-        }
         let context = CollisionContext::for_entity(
             CollisionEntity {
                 identity: EntityIdentity(0),

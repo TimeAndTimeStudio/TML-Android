@@ -18,6 +18,14 @@ pub(crate) fn snap_yaw(yaw: f32) -> f32 {
     (((f64::from(yaw) / 90.0 + 0.5).floor() as i64) & 3) as f32 * 90.0
 }
 
+/// Where a passenger of a cushion sits: `Cushion`'s passenger attachment
+/// `(0, 0.25, 0)` on top of its position, less the rider's own vehicle
+/// attachment. A player hangs 0.6 below, so its feet land 0.35 under the
+/// cushion's position — the seat `Cushion.seat` gives the window player.
+pub(super) fn cushion_seat(at: Vec3, rider_offset: f64) -> Vec3 {
+    Vec3::new(at.x, at.y + 0.25 - rider_offset, at.z)
+}
+
 fn aabb(bounds: ([f64; 3], [f64; 3])) -> Aabb {
     Aabb::new(
         Vec3::new(bounds.0[0], bounds.0[1], bounds.0[2]),
@@ -548,6 +556,26 @@ impl Game<'_> {
         true
     }
 
+    /// `positionRider` for the passengers of cushions: the seat (the cushion's
+    /// passenger attachment less the rider's own) at the cushion's position, so
+    /// another player's view of a seated guest follows the seat instead of
+    /// leaving the guest where it last stood.
+    pub(super) fn seat_cushion_mobs(&mut self) {
+        for i in 0..self.cushions.len() {
+            let (id, pos) = (self.cushions[i].id, self.cushions[i].position);
+            for m in self.mobs.iter_mut().filter(|m| m.extra.mount == Some(id)) {
+                let at = cushion_seat(pos, horizon_client::mobs::riders::vehicle_attachment(m));
+                m.position = at;
+                m.previous = at;
+                m.velocity = Vec3::ZERO;
+                m.fall_distance = 0.0;
+                m.on_ground = false;
+                m.extra.passenger = true;
+                m.ai.nav.stop();
+            }
+        }
+    }
+
     /// `CushionRenderer`: the coloured model, rotated to the nearest
     /// direction, with its bottom on the cushion's position.
     pub(super) fn cushion_geometry(
@@ -601,5 +629,33 @@ impl Game<'_> {
             );
             self.cull_entity_vertices(out, entity_start);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `Cushion.seat` for a player is the cushion's position less 0.35: the
+    /// seat a guest is drawn at must be the same one the window player sits in,
+    /// otherwise the guest floats above or sinks into the cushion.
+    #[test]
+    fn a_player_seated_on_a_cushion_sits_where_the_window_player_does() {
+        let cushion = Vec3::new(10.5, 64.0, -3.5);
+        let seat = cushion_seat(cushion, 0.6);
+        assert!((seat.x - 10.5).abs() < 1e-9);
+        assert!((seat.z + 3.5).abs() < 1e-9);
+        assert!((seat.y - (cushion.y - 0.35)).abs() < 1e-9);
+    }
+
+    /// A mob's own vehicle attachment differs from a player's, and the seat
+    /// follows it instead of assuming a player's 0.6.
+    #[test]
+    fn a_shorter_rider_sits_higher_by_its_own_attachment() {
+        let cushion = Vec3::new(0.5, 64.0, 0.5);
+        let dwarf = cushion_seat(cushion, 0.14);
+        let player = cushion_seat(cushion, 0.6);
+        assert!(dwarf.y > player.y);
+        assert!((dwarf.y - 64.11).abs() < 1e-9);
     }
 }
