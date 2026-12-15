@@ -1843,7 +1843,14 @@ impl Game<'_> {
         } else {
             // addServerSystemMessage and addClientSystemMessage both carry
             // GuiMessageTag.systemSinglePlayer: the grey bar at the line's left.
-            let indicator = Some(horizon_client::chat::SYSTEM_INDICATOR);
+            // On Time SMP that bar is pure noise (a chat message from the system
+            // is not an error), so drop the indicator there and keep it for
+            // every other server.
+            let indicator = if self.on_time_smp() {
+                None
+            } else {
+                Some(horizon_client::chat::SYSTEM_INDICATOR)
+            };
             self.ui.chat.add(
                 &self.gui.atlas,
                 content,
