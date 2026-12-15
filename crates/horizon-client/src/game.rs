@@ -59,6 +59,7 @@ mod atlas_slots;
 mod attachment_sync;
 mod banners;
 mod beacon;
+mod bed_geometry;
 mod beds;
 mod beehives;
 mod block_editor;
@@ -14425,11 +14426,7 @@ impl Game<'_> {
         self.sleep_timer = 0;
         // LivingEntity.startSleeping and ServerPlayer.startSleeping: setPosToBed
         // and connection.teleport.
-        let at = Vec3::new(
-            f64::from(head[0]) + 0.5,
-            f64::from(head[1]) + 0.5625 + 0.125,
-            f64::from(head[2]) + 0.5,
-        );
+        let at = bed_geometry::pos_to_bed(head, self.bed_sleep_height(head));
         if let Some(p) = self.player.as_mut() {
             p.position = at;
             p.velocity = Vec3::ZERO;
@@ -14476,8 +14473,7 @@ impl Game<'_> {
             self.native_player_bed_leave(player, &name, head);
         }
     }
-    fn tick_sleep(&mut self) {
-        self.sleep_timer = tick_sleep_timer(self.sleep_timer, self.sleeping.is_some());
+    fn tick_sleep(&mut self) {        self.sleep_timer = tick_sleep_timer(self.sleep_timer, self.sleeping.is_some());
         if let Some(head) = self.sleeping {
             // LivingEntity.tick's checkBedExists: a sleeper whose bed is
             // gone gets up.
@@ -14496,12 +14492,8 @@ impl Game<'_> {
                 return;
             }
             if let Some(p) = self.player.as_mut() {
-                p.position = Vec3::new(
-                    f64::from(head[0]) + 0.5,
-                    // setPosToBed: the bed's top (getSleepHeight) and 0.125 above it.
-                    f64::from(head[1]) + 0.5625 + 0.125,
-                    f64::from(head[2]) + 0.5,
-                );
+                // setPosToBed: the bed's top (getSleepHeight) and 0.125 above it.
+                p.position = bed_geometry::pos_to_bed(head, self.bed_sleep_height(head));
                 p.velocity = Vec3::ZERO;
                 p.pitch = 0.0;
             }
