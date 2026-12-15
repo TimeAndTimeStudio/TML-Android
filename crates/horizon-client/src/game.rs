@@ -161,6 +161,7 @@ mod item_particles;
 mod item_use;
 mod jigsaw_blocks;
 mod jigsaw_edit;
+mod living_attributes;
 mod jukebox;
 mod key_focus;
 mod lan;
